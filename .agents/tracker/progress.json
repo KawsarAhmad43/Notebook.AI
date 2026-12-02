@@ -1,0 +1,602 @@
+{
+  "active_career_path": "full_stack",
+  "current_phase": "00",
+  "current_topic": "00.01",
+  "current_step": "notes",
+  "session_log": [
+    {
+      "date": "2026-12-02",
+      "action": "complete",
+      "topic": "00.01",
+      "score": 94
+    }
+  ],
+  "topics": {
+    "00.01": {
+      "status": "in_progress",
+      "step": "notes",
+      "exercises_done": [
+        0
+      ],
+      "mastery_score": 94,
+      "completed_at": "2026-12-02",
+      "last_reviewed": "2026-12-02"
+    },
+    "00.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "00.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "00.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "01.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "01.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "01.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "01.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "02.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "02.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "02.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "02.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "02.05": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.05": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.06": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "04.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "04.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "04.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "04.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "04.05": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "05.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "05.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "05.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "05.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "05.05": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "06.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "06.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "06.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "06.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "07.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "07.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "07.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "07.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "08.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "08.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "08.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "08.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "09.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "09.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "09.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "09.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "09.05": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "10.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "10.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "10.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "10.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "11.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "11.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "11.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "11.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "12.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "12.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "12.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "12.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "12.05": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "13.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "13.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "13.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "14.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "14.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "14.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "14.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "15.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "15.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "15.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "15.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "16.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "16.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "16.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    }
+  }
+}

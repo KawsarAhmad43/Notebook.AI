@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>00.01 Reproducible Environments, Configs &amp; Experiment Science</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=00">Phase 00: ML Engineering, Tensor Memory &amp; GPU Architecture</a> <span>/</span> <span>00.01</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 00 Topics</h3>
+        <a class="side-link current" href="../01_reproducible_setup/index.html"><span class="mono-id">• 00.01</span><span>Reproducible Environments, Configs &amp; Experiment Science</span></a><a class="side-link" href="../02_numpy_vectorization_strides/index.html"><span class="mono-id">○ 00.02</span><span>NumPy Memory Layout, Strides, Broadcasting &amp; einsum</span></a><a class="side-link" href="../03_pytorch_internals_and_profiling/index.html"><span class="mono-id">○ 00.03</span><span>PyTorch Storage Internals, Async CUDA &amp; Profiling</span></a><a class="side-link" href="../04_gpu_architecture_and_triton/index.html"><span class="mono-id">○ 00.04</span><span>GPU Hardware (HBM/SRAM, Roofline) &amp; Custom Triton Kernels</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=00">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 00 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 00 / Topic 00.01 &middot; 00_engineering_gpu_foundation/01_reproducible_setup</div>
+          <h1>Reproducible Environments, Configs &amp; Experiment Science</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill in_progress" id="topic-status-pill">In Progress</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill accent">Active Topic</span>
+            <span class="pill">Step: notes</span>
+            <span class="pill completed">Mastery: 94%</span>
+            <span class="pill">All Tracks</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <span class="pill">None (Entry Point)</span>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="in_progress">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="94" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>00.01 — Reproducible Environments, Configs &amp; Experiment Science</h1>
+<h2>What You Are Learning Today (In Plain English)</h2>
+<p>Imagine you train a model today and get <strong>89% accuracy</strong>. You change nothing, run the exact same script tomorrow, and get <strong>76% accuracy</strong> — or worse, your bug disappears when you try to debug it.</p>
+<p>In normal software, <code>f(x)</code> gives the same answer every time. In Machine Learning, hidden randomness and unrecorded settings silently change your results. Today you will learn <strong>how real AI/ML teams lock down every experiment</strong> so any run can be repeated bit-for-bit and traced back to the exact code and hyperparameters that produced it.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>1. Watch It Break First</h2>
+<p>Look at three tiny mistakes beginners make every day:</p>
+<pre><code># Mistake 1: Unsorted set -&gt; class IDs can scramble between Python runs!
+labels = {&quot;fraud&quot;, &quot;legit&quot;, &quot;review&quot;}
+vocab = {name: i for i, name in enumerate(labels)}
+# Run 1 might give: {&quot;fraud&quot;: 0, &quot;legit&quot;: 1, &quot;review&quot;: 2}
+# Run 2 in a new terminal might give: {&quot;review&quot;: 0, &quot;fraud&quot;: 1, &quot;legit&quot;: 2}
+
+# Mistake 2: Seeding only one library
+import random, numpy as np
+random.seed(42)
+# np.random.randn(3) is STILL random every time you run!
+
+# Mistake 3: Hardcoded hyperparameters inside code
+lr = 0.0003  # Someone edits this to 0.001, forgets, and loses the 0.0003 run</code></pre>
+<p>When you run a real ML pipeline, <strong>all of these break silently</strong> — no error message, just wrong or unrepeatable numbers.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. The 4 Pillars of Reproducible ML Engineering</h2>
+<h3>Pillar A: Separate Config from Code + Fingerprint It</h3>
+<p>Instead of scattering <code>lr = 3e-4</code> or <code>batch_size = 16</code> across your script, put all settings in one frozen Python <code>@dataclass</code>:</p>
+<pre><code>ExperimentConfig (frozen dataclass)
+   ├── sort_keys=True JSON  ──►  SHA-256[:12]  = &quot;1ac9318787b6&quot;  (unique run ID)
+   ├── git commit + dirty?  ──►  &quot;a9f3c12 (clean)&quot;              (exact code version)
+   └── seed = 42            ──►  locks all random generators</code></pre>
+<p>Why <code>sort_keys=True</code> when hashing?</p>
+<p>Because <code>{&quot;lr&quot;: 0.001, &quot;seed&quot;: 42}</code> and <code>{&quot;seed&quot;: 42, &quot;lr&quot;: 0.001}</code> are the <strong>exact same experiment</strong>. Sorting the dictionary keys before hashing guarantees they produce the <strong>exact same ID</strong>.</p>
+<h3>Pillar B: Seed Every Random Stream (Not Just One)</h3>
+<p>In Python ML projects, <strong>four separate random number generators</strong> exist at the same time:</p>
+<ol class="clean">
+<li>Python&#x27;s built-in <code>random</code></li>
+<li><code>numpy.random</code></li>
+<li><code>torch</code> (CPU and GPU CUDA)</li>
+<li>Parallel data-loading workers (<code>DataLoader(num_workers=4)</code>)</li>
+</ol>
+<p>If you only seed #1 or #3, the others still generate different numbers!</p>
+<p>And for parallel workers (#4): if 4 workers copy the parent process&#x27;s random state, all 4 workers will generate the <strong>exact same random data augmentations</strong>. You fix that by giving each worker a unique deterministic seed derived from <code>(base_seed, worker_id)</code>.</p>
+<h3>Pillar C: Why GPUs Can Still Vary Slightly (Speed vs. Exactness)</h3>
+<p>Even after seeding everything, GPUs run thousands of math threads in parallel. Floating-point addition on computers is not strictly associative (<code>(a + b) + c</code> can differ in the 7th decimal place from <code>a + (b + c)</code>).</p>
+<ul class="clean">
+<li><strong>Strict Deterministic Mode</strong> (<code>torch.use_deterministic_algorithms(True)</code>): Forces the GPU to execute in a fixed order. <strong>~10%–25% slower</strong>, used for debugging NaNs, CI tests, and final paper verification.</li>
+<li><strong>Seeded Fast Mode</strong>: Seeds all RNGs but allows fastest GPU parallel kernels. Used during multi-day pretraining runs where tiny trailing-bit differences don&#x27;t matter.</li>
+</ul>
+<h3>Pillar D: Pin Your Environment &amp; Log a Manifest</h3>
+<ul class="clean">
+<li>Always isolate each project in a virtual environment (<code>.venv</code> via <code>uv</code> or <code>python -m venv .venv</code>) so upgrading a package for Project B doesn&#x27;t silently break Project A.</li>
+<li>Before training starts, save a <code>manifest.json</code> containing: <code>config_hash</code>, full <code>config</code>, <code>git_sha</code>, <code>dirty</code> flag (whether uncommitted edits exist), and <code>seed</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Walkthrough of <code>implementations/repro_runner.py</code></h2>
+<p>Open the <strong>Implementations</strong> tab above to read the full file. Here is what each part does:</p>
+<ol class="clean">
+<li><code>ExperimentConfig</code>: A <code>frozen=True</code> dataclass (cannot be accidentally mutated mid-run) with <code>.config_hash()</code> that turns the config into a 12-character SHA-256 fingerprint.</li>
+<li><code>get_git_state()</code>: Runs <code>git rev-parse HEAD</code> and <code>git status --porcelain</code> so you know both the commit ID and whether you had unsaved changes.</li>
+<li><code>seed_everything(seed, deterministic)</code>: Seeds <code>random</code>, plus <code>numpy</code> and <code>torch</code> automatically if they are installed in your environment.</li>
+<li><code>derive_worker_seed(base_seed, worker_id)</code>: Uses <code>hashlib.blake2b</code> to turn <code>(42, 0)</code>, <code>(42, 1)</code>, <code>(42, 2)</code> into completely distinct, repeatable 32-bit integers.</li>
+<li><code>run_stub(cfg)</code>: Sorts <code>set(raw_labels)</code> before assigning class IDs (<code>0, 1, 2</code>), generates deterministic random weights and inputs, multiplies them (<code>x @ weights</code>), and prints the full run manifest. Running it twice asserts <code>out1 == out2</code> (bit-identical!).</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. How to Run &amp; Practice Right Now</h2>
+<ol class="clean">
+<li><strong>Run the reference implementation</strong> in your terminal (inside <code>d:\Learning\AIML</code>):</li>
+</ol>
+<pre><code>   python 00_engineering_gpu_foundation/01_reproducible_setup/implementations/repro_runner.py</code></pre>
+<p>You should see the JSON manifest and <code>PASS: Bit-identical reproducible execution verified.</code></p>
+<ol class="clean">
+<li><strong>Solve Exercise <code>00.1.1</code>:</strong></li>
+</ol>
+<p>Open <code>00_engineering_gpu_foundation/01_reproducible_setup/exercises/ex_01_deterministic_runner.py</code> (you can preview both files in the <strong>Exercises</strong> tab). Fill in the three functions using the step-by-step hints inside the file, then test your solution with:</p>
+<pre><code>   python 00_engineering_gpu_foundation/01_reproducible_setup/exercises/verify_ex_01.py</code></pre>
+<p>When it prints <code>ALL CHECKS PASSED for Exercise 00.1.1!</code>, check the exercise box and click <strong>Mark Topic Completed</strong> above!</p></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> ML bugs hide behind mutable notebooks and unseeded randomness. Reproducibility turns experiments into verifiable engineering.</p>
+            <ul class="clean"><li>uv/venv lockfiles and environment pinning.</li><li>YAML/dataclass config separation from model code.</li><li>Seeding Python, NumPy, PyTorch/CUDA; non-associative GPU floating-point reductions.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">Deterministic flags: torch.use_deterministic_algorithms(True)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Every frontier lab logs git commit SHA, config hash, and seed before step 0.</p>
+            <ul class="clean"><li>Assuming torch.manual_seed alone guarantees identical CUDA reduction outputs across hardware.</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>Config-driven experiment runner stub logging git SHA, config hash, and seed.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 00.01 Reproducible Environments, Configs &amp; Experiment Science</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>Config-driven experiment runner stub logging git SHA, config hash, and seed.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/repro_runner.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Production-grade reproducible experiment runner template.
+
+Demonstrates:
+1. Immutable config-as-dataclass with canonical SHA-256 fingerprinting.
+2. Git commit + dirty-tree tracking.
+3. Multi-stream deterministic seeding (Python, plus optional NumPy &amp; PyTorch/CUDA).
+4. DataLoader-style worker seed isolation.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+import subprocess
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+
+@dataclass(frozen=True)
+class ExperimentConfig:
+    model_name: str
+    hidden_dim: int
+    learning_rate: float
+    batch_size: int
+    seed: int = 42
+    deterministic: bool = True
+
+    def canonical_dict(self) -&gt; dict[str, Any]:
+        return asdict(self)
+
+    def config_hash(self, length: int = 12) -&gt; str:
+        payload = json.dumps(self.canonical_dict(), sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;))
+        return hashlib.sha256(payload.encode(&quot;utf-8&quot;)).hexdigest()[:length]
+
+
+def get_git_state(cwd: Path | None = None) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;Capture exact git commit and whether uncommitted changes exist.&quot;&quot;&quot;
+    try:
+        sha = subprocess.check_output(
+            [&quot;git&quot;, &quot;rev-parse&quot;, &quot;HEAD&quot;], cwd=cwd, stderr=subprocess.DEVNULL, text=True
+        ).strip()
+        dirty_out = subprocess.check_output(
+            [&quot;git&quot;, &quot;status&quot;, &quot;--porcelain&quot;], cwd=cwd, stderr=subprocess.DEVNULL, text=True
+        ).strip()
+        return {&quot;git_sha&quot;: sha, &quot;dirty&quot;: bool(dirty_out)}
+    except Exception:
+        return {&quot;git_sha&quot;: &quot;no-git-repo&quot;, &quot;dirty&quot;: None}
+
+
+def seed_everything(seed: int, deterministic: bool = True) -&gt; dict[str, str]:
+    &quot;&quot;&quot;Seed all standard ML RNG streams and enforce deterministic backends when installed.&quot;&quot;&quot;
+    random.seed(seed)
+    backends = [&quot;python.random&quot;]
+
+    try:
+        import numpy as np
+
+        np.random.seed(seed)
+        backends.append(&quot;numpy&quot;)
+    except ImportError:
+        pass
+
+    try:
+        import torch
+
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
+        if deterministic:
+            torch.backends.cudnn.deterministic = True
+            torch.backends.cudnn.benchmark = False
+            torch.use_deterministic_algorithms(True, warn_only=True)
+        backends.append(&quot;torch&quot;)
+    except ImportError:
+        pass
+
+    return {&quot;seed&quot;: str(seed), &quot;deterministic&quot;: str(deterministic), &quot;backends&quot;: &quot;,&quot;.join(backends)}
+
+
+def derive_worker_seed(base_seed: int, worker_id: int) -&gt; int:
+    &quot;&quot;&quot;Derive isolated 32-bit worker seeds so DataLoader workers never duplicate random streams.&quot;&quot;&quot;
+    raw = f&quot;{base_seed}:{worker_id}&quot;.encode(&quot;utf-8&quot;)
+    return int.from_bytes(hashlib.blake2b(raw, digest_size=4).digest(), &quot;little&quot;)
+
+
+def matmul(a: list[list[float]], b: list[list[float]]) -&gt; list[list[float]]:
+    rows_a, cols_a = len(a), len(a[0])
+    cols_b = len(b[0])
+    return [
+        [sum(a[i][k] * b[k][j] for k in range(cols_a)) for j in range(cols_b)]
+        for i in range(rows_a)
+    ]
+
+
+def run_stub(cfg: ExperimentConfig) -&gt; tuple[dict[str, Any], list[list[float]]]:
+    seed_info = seed_everything(cfg.seed, cfg.deterministic)
+    rng = random.Random(cfg.seed)
+
+    # Sorted class vocabulary prevents PYTHONHASHSEED ordering drift across runs
+    raw_labels = [&quot;fraud&quot;, &quot;legit&quot;, &quot;review&quot;, &quot;fraud&quot;]
+    vocab = {label: idx for idx, label in enumerate(sorted(set(raw_labels)))}
+
+    scale = 1.0 / math.sqrt(cfg.hidden_dim)
+    weights = [[rng.gauss(0.0, scale) for _ in range(len(vocab))] for _ in range(cfg.hidden_dim)]
+    x = [[rng.gauss(0.0, 1.0) for _ in range(cfg.hidden_dim)] for _ in range(cfg.batch_size)]
+    logits = matmul(x, weights)
+
+    manifest = {
+        &quot;config_hash&quot;: cfg.config_hash(),
+        &quot;config&quot;: cfg.canonical_dict(),
+        &quot;git&quot;: get_git_state(),
+        &quot;rng&quot;: seed_info,
+        &quot;vocab&quot;: vocab,
+        &quot;output_shape&quot;: [len(logits), len(logits[0])],
+        &quot;checksum&quot;: sum(val for row in logits for val in row),
+    }
+    return manifest, logits
+
+
+if __name__ == &quot;__main__&quot;:
+    cfg = ExperimentConfig(model_name=&quot;mlp_baseline&quot;, hidden_dim=64, learning_rate=3e-4, batch_size=16)
+    m1, out1 = run_stub(cfg)
+    m2, out2 = run_stub(cfg)
+
+    assert m1[&quot;config_hash&quot;] == m2[&quot;config_hash&quot;]
+    assert out1 == out2, &quot;Outputs are not bit-identical!&quot;
+    print(&quot;Manifest:&quot;, json.dumps(m1, indent=2))
+    print(&quot;Worker seeds [0..2]:&quot;, [derive_worker_seed(cfg.seed, i) for i in range(3)])
+    print(&quot;PASS: Bit-identical reproducible execution verified.&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <h2>Mandatory Exercises</h2>
+            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_00.01_0" data-ex="ex_00.01_0" data-idx="0" checked /><label for="ex_00.01_0">Ex 00.1.1: Build a deterministic runner stub and verify bit-identical forward outputs across two runs.</label></div>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 00.01 Reproducible Environments, Configs &amp; Experiment Science</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 00.1.1: Build a deterministic runner stub and verify bit-identical forward outputs across two runs.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_deterministic_runner.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 00.1.1 — Reproducible Runner &amp; RNG Isolation.
+
+Complete the three functions below, then run:
+  python 00_engineering_gpu_foundation/01_reproducible_setup/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+from typing import Any
+
+
+def compute_config_hash(config: dict[str, Any]) -&gt; str:
+    &quot;&quot;&quot;Return a 16-char SHA-256 hex digest independent of dict key insertion order.
+
+    Hint:
+      1. Convert `config` to a canonical JSON string using:
+         json.dumps(config, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;))
+      2. Encode to UTF-8 bytes and hash with hashlib.sha256(...).hexdigest()
+      3. Return the first 16 characters: [:16]
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement compute_config_hash&quot;)
+
+
+def worker_seed_for(base_seed: int, worker_id: int) -&gt; int:
+    &quot;&quot;&quot;Return a deterministic, distinct 32-bit unsigned integer seed per worker_id.
+
+    Hint:
+      1. Combine `base_seed` and `worker_id` into bytes, e.g. f&quot;{base_seed}:{worker_id}&quot;.encode(&quot;utf-8&quot;)
+      2. Hash with hashlib.blake2b(..., digest_size=4).digest()
+      3. Convert the 4 bytes to an int: int.from_bytes(..., &quot;little&quot;)
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement worker_seed_for&quot;)
+
+
+def deterministic_forward_pass(seed: int, batch_size: int, dim: int) -&gt; tuple[dict[str, int], list[list[float]]]:
+    &quot;&quot;&quot;Seed RNG, build a deterministic sorted label map, and return (label_map, logits).
+
+    Hint:
+      1. Create a local RNG: rng = random.Random(seed)
+      2. Build `label_to_id` from {&quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;} sorted alphabetically:
+         {name: idx for idx, name in enumerate(sorted({&quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;}))}
+      3. Sample `x` of shape (batch_size, dim) using rng.gauss(0.0, 1.0)
+      4. Sample `w` of shape (dim, 3) using rng.gauss(0.0, 1.0 / math.sqrt(dim))
+      5. Multiply matrices x @ w -&gt; output shape (batch_size, 3) and return (label_to_id, logits)
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement deterministic_forward_pass&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 00.1.1.&quot;&quot;&quot;
+
+from ex_01_deterministic_runner import (
+    compute_config_hash,
+    deterministic_forward_pass,
+    worker_seed_for,
+)
+
+
+def main():
+    # 1. Order-independent config hashing
+    c1 = {&quot;lr&quot;: 3e-4, &quot;batch_size&quot;: 32, &quot;model&quot;: {&quot;layers&quot;: 4, &quot;dim&quot;: 128}}
+    c2 = {&quot;model&quot;: {&quot;dim&quot;: 128, &quot;layers&quot;: 4}, &quot;batch_size&quot;: 32, &quot;lr&quot;: 3e-4}
+    c3 = {&quot;lr&quot;: 1e-3, &quot;batch_size&quot;: 32, &quot;model&quot;: {&quot;layers&quot;: 4, &quot;dim&quot;: 128}}
+
+    h1 = compute_config_hash(c1)
+    h2 = compute_config_hash(c2)
+    h3 = compute_config_hash(c3)
+    assert isinstance(h1, str) and len(h1) == 16, &quot;Hash must be a 16-char hex string&quot;
+    assert h1 == h2, &quot;Config hash must be invariant to key order (including nested dicts)&quot;
+    assert h1 != h3, &quot;Config hash must change when values change&quot;
+
+    # 2. Worker seed isolation
+    seeds = [worker_seed_for(42, wid) for wid in range(8)]
+    assert len(set(seeds)) == 8, &quot;Each worker_id must get a distinct seed&quot;
+    assert all(isinstance(s, int) and 0 &lt;= s &lt; 2**32 for s in seeds), &quot;Seeds must be 32-bit uint&quot;
+    assert worker_seed_for(42, 3) == seeds[3], &quot;Worker seed derivation must be deterministic&quot;
+
+    # 3. Bit-identical forward pass
+    vocab1, out1 = deterministic_forward_pass(seed=7, batch_size=12, dim=32)
+    vocab2, out2 = deterministic_forward_pass(seed=7, batch_size=12, dim=32)
+    _, out3 = deterministic_forward_pass(seed=8, batch_size=12, dim=32)
+
+    assert vocab1 == {&quot;bird&quot;: 0, &quot;cat&quot;: 1, &quot;dog&quot;: 2}, f&quot;Vocab must be sorted deterministically, got {vocab1}&quot;
+    assert vocab1 == vocab2
+    assert len(out1) == 12 and len(out1[0]) == 3
+    assert out1 == out2, &quot;Repeated runs with same seed must be bit-identical&quot;
+    assert out1 != out3, &quot;Different seeds must produce different outputs&quot;
+
+    print(&quot;ALL CHECKS PASSED for Exercise 00.1.1!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <span></span>
+          <a class="nav-btn" href="../../00_engineering_gpu_foundation/02_numpy_vectorization_strides/index.html">00.02 NumPy Memory Layout, Strides, Broadcasting &amp; einsum &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "00.01";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+      })();
+    </script>
+    
+</body>
+</html>

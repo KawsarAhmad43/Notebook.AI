@@ -32,3 +32,14 @@
 | **14** | `14_explainable_ai_and_ai_safety/` | **Explainable AI (XAI), Mech Interp & Safety** | TreeSHAP/LIME/PDP, Grad-CAM/Integrated Gradients, Superposition/SAEs/Logit Lens, Fairness, Prompt Injection & Red-Teaming |
 | **15** | `15_mlops_inference_and_edge_ai/` | **MLOps, Distributed Training, Inference & Edge AI** | DDP/FSDP/ZeRO/3D Parallelism, vLLM/PagedAttention/Speculative/Quantization, Edge Pruning/QAT/TensorRT/ExecuTorch, Feature Stores/Caching/Drift |
 | **16** | `16_system_design_and_interview_mastery/` | **ML System Design & Interview Mastery** | 7-Step Principal Framework & Scale Math, 10 End-to-End Blueprints, Timed 45-Min From-Scratch Drills & Flagship Capstone |
+
+
+## Run The centralize UI renderer
+
+```bash
+python .agents/skills/curriculum-mentor/scripts/studio.py
+```
+
+```bash
+http://127.0.0.1:8765/index.html
+```

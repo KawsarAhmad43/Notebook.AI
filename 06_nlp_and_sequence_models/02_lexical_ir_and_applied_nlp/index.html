@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Lexical IR (BM25), Word2Vec &amp; Applied NLP</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\06_nlp_and_sequence_models\02_lexical_ir_and_applied_nlp]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,143 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>06.02 — Lexical IR (BM25), Word2Vec &amp; Applied NLP</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you build a RAG search engine for your company&#x27;s internal engineering runbooks using a state-of-the-art dense embedding model. An on-call engineer searches <code>&quot;ERR-4092&quot;</code> at 3 AM—and gets <strong>zero relevant results</strong>, because the embedding model&#x27;s tokenizer chopped <code>&quot;ERR-4092&quot;</code> into <code>[&quot;ERR&quot;, &quot;-&quot;, &quot;409&quot;, &quot;2&quot;]</code> and averaged them into a generic vector!</p>
+<p>Meanwhile, when someone searches <code>&quot;running out of GPU memory&quot;</code>, a pure keyword search misses the doc titled <code>&quot;Fixing CUDA VRAM Exhaustion&quot;</code> because the exact words <code>&quot;GPU&quot;</code> and <code>&quot;memory&quot;</code> never appear.</p>
+<p>Modern production search solves both problems by combining <strong>BM25 lexical scoring</strong>, <strong>dense Bi-Encoder retrieval</strong>, and <strong>Cross-Encoder reranking</strong>. In this lesson, you will build BM25 and Word2Vec Skip-gram with Negative Sampling from scratch, understand BIO tagging for NER, and see how two-stage retrieval works in practice.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code># Why naive TF-IDF fails on long documents and repeated spam:
+# Doc A (10 words):   &quot;CUDA error&quot; mentioned 2 times.
+# Doc B (1000 words): &quot;CUDA error&quot; mentioned 20 times (a noisy log dump).
+#
+# Raw TF-IDF gives Doc B 10x the term frequency score of Doc A,
+# even though Doc A is a crisp 10-word runbook and Doc B is a log dump!
+#
+# Similarly, a dense Bi-Encoder given &quot;ERR-4092&quot; has no learned semantic
+# neighborhood for an arbitrary error code and ranks generic error docs higher.</code></pre>
+<p>BM25 fixes the TF-IDF failure with two knobs: <strong>$k_1$ (term saturation)</strong> and <strong>$b$ (document length normalization)</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. BM25 Formula Decoded With Concrete Numbers</h3>
+<p>$$\text{BM25}(q, d) = \sum_{t \in q} \text{IDF}(t) \cdot \frac{\text{tf}(t, d) \cdot (k_1 + 1)}{\text{tf}(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$</p>
+<p>Let&#x27;s unpack every piece:</p>
+<ol class="clean">
+<li><strong>$\text{IDF}(t)$ (Inverse Document Frequency):</strong> Rare terms matter more than common ones.</li>
+</ol>
+<p>$$\text{IDF}(t) = \ln\left(1 + \frac{N - \text{df}(t) + 0.5}{\text{df}(t) + 0.5}\right)$$</p>
+<p>If $N = 1000$ docs and <code>&quot;ERR-4092&quot;</code> appears in $\text{df} = 1$ doc, $\text{IDF} \approx 6.5$. If <code>&quot;the&quot;</code> appears in $900$ docs, $\text{IDF} \approx 0.10$.</p>
+<ol class="clean">
+<li><strong>$k_1$ (Term Frequency Saturation, default $k_1 = 1.5$):</strong></li>
+</ol>
+<p>Suppose $|d| = \text{avgdl}$ (average doc length). Then the TF factor is $\frac{\text{tf} \cdot 2.5}{\text{tf} + 1.5}$:</p>
+<ul class="clean">
+<li>$\text{tf} = 1 \implies 2.5 / 2.5 = 1.00$</li>
+<li>$\text{tf} = 5 \implies 12.5 / 6.5 = 1.92$</li>
+<li>$\text{tf} = 100 \implies 250 / 101.5 = 2.46$ (saturates at $k_1 + 1 = 2.5$!)</li>
+</ul>
+<p>Repeating a keyword 100 times barely beats mentioning it 5 times.</p>
+<ol class="clean">
+<li><strong>$b$ (Length Normalization, default $b = 0.75$):</strong></li>
+</ol>
+<p>If a doc is $2\times$ longer than average ($|d|/\text{avgdl} = 2$), the denominator penalty grows to $k_1(1 - 0.75 + 0.75 \cdot 2) = 1.5 \cdot 1.75 = 2.625$, penalizing bloated docs. Setting $b = 0$ disables length normalization.</p>
+<h3>B. Word2Vec: Skip-gram with Negative Sampling (SGNS)</h3>
+<p>Before Transformers, Word2Vec proved that predicting surrounding context words forces a lookup table $W_{\text{in}} \in \mathbb{R}^{V \times d}$ to encode geometry (<code>king - man + woman ≈ queen</code>).</p>
+<p>Instead of computing a slow Softmax over $V = 100{,}000$ words at every step, SGNS turns it into binary logistic regression:</p>
+<ul class="clean">
+<li>Pick center word $c$ and true neighbor $w_{\text{pos}}$ (label $1$).</li>
+<li>Sample $k \approx 5$ random noise words $w_{\text{neg}}$ (label $0$).</li>
+<li>Update $v_c$ and $u_w$ via:</li>
+</ul>
+<p>$$\mathcal{L} = -\log \sigma(v_c \cdot u_{\text{pos}}) - \sum_{i=1}^{k} \log \sigma(-v_c \cdot u_{\text{neg}_i})$$</p>
+<h3>C. Applied NLP: NER (BIO Tagging) &amp; Two-Stage Retrieval</h3>
+<p><strong>Named Entity Recognition (NER)</strong> labels spans using <strong>BIO</strong> tags so adjacent entities never merge:</p>
+<pre><code>Tokens: [&quot;OpenAI&quot;, &quot;released&quot;, &quot;GPT-4&quot;, &quot;in&quot;, &quot;San&quot;,   &quot;Francisco&quot;]
+Tags:   [&quot;B-ORG&quot;,  &quot;O&quot;,        &quot;B-MOD&quot;, &quot;O&quot;,  &quot;B-LOC&quot;, &quot;I-LOC&quot;    ]</code></pre>
+<p><code>B-</code> marks the <strong>Beginning</strong> of an entity, <code>I-</code> marks <strong>Inside</strong> (continuation), and <code>O</code> marks <strong>Outside</strong>.</p>
+<p><strong>Two-Stage Retrieval (Bi-Encoder vs. Cross-Encoder):</strong></p>
+<pre><code>1,000,000 Docs
+   │
+   ├──► BM25 (Inverted Index, ~5 ms) ─────────┐
+   │                                          ├──► RRF Fusion ──► Top 100 Candidates
+   └──► Bi-Encoder (HNSW Vector Index, ~10 ms)┘                        │
+                                                                       ▼
+                                                        Cross-Encoder Reranker (~80 ms)
+                                                        (Joint self-attention on [q; doc])
+                                                                       │
+                                                                       ▼
+                                                                 Top 5 Results</code></pre>
+<ul class="clean">
+<li><strong>Bi-Encoder:</strong> Encodes $q$ and $d$ <em>independently</em> into vectors $e_q, e_d \in \mathbb{R}^d$. Precompute $e_d$ offline; at query time only do fast dot products.</li>
+<li><strong>Cross-Encoder:</strong> Feeds <code>[CLS] query [SEP] doc [SEP]</code> together into a Transformer so every query token attends to every doc token. Far more accurate, but <strong>cannot precompute</strong>—running it over 1M docs would take hours!</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/bm25_from_scratch.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>tokenize(text)</code> uses <code>r&quot;[a-z0-9]+(?:-[a-z0-9]+)*&quot;</code> so hyphenated codes like <code>err-4092</code> and <code>sku-991a</code> stay intact as single tokens.</li>
+<li><code>BM25Retriever.fit(documents)</code> builds an inverted index <code>self.postings[term] = [(doc_id, tf), ...]</code> so queries only touch documents containing at least one query term.</li>
+<li><code>BM25Retriever.score_query(query)</code> computes the exact $k_1$ saturation and $b$ length-normalized score per posting.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/word2vec_and_hybrid_ir.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>SkipGramNegativeSampling.train_pair()</code> implements the exact SGNS forward loss and SGD gradient updates (<code>err_pos = p_pos - 1.0</code>, <code>err_neg = p_neg</code>) on <code>W_in</code> and <code>W_out</code>.</li>
+<li><code>reciprocal_rank_fusion(rankings, k=60)</code> merges BM25 and Bi-Encoder rankings without needing to calibrate their incompatible score scales (<code>score = sum 1 / (60 + rank)</code>).</li>
+<li><code>bio_tag_example()</code> converts <code>(start, end)</code> entity spans into <code>B-</code>/<code>I-</code>/<code>O</code> tag sequences.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Practical Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Never ship pure dense search without lexical fallback</strong> if users search product SKUs, error codes, legal citations, or person names.</li>
+<li><strong>Use RRF (<code>1 / (60 + rank)</code>)</strong> as your first hybrid fusion baseline—it requires zero hyperparameter tuning across BM25 and cosine score scales.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Running a Cross-Encoder on the full corpus:</strong> Cross-Encoders scale as $O(N_{\text{docs}})$ forward passes per query. Always put BM25 + Bi-Encoder in Stage 1 and Cross-Encoder on Top-50/100 in Stage 2.</li>
+<li><strong>Why BM25 beats raw TF-IDF:</strong> TF-IDF grows linearly with term frequency and lacks document-length normalization $b$, letting long noisy documents dominate.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 06_nlp_and_sequence_models\02_lexical_ir_and_applied_nlp\implementations\bm25_from_scratch.py
+python 06_nlp_and_sequence_models\02_lexical_ir_and_applied_nlp\implementations\word2vec_and_hybrid_ir.py</code></pre>
+<p>Then complete <code>exercises/ex_01_bm25_vs_dense.py</code> and run:</p>
+<pre><code>python 06_nlp_and_sequence_models\02_lexical_ir_and_applied_nlp\exercises\verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +759,328 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/bm25_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch BM25 (Okapi BM25) lexical retriever and TF-IDF comparison.
+
+Zero external dependencies. Implements:
+- Regex tokenization preserving alphanumeric codes (e.g., ERR-4092, SKU-991A).
+- Inverted index for O(postings) query evaluation.
+- Robertson-Sparck Jones IDF with +1 smoothing to stay non-negative.
+- BM25 scoring with k1 (term-frequency saturation) and b (length normalization).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+import math
+import re
+from typing import Dict, List, Tuple
+
+
+TOKEN_RE = re.compile(r&quot;[a-z0-9]+(?:-[a-z0-9]+)*&quot;)
+
+
+def tokenize(text: str) -&gt; List[str]:
+    &quot;&quot;&quot;Lowercase tokenizer that keeps hyphenated error/SKU codes intact.&quot;&quot;&quot;
+    return TOKEN_RE.findall(text.lower())
+
+
+class BM25Retriever:
+    &quot;&quot;&quot;Okapi BM25 lexical retriever.&quot;&quot;&quot;
+
+    def __init__(self, k1: float = 1.5, b: float = 0.75) -&gt; None:
+        self.k1 = k1
+        self.b = b
+        self.docs: List[str] = []
+        self.doc_lens: List[int] = []
+        self.avgdl: float = 0.0
+        self.N: int = 0
+        self.idf: Dict[str, float] = {}
+        # term -&gt; list of (doc_id, term_freq)
+        self.postings: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
+
+    def fit(self, documents: List[str]) -&gt; None:
+        &quot;&quot;&quot;Build inverted index and precompute IDF weights.&quot;&quot;&quot;
+        self.docs = documents
+        self.N = len(documents)
+        self.doc_lens = []
+        self.postings = defaultdict(list)
+        df: Counter[str] = Counter()
+
+        for doc_id, doc in enumerate(documents):
+            tokens = tokenize(doc)
+            self.doc_lens.append(len(tokens))
+            tf = Counter(tokens)
+            for term, freq in tf.items():
+                self.postings[term].append((doc_id, freq))
+                df[term] += 1
+
+        self.avgdl = sum(self.doc_lens) / max(1, self.N)
+        self.idf = {
+            term: math.log(1.0 + (self.N - doc_freq + 0.5) / (doc_freq + 0.5))
+            for term, doc_freq in df.items()
+        }
+
+    def score_query(self, query: str) -&gt; List[Tuple[int, float]]:
+        &quot;&quot;&quot;Score all documents containing at least one query term.&quot;&quot;&quot;
+        scores: Dict[int, float] = defaultdict(float)
+        q_terms = tokenize(query)
+
+        for term in q_terms:
+            if term not in self.postings:
+                continue
+            idf = self.idf[term]
+            for doc_id, tf in self.postings[term]:
+                dl = self.doc_lens[doc_id]
+                norm = 1.0 - self.b + self.b * (dl / max(1e-9, self.avgdl))
+                tf_component = (tf * (self.k1 + 1.0)) / (tf + self.k1 * norm)
+                scores[doc_id] += idf * tf_component
+
+        return sorted(scores.items(), key=lambda x: x[1], reverse=True)
+
+    def search(self, query: str, top_k: int = 3) -&gt; List[Tuple[int, float, str]]:
+        ranked = self.score_query(query)[:top_k]
+        return [(doc_id, score, self.docs[doc_id]) for doc_id, score in ranked]
+
+
+if __name__ == &quot;__main__&quot;:
+    corpus = [
+        &quot;Runbook: Error ERR-4092 indicates CUDA out-of-memory during gradient accumulation.&quot;,
+        &quot;Runbook: Error ERR-5011 indicates NCCL all-reduce timeout across InfiniBand nodes.&quot;,
+        &quot;Guide: How to reduce GPU memory footprint using activation checkpointing.&quot;,
+        &quot;FAQ: Resetting your workspace password and two-factor authentication.&quot;,
+        &quot;Catalog: Replacement cooling fan SKU-991A for 4U GPU chassis.&quot;,
+    ]
+    bm25 = BM25Retriever(k1=1.5, b=0.75)
+    bm25.fit(corpus)
+
+    for q in [&quot;ERR-4092&quot;, &quot;reduce GPU memory&quot;, &quot;SKU-991A&quot;]:
+        print(f&quot;\nQuery: {q!r}&quot;)
+        for doc_id, score, text in bm25.search(q, top_k=2):
+            print(f&quot;  doc={doc_id} score={score:.4f} | {text}&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/word2vec_and_hybrid_ir.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Word2Vec (Skip-gram with Negative Sampling) &amp; Two-Stage Hybrid Search.
+
+Zero external dependencies (pure Python). Demonstrates:
+1. Skip-gram with Negative Sampling (SGNS) weight updates via sigmoid.
+2. Bi-Encoder (fast dot product) vs Cross-Encoder (slow pairwise interaction)
+   vs BM25 on exact-code queries and semantic synonym queries.
+3. Reciprocal Rank Fusion (RRF) combining BM25 + Bi-Encoder.
+4. BIO-tagging helper for Named Entity Recognition (NER).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import random
+from typing import Dict, List, Tuple
+
+from bm25_from_scratch import BM25Retriever, tokenize
+
+
+def sigmoid(x: float) -&gt; float:
+    if x &gt;= 0:
+        return 1.0 / (1.0 + math.exp(-x))
+    z = math.exp(x)
+    return z / (1.0 + z)
+
+
+def dot(a: List[float], b: List[float]) -&gt; float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def cosine_sim(a: List[float], b: List[float]) -&gt; float:
+    na = math.sqrt(dot(a, a))
+    nb = math.sqrt(dot(b, b))
+    if na == 0.0 or nb == 0.0:
+        return 0.0
+    return dot(a, b) / (na * nb)
+
+
+class SkipGramNegativeSampling:
+    &quot;&quot;&quot;Minimal pure-Python Word2Vec SGNS trainer.&quot;&quot;&quot;
+
+    def __init__(self, vocab: List[str], dim: int = 16, seed: int = 42) -&gt; None:
+        rng = random.Random(seed)
+        self.vocab = vocab
+        self.word_to_id = {w: i for i, w in enumerate(vocab)}
+        self.dim = dim
+        scale = 0.1 / math.sqrt(dim)
+        # Center (W_in) and Context (W_out) embedding tables
+        self.W_in = [
+            [rng.uniform(-scale, scale) for _ in range(dim)] for _ in vocab
+        ]
+        self.W_out = [[0.0 for _ in range(dim)] for _ in vocab]
+
+    def train_pair(
+        self,
+        center_id: int,
+        pos_id: int,
+        neg_ids: List[int],
+        lr: float = 0.05,
+    ) -&gt; float:
+        &quot;&quot;&quot;One SGNS SGD step: push center &amp; pos together, push center &amp; negs apart.&quot;&quot;&quot;
+        v_c = self.W_in[center_id]
+        loss = 0.0
+        grad_c = [0.0] * self.dim
+
+        # Positive target (label = 1): minimize -log(sigmoid(v_c . u_pos))
+        u_pos = self.W_out[pos_id]
+        p_pos = sigmoid(dot(v_c, u_pos))
+        loss -= math.log(max(1e-12, p_pos))
+        err_pos = p_pos - 1.0  # dL/dz for positive label 1
+        for d in range(self.dim):
+            grad_c[d] += err_pos * u_pos[d]
+            u_pos[d] -= lr * err_pos * v_c[d]
+
+        # Negative targets (label = 0): minimize -log(sigmoid(-v_c . u_neg))
+        for neg_id in neg_ids:
+            u_neg = self.W_out[neg_id]
+            p_neg = sigmoid(dot(v_c, u_neg))
+            loss -= math.log(max(1e-12, 1.0 - p_neg))
+            err_neg = p_neg  # dL/dz for negative label 0
+            for d in range(self.dim):
+                grad_c[d] += err_neg * u_neg[d]
+                u_neg[d] -= lr * err_neg * v_c[d]
+
+        for d in range(self.dim):
+            v_c[d] -= lr * grad_c[d]
+
+        return loss
+
+
+class ToyConceptBiEncoder:
+    &quot;&quot;&quot;Simulates a dense Bi-Encoder using learned/curated semantic concept axes.
+
+    Axes: [memory_oom, networking_nccl, auth_security, hardware_cooling, exact_code_blindness]
+    Notice: Dense embeddings capture synonyms (&quot;OOM&quot; &lt;-&gt; &quot;out of memory&quot; &lt;-&gt; &quot;VRAM&quot;),
+    but compress rare alphanumeric codes (&quot;ERR-4092&quot;, &quot;SKU-991A&quot;) poorly.
+    &quot;&quot;&quot;
+
+    CONCEPT_MAP: Dict[str, List[float]] = {
+        &quot;oom&quot;: [1.0, 0.0, 0.0, 0.0],
+        &quot;memory&quot;: [0.95, 0.0, 0.0, 0.0],
+        &quot;cuda&quot;: [0.7, 0.1, 0.0, 0.0],
+        &quot;vram&quot;: [0.95, 0.0, 0.0, 0.0],
+        &quot;activation&quot;: [0.6, 0.0, 0.0, 0.0],
+        &quot;checkpointing&quot;: [0.6, 0.0, 0.0, 0.0],
+        &quot;nccl&quot;: [0.0, 1.0, 0.0, 0.0],
+        &quot;infiniband&quot;: [0.0, 0.9, 0.0, 0.0],
+        &quot;timeout&quot;: [0.0, 0.7, 0.0, 0.0],
+        &quot;network&quot;: [0.0, 0.9, 0.0, 0.0],
+        &quot;password&quot;: [0.0, 0.0, 1.0, 0.0],
+        &quot;authentication&quot;: [0.0, 0.0, 0.95, 0.0],
+        &quot;fan&quot;: [0.0, 0.0, 0.0, 1.0],
+        &quot;cooling&quot;: [0.0, 0.0, 0.0, 0.95],
+        &quot;chassis&quot;: [0.0, 0.0, 0.0, 0.7],
+    }
+
+    def encode(self, text: str) -&gt; List[float]:
+        vec = [0.0, 0.0, 0.0, 0.0]
+        for tok in tokenize(text):
+            if tok in self.CONCEPT_MAP:
+                for i, val in enumerate(self.CONCEPT_MAP[tok]):
+                    vec[i] += val
+        return vec
+
+
+def reciprocal_rank_fusion(
+    rankings: List[List[int]], k: int = 60
+) -&gt; List[Tuple[int, float]]:
+    &quot;&quot;&quot;Combine multiple ranked doc-ID lists via RRF: sum 1 / (k + rank).&quot;&quot;&quot;
+    fused: Dict[int, float] = {}
+    for ranking in rankings:
+        for rank, doc_id in enumerate(ranking, start=1):
+            fused[doc_id] = fused.get(doc_id, 0.0) + 1.0 / (k + rank)
+    return sorted(fused.items(), key=lambda x: x[1], reverse=True)
+
+
+def bio_tag_example(tokens: List[str], entities: Dict[Tuple[int, int], str]) -&gt; List[str]:
+    &quot;&quot;&quot;Convert character/token spans into BIO tags for NER.&quot;&quot;&quot;
+    tags = [&quot;O&quot;] * len(tokens)
+    for (start, end), label in entities.items():
+        if start &lt; len(tokens):
+            tags[start] = f&quot;B-{label}&quot;
+            for i in range(start + 1, min(end, len(tokens))):
+                tags[i] = f&quot;I-{label}&quot;
+    return tags
+
+
+if __name__ == &quot;__main__&quot;:
+    # 1. Word2Vec SGNS sanity check
+    sgns = SkipGramNegativeSampling([&quot;cuda&quot;, &quot;oom&quot;, &quot;memory&quot;, &quot;banana&quot;], dim=8)
+    for _ in range(80):
+        sgns.train_pair(0, 1, [3], lr=0.1)
+        sgns.train_pair(0, 2, [3], lr=0.1)
+    print(
+        &quot;SGNS trained: sim(cuda, oom)=&quot;,
+        round(cosine_sim(sgns.W_in[0], sgns.W_out[1]), 3),
+        &quot;vs sim(cuda, banana)=&quot;,
+        round(cosine_sim(sgns.W_in[0], sgns.W_out[3]), 3),
+    )
+
+    # 2. BM25 vs Bi-Encoder vs Hybrid RRF
+    docs = [
+        &quot;Runbook ERR-4092: CUDA out-of-memory during gradient accumulation.&quot;,
+        &quot;Runbook ERR-5011: NCCL all-reduce timeout across InfiniBand nodes.&quot;,
+        &quot;Guide: Reduce VRAM usage with activation checkpointing.&quot;,
+        &quot;Catalog SKU-991A: Replacement cooling fan for 4U chassis.&quot;,
+    ]
+    bm25 = BM25Retriever()
+    bm25.fit(docs)
+    bi = ToyConceptBiEncoder()
+    doc_vecs = [bi.encode(d) for d in docs]
+
+    for query in [&quot;ERR-4092&quot;, &quot;running out of VRAM&quot;]:
+        bm25_rank = [doc_id for doc_id, _ in bm25.score_query(query)]
+        q_vec = bi.encode(query)
+        bi_scored = sorted(
+            [(i, cosine_sim(q_vec, dv)) for i, dv in enumerate(doc_vecs)],
+            key=lambda x: x[1],
+            reverse=True,
+        )
+        bi_rank = [doc_id for doc_id, _ in bi_scored]
+        rrf_rank = reciprocal_rank_fusion([bm25_rank, bi_rank])
+        print(f&quot;\nQuery: {query!r}&quot;)
+        print(f&quot;  BM25 top doc      : {bm25_rank[:1]}&quot;)
+        print(f&quot;  Bi-Encoder top doc: {bi_rank[:1]} (scores={[round(s, 2) for _, s in bi_scored]})&quot;)
+        print(f&quot;  Hybrid RRF top doc: {[d for d, _ in rrf_rank[:1]]}&quot;)
+
+    # 3. BIO Tagging demo
+    toks = [&quot;OpenAI&quot;, &quot;released&quot;, &quot;GPT-4&quot;, &quot;in&quot;, &quot;San&quot;, &quot;Francisco&quot;]
+    tags = bio_tag_example(toks, {(0, 1): &quot;ORG&quot;, (4, 6): &quot;LOC&quot;})
+    print(&quot;\nNER BIO tags:&quot;, list(zip(toks, tags)))
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_06.02_0" data-ex="ex_06.02_0" data-idx="0"  /><label for="ex_06.02_0">Ex 06.2.1: Implement BM25 from scratch and compare exact-code vs semantic recall against a dense Bi-Encoder.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1093,155 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 06.2.1: Implement BM25 from scratch and compare exact-code vs semantic recall against a dense Bi-Encoder.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_bm25_vs_dense.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 06.2.1: Implement BM25 from scratch and compare exact-code vs semantic recall.
+
+Goal:
+    1. Implement `compute_idf`, `bm25_term_score`, and `BM25Index`.
+    2. Run the comparison between BM25 and a dense Bi-Encoder on exact-code
+       queries (&quot;ERR-4092&quot;, &quot;SKU-991A&quot;) vs semantic synonym queries (&quot;out of VRAM&quot;).
+
+Run verification:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+import math
+import re
+from typing import Dict, List, Tuple
+
+
+TOKEN_RE = re.compile(r&quot;[a-z0-9]+(?:-[a-z0-9]+)*&quot;)
+
+
+def tokenize(text: str) -&gt; List[str]:
+    return TOKEN_RE.findall(text.lower())
+
+
+def compute_idf(num_docs: int, doc_freq: int) -&gt; float:
+    &quot;&quot;&quot;Compute smoothed Robertson-Sparck Jones IDF:
+    log(1 + (N - df + 0.5) / (df + 0.5))
+    &quot;&quot;&quot;
+    # TODO: Implement the formula above using math.log.
+    raise NotImplementedError(&quot;Implement compute_idf&quot;)
+
+
+def bm25_term_score(
+    tf: int,
+    doc_len: int,
+    avgdl: float,
+    idf: float,
+    k1: float = 1.5,
+    b: float = 0.75,
+) -&gt; float:
+    &quot;&quot;&quot;Compute BM25 score contribution for a single term in a document:
+    idf * (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (doc_len / avgdl)))
+    &quot;&quot;&quot;
+    # TODO: Implement the BM25 term score formula.
+    # Hint: Guard against avgdl == 0.0 by using max(1e-9, avgdl).
+    raise NotImplementedError(&quot;Implement bm25_term_score&quot;)
+
+
+class BM25Index:
+    def __init__(self, k1: float = 1.5, b: float = 0.75) -&gt; None:
+        self.k1 = k1
+        self.b = b
+        self.doc_lens: List[int] = []
+        self.avgdl: float = 0.0
+        self.idf: Dict[str, float] = {}
+        self.postings: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
+
+    def fit(self, documents: List[str]) -&gt; None:
+        &quot;&quot;&quot;Index `documents` into `self.postings`, `self.doc_lens`, `self.avgdl`, and `self.idf`.&quot;&quot;&quot;
+        # TODO:
+        # 1. Reset self.doc_lens and self.postings.
+        # 2. For each doc_id, doc in enumerate(documents):
+        #    - tokens = tokenize(doc)
+        #    - append len(tokens) to self.doc_lens
+        #    - count term frequencies with Counter(tokens)
+        #    - for term, freq in tf.items(): append (doc_id, freq) to self.postings[term]
+        #      and increment df[term] += 1.
+        # 3. Compute self.avgdl = sum(self.doc_lens) / max(1, len(documents)).
+        # 4. Compute self.idf[term] = compute_idf(len(documents), df[term]).
+        raise NotImplementedError(&quot;Implement BM25Index.fit&quot;)
+
+    def search(self, query: str, top_k: int = 3) -&gt; List[Tuple[int, float]]:
+        &quot;&quot;&quot;Return top_k (doc_id, score) pairs sorted by descending BM25 score.&quot;&quot;&quot;
+        # TODO:
+        # 1. Tokenize `query`.
+        # 2. Accumulate `scores[doc_id] += bm25_term_score(...)` for each posting of each query term.
+        # 3. Return `sorted(scores.items(), key=lambda x: x[1], reverse=True)[:top_k]`.
+        raise NotImplementedError(&quot;Implement BM25Index.search&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Automated verification for Exercise 06.2.1 (BM25 vs Dense Bi-Encoder).&quot;&quot;&quot;
+
+import math
+from ex_01_bm25_vs_dense import BM25Index, bm25_term_score, compute_idf, tokenize
+
+
+def run_tests() -&gt; None:
+    # 1. Unit test IDF
+    idf = compute_idf(num_docs=100, doc_freq=1)
+    expected_idf = math.log(1.0 + (100 - 1 + 0.5) / (1 + 0.5))
+    assert abs(idf - expected_idf) &lt; 1e-6, f&quot;IDF mismatch: {idf} vs {expected_idf}&quot;
+
+    # 2. Unit test k1 saturation: tf=100 should NOT be 100x larger than tf=1
+    s1 = bm25_term_score(tf=1, doc_len=10, avgdl=10.0, idf=2.0, k1=1.5, b=0.75)
+    s100 = bm25_term_score(tf=100, doc_len=10, avgdl=10.0, idf=2.0, k1=1.5, b=0.75)
+    assert s100 &lt; 3.0 * s1, f&quot;k1 saturation failed: s1={s1:.2f}, s100={s100:.2f}&quot;
+
+    # 3. Unit test b length normalization: shorter doc with same tf=1 scores higher
+    s_short = bm25_term_score(tf=1, doc_len=5, avgdl=20.0, idf=2.0, k1=1.5, b=0.75)
+    s_long = bm25_term_score(tf=1, doc_len=50, avgdl=20.0, idf=2.0, k1=1.5, b=0.75)
+    assert s_short &gt; s_long, &quot;Shorter document with equal TF must score higher when b &gt; 0.&quot;
+
+    # 4. Exact-code vs semantic recall comparison
+    docs = [
+        &quot;Runbook ERR-4092: CUDA out-of-memory during gradient accumulation.&quot;,
+        &quot;Runbook ERR-5011: NCCL all-reduce timeout across InfiniBand nodes.&quot;,
+        &quot;Guide: Reduce VRAM usage with activation checkpointing.&quot;,
+        &quot;Catalog SKU-991A: Replacement cooling fan for 4U GPU chassis.&quot;,
+    ]
+    index = BM25Index(k1=1.5, b=0.75)
+    index.fit(docs)
+
+    res_err = index.search(&quot;ERR-4092&quot;, top_k=2)
+    assert res_err and res_err[0][0] == 0, f&quot;Expected doc 0 for ERR-4092, got {res_err}&quot;
+
+    res_sku = index.search(&quot;SKU-991A&quot;, top_k=2)
+    assert res_sku and res_sku[0][0] == 3, f&quot;Expected doc 3 for SKU-991A, got {res_sku}&quot;
+
+    # Semantic synonym query (&quot;VRAM&quot; appears in doc 2, not doc 0)
+    res_sem = index.search(&quot;out of VRAM&quot;, top_k=2)
+    assert res_sem and res_sem[0][0] == 2, f&quot;Expected doc 2 for &#x27;out of VRAM&#x27;, got {res_sem}&quot;
+
+    print(&quot;ALL TESTS PASSED: BM25 IDF, saturation, length norm &amp; exact-code retrieval verified!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1367,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

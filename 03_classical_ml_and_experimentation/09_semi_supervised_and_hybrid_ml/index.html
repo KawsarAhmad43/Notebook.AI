@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03.09 Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=03">Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</a> <span>/</span> <span>03.09</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 03 Topics</h3>
+        <a class="side-link" href="../01_linear_and_polynomial_regression/index.html"><span class="mono-id">○ 03.01</span><span>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</span></a><a class="side-link" href="../02_logistic_and_softmax_regression/index.html"><span class="mono-id">○ 03.02</span><span>Logistic &amp; Multiclass Softmax Regression (From Scratch)</span></a><a class="side-link" href="../03_knn_and_naive_bayes/index.html"><span class="mono-id">○ 03.03</span><span>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</span></a><a class="side-link" href="../04_svm_and_kernel_trick/index.html"><span class="mono-id">○ 03.04</span><span>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</span></a><a class="side-link" href="../05_trees_rf_and_adaboost/index.html"><span class="mono-id">○ 03.05</span><span>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</span></a><a class="side-link" href="../06_gradient_boosting_gbdt/index.html"><span class="mono-id">○ 03.06</span><span>Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</span></a><a class="side-link" href="../07_clustering_kmeans_dbscan_hierarchical_gmm/index.html"><span class="mono-id">○ 03.07</span><span>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</span></a><a class="side-link" href="../08_dimensionality_reduction_pca_tsne_umap/index.html"><span class="mono-id">○ 03.08</span><span>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</span></a><a class="side-link current" href="../09_semi_supervised_and_hybrid_ml/index.html"><span class="mono-id">○ 03.09</span><span>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</span></a><a class="side-link" href="../10_validation_calibration_and_experimentation/index.html"><span class="mono-id">○ 03.10</span><span>CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=03">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 03 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 03 / Topic 03.09 &middot; 03_classical_ml_and_experimentation/09_semi_supervised_and_hybrid_ml</div>
+          <h1>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Applied ML</span><span class="pill">GenAI</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../03_classical_ml_and_experimentation/02_logistic_and_softmax_regression/index.html">03.02 Logistic &amp; Multiclass Softmax Regression (From Scratch)</a><a class="pill warn" href="../../03_classical_ml_and_experimentation/07_clustering_kmeans_dbscan_hierarchical_gmm/index.html">03.07 Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>03.09 — Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In real companies, raw data is cheap and labels are expensive. You might have <strong>500 doctor-verified X-rays</strong> (or fraud investigations) and <strong>500,000 unlabeled ones</strong>.</p>
+<ul class="clean">
+<li>If you train a supervised model on just the 500 labeled examples, it overfits or draws a straight line where the true boundary is curved.</li>
+<li>If you ignore the 500,000 unlabeled examples, you throw away the geometry of the data!</li>
+</ul>
+<p><strong>Semi-supervised &amp; hybrid ML</strong> combines small labeled sets $L$ with large unlabeled sets $U$ using three core ideas:</p>
+<ol class="clean">
+<li><strong>Confidence-Gated Self-Training (Pseudo-Labeling)</strong></li>
+<li><strong>Graph-Based Label Propagation</strong></li>
+<li><strong>Co-Training &amp; Hybrid Cluster-Supervised Models</strong></li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>What happens if you run Pseudo-Labeling with a low confidence threshold like <code>threshold=0.55</code>?</p>
+<pre><code># Suppose your initial model (trained on 10 points) is slightly wrong on a boundary cluster
+# and predicts p = 0.58 for class 1 on 50 unlabeled points that are actually class 0.
+st = SelfTrainingClassifier(threshold=0.55, max_iter=10)
+st.fit(X_all, y_semi)
+# Iteration 1: All 50 mistakes get pseudo-labeled as class 1 and added to training data!
+# Iteration 2: Retraining on those 50 wrong labels locks in the bad boundary forever.</code></pre>
+<p><strong>Why it breaks (Confirmation Bias):</strong> Pseudo-labeling amplifies whatever the initial model already believes. A low threshold (<code>0.55</code>) turns uncertain guesses into &quot;ground truth,&quot; poisoning every future iteration.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Confidence-Gated Self-Training (Pseudo-Labeling)</h3>
+<ol class="clean">
+<li>Train a base classifier on the labeled set $L$.</li>
+<li>Predict class probabilities $p(c \mid x)$ on all remaining unlabeled samples $U$.</li>
+<li><strong>Gate by confidence:</strong> Only accept samples where $\max_c p(c \mid x) \ge \tau$ (typically $\tau \ge 0.90$ or $0.95$).</li>
+<li>Add those confident pseudo-labeled samples to $L$ and retrain. Repeat until no samples pass $\tau$.</li>
+</ol>
+<pre><code>[Labeled L (5%)] ---&gt; Train Base Model ---&gt; Predict on Unlabeled U (95%)
+       ^                                             |
+       |                                    Filter: conf &gt;= 0.90
+       +-------- Add Pseudo-Labels &lt;-----------------+</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Graph-Based Label Propagation</h3>
+<p>Instead of relying on a parametric linear boundary, build a <strong>similarity graph</strong> over <em>all</em> points ($L \cup U$). Nearby points should share the same label!</p>
+<ol class="clean">
+<li><strong>RBF Similarity Matrix $W$:</strong></li>
+</ol>
+<p>$$W_{ij} = \exp\left(-\gamma \|x_i - x_j\|^2\right)$$</p>
+<ol class="clean">
+<li><strong>Row-Normalize to Transition Matrix $T$:</strong></li>
+</ol>
+<p>$$T_{ij} = \frac{W_{ij}}{\sum_k W_{ik}}$$</p>
+<p>Each row $T_i$ sums to <code>1.0</code> — it is the probability of walking from node $i$ to neighbor $j$.</p>
+<ol class="clean">
+<li><strong>Clamp Labeled Rows &amp; Diffuse:</strong></li>
+</ol>
+<p>Let $Y^{(0)}$ be one-hot vectors for labeled rows and <code>[0, 0]</code> for unlabeled rows. Repeat until convergence:</p>
+<p>$$Y^{(t+1)} = \alpha \, T Y^{(t)} + (1 - \alpha) Y^{(0)}$$</p>
+<p>and <strong>clamp</strong> labeled rows back to $Y^{(0)}$ after each step so ground-truth labels never drift.</p>
+<p><strong>Concrete 3-Node Example:</strong></p>
+<p>Node 0 is labeled <code>1</code> (<code>[0, 1]</code>), Node 1 is unlabeled (<code>[0, 0]</code>), Node 2 is unlabeled (<code>[0, 0]</code>), arranged in a chain <code>0 -- 1 -- 2</code>.</p>
+<ul class="clean">
+<li>Step 1: Node 1 receives label mass from Node 0 (<code>[0, 0.45]</code>). Node 2 is still <code>[0, 0]</code>.</li>
+<li>Step 2: Node 1 passes mass to Node 2! Labels smoothly diffuse along the crescent moon manifold even though a straight line could never separate two moons.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Co-Training &amp; Hybrid Cluster-Supervised ML</h3>
+<ul class="clean">
+<li><strong>Co-Training:</strong> When each example has two independent feature views (e.g., webpage text + incoming anchor links), train Model A on View 1 and Model B on View 2. Model A&#x27;s most confident predictions become training labels for Model B, and vice versa — reducing confirmation bias.</li>
+<li><strong>Hybrid Cluster-Supervised:</strong> Run <strong>K-Means++</strong> on <em>all</em> data $L \cup U$ to discover $K$ cluster centroids. Convert every point $x$ into $K$ RBF-similarity features $\exp(-\gamma \|x - \mu_k\|^2)$, then train a simple linear classifier on just the labeled subset $L$. Because the cluster features capture non-linear geometry, a linear model can now solve two moons!</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<h3><code>implementations/semi_supervised_scratch.py</code> (Zero-Dependency Pure Python)</h3>
+<ol class="clean">
+<li><strong><code>SelfTrainingClassifier</code></strong> (lines 55–101): Tracks <code>labeled_idx</code> and <code>unlabeled_idx</code>, fits <code>LogisticRegressionBase</code>, gates additions with <code>max(p, 1.0 - p) &gt;= self.threshold</code>, and logs <code>pseudo_added_history_</code>.</li>
+<li><strong><code>LabelPropagation</code></strong> (lines 104–166): Builds the $N \times N$ RBF matrix $W$, normalizes rows into $T$, initializes one-hot <code>Y0</code>, and runs clamped diffusion until <code>max_diff &lt; tol</code>.</li>
+<li><strong><code>HybridClusterSupervised</code></strong> (lines 169–215): Runs K-Means++ on all points (<code>X_all</code>), maps every point to <code>k</code> RBF-distance features (<code>_featurize</code>), and fits <code>LogisticRegressionBase</code> on the labeled rows.</li>
+</ol>
+<h3><code>implementations/production_semi_supervised.py</code></h3>
+<p>Shows Scikit-Learn&#x27;s <code>SelfTrainingClassifier</code>, <code>LabelPropagation</code>, <code>LabelSpreading</code> (soft clamping for noisy labels), and a hybrid <code>KMeans</code> + <code>LogisticRegression</code> pipeline.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<table><thead><tr><th>Method</th><th>Memory / Time</th><th>Handles Non-Linear Manifolds?</th><th>Main Failure Mode</th></tr></thead><tbody><tr><td><strong>Self-Training</strong></td><td>Fast ($O(N)$ per iter)</td><td>Only if base model is non-linear</td><td>Confirmation bias when $\tau$ is too low</td></tr><tr><td><strong>Label Propagation</strong></td><td>$O(N^2)$ dense graph</td><td>Yes (follows moons/chains)</td><td>Expensive for $N &gt; 20\text{k}$ without sparse $k$-NN</td></tr><tr><td><strong>Hybrid Cluster+Sup</strong></td><td>Fast ($O(N K)$)</td><td>Yes (via local RBF centroids)</td><td>Sensitive to choice of $K$ and feature scaling</td></tr></tbody></table>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Unfair evaluation / label leakage:</strong> Never evaluate semi-supervised accuracy on the labeled training points, and never include test-set labels during graph diffusion or pseudo-labeling! Keep a strict held-out test split.</li>
+<li><strong>Low-threshold pseudo-labeling:</strong> Thresholds like <code>0.55–0.65</code> lock in early errors. Start with <code>0.90–0.95</code> and monitor validation loss per iteration.</li>
+<li><strong>Hard clamping with noisy labels:</strong> If your initial 500 labels contain 10% human labeling errors, <code>LabelPropagation</code> (hard clamping) forces neighbors to copy those errors. Use <code>LabelSpreading</code> ($\alpha &lt; 1$, soft clamping) instead.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python implementations/semi_supervised_scratch.py
+python exercises/ex_01_semi_supervised.py
+python exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> Real companies have 500 labeled examples and 500,000 unlabeled ones. Hybrid/semi-supervised models combine labeled supervision with unlabeled structure.</p>
+            <ul class="clean"><li>Self-Training (Pseudo-Labeling): confidence thresholding + confirmation bias trap.</li><li>Graph-Based Label Propagation: building an RBF/k-NN similarity matrix and diffusing labels iteratively.</li><li>Co-Training (multi-view agreement) and Hybrid Clustering + Supervised classification.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">Y^{(t+1)} = alpha * T_norm @ Y^{(t)} + (1 - alpha) * Y_0  (clamped labeled rows)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Used heavily in medical triage, fraud review queues, and domain adaptation when labeling is expensive.</p>
+            <ul class="clean"><li>Pseudo-labeling with low confidence threshold (e.g. 0.55), locking in early model mistakes permanently.</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch Confidence-Gated Self-Training and Graph Label Propagation in pure Python/NumPy.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 03.09 Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch Confidence-Gated Self-Training and Graph Label Propagation in pure Python/NumPy.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_semi_supervised.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+03.09 - Production Semi-Supervised &amp; Hybrid ML (Scikit-Learn)
+=============================================================
+Demonstrates SelfTrainingClassifier, LabelPropagation, LabelSpreading,
+and Hybrid K-Means + LogisticRegression on partially labeled moons.
+&quot;&quot;&quot;
+
+import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_moons
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+from sklearn.semi_supervised import LabelPropagation, LabelSpreading, SelfTrainingClassifier
+
+
+def run_production_semi_supervised():
+    X, y_true = make_moons(n_samples=400, noise=0.08, random_state=42)
+    rng = np.random.RandomState(42)
+
+    # Keep only 5% labeled (20 samples)
+    mask = np.zeros(len(X), dtype=bool)
+    mask[rng.choice(np.where(y_true == 0)[0], 10, replace=False)] = True
+    mask[rng.choice(np.where(y_true == 1)[0], 10, replace=False)] = True
+    y_semi = np.where(mask, y_true, -1)
+
+    # 1. Self-Training with confidence threshold=0.90
+    st = SelfTrainingClassifier(LogisticRegression(), threshold=0.90, max_iter=10)
+    st.fit(X, y_semi)
+    print(f&quot;[SelfTraining]      Acc: {accuracy_score(y_true, st.predict(X)):.2%}&quot;)
+
+    # 2. Label Propagation (RBF graph)
+    lp = LabelPropagation(kernel=&quot;rbf&quot;, gamma=15.0, max_iter=1000)
+    lp.fit(X, y_semi)
+    print(f&quot;[LabelPropagation]  Acc: {accuracy_score(y_true, lp.transduction_):.2%}&quot;)
+
+    # 3. Label Spreading (soft clamping, more noise-tolerant)
+    ls = LabelSpreading(kernel=&quot;knn&quot;, n_neighbors=7, alpha=0.2)
+    ls.fit(X, y_semi)
+    print(f&quot;[LabelSpreading]    Acc: {accuracy_score(y_true, ls.transduction_):.2%}&quot;)
+
+    # 4. Hybrid K-Means RBF-distance features + LogisticRegression
+    km = KMeans(n_clusters=16, n_init=&quot;auto&quot;, random_state=42).fit(X)
+    dists = km.transform(X)
+    feats = np.exp(-2.0 * (dists ** 2))
+    clf = LogisticRegression().fit(feats[mask], y_true[mask])
+    print(f&quot;[Hybrid KMeans+LR]  Acc: {accuracy_score(y_true, clf.predict(feats)):.2%}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_production_semi_supervised()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/semi_supervised_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+03.09 - Hybrid &amp; Semi-Supervised ML (100% From Scratch)
+======================================================
+Zero-dependency pure Python implementation of:
+1. LogisticRegressionBase (clean binary classifier for labeled subsets).
+2. SelfTrainingClassifier (Confidence-Gated Pseudo-Labeling).
+3. LabelPropagation (RBF similarity graph + clamped iterative diffusion).
+4. HybridClusterSupervised (K-Means++ unsupervised features + supervised classifier).
+
+Run:
+    python implementations/semi_supervised_scratch.py
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def sigmoid(z):
+    if z &gt;= 0:
+        return 1.0 / (1.0 + math.exp(-z))
+    ez = math.exp(z)
+    return ez / (1.0 + ez)
+
+
+def sq_dist(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+class LogisticRegressionBase:
+    &quot;&quot;&quot;Simple L2-regularized binary logistic regression.&quot;&quot;&quot;
+
+    def __init__(self, lr=0.2, l2=1e-3, epochs=250):
+        self.lr = lr
+        self.l2 = l2
+        self.epochs = epochs
+        self.w = []
+        self.b = 0.0
+
+    def fit(self, X, y):
+        n = len(X)
+        d = len(X[0])
+        self.w = [0.0] * d
+        self.b = 0.0
+        for _ in range(self.epochs):
+            gw = [0.0] * d
+            gb = 0.0
+            for xi, yi in zip(X, y):
+                z = sum(wj * xj for wj, xj in zip(self.w, xi)) + self.b
+                err = sigmoid(z) - yi
+                for j in range(d):
+                    gw[j] += err * xi[j]
+                gb += err
+            for j in range(d):
+                self.w[j] -= self.lr * (gw[j] / n + self.l2 * self.w[j])
+            self.b -= self.lr * (gb / n)
+        return self
+
+    def predict_proba(self, X):
+        return [sigmoid(sum(wj * xj for wj, xj in zip(self.w, xi)) + self.b) for xi in X]
+
+    def predict(self, X):
+        return [1 if p &gt;= 0.5 else 0 for p in self.predict_proba(X)]
+
+
+class SelfTrainingClassifier:
+    &quot;&quot;&quot;
+    Confidence-gated pseudo-labeling:
+      - Train base model on labeled set L.
+      - Predict probabilities on remaining unlabeled set U.
+      - Move samples with max(p, 1-p) &gt;= threshold into L with pseudo-labels.
+      - Repeat until no confident samples remain or max_iter reached.
+    &quot;&quot;&quot;
+
+    def __init__(self, threshold=0.90, max_iter=10):
+        self.threshold = threshold
+        self.max_iter = max_iter
+        self.base_model = LogisticRegressionBase(lr=0.3, epochs=250)
+        self.pseudo_added_history_ = []
+
+    def fit(self, X_all, y_all):
+        &quot;&quot;&quot;y_all uses -1 for unlabeled samples and {0, 1} for labeled samples.&quot;&quot;&quot;
+        labeled_idx = [i for i, y in enumerate(y_all) if y != -1]
+        unlabeled_idx = [i for i, y in enumerate(y_all) if y == -1]
+        pseudo_y = list(y_all)
+        self.pseudo_added_history_ = []
+
+        for _ in range(self.max_iter):
+            X_L = [X_all[i] for i in labeled_idx]
+            y_L = [pseudo_y[i] for i in labeled_idx]
+            self.base_model.fit(X_L, y_L)
+
+            if not unlabeled_idx:
+                break
+
+            probs = self.base_model.predict_proba([X_all[i] for i in unlabeled_idx])
+            newly_labeled = []
+            still_unlabeled = []
+            for idx, p in zip(unlabeled_idx, probs):
+                conf = max(p, 1.0 - p)
+                if conf &gt;= self.threshold:
+                    pseudo_y[idx] = 1 if p &gt;= 0.5 else 0
+                    newly_labeled.append(idx)
+                else:
+                    still_unlabeled.append(idx)
+
+            self.pseudo_added_history_.append(len(newly_labeled))
+            if not newly_labeled:
+                break
+            labeled_idx.extend(newly_labeled)
+            unlabeled_idx = still_unlabeled
+
+        # Final fit on all labeled + pseudo-labeled points
+        X_L = [X_all[i] for i in labeled_idx]
+        y_L = [pseudo_y[i] for i in labeled_idx]
+        self.base_model.fit(X_L, y_L)
+        return self
+
+    def predict(self, X):
+        return self.base_model.predict(X)
+
+
+class LabelPropagation:
+    &quot;&quot;&quot;
+    Graph-Based Label Propagation with RBF kernel:
+      W_ij = exp(-gamma * ||x_i - x_j||^2)
+      T = row_normalize(W)
+      Y^(t+1) = alpha * (T @ Y^(t)) + (1 - alpha) * Y_0
+    with labeled rows clamped to their true one-hot labels Y_0.
+    &quot;&quot;&quot;
+
+    def __init__(self, gamma=5.0, alpha=0.85, max_iter=100, tol=1e-5):
+        self.gamma = gamma
+        self.alpha = alpha
+        self.max_iter = max_iter
+        self.tol = tol
+        self.label_distributions_ = []
+        self.transduction_ = []
+
+    def fit(self, X_all, y_all):
+        n = len(X_all)
+        # 1. Build RBF similarity matrix W and row-normalize to transition matrix T
+        T = [[0.0] * n for _ in range(n)]
+        for i in range(n):
+            row_sum = 0.0
+            for j in range(n):
+                w = math.exp(-self.gamma * sq_dist(X_all[i], X_all[j]))
+                T[i][j] = w
+                row_sum += w
+            row_sum = max(row_sum, 1e-12)
+            T[i] = [w / row_sum for w in T[i]]
+
+        # 2. Initialize one-hot label matrix Y_0 (unlabeled rows = [0.0, 0.0])
+        Y0 = []
+        is_labeled = []
+        for y in y_all:
+            if y == 0:
+                Y0.append([1.0, 0.0])
+                is_labeled.append(True)
+            elif y == 1:
+                Y0.append([0.0, 1.0])
+                is_labeled.append(True)
+            else:
+                Y0.append([0.0, 0.0])
+                is_labeled.append(False)
+
+        Y = [list(r) for r in Y0]
+
+        # 3. Iterative diffusion with clamping on labeled nodes
+        for _ in range(self.max_iter):
+            Y_next = [[0.0, 0.0] for _ in range(n)]
+            max_diff = 0.0
+            for i in range(n):
+                if is_labeled[i]:
+                    Y_next[i] = list(Y0[i])
+                else:
+                    p0 = sum(T[i][j] * Y[j][0] for j in range(n))
+                    p1 = sum(T[i][j] * Y[j][1] for j in range(n))
+                    Y_next[i][0] = self.alpha * p0 + (1.0 - self.alpha) * Y0[i][0]
+                    Y_next[i][1] = self.alpha * p1 + (1.0 - self.alpha) * Y0[i][1]
+                max_diff = max(
+                    max_diff,
+                    abs(Y_next[i][0] - Y[i][0]),
+                    abs(Y_next[i][1] - Y[i][1]),
+                )
+            Y = Y_next
+            if max_diff &lt; self.tol:
+                break
+
+        self.label_distributions_ = Y
+        self.transduction_ = [1 if r[1] &gt;= r[0] else 0 for r in Y]
+        return self
+
+
+class HybridClusterSupervised:
+    &quot;&quot;&quot;
+    Hybrid Unsupervised + Supervised model:
+      1. Run K-Means++ on ALL data (labeled + unlabeled) to discover k cluster centroids.
+      2. Transform every point into k RBF-similarity features to those centroids.
+      3. Train a supervised LogisticRegressionBase on the labeled subset using those
+         cluster-structure features (allowing a linear model to solve non-linear moons!).
+    &quot;&quot;&quot;
+
+    def __init__(self, n_clusters=8, gamma=2.0, seed=42):
+        self.n_clusters = n_clusters
+        self.gamma = gamma
+        self.seed = seed
+        self.centroids = []
+        self.clf = LogisticRegressionBase(lr=0.4, l2=1e-3, epochs=300)
+
+    def _fit_kmeans(self, X, max_iter=30):
+        rng = random.Random(self.seed)
+        centroids = [list(rng.choice(X))]
+        for _ in range(1, self.n_clusters):
+            dists = [min(sq_dist(x, c) for c in centroids) for x in X]
+            total = sum(dists) or 1.0
+            r = rng.uniform(0.0, total)
+            cum = 0.0
+            chosen = X[-1]
+            for x, d in zip(X, dists):
+                cum += d
+                if cum &gt;= r:
+                    chosen = x
+                    break
+            centroids.append(list(chosen))
+
+        dim = len(X[0])
+        for _ in range(max_iter):
+            groups = [[] for _ in range(self.n_clusters)]
+            for x in X:
+                best_c = min(range(self.n_clusters), key=lambda k: sq_dist(x, centroids[k]))
+                groups[best_c].append(x)
+            for k in range(self.n_clusters):
+                if groups[k]:
+                    centroids[k] = [sum(p[j] for p in groups[k]) / len(groups[k]) for j in range(dim)]
+        self.centroids = centroids
+
+    def _featurize(self, X):
+        feats = []
+        for x in X:
+            row = [math.exp(-self.gamma * sq_dist(x, c)) for c in self.centroids]
+            feats.append(row)
+        return feats
+
+    def fit(self, X_all, y_all):
+        self._fit_kmeans(X_all)
+        X_feats = self._featurize(X_all)
+        X_L = [X_feats[i] for i, y in enumerate(y_all) if y != -1]
+        y_L = [y for y in y_all if y != -1]
+        self.clf.fit(X_L, y_L)
+        return self
+
+    def predict(self, X):
+        return self.clf.predict(self._featurize(X))
+
+
+def make_two_moons(n_samples=160, seed=42):
+    rng = random.Random(seed)
+    X, y = [], []
+    half = n_samples // 2
+    for i in range(half):
+        t = math.pi * i / (half - 1)
+        X.append([math.cos(t) + rng.gauss(0, 0.08), math.sin(t) + rng.gauss(0, 0.08)])
+        y.append(0)
+    for i in range(half):
+        t = math.pi * i / (half - 1)
+        X.append([1.0 - math.cos(t) + rng.gauss(0, 0.08), 0.5 - math.sin(t) + rng.gauss(0, 0.08)])
+        y.append(1)
+    return X, y
+
+
+if __name__ == &quot;__main__&quot;:
+    X, y_true = make_two_moons(n_samples=160, seed=42)
+    rng = random.Random(7)
+
+    # Keep only ~7.5% labeled (6 per class = 12 labeled, 148 unlabeled)
+    c0_idx = [i for i, y in enumerate(y_true) if y == 0]
+    c1_idx = [i for i, y in enumerate(y_true) if y == 1]
+    labeled_set = set(rng.sample(c0_idx, 6) + rng.sample(c1_idx, 6))
+    y_semi = [y_true[i] if i in labeled_set else -1 for i in range(len(X))]
+
+    # 1. Supervised-only baseline on 12 labeled points
+    X_L = [X[i] for i in labeled_set]
+    y_L = [y_true[i] for i in labeled_set]
+    sup = LogisticRegressionBase(lr=0.3, epochs=250).fit(X_L, y_L)
+    sup_preds = sup.predict(X)
+    sup_acc = sum(1 for yt, yp in zip(y_true, sup_preds) if yt == yp) / len(X)
+
+    # 2. Confidence-gated Self-Training
+    st = SelfTrainingClassifier(threshold=0.88, max_iter=8).fit(X, y_semi)
+    st_preds = st.predict(X)
+    st_acc = sum(1 for yt, yp in zip(y_true, st_preds) if yt == yp) / len(X)
+
+    # 3. Graph Label Propagation
+    lp = LabelPropagation(gamma=10.0, alpha=0.90, max_iter=100).fit(X, y_semi)
+    lp_acc = sum(1 for yt, yp in zip(y_true, lp.transduction_) if yt == yp) / len(X)
+
+    # 4. Hybrid Cluster + Supervised
+    hyb = HybridClusterSupervised(n_clusters=10, gamma=2.5, seed=42).fit(X, y_semi)
+    hyb_preds = hyb.predict(X)
+    hyb_acc = sum(1 for yt, yp in zip(y_true, hyb_preds) if yt == yp) / len(X)
+
+    print(f&quot;Labeled: {len(labeled_set)}/{len(X)} ({len(labeled_set)/len(X):.1%})&quot;)
+    print(f&quot;[Supervised-Only Linear]     Accuracy: {sup_acc:.2%}&quot;)
+    print(f&quot;[Self-Training (tau=0.88)]   Accuracy: {st_acc:.2%} | Pseudo-added/iter: {st.pseudo_added_history_}&quot;)
+    print(f&quot;[Graph Label Propagation]    Accuracy: {lp_acc:.2%}&quot;)
+    print(f&quot;[Hybrid Cluster-Supervised]  Accuracy: {hyb_acc:.2%}&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_03.09_0" data-ex="ex_03.09_0" data-idx="0"  /><label for="ex_03.09_0">Ex 03.9.1: Build Self-Training and Graph Label Propagation from scratch on a 5%-labeled moons dataset and beat supervised-only baseline.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 03.09 Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 03.9.1: Build Self-Training and Graph Label Propagation from scratch on a 5%-labeled moons dataset and beat supervised-only baseline.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_semi_supervised.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 03.9.1: Semi-Supervised Learning From Scratch
+======================================================
+Complete the 2 TODO functions below in zero-dependency pure Python, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+
+
+def sq_dist(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+def build_rbf_transition_matrix(X, gamma):
+    &quot;&quot;&quot;
+    Build the row-normalized N x N transition matrix T:
+      W_ij = exp(-gamma * sq_dist(X[i], X[j]))
+      T_ij = W_ij / sum_k(W_ik)
+    Return T (N x N list of lists).
+    &quot;&quot;&quot;
+    # TODO: Implement RBF similarity + row normalization
+    raise NotImplementedError
+
+
+def label_propagation_diffuse(X_all, y_all, gamma=10.0, alpha=0.9, max_iter=80, tol=1e-5):
+    &quot;&quot;&quot;
+    Run Graph Label Propagation for binary labels {0, 1} with -1 for unlabeled:
+      1. Build T = build_rbf_transition_matrix(X_all, gamma).
+      2. Build Y0 (N x 2): [1.0, 0.0] for y==0, [0.0, 1.0] for y==1, [0.0, 0.0] for y==-1.
+      3. Iterate Y_next[i] = Y0[i] if labeled else alpha * (T[i] @ Y) + (1 - alpha) * Y0[i].
+      4. Stop when max absolute change &lt; tol or max_iter reached.
+    Return predicted integer labels [0 or 1, ...] of length N.
+    &quot;&quot;&quot;
+    # TODO: Implement clamped iterative diffusion
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 03.9.1 (ex_01_semi_supervised.py).
+Run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import ex_01_semi_supervised as ex
+
+
+def test_transition_matrix():
+    X = [[0.0, 0.0], [1.0, 0.0], [5.0, 5.0]]
+    T = ex.build_rbf_transition_matrix(X, gamma=1.0)
+    assert len(T) == 3 and len(T[0]) == 3
+    for row in T:
+        assert math.isclose(sum(row), 1.0, rel_tol=1e-6), &quot;Each row of T must sum to 1.0&quot;
+    assert T[0][1] &gt; T[0][2], &quot;Closer neighbor must have higher transition probability&quot;
+    print(&quot;[PASS] build_rbf_transition_matrix&quot;)
+
+
+def test_label_propagation_moons():
+    rng = random.Random(42)
+    X, y_true = [], []
+    for i in range(60):
+        t = math.pi * i / 59.0
+        X.append([math.cos(t) + rng.gauss(0, 0.06), math.sin(t) + rng.gauss(0, 0.06)])
+        y_true.append(0)
+    for i in range(60):
+        t = math.pi * i / 59.0
+        X.append([1.0 - math.cos(t) + rng.gauss(0, 0.06), 0.5 - math.sin(t) + rng.gauss(0, 0.06)])
+        y_true.append(1)
+
+    # Only 5% labeled (3 per class = 6 out of 120)
+    labeled_idx = {0, 30, 59, 60, 90, 119}
+    y_semi = [y_true[i] if i in labeled_idx else -1 for i in range(len(X))]
+
+    preds = ex.label_propagation_diffuse(X, y_semi, gamma=12.0, alpha=0.90, max_iter=100)
+    acc = sum(1 for yt, yp in zip(y_true, preds) if yt == yp) / len(X)
+    assert acc &gt;= 0.90, f&quot;Expected &gt;= 90% accuracy on 5%-labeled moons, got {acc:.2%}&quot;
+    print(f&quot;[PASS] label_propagation_diffuse (5%-labeled Moons Accuracy: {acc:.2%})&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_transition_matrix()
+    test_label_propagation_moons()
+    print(&quot;\nAll 03.09 verification checks passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/08_dimensionality_reduction_pca_tsne_umap/index.html">&larr; 03.08 Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/10_validation_calibration_and_experimentation/index.html">03.10 CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "03.09";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

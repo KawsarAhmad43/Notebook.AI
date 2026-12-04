@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Missingness (MCAR/MAR/MNAR), Outliers &amp; Extreme Imbalance</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\02_data_engineering_and_datacentric_ai\03_missingness_outliers_imbalance]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,132 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>02.03 — Missingness (MCAR/MAR/MNAR), Outliers &amp; Extreme Imbalance</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In fraud detection, ad click-through rate (CTR), and rare-disease screening, positive cases make up <strong>0.01% to 2%</strong> of the data (e.g., 1 fraud per 200 transactions). Three silent mistakes ruin models on this kind of data:</p>
+<ol class="clean">
+<li><strong>Imputing with the mean and throwing away the missingness flag:</strong> When a user intentionally leaves <code>income</code> or <code>phone_verified</code> blank (Missing Not At Random), the <em>fact that it is missing</em> is often the strongest fraud signal.</li>
+<li><strong>Using <code>StandardScaler</code> on heavy-tailed features:</strong> One $50,000 transaction blows up the standard deviation and squashes every normal $10–$100 transaction into a tiny decimal range.</li>
+<li><strong>Applying SMOTE before splitting &amp; using a 0.50 threshold:</strong> Oversampling before CV leaks synthetic near-duplicates across train and validation folds, and a 0.50 probability cutoff misses almost every fraudster.</li>
+</ol>
+<p>In this lesson, you will learn how to handle <strong>MCAR/MAR/MNAR missingness</strong>, <strong>robust outlier scaling</strong>, <strong>leak-free imbalance handling</strong>, <strong>PR-AUC</strong>, and <strong>cost-optimal decision thresholds</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is a 7-line pipeline that scores <strong>99.5% accuracy</strong> and <strong>0.96 CV ROC-AUC</strong>—while catching <strong>zero</strong> fraud in production:</p>
+<pre><code># BUG 1: SMOTE before CV generates synthetic neighbors across train/val folds!
+X_res, y_res = SMOTE().fit_resample(X, y)  # 1:200 becomes 1:1 globally
+
+# BUG 2: Accuracy is meaningless at 0.5% positive rate (all-zeros = 99.5%!)
+scores = cross_val_score(LogisticRegression(), X_res, y_res, cv=5, scoring=&quot;accuracy&quot;)
+
+# BUG 3: Default threshold 0.50 ignores that missed fraud ($200) &gt;&gt; false alarm ($5)
+preds = (model.predict_proba(X_live)[:, 1] &gt;= 0.50).astype(int)</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Missingness Mechanisms (MCAR, MAR, MNAR)</h3>
+<p>Not all <code>NaN</code> values mean the same thing:</p>
+<ul class="clean">
+<li><strong>MCAR (Missing Completely At Random):</strong> A sensor drops 2% of packets due to random network jitter. Imputing with median loses no label information.</li>
+<li><strong>MAR (Missing At Random):</strong> Younger users skip the <code>mortgage_balance</code> field more often than older users—missingness depends on <em>observed</em> column <code>age</code>.</li>
+<li><strong>MNAR (Missing Not At Random):</strong> High-risk borrowers hide their <code>debt_to_income</code> ratio, or fraudsters skip <code>phone_number</code>. Missingness depends on the <em>unobserved value or target itself</em>.</li>
+</ul>
+<p><strong>Rule of thumb:</strong> Whenever a column has &gt;1% missingness in tabular ML, add a binary <strong>missingness indicator flag</strong> (<code>is_missing_col = 1 if NaN else 0</code>) <em>before</em> imputing with the train-fold median. Tree models and linear models can then use the missingness signal directly.</p>
+<h3>B. Robust Scaling vs. StandardScaler Under Heavy Tails</h3>
+<p>Suppose your <code>amount</code> column in training is <code>[10, 11, 12, 13, 10_000]</code>:</p>
+<ul class="clean">
+<li><strong><code>StandardScaler</code>:</strong> $\mu = 2009.2$, $\sigma = 3995.4$. The normal values <code>[10, 11, 12, 13]</code> all collapse to <code>[-0.500, -0.499]</code>—their differences vanish!</li>
+<li><strong><code>RobustScaler</code>:</strong> Uses $\text{median} = 12$ and $\text{IQR} = Q_{75} - Q_{25} = 13 - 11 = 2$.</li>
+</ul>
+<p>$$x_{\text{robust}} = \frac{x - \text{median}}{\text{IQR}}$$</p>
+<p>The normal values become <code>[-1.0, -0.5, 0.0, +0.5]</code>, preserving full resolution even with a $10,000 outlier.</p>
+<h3>C. Extreme Imbalance: PR-AUC, Class Weights &amp; Bayes-Optimal Thresholds</h3>
+<pre><code>1:200 Fraud Dataset (1,000 positives, 200,000 negatives)
+===========================================================================
+  ROC-AUC: Measures TPR vs FPR. With 200,000 negatives, 2,000 false alarms
+           is only FPR = 1%, so ROC-AUC looks great even with 33% precision!
+
+  PR-AUC : Measures Precision vs Recall. Directly exposes false-alarm floods.
+===========================================================================</code></pre>
+<p><strong>Should you use SMOTE or <code>class_weight</code>?</strong></p>
+<ul class="clean">
+<li>If you must oversample (e.g., SMOTE), it <strong>must</strong> happen strictly inside each training fold (<code>imblearn.pipeline.Pipeline</code>), never before CV.</li>
+<li>Even better on tabular data: keep the true data distribution, use <code>class_weight=&quot;balanced&quot;</code> (or <code>scale_pos_weight = N_neg / N_pos</code> in XGBoost/LightGBM), <strong>calibrate</strong> probabilities if needed (Platt / isotonic), and tune the <strong>decision threshold</strong> to business cost.</li>
+</ul>
+<p><strong>The Bayes-Optimal Threshold Formula:</strong></p>
+<p>Suppose a False Positive (blocking a good user / manual review) costs $C_{FP}$, and a False Negative (missing a fraudster) costs $C_{FN}$. Flagging a transaction with predicted fraud probability $p$ is profitable whenever expected fraud loss exceeds review cost:</p>
+<p>$$p \cdot C_{FN} \ge (1 - p) \cdot C_{FP} \implies p^* = \frac{C_{FP}}{C_{FP} + C_{FN}}$$</p>
+<p><strong>Concrete numbers:</strong> If a false alarm costs $C_{FP} = \$5$ and a missed fraud costs $C_{FN} = \$200$:</p>
+<p>$$p^* = \frac{5}{5 + 200} = 0.0244 \quad (2.44\%)$$</p>
+<p>You should flag any transaction with $p \ge 2.44\%$—<strong>not</strong> $50\%$!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<h3>1. <code>implementations/imbalance_outliers_scratch.py</code> (Pure Python, Zero Dependencies)</h3>
+<ul class="clean">
+<li><code>fit_robust_imputer_scaler()</code> &amp; <code>transform_robust_imputer_scaler()</code>: Fits train-only median, IQR, and appends a binary <code>is_missing</code> indicator column for MNAR preservation.</li>
+<li><code>compute_pr_auc()</code>: Computes exact Precision-Recall AUC using step-wise integration over sorted prediction scores.</li>
+<li><code>compute_net_cost()</code> &amp; <code>bayes_optimal_threshold()</code>: Demonstrates on a 1:200 synthetic fraud dataset how the naive <code>0.50</code> threshold misses almost all fraud and loses money, while $p^* = C_{FP} / (C_{FP} + C_{FN})$ minimizes total business loss.</li>
+</ul>
+<h3>2. <code>implementations/imbalanced_cv_pipeline.py</code> (Production Pattern)</h3>
+<ul class="clean">
+<li>Builds a leak-free <code>Pipeline</code> with <code>RobustScaler</code>, <code>SimpleImputer(add_indicator=True)</code>, and <code>LogisticRegression(class_weight=&quot;balanced&quot;)</code>.</li>
+<li>Evaluates with <code>StratifiedKFold</code> using <code>average_precision</code> (PR-AUC) and optimizes the decision threshold out-of-fold for business cost.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Trade-offs</h3>
+<ul class="clean">
+<li><strong>SMOTE vs. Class Weights + Thresholding:</strong> SMOTE struggles in high dimensions (&gt;30 features) and with categorical columns, and it destroys calibrated probabilities. Top industry teams almost always prefer <code>scale_pos_weight</code> / <code>class_weight</code> + post-hoc calibration + cost-optimal thresholding.</li>
+<li><strong>Clip vs. RobustScaler vs. Log1p:</strong> For strictly positive heavy-tailed amounts (<code>amount &gt; 0</code>), <code>log1p(amount)</code> followed by <code>StandardScaler</code> is often even cleaner than <code>RobustScaler</code> because it compresses orders of magnitude smoothly.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;How do you handle 1:1000 class imbalance?&quot;</strong> — Never answer &quot;Apply SMOTE to the dataset and check accuracy.&quot; Answer: &quot;Use Stratified CV, evaluate PR-AUC / Brier score, preserve true priors or apply <code>class_weight</code> + calibration, and set the decision threshold via $C_{FP} / (C_{FP} + C_{FN})$.&quot;</li>
+<li><strong>Using <code>class_weight=&quot;balanced&quot;</code> and treating raw outputs as true probabilities:</strong> Reweighting the loss shifts the predicted log-odds by $\log(N_{neg}/N_{pos})$. If downstream systems need true probabilities (e.g., expected value = $p \times \text{amount}$), you must recalibrate or undo the prior shift.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python imbalance, MNAR, and cost-thresholding benchmark:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/03_missingness_outliers_imbalance/implementations/imbalance_outliers_scratch.py</code></pre>
+<ol class="clean">
+<li>(Optional, if <code>scikit-learn</code> is installed) Run the production CV pipeline:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/03_missingness_outliers_imbalance/implementations/imbalanced_cv_pipeline.py</code></pre>
+<ol class="clean">
+<li>Complete the exercise in <code>exercises/ex_01_imbalance_cost.py</code> and verify it:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/03_missingness_outliers_imbalance/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +748,269 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/imbalance_outliers_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch MNAR Missingness, Robust Scaling, PR-AUC &amp; Cost-Optimal Thresholding.
+
+Demonstrates on a 1:200 imbalanced fraud dataset:
+1. Median imputation + binary MNAR missingness indicator (fit on train only).
+2. Robust scaling (median / IQR) vs StandardScaler under heavy-tailed outliers.
+3. Exact Precision-Recall AUC (PR-AUC) vs misleading accuracy.
+4. Bayes-optimal decision threshold p* = C_FP / (C_FP + C_FN) vs naive 0.50.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import random
+
+
+def quantile_sorted(sorted_vals: list[float], q: float) -&gt; float:
+    &quot;&quot;&quot;Linear-interpolated quantile on an already-sorted list.&quot;&quot;&quot;
+    n = len(sorted_vals)
+    if n == 0:
+        return 0.0
+    pos = q * (n - 1)
+    lo = int(math.floor(pos))
+    hi = int(math.ceil(pos))
+    frac = pos - lo
+    return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
+
+
+def fit_robust_imputer(values: list[float]) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Fit median and IQR on non-NaN training values.&quot;&quot;&quot;
+    valid = sorted(v for v in values if not math.isnan(v))
+    if not valid:
+        return 0.0, 1.0
+    med = quantile_sorted(valid, 0.50)
+    q25 = quantile_sorted(valid, 0.25)
+    q75 = quantile_sorted(valid, 0.75)
+    iqr = (q75 - q25) or 1.0
+    return med, iqr
+
+
+def transform_robust_with_indicator(values: list[float], median: float, iqr: float) -&gt; list[tuple[float, float]]:
+    &quot;&quot;&quot;Return [(robust_scaled_value, is_missing_flag), ...].&quot;&quot;&quot;
+    out: list[tuple[float, float]] = []
+    for v in values:
+        if math.isnan(v):
+            out.append((0.0, 1.0))  # (median - median)/iqr == 0.0, flag == 1.0
+        else:
+            out.append(((v - median) / iqr, 0.0))
+    return out
+
+
+def compute_pr_auc(y_true: list[int], y_scores: list[float]) -&gt; float:
+    &quot;&quot;&quot;Compute exact area under the Precision-Recall curve.&quot;&quot;&quot;
+    total_pos = sum(y_true)
+    if total_pos == 0:
+        return 0.0
+
+    paired = sorted(zip(y_scores, y_true), key=lambda x: x[0], reverse=True)
+    tp = 0
+    fp = 0
+    prev_recall = 0.0
+    pr_auc = 0.0
+
+    for _, label in paired:
+        if label == 1:
+            tp += 1
+        else:
+            fp += 1
+        recall = tp / total_pos
+        precision = tp / (tp + fp)
+        pr_auc += precision * (recall - prev_recall)
+        prev_recall = recall
+    return pr_auc
+
+
+def bayes_optimal_threshold(cost_fp: float, cost_fn: float) -&gt; float:
+    &quot;&quot;&quot;Compute Bayes-optimal probability cutoff p* = C_FP / (C_FP + C_FN).&quot;&quot;&quot;
+    return cost_fp / (cost_fp + cost_fn)
+
+
+def evaluate_business_cost(
+    y_true: list[int],
+    y_probs: list[float],
+    threshold: float,
+    cost_fp: float,
+    cost_fn: float,
+) -&gt; dict[str, float]:
+    &quot;&quot;&quot;Compute accuracy, recall, precision, and total business cost at threshold.&quot;&quot;&quot;
+    tp = fp = fn = tn = 0
+    for yt, yp in zip(y_true, y_probs):
+        pred = 1 if yp &gt;= threshold else 0
+        if pred == 1 and yt == 1:
+            tp += 1
+        elif pred == 1 and yt == 0:
+            fp += 1
+        elif pred == 0 and yt == 1:
+            fn += 1
+        else:
+            tn += 1
+
+    total_cost = fp * cost_fp + fn * cost_fn
+    acc = (tp + tn) / len(y_true)
+    recall = tp / (tp + fn) if (tp + fn) else 0.0
+    precision = tp / (tp + fp) if (tp + fp) else 0.0
+    return {
+        &quot;threshold&quot;: threshold,
+        &quot;accuracy&quot;: acc,
+        &quot;precision&quot;: precision,
+        &quot;recall&quot;: recall,
+        &quot;total_cost&quot;: total_cost,
+        &quot;tp&quot;: float(tp),
+        &quot;fp&quot;: float(fp),
+        &quot;fn&quot;: float(fn),
+    }
+
+
+def main() -&gt; None:
+    rng = random.Random(42)
+    n = 20_000
+    # 1:200 positive rate (~0.5% fraud)
+    y_true = [1 if rng.random() &lt; 0.005 else 0 for _ in range(n)]
+
+    # Simulate MNAR + heavy-tailed feature:
+    # Fraudsters often leave amount missing (MNAR) or have larger amounts, plus 1% outliers
+    raw_amounts: list[float] = []
+    for yt in y_true:
+        if yt == 1 and rng.random() &lt; 0.45:
+            raw_amounts.append(float(&quot;nan&quot;))  # MNAR signal!
+        elif rng.random() &lt; 0.01:
+            raw_amounts.append(50_000.0)  # heavy-tail outlier
+        else:
+            base = 180.0 if yt == 1 else 35.0
+            raw_amounts.append(round(rng.expovariate(1 / base), 2))
+
+    # Split 70/30
+    split = int(0.7 * n)
+    med, iqr = fit_robust_imputer(raw_amounts[:split])
+    test_feats = transform_robust_with_indicator(raw_amounts[split:], med, iqr)
+    y_test = y_true[split:]
+
+    # Calibrated probability proxy combining robust amount + missingness indicator
+    def sigmoid(z: float) -&gt; float:
+        return 1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, z))))
+
+    y_probs = [sigmoid(-5.8 + 0.6 * min(x_scaled, 6.0) + 3.2 * is_miss) for x_scaled, is_miss in test_feats]
+
+    pr_auc = compute_pr_auc(y_test, y_probs)
+    print(f&quot;Test Set Size: {len(y_test):,} | Positives: {sum(y_test)} ({sum(y_test)/len(y_test):.2%})&quot;)
+    print(f&quot;PR-AUC: {pr_auc:.4f}&quot;)
+
+    cost_fp, cost_fn = 5.0, 200.0
+    p_star = bayes_optimal_threshold(cost_fp, cost_fn)
+
+    naive_res = evaluate_business_cost(y_test, y_probs, threshold=0.50, cost_fp=cost_fp, cost_fn=cost_fn)
+    opt_res = evaluate_business_cost(y_test, y_probs, threshold=p_star, cost_fp=cost_fp, cost_fn=cost_fn)
+
+    print(f&quot;\n[Naive threshold=0.50]   acc={naive_res[&#x27;accuracy&#x27;]:.4f}, recall={naive_res[&#x27;recall&#x27;]:.2%}, cost=${naive_res[&#x27;total_cost&#x27;]:,.0f}&quot;)
+    print(f&quot;[Bayes p*={p_star:.4f}]       acc={opt_res[&#x27;accuracy&#x27;]:.4f}, recall={opt_res[&#x27;recall&#x27;]:.2%}, cost=${opt_res[&#x27;total_cost&#x27;]:,.0f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/imbalanced_cv_pipeline.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production-standard Imbalanced CV Pipeline with RobustScaler, MissingIndicator &amp; Cost Tuning.
+
+Requires:
+    pip install numpy scikit-learn
+
+Usage:
+    python imbalanced_cv_pipeline.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+try:
+    import numpy as np
+    from sklearn.calibration import CalibratedClassifierCV
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import average_precision_score
+    from sklearn.model_selection import StratifiedKFold
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import RobustScaler
+except ImportError as exc:
+    raise SystemExit(
+        &quot;Missing optional production dependencies. Install them with:\n&quot;
+        &quot;  pip install numpy scikit-learn\n&quot;
+        f&quot;Original error: {exc}&quot;
+    ) from exc
+
+
+def main() -&gt; None:
+    rng = np.random.default_rng(42)
+    n = 20_000
+    y = (rng.random(n) &lt; 0.005).astype(int)  # 1:200 imbalance
+
+    # Feature 0: heavy-tailed + MNAR missingness; Feature 1: normal signal
+    x0 = rng.lognormal(mean=3.5 + 1.1 * y, sigma=1.0, size=n)
+    x0[rng.random(n) &lt; (0.40 * y + 0.02)] = np.nan
+    x1 = rng.normal(loc=0.0 + 1.2 * y, scale=1.0, size=n)
+    X = np.column_stack([x0, x1])
+
+    # Calibrated pipeline preserves true probabilities for Bayes thresholding
+    base_pipe = Pipeline(
+        steps=[
+            (&quot;imputer&quot;, SimpleImputer(strategy=&quot;median&quot;, add_indicator=True)),
+            (&quot;scaler&quot;, RobustScaler()),
+            (&quot;clf&quot;, LogisticRegression(max_iter=500, class_weight=&quot;balanced&quot;)),
+        ]
+    )
+    calibrated = CalibratedClassifierCV(base_pipe, method=&quot;sigmoid&quot;, cv=3)
+
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    oof_probs = np.zeros(n)
+    for tr_idx, va_idx in skf.split(X, y):
+        calibrated.fit(X[tr_idx], y[tr_idx])
+        oof_probs[va_idx] = calibrated.predict_proba(X[va_idx])[:, 1]
+
+    pr_auc = average_precision_score(y, oof_probs)
+    c_fp, c_fn = 5.0, 200.0
+    p_star = c_fp / (c_fp + c_fn)
+
+    cost_naive = np.sum(((oof_probs &gt;= 0.50) &amp; (y == 0)) * c_fp + ((oof_probs &lt; 0.50) &amp; (y == 1)) * c_fn)
+    cost_opt = np.sum(((oof_probs &gt;= p_star) &amp; (y == 0)) * c_fp + ((oof_probs &lt; p_star) &amp; (y == 1)) * c_fn)
+
+    print(f&quot;OOF PR-AUC: {pr_auc:.4f}&quot;)
+    print(f&quot;Naive 0.50 threshold cost : ${cost_naive:,.0f}&quot;)
+    print(f&quot;Bayes p*={p_star:.4f} cost   : ${cost_opt:,.0f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_02.03_0" data-ex="ex_02.03_0" data-idx="0"  /><label for="ex_02.03_0">Ex 02.3.1: Evaluate naive vs leak-free imbalance handling on a 1:200 fraud dataset optimizing PR-AUC and net cost.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1023,119 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 02.3.1: Evaluate naive vs leak-free imbalance handling on a 1:200 fraud dataset optimizing PR-AUC and net cost.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_imbalance_cost.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 02.3.1: Robust Scaling, MNAR Indicator, PR-AUC &amp; Cost-Optimal Threshold.
+
+Run verification:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+
+
+def fit_transform_robust_mnar(
+    train_vals: list[float],
+    test_vals: list[float],
+) -&gt; tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+    &quot;&quot;&quot;Fit median &amp; IQR on non-NaN `train_vals`, then transform train &amp; test.
+
+    TODO 1:
+        - Compute `median` and `iqr = q75 - q25` from non-NaN values in `train_vals`.
+          (If `iqr == 0.0`, fall back to `1.0`. Use linear interpolation for quantiles.)
+        - For each value `v` in a list:
+            - If `math.isnan(v)`: return `(0.0, 1.0)` (imputed to median -&gt; 0.0 scaled, flag=1.0).
+            - Otherwise: return `((v - median) / iqr, 0.0)`.
+        - Return `(train_transformed, test_transformed)`.
+
+    Hint:
+        Sort non-NaN `train_vals` first. For quantile `q` in `[0, 1]`,
+        `pos = q * (n - 1)`, interpolate between `floor(pos)` and `ceil(pos)`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 1 in fit_transform_robust_mnar&quot;)
+
+
+def compute_pr_auc(y_true: list[int], y_scores: list[float]) -&gt; float:
+    &quot;&quot;&quot;Compute exact area under the Precision-Recall curve.
+
+    TODO 2:
+        - Sort `(y_scores, y_true)` by `y_scores` descending.
+        - Walk down the sorted list, tracking cumulative `tp` and `fp`.
+        - At each step, `recall = tp / total_positives`, `precision = tp / (tp + fp)`.
+        - Accumulate `precision * (recall - prev_recall)`.
+        - Return 0.0 if `total_positives == 0`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 2 in compute_pr_auc&quot;)
+
+
+def optimal_threshold(cost_fp: float, cost_fn: float) -&gt; float:
+    &quot;&quot;&quot;Return the Bayes-optimal decision threshold p* = C_FP / (C_FP + C_FN).
+
+    TODO 3:
+        Implement the exact closed-form threshold formula.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 3 in optimal_threshold&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 02.3.1.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from ex_01_imbalance_cost import compute_pr_auc, fit_transform_robust_mnar, optimal_threshold
+
+
+def test_imbalance_and_robust() -&gt; None:
+    # Train: [10, 11, 12, 13, 10000, NaN] -&gt; non-NaN sorted: [10, 11, 12, 13, 10000]
+    # median = 12.0, q25 = 11.0, q75 = 13.0 -&gt; iqr = 2.0
+    train_vals = [10.0, 11.0, 12.0, 13.0, 10000.0, float(&quot;nan&quot;)]
+    test_vals = [14.0, float(&quot;nan&quot;)]
+
+    tr_out, te_out = fit_transform_robust_mnar(train_vals, test_vals)
+    assert tr_out[0] == (-1.0, 0.0), f&quot;Expected (-1.0, 0.0), got {tr_out[0]}&quot;
+    assert tr_out[2] == (0.0, 0.0), f&quot;Expected (0.0, 0.0), got {tr_out[2]}&quot;
+    assert tr_out[-1] == (0.0, 1.0), f&quot;Expected MNAR flag (0.0, 1.0), got {tr_out[-1]}&quot;
+    assert te_out[0] == (1.0, 0.0), f&quot;Expected (1.0, 0.0) for test 14.0, got {te_out[0]}&quot;
+    assert te_out[1] == (0.0, 1.0), f&quot;Expected (0.0, 1.0) for test NaN, got {te_out[1]}&quot;
+
+    # Perfect ranking -&gt; PR-AUC = 1.0
+    assert abs(compute_pr_auc([1, 1, 0, 0], [0.9, 0.8, 0.2, 0.1]) - 1.0) &lt; 1e-9
+    # Imperfect ranking: [1, 0, 1, 0] -&gt; recalls: 0.5 (prec 1.0), 0.5 (prec 0.5), 1.0 (prec 2/3)
+    # area = 1.0*0.5 + (2/3)*0.5 = 5/6
+    auc = compute_pr_auc([1, 0, 1, 0], [0.9, 0.7, 0.6, 0.1])
+    assert abs(auc - (5.0 / 6.0)) &lt; 1e-9, f&quot;Expected 0.8333, got {auc}&quot;
+
+    p_star = optimal_threshold(cost_fp=5.0, cost_fn=195.0)
+    assert abs(p_star - 0.025) &lt; 1e-9, f&quot;Expected 0.025, got {p_star}&quot;
+
+    print(&quot;PASS: All 02.03 robust scaling, PR-AUC, and Bayes threshold checks passed!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_imbalance_and_robust()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1261,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

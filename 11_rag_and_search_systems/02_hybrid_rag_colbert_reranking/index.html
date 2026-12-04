@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Hybrid Search (BM25+Dense+RRF), ColBERT, Rerankers &amp; HyDE</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\11_rag_and_search_systems\02_hybrid_rag_colbert_reranking]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,140 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>11.02 — Hybrid Search (BM25+Dense+RRF), ColBERT, Rerankers &amp; HyDE</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you deploy a RAG assistant for SREs and backend engineers. A developer asks:</p>
+<blockquote><em>&quot;How do I fix <code>ERR_CONN_RESET_0x4F</code> in the payment gateway?&quot;</em></blockquote>
+<p>Your pure semantic dense retriever (even a strong one) embeds <code>&quot;ERR_CONN_RESET_0x4F&quot;</code> into a <code>1536</code>-dim vector. Because that hex code rarely appeared in the embedding model&#x27;s pretraining data, the model treats it as generic noise and focuses on <code>&quot;payment gateway&quot;</code>. It returns <code>runbook_net_02</code> (<em>&quot;General network connection timeouts...&quot;</em>) instead of <code>runbook_net_01</code> (<em>&quot;When the payment gateway throws <code>ERR_CONN_RESET_0x4F</code>...&quot;</em>).</p>
+<p>Meanwhile, pure keyword search (BM25) nails <code>ERR_CONN_RESET_0x4F</code>, but fails completely when a user asks <em>&quot;Why are containers dying from memory pressure?&quot;</em> while the runbook says <em>&quot;Pod CrashLoopBackOff with ExitCode_137 means the Linux OOM killer terminated the container.&quot;</em></p>
+<p>In this lesson, you will build the highest-ROI upgrade in enterprise RAG:</p>
+<ol class="clean">
+<li><strong>Parent-Document (Small-to-Big) chunking</strong> so retrieval is sharp while LLM context stays intact.</li>
+<li><strong>Hybrid Search (BM25 + Dense) merged with Reciprocal Rank Fusion (RRF)</strong>.</li>
+<li><strong>Two-stage Reranking</strong> using <strong>Cross-Encoders</strong> and <strong>ColBERT MaxSim</strong> late interaction.</li>
+<li><strong>HyDE &amp; Query Decomposition</strong> for terse or multi-part queries.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>The most common bug when combining BM25 and Dense search is <strong>averaging raw scores directly</strong>:</p>
+<pre><code># BROKEN: Raw BM25 is unbounded [0, 40+]; Cosine similarity is bounded [0, 1]!
+bm25_scores  = {&quot;doc_exact_code&quot;: 18.4, &quot;doc_semantic&quot;: 1.2}
+dense_scores = {&quot;doc_exact_code&quot;: 0.41, &quot;doc_semantic&quot;: 0.89}
+
+# Naive weighted sum: 0.5 * BM25 + 0.5 * Cosine
+naive = {d: 0.5 * bm25_scores[d] + 0.5 * dense_scores[d] for d in bm25_scores}
+print(naive)  # {&#x27;doc_exact_code&#x27;: 9.405, &#x27;doc_semantic&#x27;: 1.045}</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<p>Because BM25 scores are unbounded (<code>18.4</code> vs <code>1.2</code>) and Cosine scores live in <code>[-1, 1]</code>, BM25 completely drowns out the dense score—your &quot;50/50 hybrid&quot; silently becomes 95% BM25. Even min-max normalization breaks when a query has only 1 or 2 results (the top score becomes <code>1.0</code> and the bottom becomes <code>0.0</code> regardless of actual relevance). <strong>Reciprocal Rank Fusion (RRF)</strong> solves this by throwing away raw scores and fusing <strong>ranks</strong> instead.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Parent-Document (Small-to-Big) Chunking</h3>
+<p>Small chunks (<code>~128</code> tokens) embed cleanly because they contain one focused idea, whereas large chunks (<code>~512–1024</code> tokens) dilute the embedding vector across multiple topics. Yet LLMs need the surrounding paragraph to answer accurately.</p>
+<p><strong>Solution:</strong> Index <strong>child chunks</strong> (<code>24–128</code> words) in the vector/BM25 index, store a <code>parent_id</code> pointer on each child, and pass the <strong>parent window</strong> (<code>80–512</code> words) to the LLM after retrieval.</p>
+<h3>B. Hybrid Retrieval + Reciprocal Rank Fusion (RRF)</h3>
+<p>Run two independent Stage-1 retrievers in parallel:</p>
+<ol class="clean">
+<li><strong>BM25 (Sparse):</strong> Exact lexical match weighted by inverse document frequency (rare codes like <code>SQLSTATE_40P01</code> get huge IDF).</li>
+<li><strong>Dense Bi-Encoder:</strong> Encodes <code>query</code> and <code>doc</code> separately into fixed vectors <code>(D,)</code> and compares via cosine similarity.</li>
+</ol>
+<p>Merge their ranked lists using <strong>RRF</strong>:</p>
+<p><code>RRF(d) = sum_{r in rankers} 1 / (60 + rank_r(d))</code></p>
+<p>Concrete example (<code>k = 60</code>, 1-indexed ranks):</p>
+<ul class="clean">
+<li><code>doc_A</code> is Rank 1 in BM25 and Rank 4 in Dense:</li>
+</ul>
+<p><code>RRF(doc_A) = 1/(60+1) + 1/(60+4) = 0.01639 + 0.01563 = 0.03202</code></p>
+<ul class="clean">
+<li><code>doc_B</code> is Rank 2 in BM25 and Rank 2 in Dense:</li>
+</ul>
+<p><code>RRF(doc_B) = 1/(60+2) + 1/(60+2) = 0.01613 + 0.01613 = 0.03226</code> (wins slightly!)</p>
+<ul class="clean">
+<li>Notice <code>k = 60</code> dampens outliers so a single rank-1 hit doesn&#x27;t dominate a doc ranked #2 by both retrievers.</li>
+</ul>
+<h3>C. Two-Stage Retrieval: Bi-Encoder vs Cross-Encoder vs ColBERT</h3>
+<pre><code>Query ──┬──&gt; BM25 (top-50)  ──┐
+        └──&gt; Dense (top-50) ──┴──&gt; RRF Merge (top-20) ──&gt; Cross-Encoder / ColBERT ──&gt; Top-5 to LLM</code></pre>
+<p>Why not run a Cross-Encoder on all 10M docs?</p>
+<ul class="clean">
+<li><strong>Bi-Encoder:</strong> Encodes <code>doc</code> offline into <strong>1 vector</strong> <code>(D,)</code>. Query time = 1 vector dot product. Fast (<code>O(1)</code> per doc), but compresses an entire paragraph into one vector—losing fine-grained token-to-token interactions.</li>
+<li><strong>Cross-Encoder:</strong> Feeds <code>[CLS] query [SEP] doc [SEP]</code> jointly into a Transformer. Every query token attends to every doc token. Super accurate, but <code>O(N)</code> Transformer forward passes at query time—too slow for more than <code>~20–100</code> candidates.</li>
+<li><strong>ColBERT (Late Interaction / MaxSim):</strong> The sweet spot. Precomputes <strong>one vector per token</strong> for every doc offline: shape <code>(N_doc_tokens, D)</code>. At query time, embeds the query into <code>(N_q_tokens, D)</code> and computes:</li>
+</ul>
+<p><code>Score(q, d) = sum_{i in q_toks} max_{j in d_toks} &lt;q_i, d_j&gt;</code></p>
+<p>Each query token finds its single best-matching document token (<code>max</code>), and those maxima are summed across the query. It preserves token-level precision while remaining pre-indexable!</p>
+<h3>D. HyDE &amp; Query Decomposition</h3>
+<ul class="clean">
+<li><strong>HyDE (Hypothetical Document Embeddings):</strong> User queries are short questions (<em>&quot;Why did pod die with 137?&quot;</em>), while docs are declarative answers (<em>&quot;ExitCode 137 means OOM killer...&quot;</em>). HyDE prompts a fast LLM to write a fake 3-sentence answer first, embeds that <em>hypothetical answer</em>, and searches the index with it.</li>
+<li><strong>Query Decomposition:</strong> Splits multi-hop questions (<em>&quot;Compare Q3 revenue of Acme vs Globex&quot;</em>) into two sub-queries run independently before merging context.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/hybrid_rag_scratch.py</code></strong></li>
+</ol>
+<ul class="clean">
+<li><code>build_parent_child_chunks()</code>: Slices each document into overlapping child chunks linked to larger parent windows via <code>parent_id</code>.</li>
+<li><code>BM25Retriever</code>: Computes smoothed IDF <code>log((N - df + 0.5)/(df + 0.5) + 1)</code> and Okapi BM25 term saturation (<code>k1=1.5, b=0.75</code>).</li>
+<li><code>DenseBiEncoderRetriever</code>: Simulates semantic concept embeddings + character 3-gram smoothing (capturing paraphrases while blurring rare hex codes).</li>
+<li><code>reciprocal_rank_fusion()</code>: Implements <code>1 / (60 + rank_1)</code> across any number of rankers.</li>
+<li><code>colbert_maxsim()</code>: Exact <code>sum_i max_j &lt;q_i, d_j&gt;</code> over token embedding matrices.</li>
+<li><code>CrossEncoderReranker</code>: Scores <code>(query, doc)</code> pairs jointly using exact token coverage, bigram proximity, and semantic alignment.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/production_hybrid_pipeline.py</code></strong></li>
+</ol>
+<ul class="clean">
+<li>Runs Dense-only, BM25-only, Hybrid+RRF, and Hybrid+RRF+Cross-Encoder Reranker on an 8-runbook SRE dataset with error codes (<code>ERR_CONN_RESET_0x4F</code>, <code>SQLSTATE_40P01</code>, <code>ExitCode_137</code>, <code>CVE-2024-3094</code>) and prints <code>Recall@5</code> and <code>MRR@5</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Practical Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Default Enterprise Stack:</strong> BM25 + Dense Bi-Encoder -&gt; RRF (<code>k=60</code>, top-50) -&gt; Cross-Encoder Reranker (top-5) -&gt; Parent-Document expansion. Expect a <code>+10% to +25%</code> jump in Recall@5 over dense-only.</li>
+<li><strong>ColBERT Storage Cost:</strong> Storing per-token vectors (<code>~150</code> tokens/chunk x <code>128</code> dims) takes <code>10x–30x</code> more RAM/disk than a single bi-encoder vector, so use binary/2-bit quantization (PLAID) if deploying ColBERT at scale.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Averaging raw BM25 and Cosine scores:</strong> Uncalibrated scales break retrieval. Always use RRF or a learned linear combiner on calibrated/normalized distributions.</li>
+<li><strong>Using HyDE on exact-ID queries:</strong> If a user searches for <code>&quot;CVE-2024-3094&quot;</code>, an LLM hallucinating a hypothetical document might invent wrong details. Only route semantic/conceptual queries through HyDE, and keep exact IDs in BM25!</li>
+<li><strong>Reranking too few or too many candidates:</strong> Reranking top-5 cannot recover a doc ranked #18 by Stage 1; reranking top-500 blows your latency budget (<code>&gt;500ms</code>). Sweet spot is <code>top-25</code> to <code>top-50</code>.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 11_rag_and_search_systems/02_hybrid_rag_colbert_reranking/implementations/hybrid_rag_scratch.py
+python 11_rag_and_search_systems/02_hybrid_rag_colbert_reranking/implementations/production_hybrid_pipeline.py
+# Complete TODOs in exercises/ex_01_hybrid_rrf_rerank.py, then verify:
+python 11_rag_and_search_systems/02_hybrid_rag_colbert_reranking/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +756,506 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/hybrid_rag_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-Scratch Hybrid RAG: Parent-Document Chunker, BM25, Dense Bi-Encoder,
+Reciprocal Rank Fusion (RRF), ColBERT MaxSim, Cross-Encoder Reranker, and HyDE.
+
+Pure Python (standard library only) so every scoring step is transparent.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import re
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from typing import Dict, List, Sequence, Tuple
+
+
+def tokenize(text: str) -&gt; List[str]:
+    &quot;&quot;&quot;Preserve alphanumeric IDs, error codes (e.g. err_conn_0x4f), and words.&quot;&quot;&quot;
+    return re.findall(r&quot;[a-z0-9_]+&quot;, text.lower())
+
+
+# ---------------------------------------------------------------------------
+# 1. Parent-Document (Small-to-Big) Chunker
+# ---------------------------------------------------------------------------
+
+@dataclass
+class ChildChunk:
+    chunk_id: str
+    parent_id: str
+    text: str
+
+
+@dataclass
+class ParentDoc:
+    parent_id: str
+    text: str
+
+
+def build_parent_child_chunks(
+    docs: Sequence[Tuple[str, str]],
+    parent_words: int = 80,
+    child_words: int = 24,
+    child_overlap: int = 6,
+) -&gt; Tuple[Dict[str, ParentDoc], List[ChildChunk]]:
+    &quot;&quot;&quot;
+    Split each document into large Parent windows (for LLM context) and small
+    Child chunks (for sharp retrieval precision).
+    &quot;&quot;&quot;
+    parents: Dict[str, ParentDoc] = {}
+    children: List[ChildChunk] = []
+
+    for doc_id, text in docs:
+        words = text.split()
+        p_idx = 0
+        for p_start in range(0, max(len(words), 1), parent_words):
+            p_slice = words[p_start : p_start + parent_words]
+            if not p_slice:
+                continue
+            pid = f&quot;{doc_id}#p{p_idx}&quot;
+            parents[pid] = ParentDoc(parent_id=pid, text=&quot; &quot;.join(p_slice))
+            p_idx += 1
+
+            step = max(child_words - child_overlap, 1)
+            c_idx = 0
+            for c_start in range(0, len(p_slice), step):
+                c_slice = p_slice[c_start : c_start + child_words]
+                if not c_slice:
+                    continue
+                cid = f&quot;{pid}#c{c_idx}&quot;
+                children.append(
+                    ChildChunk(chunk_id=cid, parent_id=pid, text=&quot; &quot;.join(c_slice))
+                )
+                c_idx += 1
+                if c_start + child_words &gt;= len(p_slice):
+                    break
+
+    return parents, children
+
+
+# ---------------------------------------------------------------------------
+# 2. Okapi BM25 Sparse Retriever
+# ---------------------------------------------------------------------------
+
+class BM25Retriever:
+    &quot;&quot;&quot;Exact lexical retriever using Okapi BM25.&quot;&quot;&quot;
+
+    def __init__(self, k1: float = 1.5, b: float = 0.75) -&gt; None:
+        self.k1 = k1
+        self.b = b
+        self.doc_ids: List[str] = []
+        self.doc_len: List[int] = []
+        self.avgdl: float = 0.0
+        self.tf: List[Counter[str]] = []
+        self.df: Counter[str] = Counter()
+        self.idf: Dict[str, float] = {}
+
+    def index(self, items: Sequence[Tuple[str, str]]) -&gt; None:
+        self.doc_ids = []
+        self.doc_len = []
+        self.tf = []
+        self.df = Counter()
+
+        for doc_id, text in items:
+            toks = tokenize(text)
+            counts = Counter(toks)
+            self.doc_ids.append(doc_id)
+            self.doc_len.append(len(toks))
+            self.tf.append(counts)
+            for term in counts:
+                self.df[term] += 1
+
+        n = len(self.doc_ids)
+        self.avgdl = sum(self.doc_len) / max(n, 1)
+        self.idf = {
+            term: math.log((n - df + 0.5) / (df + 0.5) + 1.0)
+            for term, df in self.df.items()
+        }
+
+    def search(self, query: str, top_k: int = 10) -&gt; List[Tuple[str, float]]:
+        q_toks = tokenize(query)
+        scores: List[Tuple[float, str]] = []
+        for idx, doc_id in enumerate(self.doc_ids):
+            dl = self.doc_len[idx]
+            tf_map = self.tf[idx]
+            score = 0.0
+            for term in q_toks:
+                if term not in tf_map:
+                    continue
+                f = tf_map[term]
+                idf = self.idf.get(term, 0.0)
+                denom = f + self.k1 * (1.0 - self.b + self.b * (dl / max(self.avgdl, 1e-9)))
+                score += idf * (f * (self.k1 + 1.0)) / denom
+            if score &gt; 0.0:
+                scores.append((score, doc_id))
+        scores.sort(key=lambda x: x[0], reverse=True)
+        return [(doc_id, s) for s, doc_id in scores[:top_k]]
+
+
+# ---------------------------------------------------------------------------
+# 3. Lightweight Semantic Dense Bi-Encoder Simulator
+# ---------------------------------------------------------------------------
+
+# Maps technical/semantic synonyms into a shared 64-dim concept space while
+# intentionally under-representing rare exact hex/error codes (mirroring real
+# dense encoders like BGE/OpenAI on out-of-vocabulary identifiers).
+CONCEPT_SYNONYMS: Dict[str, List[str]] = {
+    &quot;network&quot;: [&quot;connection&quot;, &quot;socket&quot;, &quot;timeout&quot;, &quot;tcp&quot;, &quot;tls&quot;, &quot;handshake&quot;, &quot;retry&quot;, &quot;reset&quot;],
+    &quot;database&quot;: [&quot;postgres&quot;, &quot;sql&quot;, &quot;query&quot;, &quot;deadlock&quot;, &quot;transaction&quot;, &quot;pool&quot;, &quot;index&quot;],
+    &quot;auth&quot;: [&quot;token&quot;, &quot;jwt&quot;, &quot;oauth&quot;, &quot;permission&quot;, &quot;expired&quot;, &quot;unauthorized&quot;, &quot;secret&quot;],
+    &quot;memory&quot;: [&quot;oom&quot;, &quot;heap&quot;, &quot;cache&quot;, &quot;eviction&quot;, &quot;ram&quot;, &quot;allocation&quot;, &quot;buffer&quot;],
+    &quot;deploy&quot;: [&quot;kubernetes&quot;, &quot;pod&quot;, &quot;container&quot;, &quot;rollout&quot;, &quot;crashloop&quot;, &quot;healthcheck&quot;],
+}
+
+
+def _hashed_embed(text: str, dim: int = 64) -&gt; List[float]:
+    vec = [0.0] * dim
+    toks = tokenize(text)
+    for tok in toks:
+        # Semantic concept projection
+        matched_concept = False
+        for concept, words in CONCEPT_SYNONYMS.items():
+            if tok == concept or tok in words:
+                idx = sum(ord(c) for c in concept) % dim
+                vec[idx] += 2.0
+                matched_concept = True
+        # Character 3-gram hashing (smooths paraphrases, blurs exact rare codes)
+        padded = f&quot;&lt;{tok}&gt;&quot;
+        weight = 0.4 if matched_concept else 0.25
+        for i in range(max(len(padded) - 2, 1)):
+            tri = padded[i : i + 3]
+            idx = hash(tri) % dim
+            vec[idx] += weight
+    norm = math.sqrt(sum(x * x for x in vec))
+    return [x / norm for x in vec] if norm &gt; 0.0 else vec
+
+
+class DenseBiEncoderRetriever:
+    &quot;&quot;&quot;Bi-encoder: embeds docs &amp; queries independently into fixed vectors.&quot;&quot;&quot;
+
+    def __init__(self, dim: int = 64) -&gt; None:
+        self.dim = dim
+        self.doc_vecs: Dict[str, List[float]] = {}
+
+    def index(self, items: Sequence[Tuple[str, str]]) -&gt; None:
+        self.doc_vecs = {
+            doc_id: _hashed_embed(text, self.dim) for doc_id, text in items
+        }
+
+    def search(self, query: str, top_k: int = 10) -&gt; List[Tuple[str, float]]:
+        q_vec = _hashed_embed(query, self.dim)
+        scored = [
+            (sum(a * b for a, b in zip(q_vec, d_vec)), doc_id)
+            for doc_id, d_vec in self.doc_vecs.items()
+        ]
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [(doc_id, score) for score, doc_id in scored[:top_k]]
+
+
+# ---------------------------------------------------------------------------
+# 4. Reciprocal Rank Fusion (RRF)
+# ---------------------------------------------------------------------------
+
+def reciprocal_rank_fusion(
+    ranked_lists: Sequence[Sequence[Tuple[str, float]]],
+    k: int = 60,
+    top_n: int = 10,
+) -&gt; List[Tuple[str, float]]:
+    &quot;&quot;&quot;
+    Merge multiple rankers without calibrating incompatible raw scores.
+    Formula: RRF(d) = sum_{r in rankers} 1 / (k + rank_r(d)), 1-indexed ranks.
+    &quot;&quot;&quot;
+    rrf_scores: Dict[str, float] = defaultdict(float)
+    for r_list in ranked_lists:
+        for rank_0, (doc_id, _) in enumerate(r_list):
+            rank_1 = rank_0 + 1
+            rrf_scores[doc_id] += 1.0 / (k + rank_1)
+
+    merged = sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)
+    return merged[:top_n]
+
+
+# ---------------------------------------------------------------------------
+# 5. ColBERT MaxSim Late Interaction &amp; Cross-Encoder Reranker
+# ---------------------------------------------------------------------------
+
+def colbert_maxsim(
+    query_token_vecs: Sequence[Sequence[float]],
+    doc_token_vecs: Sequence[Sequence[float]],
+) -&gt; float:
+    &quot;&quot;&quot;
+    ColBERT MaxSim late interaction:
+    Score(q, d) = sum_{i in q_toks} max_{j in d_toks} &lt;q_i, d_j&gt;
+    &quot;&quot;&quot;
+    if not query_token_vecs or not doc_token_vecs:
+        return 0.0
+    total = 0.0
+    for q_vec in query_token_vecs:
+        best = max(
+            sum(a * b for a, b in zip(q_vec, d_vec))
+            for d_vec in doc_token_vecs
+        )
+        total += best
+    return total
+
+
+class CrossEncoderReranker:
+    &quot;&quot;&quot;
+    Simulates a Stage-2 Cross-Encoder that inspects (query, doc) jointly:
+    - Exact token &amp; rare-identifier coverage
+    - Adjacent bigram / phrase proximity
+    - Dense semantic alignment
+    &quot;&quot;&quot;
+
+    def __init__(self, doc_texts: Dict[str, str]) -&gt; None:
+        self.doc_texts = doc_texts
+
+    def score_pair(self, query: str, doc_text: str) -&gt; float:
+        q_toks = tokenize(query)
+        d_toks = tokenize(doc_text)
+        if not q_toks or not d_toks:
+            return 0.0
+
+        d_set = set(d_toks)
+        # 1. Token coverage (rewards exact match on codes/acronyms heavily)
+        exact_hits = sum(1.0 for t in q_toks if t in d_set) / len(q_toks)
+
+        # 2. Bigram proximity (joint query-doc phrase structure)
+        q_bigrams = set(zip(q_toks, q_toks[1:]))
+        d_bigrams = set(zip(d_toks, d_toks[1:]))
+        bigram_bonus = (
+            len(q_bigrams &amp; d_bigrams) / len(q_bigrams) if q_bigrams else 0.0
+        )
+
+        # 3. Semantic vector alignment
+        qv = _hashed_embed(query)
+        dv = _hashed_embed(doc_text)
+        sem = sum(a * b for a, b in zip(qv, dv))
+
+        return 0.50 * exact_hits + 0.25 * bigram_bonus + 0.25 * sem
+
+    def rerank(
+        self, query: str, candidate_ids: Sequence[str], top_k: int = 5
+    ) -&gt; List[Tuple[str, float]]:
+        scored = [
+            (self.score_pair(query, self.doc_texts[cid]), cid)
+            for cid in candidate_ids
+            if cid in self.doc_texts
+        ]
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [(cid, sc) for sc, cid in scored[:top_k]]
+
+
+# ---------------------------------------------------------------------------
+# 6. HyDE (Hypothetical Document Embeddings) &amp; Query Decomposition
+# ---------------------------------------------------------------------------
+
+def hyde_expand_query(query: str) -&gt; str:
+    &quot;&quot;&quot;
+    HyDE pattern: instead of embedding a short terse question, generate a
+    hypothetical answer passage that shares vocabulary with target docs.
+    (In production, an LLM generates this; here we expand deterministically.)
+    &quot;&quot;&quot;
+    toks = set(tokenize(query))
+    expansions: List[str] = [query]
+    for concept, words in CONCEPT_SYNONYMS.items():
+        if concept in toks or any(w in toks for w in words):
+            expansions.append(&quot; &quot;.join(words[:4]))
+    return &quot; &quot;.join(expansions)
+
+
+if __name__ == &quot;__main__&quot;:
+    # Quick sanity check on RRF and ColBERT MaxSim
+    bm25_ranks = [(&quot;docA&quot;, 14.2), (&quot;docB&quot;, 9.1), (&quot;docC&quot;, 4.0)]
+    dense_ranks = [(&quot;docC&quot;, 0.89), (&quot;docA&quot;, 0.84), (&quot;docD&quot;, 0.77)]
+    fused = reciprocal_rank_fusion([bm25_ranks, dense_ranks], k=60, top_n=4)
+    print(&quot;RRF fused:&quot;, [(d, round(s, 5)) for d, s in fused])
+
+    q_toks = [[1.0, 0.0], [0.0, 1.0]]
+    d_toks = [[0.9, 0.1], [0.2, 0.8], [0.0, 0.0]]
+    print(&quot;ColBERT MaxSim:&quot;, round(colbert_maxsim(q_toks, d_toks), 3))
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_hybrid_pipeline.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Production Two-Stage Hybrid RAG Pipeline Benchmark.
+
+Demonstrates why pure Dense retrieval fails on exact technical identifiers
+(e.g., ERR_CONN_RESET_0x4F, CVE-2024-3094, kubectl flags) and how:
+  Stage 1: BM25 + Dense + RRF (top-20)
+  Stage 2: Cross-Encoder Rerank (top-5) + Parent-Document expansion
+fixes both Recall@5 and MRR.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from typing import Dict, List, Sequence, Tuple
+
+from hybrid_rag_scratch import (
+    BM25Retriever,
+    CrossEncoderReranker,
+    DenseBiEncoderRetriever,
+    build_parent_child_chunks,
+    hyde_expand_query,
+    reciprocal_rank_fusion,
+)
+
+
+CORPUS: List[Tuple[str, str]] = [
+    (
+        &quot;runbook_net_01&quot;,
+        &quot;When the payment gateway throws ERR_CONN_RESET_0x4F during TLS handshake, &quot;
+        &quot;check upstream NAT port exhaustion and set tcp_keepalive_time to 60 seconds.&quot;,
+    ),
+    (
+        &quot;runbook_net_02&quot;,
+        &quot;General network connection timeouts and socket retries happen when load &quot;
+        &quot;balancers drop idle TCP connections after 300 seconds.&quot;,
+    ),
+    (
+        &quot;runbook_db_01&quot;,
+        &quot;Postgres SQLSTATE_40P01 indicates a transaction deadlock on the orders table. &quot;
+        &quot;Acquire row locks in ascending order of account_id to prevent cycles.&quot;,
+    ),
+    (
+        &quot;runbook_db_02&quot;,
+        &quot;Database connection pool exhaustion causes query timeouts under heavy load. &quot;
+        &quot;Increase max_connections or tune PgBouncer pool_size.&quot;,
+    ),
+    (
+        &quot;runbook_k8s_01&quot;,
+        &quot;Pod CrashLoopBackOff with ExitCode_137 means the Linux OOM killer terminated &quot;
+        &quot;the container after exceeding memory limits in the deployment manifest.&quot;,
+    ),
+    (
+        &quot;runbook_auth_01&quot;,
+        &quot;OAuth JWT validation fails with AUTH_SIG_MISMATCH_V2 when the JWKS key &quot;
+        &quot;rotation cache is stale beyond 15 minutes.&quot;,
+    ),
+    (
+        &quot;runbook_sec_01&quot;,
+        &quot;Patch OpenSSH immediately for CVE-2024-3094 by pinning liblzma to 5.4.6 &quot;
+        &quot;and verifying SHA256 checksums on build artifacts.&quot;,
+    ),
+    (
+        &quot;runbook_cache_01&quot;,
+        &quot;Redis eviction spikes occur when maxmemory-policy is set to allkeys-lru &quot;
+        &quot;without reserving headroom for replication buffers.&quot;,
+    ),
+]
+
+EVAL_QUERIES: List[Tuple[str, str]] = [
+    (&quot;How do I fix ERR_CONN_RESET_0x4F in payment gateway?&quot;, &quot;runbook_net_01&quot;),
+    (&quot;What causes SQLSTATE_40P01 in Postgres?&quot;, &quot;runbook_db_01&quot;),
+    (&quot;Container failed with ExitCode_137 on Kubernetes&quot;, &quot;runbook_k8s_01&quot;),
+    (&quot;Why am I seeing AUTH_SIG_MISMATCH_V2 on JWT?&quot;, &quot;runbook_auth_01&quot;),
+    (&quot;Remediation steps for CVE-2024-3094&quot;, &quot;runbook_sec_01&quot;),
+    (&quot;Connection timeout when database pool is full&quot;, &quot;runbook_db_02&quot;),
+]
+
+
+def eval_metrics(
+    predictions: Sequence[List[str]], gold_ids: Sequence[str], k: int = 5
+) -&gt; Tuple[float, float]:
+    recalls = []
+    rrs = []
+    for preds, gold in zip(predictions, gold_ids):
+        top = preds[:k]
+        recalls.append(1.0 if gold in top else 0.0)
+        rr = 0.0
+        for idx, doc_id in enumerate(top):
+            if doc_id == gold:
+                rr = 1.0 / (idx + 1)
+                break
+        rrs.append(rr)
+    return sum(recalls) / len(recalls), sum(rrs) / len(rrs)
+
+
+def run_pipeline_comparison() -&gt; None:
+    parents, children = build_parent_child_chunks(CORPUS, parent_words=60, child_words=24)
+    child_items = [(c.chunk_id, c.text) for c in children]
+    child_to_parent = {c.chunk_id: c.parent_id for c in children}
+    doc_texts = {doc_id: text for doc_id, text in CORPUS}
+
+    bm25 = BM25Retriever()
+    bm25.index(CORPUS)
+
+    dense = DenseBiEncoderRetriever()
+    dense.index(CORPUS)
+
+    reranker = CrossEncoderReranker(doc_texts)
+
+    gold = [g for _, g in EVAL_QUERIES]
+    dense_preds, bm25_preds, hybrid_preds, rerank_preds = [], [], [], []
+
+    for query, _ in EVAL_QUERIES:
+        d_res = dense.search(hyde_expand_query(query), top_k=5)
+        b_res = bm25.search(query, top_k=5)
+        fused = reciprocal_rank_fusion([b_res, d_res], k=60, top_n=6)
+        reranked = reranker.rerank(query, [doc_id for doc_id, _ in fused], top_k=5)
+
+        dense_preds.append([d for d, _ in d_res])
+        bm25_preds.append([d for d, _ in b_res])
+        hybrid_preds.append([d for d, _ in fused])
+        rerank_preds.append([d for d, _ in reranked])
+
+    print(f&quot;Parent windows: {len(parents)}, Child chunks: {len(children)}&quot;)
+    print(&quot;-&quot; * 52)
+    print(f&quot;{&#x27;Pipeline&#x27;:&lt;24} | {&#x27;Recall@5&#x27;:&lt;10} | {&#x27;MRR@5&#x27;:&lt;10}&quot;)
+    print(&quot;-&quot; * 52)
+    for name, preds in [
+        (&quot;Dense Only&quot;, dense_preds),
+        (&quot;BM25 Only&quot;, bm25_preds),
+        (&quot;Hybrid (BM25+Dense+RRF)&quot;, hybrid_preds),
+        (&quot;Hybrid + Reranker&quot;, rerank_preds),
+    ]:
+        r5, mrr = eval_metrics(preds, gold, k=5)
+        print(f&quot;{name:&lt;24} | {r5:&lt;10.3f} | {mrr:&lt;10.3f}&quot;)
+
+    # Demonstrate Parent-Document expansion on the first query
+    sample_q = EVAL_QUERIES[0][0]
+    top_doc = rerank_preds[0][0]
+    matching_children = [c for c in children if c.chunk_id.startswith(top_doc)]
+    if matching_children:
+        p_id = child_to_parent[matching_children[0].chunk_id]
+        print(f&quot;\nSample Query: {sample_q}&quot;)
+        print(f&quot;Top Reranked Doc: {top_doc} -&gt; Parent Window: {p_id}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_pipeline_comparison()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_11.02_0" data-ex="ex_11.02_0" data-idx="0"  /><label for="ex_11.02_0">Ex 11.2.1: Prove on a technical-code dataset that Hybrid+RRF+Rerank beats pure dense retrieval on Recall@5 and MRR.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1268,185 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 11.2.1: Prove on a technical-code dataset that Hybrid+RRF+Rerank beats pure dense retrieval on Recall@5 and MRR.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_hybrid_rrf_rerank.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 11.2.1: Hybrid Search (BM25 + Dense + RRF) &amp; ColBERT MaxSim.
+
+Complete the 4 TODO functions below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from typing import Dict, List, Sequence, Tuple
+
+
+def reciprocal_rank_fusion(
+    ranked_lists: Sequence[Sequence[Tuple[str, float]]],
+    k: int = 60,
+    top_n: int = 5,
+) -&gt; List[Tuple[str, float]]:
+    &quot;&quot;&quot;
+    TODO 1: Merge multiple ranked lists using Reciprocal Rank Fusion (RRF).
+    Formula:
+        RRF(d) = sum_{r in rankers} 1 / (k + rank_r(d))
+    Note: `rank_r(d)` is 1-indexed (the top item in a list has rank 1, not 0).
+    Return a list of (doc_id, rrf_score) sorted descending by rrf_score, truncated to top_n.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement reciprocal_rank_fusion&quot;)
+
+
+def colbert_maxsim(
+    query_token_vecs: Sequence[Sequence[float]],
+    doc_token_vecs: Sequence[Sequence[float]],
+) -&gt; float:
+    &quot;&quot;&quot;
+    TODO 2: Compute ColBERT MaxSim late-interaction score:
+        Score(q, d) = sum_{i in q_toks} max_{j in d_toks} &lt;q_i, d_j&gt;
+
+    Hint:
+      - If either query_token_vecs or doc_token_vecs is empty, return 0.0.
+      - For each query token vector q_i, find the maximum dot product &lt;q_i, d_j&gt;
+        across all document token vectors d_j, and sum those maxima.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement colbert_maxsim&quot;)
+
+
+def bm25_term_score(
+    tf: int,
+    df: int,
+    num_docs: int,
+    doc_len: int,
+    avg_doc_len: float,
+    k1: float = 1.5,
+    b: float = 0.75,
+) -&gt; float:
+    &quot;&quot;&quot;
+    TODO 3: Compute the Okapi BM25 contribution for a single query term in one document.
+    Formulas:
+        idf = log((num_docs - df + 0.5) / (df + 0.5) + 1.0)
+        denom = tf + k1 * (1.0 - b + b * (doc_len / avg_doc_len))
+        score = idf * (tf * (k1 + 1.0)) / denom
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement bm25_term_score&quot;)
+
+
+def evaluate_recall_and_mrr(
+    predictions: Sequence[Sequence[str]],
+    gold_doc_ids: Sequence[str],
+    k: int = 5,
+) -&gt; Tuple[float, float]:
+    &quot;&quot;&quot;
+    TODO 4: Compute (Recall@k, MRR@k) across a batch of queries.
+    - Recall@k: 1.0 if gold_doc_id is in preds[:k] else 0.0, averaged over queries.
+    - MRR@k:    1 / (1-indexed rank of gold_doc_id in preds[:k]) else 0.0, averaged.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement evaluate_recall_and_mrr&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification for Exercise 11.2.1 (ex_01_hybrid_rrf_rerank.py).
+Run: python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(
+    0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;, &quot;implementations&quot;))
+)
+
+import ex_01_hybrid_rrf_rerank as ex  # noqa: E402
+from hybrid_rag_scratch import BM25Retriever, CrossEncoderReranker, DenseBiEncoderRetriever  # noqa: E402
+from production_hybrid_pipeline import CORPUS, EVAL_QUERIES  # noqa: E402
+
+
+def test_rrf() -&gt; None:
+    l1 = [(&quot;d1&quot;, 100.0), (&quot;d2&quot;, 50.0), (&quot;d3&quot;, 10.0)]
+    l2 = [(&quot;d2&quot;, 0.99), (&quot;d3&quot;, 0.95), (&quot;d1&quot;, 0.50)]
+    res = ex.reciprocal_rank_fusion([l1, l2], k=60, top_n=3)
+    # d2: 1/62 + 1/61; d1: 1/61 + 1/63; d3: 1/63 + 1/62 -&gt; d2 wins!
+    assert res[0][0] == &quot;d2&quot;, f&quot;Expected d2 first, got {res}&quot;
+    expected_d2 = (1.0 / 62.0) + (1.0 / 61.0)
+    assert math.isclose(res[0][1], expected_d2, rel_tol=1e-6)
+    print(&quot;[PASS] reciprocal_rank_fusion&quot;)
+
+
+def test_colbert_maxsim() -&gt; None:
+    q = [[1.0, 0.0], [0.0, 1.0]]
+    d = [[0.8, 0.2], [0.1, 0.9]]
+    # token 0 max dot = 0.8; token 1 max dot = 0.9 -&gt; sum = 1.7
+    score = ex.colbert_maxsim(q, d)
+    assert math.isclose(score, 1.7, abs_tol=1e-6), f&quot;Expected 1.7, got {score}&quot;
+    assert ex.colbert_maxsim([], d) == 0.0
+    print(&quot;[PASS] colbert_maxsim&quot;)
+
+
+def test_bm25_term_score() -&gt; None:
+    s = ex.bm25_term_score(tf=2, df=1, num_docs=10, doc_len=20, avg_doc_len=20.0)
+    idf = math.log((10 - 1 + 0.5) / (1 + 0.5) + 1.0)
+    expected = idf * (2 * 2.5) / (2 + 1.5)
+    assert math.isclose(s, expected, rel_tol=1e-6)
+    print(&quot;[PASS] bm25_term_score&quot;)
+
+
+def test_hybrid_beats_dense_on_technical_dataset() -&gt; None:
+    bm25 = BM25Retriever()
+    bm25.index(CORPUS)
+    dense = DenseBiEncoderRetriever()
+    dense.index(CORPUS)
+    reranker = CrossEncoderReranker({d: t for d, t in CORPUS})
+
+    gold = [g for _, g in EVAL_QUERIES]
+    dense_preds, hybrid_rerank_preds = [], []
+
+    for q, _ in EVAL_QUERIES:
+        d_res = dense.search(q, top_k=5)
+        b_res = bm25.search(q, top_k=5)
+        fused = ex.reciprocal_rank_fusion([b_res, d_res], k=60, top_n=6)
+        reranked = reranker.rerank(q, [doc_id for doc_id, _ in fused], top_k=5)
+        dense_preds.append([d for d, _ in d_res])
+        hybrid_rerank_preds.append([d for d, _ in reranked])
+
+    d_rec, d_mrr = ex.evaluate_recall_and_mrr(dense_preds, gold, k=5)
+    h_rec, h_mrr = ex.evaluate_recall_and_mrr(hybrid_rerank_preds, gold, k=5)
+    assert h_rec &gt;= d_rec and h_mrr &gt; d_mrr, (
+        f&quot;Expected Hybrid+Rerank ({h_rec:.3f}, {h_mrr:.3f}) to beat Dense ({d_rec:.3f}, {d_mrr:.3f})&quot;
+    )
+    print(f&quot;[PASS] Hybrid+RRF+Rerank ({h_rec:.3f} R@5, {h_mrr:.3f} MRR) &gt; Dense ({d_rec:.3f} R@5, {d_mrr:.3f} MRR)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_rrf()
+    test_colbert_maxsim()
+    test_bm25_term_score()
+    test_hybrid_beats_dense_on_technical_dataset()
+    print(&quot;\nAll 11.02 exercises passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1572,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

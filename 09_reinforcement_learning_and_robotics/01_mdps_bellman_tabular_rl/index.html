@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>MDPs, Bellman Equations &amp; SARSA vs Q-Learning</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\09_reinforcement_learning_and_robotics\01_mdps_bellman_tabular_rl]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,146 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>09.01 — MDPs, Bellman Equations &amp; SARSA vs Q-Learning</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In supervised learning, every training example comes with a static ground-truth label <code>(x, y)</code>, and your prediction does not alter the next input. In sequential control — routing a warehouse robot, bidding in ad auctions, playing chess, or post-training an LLM — every action changes the state you land in next, and rewards often arrive many steps later.</p>
+<p>Consider a warehouse robot navigating near a loading dock drop-off (the classic <strong>CliffWalking</strong> problem). Taking the shortest path right along the edge saves two steps, but if the robot&#x27;s exploration policy occasionally takes a random exploratory step (say, 10% of the time), hugging the cliff means falling off and incurring a massive <code>-100</code> penalty.</p>
+<p>By the end of this lesson, you will understand:</p>
+<ul class="clean">
+<li>How <strong>Markov Decision Processes (MDPs)</strong> formalize states, actions, transitions, and delayed rewards.</li>
+<li>Why <strong>Bellman equations</strong> turn long-horizon credit assignment into a local 1-step recursion.</li>
+<li>The exact behavioral difference between <strong>on-policy SARSA</strong> (which learns a safe route accounting for exploration noise) and <strong>off-policy Q-Learning</strong> (which learns the shortest theoretical route regardless of exploration noise).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>A common tabular RL bug is forgetting to mask out the future Q-value when <code>done=True</code> (reaching a terminal state). Look at what happens in this 10-line Q-Learning loop:</p>
+<pre><code># BROKEN: Missing `done` mask on terminal transition
+q = {0: [0.0, 0.0], 1: [5.0, 5.0]}  # state 1 is terminal
+alpha, gamma = 0.5, 0.9
+
+for _ in range(20):
+    s, a, r, s_next, done = 0, 1, 1.0, 1, True
+    # BUG: bootstraps from q[s_next] even though the episode ended!
+    target = r + gamma * max(q[s_next])
+    q[s][a] += alpha * (target - q[s][a])
+
+print(round(q[0][1], 2))  # Prints 5.5 instead of the true return 1.0!</code></pre>
+<p><strong>Why it breaks:</strong> Once <code>done=True</code>, the episode is over and zero future reward can ever be collected from <code>s_next</code>. Bootstrapping <code>gamma <em> max(q[s_next])</code> injects phantom future value (<code>0.9 </em> 5.0 = 4.5</code>) into <code>q[0][1]</code>. In cyclic environments or deep Q-networks, unmasked terminal states cause Q-values to drift far above true returns. The fix is always:</p>
+<p><code>target = r if done else r + gamma * max(q[s_next])</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>The MDP Tuple <code>(S, A, P, R, gamma)</code></h3>
+<p>An MDP models an agent interacting with an environment over discrete time steps <code>t = 0, 1, 2, ...</code>:</p>
+<ul class="clean">
+<li><strong>States (<code>S</code>)</strong>: What the agent observes. In 4x12 CliffWalking, there are <code>4 * 12 = 48</code> integer states (<code>0..47</code>).</li>
+<li><strong>Actions (<code>A</code>)</strong>: Choices available at each state (<code>0: Up, 1: Right, 2: Down, 3: Left</code>).</li>
+<li><strong>Transition Dynamics (<code>P(s&#x27; | s, a)</code>)</strong>: Probability of landing in <code>s&#x27;</code> after taking <code>a</code> in <code>s</code>. The <strong>Markov property</strong> means <code>s&#x27;</code> depends only on <code>(s, a)</code>, not on earlier history.</li>
+<li><strong>Reward (<code>R(s, a, s&#x27;)</code>)</strong>: Scalar feedback (<code>-1.0</code> per step, <code>-100.0</code> for stepping into the cliff).</li>
+<li><strong>Discount Factor (<code>gamma</code> in <code>[0, 1]</code>)</strong>: Controls how much future rewards matter relative to immediate rewards. If <code>gamma &lt; 1</code>, infinite loops still have finite sums.</li>
+</ul>
+<h3>Returns and Value Functions</h3>
+<p>The <strong>Return <code>G_t</code></strong> is the total discounted reward from time <code>t</code> onward:</p>
+<pre><code>G_t = r_{t+1} + gamma * r_{t+2} + gamma^2 * r_{t+3} + ...</code></pre>
+<p>For example, if an agent takes 3 steps with rewards <code>[-1, -1, -1]</code> and <code>gamma = 0.9</code>, then:</p>
+<p><code>G_0 = -1 + 0.9<em>(-1) + 0.81</em>(-1) = -2.71</code>.</p>
+<p>Because transitions and policies can be stochastic, we track expected returns:</p>
+<ul class="clean">
+<li><strong>State Value <code>V^pi(s)</code></strong>: Expected return starting from state <code>s</code> and following policy <code>pi</code>.</li>
+<li><strong>Action Value <code>Q^pi(s, a)</code></strong>: Expected return starting from state <code>s</code>, taking action <code>a</code> first, and then following <code>pi</code>.</li>
+</ul>
+<h3>Bellman Expectation &amp; Optimality Equations</h3>
+<p>Instead of summing an entire trajectory, Bellman equations express a state&#x27;s value recursively in terms of its immediate reward plus the value of the next state:</p>
+<ul class="clean">
+<li><strong>Bellman Expectation (for policy <code>pi</code>)</strong>:</li>
+</ul>
+<p><code>Q^pi(s, a) = E[ r + gamma * Q^pi(s&#x27;, a&#x27;) ]</code>, where <code>a&#x27; ~ pi(. | s&#x27;)</code>.</p>
+<ul class="clean">
+<li>*<em>Bellman Optimality (for the best possible policy <code>pi</em></code>)**:</li>
+</ul>
+<p><code>Q<em>(s, a) = E[ r + gamma </em> max_{a&#x27;} Q*(s&#x27;, a&#x27;) ]</code>.</p>
+<h3>Monte Carlo vs. TD(0) Bootstrapping</h3>
+<ul class="clean">
+<li><strong>Monte Carlo (MC)</strong>: Wait until the episode finishes, compute the actual return <code>G_t</code>, and nudge <code>Q(s, a)</code> toward <code>G_t</code>. Zero bias, but high variance and unusable if episodes never terminate.</li>
+<li><strong>TD(0) Bootstrapping</strong>: Update after a single step using your current estimate of the next state (<code>r + gamma * Q(s&#x27;, ...)</code>). Low variance, works online every step, with slight initial bias that vanishes as <code>Q</code> converges.</li>
+</ul>
+<h3>SARSA (On-Policy) vs. Q-Learning (Off-Policy)</h3>
+<p>Both use <strong>epsilon-greedy</strong> exploration during training (random action with probability <code>epsilon = 0.1</code>, greedy best action with probability <code>0.9</code>), but they differ in how they compute the TD target:</p>
+<pre><code>SARSA (On-Policy):
+  Q(s, a) &lt;- Q(s, a) + alpha * [ r + gamma * Q(s&#x27;, a&#x27;) - Q(s, a) ]
+  Uses the ACTUAL next action `a&#x27;` picked by the epsilon-greedy policy.
+
+Q-Learning (Off-Policy):
+  Q(s, a) &lt;- Q(s, a) + alpha * [ r + gamma * max_{a&#x27;} Q(s&#x27;, a&#x27;) - Q(s, a) ]
+  Uses the GREEDY `max` over `s&#x27;`, ignoring the fact that `epsilon`-exploration might pick a bad move!</code></pre>
+<p>On the 4x12 CliffWalking grid, this single difference produces completely different paths:</p>
+<pre><code>Row 0:  *  *  *  *  *  *  *  *  *  *  *  *    &lt;- SARSA safe path (17 steps, avoids cliff)
+Row 1:  *  .  .  .  .  .  .  .  .  .  .  *
+Row 2:  *  +  +  +  +  +  +  +  +  +  +  +    &lt;- Q-Learning optimal path (13 steps, hugs cliff)
+Row 3:  S  C  C  C  C  C  C  C  C  C  C  G</code></pre>
+<p>During training with <code>epsilon = 0.1</code>, Q-Learning keeps falling into <code>C</code> (<code>-100</code>) because its greedy <code>max</code> assumes it will walk along Row 2 without slipping, yet its behavior policy slips 10% of the time. SARSA sees those <code>-100</code> penalties in <code>Q(s&#x27;, a&#x27;)</code> and learns to route safely along Row 0.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Inspect <code>implementations/cliff_walking_rl.py</code>:</p>
+<ol class="clean">
+<li><strong><code>CliffWalkingEnv</code></strong>: Encodes the 4x12 grid (<code>num_states = 48</code>, <code>num_actions = 4</code>). Stepping into <code>(3, 1..10)</code> returns reward <code>-100.0</code>, resets <code>self.state</code> to <code>(3, 0)</code>, and sets <code>done = False</code> (matching Sutton &amp; Barto Example 6.6). Reaching <code>(3, 11)</code> returns <code>-1.0</code> and <code>done = True</code>.</li>
+<li><strong><code>epsilon_greedy(q_table, state, epsilon, rng)</code></strong>: Draws a uniform random action with probability <code>epsilon</code>, and breaks ties randomly among actions sharing <code>max(q_vals)</code> so initial all-zero Q-tables explore evenly.</li>
+<li><strong><code>train_sarsa</code></strong>: Picks <code>a</code> before the loop, takes a step <code>(s_next, r, done)</code>, picks <code>a_next</code> using <code>epsilon_greedy</code>, and updates <code>q[s][a]</code> toward <code>r</code> (if <code>done</code>) or <code>r + gamma * q[s_next][a_next]</code>. Then shifts <code>(s, a) = (s_next, a_next)</code>.</li>
+<li><strong><code>train_q_learning</code></strong>: Picks <code>a</code> inside the loop, takes <code>(s_next, r, done)</code>, and updates <code>q[s][a]</code> toward <code>r</code> (if <code>done</code>) or <code>r + gamma * max(q[s_next])</code>.</li>
+<li><strong><code>greedy_rollout</code> &amp; <code>render_path</code></strong>: Evaluates the learned Q-tables with <code>epsilon = 0</code> and prints the ASCII grid showing SARSA&#x27;s safe upper route vs. Q-Learning&#x27;s 13-step cliff-edge route.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Trade-offs</h3>
+<ul class="clean">
+<li><strong>Tabular RL</strong> only works when <code>|S| * |A|</code> fits comfortably in memory (up to ~10^5 state-action pairs). Beyond that (continuous physics, images, text), you need function approximation (DQN, PPO, SAC).</li>
+<li><strong>On-policy vs. Off-policy</strong>: On-policy algorithms (SARSA, PPO) are safer during live training because they optimize the actual behavior policy, but they cannot reuse old data from a replay buffer. Off-policy algorithms (Q-Learning, DQN, SAC) can reuse past experience, making them far more sample-efficient.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Confusing SARSA and Q-Learning on CliffWalking</strong>: Interviewers love asking which algorithm gets higher <em>online training</em> reward (SARSA, fewer cliff falls) vs. shorter <em>greedy evaluation</em> path (Q-Learning, 13 steps).</li>
+<li><strong>Forgetting <code>(1 - done)</code> in the Bellman target</strong>: Bootstrapping past a terminal state corrupts Q-values.</li>
+<li><strong>Why <code>gamma = 1.0</code> works in CliffWalking</strong>: Because every step costs <code>-1</code> and the goal is absorbing (<code>done=True</code>), episodes are finite; in continuing tasks without termination, <code>gamma &lt; 1</code> is mandatory for convergence.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference comparison:</li>
+</ol>
+<pre><code>   python 09_reinforcement_learning_and_robotics/01_mdps_bellman_tabular_rl/implementations/cliff_walking_rl.py</code></pre>
+<ol class="clean">
+<li>Complete the TODOs in <code>exercises/ex_01_sarsa_vs_qlearning.py</code> and verify:</li>
+</ol>
+<pre><code>   python 09_reinforcement_learning_and_robotics/01_mdps_bellman_tabular_rl/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +762,225 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/cliff_walking_rl.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+09.01 — Tabular RL: CliffWalking Environment, SARSA vs Q-Learning
+
+Pure Python (standard library only) implementation so you can run it anywhere
+and inspect every Q-table update without framework overhead.
+
+Grid layout (4 rows x 12 cols = 48 states):
+  Row 0: .  .  .  .  .  .  .  .  .  .  .  .
+  Row 1: .  .  .  .  .  .  .  .  .  .  .  .
+  Row 2: .  .  .  .  .  .  .  .  .  .  .  .
+  Row 3: S  C  C  C  C  C  C  C  C  C  C  G
+
+S = Start (3, 0), G = Goal (3, 11), C = Cliff (3, 1..10).
+Stepping into C gives reward -100 and resets the agent to S (episode continues
+in standard Sutton &amp; Barto CliffWalking, or terminates in some variants; here we
+follow Sutton &amp; Barto: reset to S with -100, episode ends only at G).
+&quot;&quot;&quot;
+
+import random
+from typing import Dict, List, Tuple
+
+
+ACTIONS = [(-1, 0), (0, 1), (1, 0), (0, -1)]  # 0: Up, 1: Right, 2: Down, 3: Left
+ACTION_NAMES = [&quot;U&quot;, &quot;R&quot;, &quot;D&quot;, &quot;L&quot;]
+
+
+class CliffWalkingEnv:
+    &quot;&quot;&quot;4x12 CliffWalking gridworld matching Sutton &amp; Barto Example 6.6.&quot;&quot;&quot;
+
+    def __init__(self, rows: int = 4, cols: int = 12) -&gt; None:
+        self.rows = rows
+        self.cols = cols
+        self.start = (rows - 1, 0)
+        self.goal = (rows - 1, cols - 1)
+        self.cliff = {(rows - 1, c) for c in range(1, cols - 1)}
+        self.state = self.start
+
+    @property
+    def num_states(self) -&gt; int:
+        return self.rows * self.cols
+
+    @property
+    def num_actions(self) -&gt; int:
+        return len(ACTIONS)
+
+    def state_to_idx(self, pos: Tuple[int, int]) -&gt; int:
+        return pos[0] * self.cols + pos[1]
+
+    def idx_to_state(self, idx: int) -&gt; Tuple[int, int]:
+        return divmod(idx, self.cols)
+
+    def reset(self) -&gt; int:
+        self.state = self.start
+        return self.state_to_idx(self.state)
+
+    def step(self, action: int) -&gt; Tuple[int, float, bool]:
+        dr, dc = ACTIONS[action]
+        r, c = self.state
+        nr = max(0, min(self.rows - 1, r + dr))
+        nc = max(0, min(self.cols - 1, c + dc))
+        next_pos = (nr, nc)
+
+        if next_pos in self.cliff:
+            # Cliff penalty: -100 and bounce back to start; episode continues.
+            self.state = self.start
+            return self.state_to_idx(self.state), -100.0, False
+
+        self.state = next_pos
+        done = next_pos == self.goal
+        return self.state_to_idx(self.state), -1.0, done
+
+
+def epsilon_greedy(
+    q_table: List[List[float]], state: int, epsilon: float, rng: random.Random
+) -&gt; int:
+    &quot;&quot;&quot;Select random action with prob epsilon, else greedy argmax (random tie-break).&quot;&quot;&quot;
+    if rng.random() &lt; epsilon:
+        return rng.randrange(len(q_table[state]))
+    q_vals = q_table[state]
+    max_q = max(q_vals)
+    best_actions = [a for a, q in enumerate(q_vals) if q == max_q]
+    return rng.choice(best_actions)
+
+
+def train_sarsa(
+    env: CliffWalkingEnv,
+    episodes: int = 500,
+    alpha: float = 0.5,
+    gamma: float = 1.0,
+    epsilon: float = 0.1,
+    seed: int = 42,
+) -&gt; Tuple[List[List[float]], List[float]]:
+    &quot;&quot;&quot;On-policy SARSA: updates Q(s, a) toward r + gamma * Q(s&#x27;, a&#x27;).&quot;&quot;&quot;
+    rng = random.Random(seed)
+    q = [[0.0] * env.num_actions for _ in range(env.num_states)]
+    returns: List[float] = []
+
+    for _ in range(episodes):
+        s = env.reset()
+        a = epsilon_greedy(q, s, epsilon, rng)
+        ep_return = 0.0
+        for _step in range(1000):
+            s_next, r, done = env.step(a)
+            ep_return += r
+            a_next = epsilon_greedy(q, s_next, epsilon, rng)
+            target = r if done else r + gamma * q[s_next][a_next]
+            q[s][a] += alpha * (target - q[s][a])
+            s, a = s_next, a_next
+            if done:
+                break
+        returns.append(ep_return)
+    return q, returns
+
+
+def train_q_learning(
+    env: CliffWalkingEnv,
+    episodes: int = 500,
+    alpha: float = 0.5,
+    gamma: float = 1.0,
+    epsilon: float = 0.1,
+    seed: int = 42,
+) -&gt; Tuple[List[List[float]], List[float]]:
+    &quot;&quot;&quot;Off-policy Q-Learning: updates Q(s, a) toward r + gamma * max_a&#x27; Q(s&#x27;, a&#x27;).&quot;&quot;&quot;
+    rng = random.Random(seed)
+    q = [[0.0] * env.num_actions for _ in range(env.num_states)]
+    returns: List[float] = []
+
+    for _ in range(episodes):
+        s = env.reset()
+        ep_return = 0.0
+        for _step in range(1000):
+            a = epsilon_greedy(q, s, epsilon, rng)
+            s_next, r, done = env.step(a)
+            ep_return += r
+            target = r if done else r + gamma * max(q[s_next])
+            q[s][a] += alpha * (target - q[s][a])
+            s = s_next
+            if done:
+                break
+        returns.append(ep_return)
+    return q, returns
+
+
+def greedy_rollout(env: CliffWalkingEnv, q_table: List[List[float]]) -&gt; List[Tuple[int, int]]:
+    &quot;&quot;&quot;Roll out the deterministic greedy policy (epsilon=0) from start to goal.&quot;&quot;&quot;
+    s = env.reset()
+    path = [env.idx_to_state(s)]
+    for _ in range(100):
+        best_a = max(range(env.num_actions), key=lambda a: q_table[s][a])
+        s, _, done = env.step(best_a)
+        path.append(env.idx_to_state(s))
+        if done:
+            break
+    return path
+
+
+def render_path(env: CliffWalkingEnv, path: List[Tuple[int, int]]) -&gt; str:
+    path_set = set(path)
+    lines = []
+    for r in range(env.rows):
+        row_chars = []
+        for c in range(env.cols):
+            pos = (r, c)
+            if pos == env.start:
+                row_chars.append(&quot;S&quot;)
+            elif pos == env.goal:
+                row_chars.append(&quot;G&quot;)
+            elif pos in env.cliff:
+                row_chars.append(&quot;C&quot;)
+            elif pos in path_set:
+                row_chars.append(&quot;*&quot;)
+            else:
+                row_chars.append(&quot;.&quot;)
+        lines.append(&quot; &quot;.join(row_chars))
+    return &quot;\n&quot;.join(lines)
+
+
+def main() -&gt; None:
+    env = CliffWalkingEnv()
+    q_sarsa, ret_sarsa = train_sarsa(env, episodes=500, alpha=0.5, gamma=1.0, epsilon=0.1)
+    q_ql, ret_ql = train_q_learning(env, episodes=500, alpha=0.5, gamma=1.0, epsilon=0.1)
+
+    sarsa_avg = sum(ret_sarsa[-100:]) / 100.0
+    ql_avg = sum(ret_ql[-100:]) / 100.0
+    sarsa_path = greedy_rollout(env, q_sarsa)
+    ql_path = greedy_rollout(env, q_ql)
+
+    print(f&quot;SARSA      last-100 avg training return: {sarsa_avg:6.2f} | greedy path len: {len(sarsa_path) - 1}&quot;)
+    print(f&quot;Q-Learning last-100 avg training return: {ql_avg:6.2f} | greedy path len: {len(ql_path) - 1}&quot;)
+    print(&quot;\nSARSA Greedy Path (safe upper route):&quot;)
+    print(render_path(env, sarsa_path))
+    print(&quot;\nQ-Learning Greedy Path (optimal cliff-edge route):&quot;)
+    print(render_path(env, ql_path))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_09.01_0" data-ex="ex_09.01_0" data-idx="0"  /><label for="ex_09.01_0">Ex 09.1.1: Implement SARSA and Q-Learning on CliffWalking and plot safe vs optimal trajectories.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +993,176 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 09.1.1: Implement SARSA and Q-Learning on CliffWalking and plot safe vs optimal trajectories.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_sarsa_vs_qlearning.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Ex 09.1.1: Implement SARSA and Q-Learning on CliffWalking.
+
+Complete the TODOs below, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import random
+from typing import List, Tuple
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;, &quot;implementations&quot;)))
+from cliff_walking_rl import CliffWalkingEnv, greedy_rollout  # noqa: E402
+
+
+def epsilon_greedy_action(
+    q_row: List[float], epsilon: float, rng: random.Random
+) -&gt; int:
+    &quot;&quot;&quot;
+    Choose an action using epsilon-greedy exploration.
+
+    TODO:
+      - With probability `epsilon`, return a random action index in [0, len(q_row)).
+      - Otherwise, return the greedy action index with the highest Q-value.
+        (Tie-break randomly among actions that share the max Q-value.)
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement epsilon_greedy_action&quot;)
+
+
+def td_target_sarsa(
+    reward: float,
+    q_next_row: List[float],
+    next_action: int,
+    gamma: float,
+    done: bool,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the on-policy SARSA TD target.
+
+    Hint:
+      If `done` is True, there is no future reward, so target = reward.
+      Otherwise, target = reward + gamma * q_next_row[next_action].
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement td_target_sarsa&quot;)
+
+
+def td_target_q_learning(
+    reward: float,
+    q_next_row: List[float],
+    gamma: float,
+    done: bool,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the off-policy Q-Learning TD target.
+
+    Hint:
+      If `done` is True, target = reward.
+      Otherwise, target = reward + gamma * max(q_next_row).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement td_target_q_learning&quot;)
+
+
+def train_agent(
+    env: CliffWalkingEnv,
+    mode: str,
+    episodes: int = 500,
+    alpha: float = 0.5,
+    gamma: float = 1.0,
+    epsilon: float = 0.1,
+    seed: int = 42,
+) -&gt; Tuple[List[List[float]], List[float]]:
+    &quot;&quot;&quot;
+    Train either &#x27;sarsa&#x27; or &#x27;q_learning&#x27; on CliffWalkingEnv.
+
+    TODO:
+      1. Initialize Q-table of zeros: shape (env.num_states, env.num_actions).
+      2. For each episode:
+         - Reset env to get state `s`.
+         - For SARSA, pick initial action `a` before the inner loop.
+         - Step up to 1000 times:
+           * For Q-Learning, pick `a` at the start of each step.
+           * Take `s_next, r, done = env.step(a)` and accumulate `ep_return += r`.
+           * Compute `target` using `td_target_sarsa` or `td_target_q_learning`.
+             (For SARSA, pick `a_next = epsilon_greedy_action(q[s_next], epsilon, rng)` first.)
+           * Update `q[s][a] += alpha * (target - q[s][a])`.
+           * Advance `s = s_next` (and `a = a_next` for SARSA).
+           * Break if `done`.
+      3. Return `(q, episode_returns)`.
+    &quot;&quot;&quot;
+    assert mode in (&quot;sarsa&quot;, &quot;q_learning&quot;), f&quot;Unknown mode: {mode}&quot;
+    raise NotImplementedError(&quot;Implement train_agent&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Ex 09.1.1: SARSA vs Q-Learning on CliffWalking.&quot;&quot;&quot;
+
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;, &quot;implementations&quot;)))
+
+from cliff_walking_rl import CliffWalkingEnv, greedy_rollout  # noqa: E402
+from ex_01_sarsa_vs_qlearning import (  # noqa: E402
+    epsilon_greedy_action,
+    td_target_q_learning,
+    td_target_sarsa,
+    train_agent,
+)
+
+
+def test_epsilon_greedy() -&gt; None:
+    rng = random.Random(0)
+    q_row = [1.0, 5.0, 2.0, 0.0]
+    assert epsilon_greedy_action(q_row, epsilon=0.0, rng=rng) == 1
+    counts = [0, 0, 0, 0]
+    for _ in range(1000):
+        counts[epsilon_greedy_action(q_row, epsilon=1.0, rng=rng)] += 1
+    assert all(c &gt; 180 for c in counts), f&quot;Expected uniform random exploration, got {counts}&quot;
+
+
+def test_td_targets() -&gt; None:
+    q_next = [1.0, 10.0, -5.0, 2.0]
+    assert abs(td_target_sarsa(-1.0, q_next, next_action=0, gamma=0.9, done=False) - (-0.1)) &lt; 1e-6
+    assert abs(td_target_sarsa(-1.0, q_next, next_action=0, gamma=0.9, done=True) - (-1.0)) &lt; 1e-6
+    assert abs(td_target_q_learning(-1.0, q_next, gamma=0.9, done=False) - 8.0) &lt; 1e-6
+    assert abs(td_target_q_learning(-1.0, q_next, gamma=0.9, done=True) - (-1.0)) &lt; 1e-6
+
+
+def test_cliff_walking_behavior() -&gt; None:
+    env = CliffWalkingEnv()
+    q_sarsa, ret_sarsa = train_agent(env, mode=&quot;sarsa&quot;, episodes=500, alpha=0.5, gamma=1.0, epsilon=0.1, seed=42)
+    q_ql, ret_ql = train_agent(env, mode=&quot;q_learning&quot;, episodes=500, alpha=0.5, gamma=1.0, epsilon=0.1, seed=42)
+
+    sarsa_avg = sum(ret_sarsa[-100:]) / 100.0
+    ql_avg = sum(ret_ql[-100:]) / 100.0
+    sarsa_path = greedy_rollout(env, q_sarsa)
+    ql_path = greedy_rollout(env, q_ql)
+
+    assert sarsa_avg &gt; ql_avg, f&quot;Expected SARSA ({sarsa_avg:.1f}) &gt; Q-Learning ({ql_avg:.1f}) during training&quot;
+    assert len(ql_path) - 1 == 13, f&quot;Expected Q-Learning optimal path length 13, got {len(ql_path) - 1}&quot;
+    assert len(sarsa_path) - 1 &gt;= 15, f&quot;Expected SARSA safe path length &gt;= 15, got {len(sarsa_path) - 1}&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    test_epsilon_greedy()
+    test_td_targets()
+    test_cliff_walking_behavior()
+    print(&quot;All 09.01 verification tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1288,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

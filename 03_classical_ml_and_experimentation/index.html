@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Phase 03 — Classical ML, Tabular Mastery &amp; Causal Experimentation</title>
+  <title>Phase 03 — Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</title>
   <style>
 :root {
   --paper: #fbf9f4;
@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -499,10 +553,10 @@ textarea.scratch {
     
     <section class="hero">
       <div class="mono-id">Phase 03 &middot; 03_classical_ml_and_experimentation</div>
-      <h1>Classical ML, Tabular Mastery &amp; Causal Experimentation</h1>
-      <p class="muted" style="margin:6px 0 0;">Build Linear/Logistic and CART from scratch, master XGBoost/LightGBM/CatBoost, CV &amp; Calibration, Clustering/GMM/UMAP, A/B Testing, Bandits &amp; Causal ML.</p>
+      <h1>Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</h1>
+      <p class="muted" style="margin:6px 0 0;">Build every major classical model from scratch (Regression, Logistic/Softmax, k-NN, Naive Bayes, Kernel SVM, CART/RF/AdaBoost, GBDTs, Clustering, PCA/t-SNE/UMAP, Semi-Supervised Hybrid ML) plus A/B Testing &amp; Bandits.</p>
       <div class="meta-row">
-        <span class="pill">0/6 Topics Completed</span>
+        <span class="pill">0/10 Topics Completed</span>
         <a class="pill" href="./README.md">README.md</a>
       </div>
     </section>
@@ -513,17 +567,17 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">03.01</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
-                <h3><a href="./01_linear_models_and_svm/index.html">Linear/Logistic Regression (From Scratch), L1/L2 &amp; SVMs</a></h3>
-                <p>Linear models are convex, fast, calibrated baselines; SVMs introduce maximum-margin geometry and the Kernel Trick.</p>
+                <h3><a href="./01_linear_and_polynomial_regression/index.html">Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</a></h3>
+                <p>Regression predicts continuous numbers. Building Normal Equation, Gradient Descent, Polynomial features, and L1/L2/ElasticNet from scratch teaches how weight shrinkage works.</p>
               </div>
               <div>
                 <div class="meta-row"><span class="pill">Applied ML</span></div>
                 <div class="small muted" style="margin-top:10px;">
                   3 internals &middot; 1 exercises &middot;
-                  <a href="./01_linear_models_and_svm/index.html">Open Notebook</a>
+                  <a href="./01_linear_and_polynomial_regression/index.html">Open Notebook</a>
                 </div>
               </div>
             </article>
@@ -533,17 +587,17 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">03.02</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
-                <h3><a href="./02_trees_and_random_forests/index.html">CART Decision Trees (From Scratch) &amp; Random Forests</a></h3>
-                <p>Recursive axis-aligned splits learn non-linear interactions without feature scaling; bagging slashes variance.</p>
+                <h3><a href="./02_logistic_and_softmax_regression/index.html">Logistic &amp; Multiclass Softmax Regression (From Scratch)</a></h3>
+                <p>Classification outputs calibrated probabilities instead of unbounded numbers, using Sigmoid/Softmax and Cross-Entropy.</p>
               </div>
               <div>
                 <div class="meta-row"><span class="pill">Applied ML</span></div>
                 <div class="small muted" style="margin-top:10px;">
                   3 internals &middot; 1 exercises &middot;
-                  <a href="./02_trees_and_random_forests/index.html">Open Notebook</a>
+                  <a href="./02_logistic_and_softmax_regression/index.html">Open Notebook</a>
                 </div>
               </div>
             </article>
@@ -553,17 +607,17 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">03.03</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
-                <h3><a href="./03_gradient_boosting_gbdt/index.html">XGBoost (2nd-Order), LightGBM (GOSS/EFB) &amp; CatBoost</a></h3>
-                <p>GBDTs fit trees sequentially to functional gradients; 2nd-order Taylor approximations and histogram binning dominate tabular ML.</p>
+                <h3><a href="./03_knn_and_naive_bayes/index.html">k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</a></h3>
+                <p>k-NN predicts by similarity to nearby examples (zero training, lazy lookup); Naive Bayes uses Bayes&#x27; theorem with conditional independence for ultra-fast probabilistic classification.</p>
               </div>
               <div>
                 <div class="meta-row"><span class="pill">Applied ML</span></div>
                 <div class="small muted" style="margin-top:10px;">
-                  4 internals &middot; 1 exercises &middot;
-                  <a href="./03_gradient_boosting_gbdt/index.html">Open Notebook</a>
+                  3 internals &middot; 1 exercises &middot;
+                  <a href="./03_knn_and_naive_bayes/index.html">Open Notebook</a>
                 </div>
               </div>
             </article>
@@ -573,17 +627,17 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">03.04</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
-                <h3><a href="./04_validation_metrics_calibration/index.html">CV Strategies, Metrics (ROC vs PR-AUC) &amp; Calibration</a></h3>
-                <p>Wrong CV splits or uncalibrated probabilities destroy real-world ROI even when offline AUC looks good.</p>
+                <h3><a href="./04_svm_and_kernel_trick/index.html">Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</a></h3>
+                <p>SVMs maximize the geometric street margin between classes; the Dual + Kernel Trick solves curved boundaries without creating infinite feature columns.</p>
               </div>
               <div>
-                <div class="meta-row"><span class="pill">Applied ML</span><span class="pill">MLOps &amp; GPU</span></div>
+                <div class="meta-row"><span class="pill">Applied ML</span></div>
                 <div class="small muted" style="margin-top:10px;">
-                  3 internals &middot; 1 exercises &middot;
-                  <a href="./04_validation_metrics_calibration/index.html">Open Notebook</a>
+                  4 internals &middot; 1 exercises &middot;
+                  <a href="./04_svm_and_kernel_trick/index.html">Open Notebook</a>
                 </div>
               </div>
             </article>
@@ -593,17 +647,17 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">03.05</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
-                <h3><a href="./05_unsupervised_and_manifolds/index.html">K-Means++, DBSCAN/HDBSCAN, PCA, GMMs (EM) &amp; UMAP</a></h3>
-                <p>When labels are absent, clustering, Gaussian Mixture density models, and manifold projection uncover structure and outliers.</p>
+                <h3><a href="./05_trees_rf_and_adaboost/index.html">CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</a></h3>
+                <p>Decision trees split space with readable if-else rules; Random Forests average independent trees (bagging) while AdaBoost reweights hard mistakes sequentially.</p>
               </div>
               <div>
-                <div class="meta-row"><span class="pill">Applied ML</span><span class="pill">GenAI</span></div>
+                <div class="meta-row"><span class="pill">Applied ML</span></div>
                 <div class="small muted" style="margin-top:10px;">
-                  4 internals &middot; 1 exercises &middot;
-                  <a href="./05_unsupervised_and_manifolds/index.html">Open Notebook</a>
+                  3 internals &middot; 1 exercises &middot;
+                  <a href="./05_trees_rf_and_adaboost/index.html">Open Notebook</a>
                 </div>
               </div>
             </article>
@@ -613,17 +667,97 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">03.06</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
-                <h3><a href="./06_ab_testing_bandits_causal/index.html">Online A/B Testing, Bandits &amp; Causal Inference</a></h3>
-                <p>Correlation does not predict what happens when you intervene; online ML systems are validated by A/B tests, bandits, and causal uplift.</p>
+                <h3><a href="./06_gradient_boosting_gbdt/index.html">Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</a></h3>
+                <p>GBDTs fit trees sequentially to functional gradients; 2nd-order Taylor approximations and histogram binning make them the undisputed king of tabular ML.</p>
               </div>
               <div>
                 <div class="meta-row"><span class="pill">Applied ML</span></div>
                 <div class="small muted" style="margin-top:10px;">
+                  4 internals &middot; 1 exercises &middot;
+                  <a href="./06_gradient_boosting_gbdt/index.html">Open Notebook</a>
+                </div>
+              </div>
+            </article>
+            
+            <article class="phase-card">
+              <div>
+                <div class="meta-row" style="margin-top:0;">
+                  <span class="mono-id">03.07</span>
+                  <span class="pill not_started">Not Started</span>
+                  <span class="pill prepared">Prepared</span>
+                  
+                </div>
+                <h3><a href="./07_clustering_kmeans_dbscan_hierarchical_gmm/index.html">Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</a></h3>
+                <p>Unlabeled data groups differently depending on shape: spherical (K-Means), nested trees (Hierarchical), arbitrary density (DBSCAN), or soft elliptical probabilities (GMM-EM).</p>
+              </div>
+              <div>
+                <div class="meta-row"><span class="pill">Applied ML</span><span class="pill">GenAI</span></div>
+                <div class="small muted" style="margin-top:10px;">
+                  4 internals &middot; 1 exercises &middot;
+                  <a href="./07_clustering_kmeans_dbscan_hierarchical_gmm/index.html">Open Notebook</a>
+                </div>
+              </div>
+            </article>
+            
+            <article class="phase-card">
+              <div>
+                <div class="meta-row" style="margin-top:0;">
+                  <span class="mono-id">03.08</span>
+                  <span class="pill not_started">Not Started</span>
+                  <span class="pill prepared">Prepared</span>
+                  
+                </div>
+                <h3><a href="./08_dimensionality_reduction_pca_tsne_umap/index.html">Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</a></h3>
+                <p>High-dimensional vectors are slow and noisy. Linear projections (PCA/LDA) compress cleanly; non-linear manifolds (t-SNE/UMAP) visualize local neighborhoods.</p>
+              </div>
+              <div>
+                <div class="meta-row"><span class="pill">Applied ML</span><span class="pill">GenAI</span></div>
+                <div class="small muted" style="margin-top:10px;">
+                  4 internals &middot; 1 exercises &middot;
+                  <a href="./08_dimensionality_reduction_pca_tsne_umap/index.html">Open Notebook</a>
+                </div>
+              </div>
+            </article>
+            
+            <article class="phase-card">
+              <div>
+                <div class="meta-row" style="margin-top:0;">
+                  <span class="mono-id">03.09</span>
+                  <span class="pill not_started">Not Started</span>
+                  <span class="pill prepared">Prepared</span>
+                  
+                </div>
+                <h3><a href="./09_semi_supervised_and_hybrid_ml/index.html">Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</a></h3>
+                <p>Real companies have 500 labeled examples and 500,000 unlabeled ones. Hybrid/semi-supervised models combine labeled supervision with unlabeled structure.</p>
+              </div>
+              <div>
+                <div class="meta-row"><span class="pill">Applied ML</span><span class="pill">GenAI</span></div>
+                <div class="small muted" style="margin-top:10px;">
                   3 internals &middot; 1 exercises &middot;
-                  <a href="./06_ab_testing_bandits_causal/index.html">Open Notebook</a>
+                  <a href="./09_semi_supervised_and_hybrid_ml/index.html">Open Notebook</a>
+                </div>
+              </div>
+            </article>
+            
+            <article class="phase-card">
+              <div>
+                <div class="meta-row" style="margin-top:0;">
+                  <span class="mono-id">03.10</span>
+                  <span class="pill not_started">Not Started</span>
+                  <span class="pill prepared">Prepared</span>
+                  
+                </div>
+                <h3><a href="./10_validation_calibration_and_experimentation/index.html">CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</a></h3>
+                <p>Offline accuracy means nothing with wrong CV splits, uncalibrated probabilities, or bad online A/B tests.</p>
+              </div>
+              <div>
+                <div class="meta-row"><span class="pill">Applied ML</span><span class="pill">MLOps &amp; GPU</span></div>
+                <div class="small muted" style="margin-top:10px;">
+                  3 internals &middot; 1 exercises &middot;
+                  <a href="./10_validation_calibration_and_experimentation/index.html">Open Notebook</a>
                 </div>
               </div>
             </article>

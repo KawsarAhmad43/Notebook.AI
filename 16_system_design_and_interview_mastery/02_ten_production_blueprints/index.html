@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Ten End-to-End Production System Design Blueprints</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\16_system_design_and_interview_mastery\02_ten_production_blueprints]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,187 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>16.02 — Ten End-to-End Production System Design Blueprints</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In a Principal/Staff ML System Design interview, you rarely get asked to design a generic &quot;model.&quot; You get asked to design a <strong>specific production system</strong> under strict latency, cost, safety, and freshness constraints:</p>
+<ul class="clean">
+<li><em>&quot;Design Stripe&#x27;s real-time payment fraud engine under 50ms P99.&quot;</em></li>
+<li><em>&quot;Design an Enterprise Agentic RAG platform where users never see documents they lack ACL permissions for.&quot;</em></li>
+<li><em>&quot;Design a full-duplex voice agent that responds in under 500ms Time-To-First-Audio.&quot;</em></li>
+</ul>
+<p>If you treat all ML systems the same, you will fail. A fraud detector cannot wait 300ms for an LLM; a voice agent cannot wait for a full sentence to finish before starting TTS; a search ranker cannot run a cross-encoder on 10 million documents.</p>
+<p>In this lesson, you will master:</p>
+<ol class="clean">
+<li>The <strong>End-to-End SLA Budget Equation</strong> (<code>sum(stage_latencies) &lt;= P99_SLA</code>) and circuit-breaker fallbacks.</li>
+<li><strong>All 10 Production Blueprints</strong> with exact target SLAs, multi-stage architectures, metrics, failure modes, and fallback paths.</li>
+<li>A <strong>Monte Carlo Latency &amp; Fallback Simulator</strong> to test whether an architecture actually meets its P99 SLA under tail-latency spikes.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is how an unguarded multi-stage pipeline blows past its SLA when a single downstream model experiences tail latency:</p>
+<pre><code># Target SLA: 50ms P99 for Real-Time Payment Fraud
+stages_p99_ms = {
+    &quot;feature_fetch_redis&quot;: 8,
+    &quot;gnn_graph_score&quot;: 38,     # tail spike when graph neighborhood is dense!
+    &quot;lgbm_ensemble&quot;: 12,
+    &quot;policy_rules&quot;: 3,
+}
+
+total_p99 = sum(stages_p99_ms.values())
+print(f&quot;Total P99: {total_p99}ms (SLA: 50ms)&quot;)  # Prints: 61ms -&gt; SLA VIOLATION!</code></pre>
+<p><strong>Why this breaks in production:</strong></p>
+<ol class="clean">
+<li><strong>Additive Tail Latencies:</strong> Even if average latencies look fine (<code>3ms + 15ms + 6ms + 2ms = 26ms</code>), P99 latencies stack up. A dense fraud ring triggers a 38ms GNN spike, pushing total latency to <code>61ms</code> and causing payment gateway timeouts.</li>
+<li><strong>No Timeout + Fallback:</strong> Without a strict <code>20ms</code> timeout on <code>gnn_graph_score</code> that falls back to <code>cached_node_risk + lgbm_only</code>, one slow GPU/graph worker degrades the entire checkout flow.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>The SLA Budget &amp; Circuit-Breaker Pattern</h3>
+<pre><code>Request -&gt; [ Stage 1: Fast Fetch (8ms) ]
+                 |
+                 v
+           [ Stage 2: Heavy Model (Timeout: 20ms) ]
+                 |                      |
+          (within 20ms)           (timeout / OOM)
+                 |                      |
+                 v                      v
+           [ Primary Score ]     [ Fallback: Cached / LightGBM / Rules (5ms) ]
+                 |                      |
+                 +----------+-----------+
+                            |
+                            v
+                 [ Stage 3: Guardrails &amp; Response ] -&gt; Total &lt;= P99_SLA</code></pre>
+<p><strong>Key Rule:</strong></p>
+<pre><code>End-to-end SLA budget = sum(stage latencies) &lt;= P99_SLA</code></pre>
+<p>Every heavy ML stage (GNN, Cross-Encoder, LLM) MUST have a <strong>hard timeout</strong> and a <strong>deterministic or lightweight fallback</strong> whose latency is <code>&lt; 20%</code> of the total SLA.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>The 10 Production System Design Blueprints</h3>
+<p>#### 1. Real-Time Payment Fraud Detection</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 50ms P99</code> | Offline: PR-AUC, Recall@1%FPR | Online: Fraud Loss Rate, False Decline Rate.</li>
+<li><strong>Architecture:</strong> API Gateway -&gt; Redis/DynamoDB Feature Store (<code>8ms</code>, sliding window velocity features) -&gt; Parallel <code>[LightGBM (10ms) + Inductive GNN on recent transaction subgraph (20ms timeout)]</code> -&gt; Calibrated Risk Score + Hard Policy Rules (<code>3ms</code>).</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Celebrity/merchant hub nodes cause GNN k-hop neighborhood explosion.</li>
+<li><strong>Fallback:</strong> Cap neighbor sampling (<code>fanout=[10, 5]</code>); if GNN times out, serve LightGBM-only + static merchant risk rules.</li>
+</ul>
+<p>#### 2. Social / E-Commerce Feed Recommendation System</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 100ms P99</code> | Offline: Recall@500, NDCG@10 | Online: Session Time, Engagement, Hide/Report Rate.</li>
+<li><strong>Architecture:</strong> Candidate Generation (<code>10M -&gt; 1,000</code> via Two-Tower ANN + Trending + Social Graph in <code>20ms</code>) -&gt; Light Ranker (<code>1,000 -&gt; 200</code> in <code>15ms</code>) -&gt; Heavy Ranker (DLRM / Multi-Task Transformer predicting <code>P(click)</code>, <code>P(like)</code>, <code>P(skip)</code> in <code>35ms</code>) -&gt; Diversity &amp; Freshness Re-ranker (<code>10ms</code>).</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Feature store read amplification (<code>1,000 items * 100 features</code>) and cold-start items.</li>
+<li><strong>Fallback:</strong> Pre-computed regional trending cache if ANN or Heavy Ranker times out.</li>
+</ul>
+<p>#### 3. Search &amp; Ads CTR Engine</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 80ms P99</code> | Offline: LogLoss, Calibration Error (ECE), NDCG | Online: Revenue/1k queries, CTR, Ad Quality.</li>
+<li><strong>Architecture:</strong> Query Understanding &amp; Spellcheck (<code>5ms</code>) -&gt; Hybrid Retrieval (BM25 + Dense Two-Tower, <code>15ms</code>) -&gt; Ads Auction &amp; DeepFM/DCNv2 CTR Model (<code>25ms</code>) -&gt; Isotonic / Platt Calibration (<code>2ms</code>) -&gt; Generalized Second-Price (GSP) Auction (<code>5ms</code>).</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Uncalibrated probabilities (<code>predicted CTR != actual CTR</code>) overbid and burn advertiser budgets.</li>
+<li><strong>Fallback:</strong> Exact-match keyword + historical CTR lookup table.</li>
+</ul>
+<p>#### 4. Enterprise Agentic RAG</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 2.5s P99</code> | Offline: Recall@10, Faithfulness, Citation Accuracy | Online: Task Resolution Rate, Zero ACL Leaks.</li>
+<li><strong>Architecture:</strong> Query Rewrite + <strong>Pre-Retrieval ACL Filter</strong> (<code>doc_acl INTERSECT user_groups</code>, <code>25ms</code>) -&gt; Hybrid Search (BM25 + Dense + Reciprocal Rank Fusion, <code>60ms</code>) -&gt; Cross-Encoder Reranker (<code>120ms</code>) -&gt; LLM Generator with Strict Grounding Prompt (<code>1.5s</code>) -&gt; PII &amp; Hallucination Guardrail (<code>80ms</code>).</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Filtering ACLs <em>after</em> retrieval leaks existence of restricted docs or returns empty top-k.</li>
+<li><strong>Fallback:</strong> Return top-3 verified snippets with &quot;Insufficient evidence to synthesize&quot; if groundedness check fails.</li>
+</ul>
+<p>#### 5. High-Throughput LLM Gateway</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 400ms TTFT</code> (Time-To-First-Token), <code>&gt; 50 tok/s</code> | Guardrails: Cost/1M tokens, Error Rate.</li>
+<li><strong>Architecture:</strong> Auth &amp; Rate Limiter -&gt; Semantic Cache (Embedding similarity <code>&gt; 0.96</code>, <code>12ms</code>) -&gt; Complexity Router (Small 8B model for simple queries, 70B/Frontier for hard reasoning, <code>10ms</code>) -&gt; vLLM Fleet (Continuous Batching + PagedAttention + Prefix Caching) -&gt; Multi-region Health Router.</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> KV-cache exhaustion under long-context bursts causes request preemption and TTFT spikes.</li>
+<li><strong>Fallback:</strong> Shed non-critical batch traffic, route to secondary region or quantized 8B model.</li>
+</ul>
+<p>#### 6. Diffusion Image Generation Platform</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 4.0s P99</code> (512/1024px) | Offline: FID, CLIPScore | Online: Generation Success Rate, NSFW Block Rate.</li>
+<li><strong>Architecture:</strong> Prompt Safety Classifier (<code>15ms</code>) -&gt; Text Encoder (CLIP/T5, <code>30ms</code>) -&gt; Latent Diffusion DiT/UNet with LCM/Turbo (4–8 steps, FP8) + <strong>Hot-Swappable LoRA Adapters</strong> (<code>2.8s</code>) -&gt; VAE Decode (<code>200ms</code>) -&gt; Post-Gen NSFW &amp; Watermark Classifier (<code>50ms</code>).</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Loading a 200MB LoRA from disk per request adds <code>500ms+</code> cold latency.</li>
+<li><strong>Fallback:</strong> Pin top-50 LoRAs in pinned host RAM for async DMA transfer; fall back to base model if adapter load fails.</li>
+</ul>
+<p>#### 7. Full-Duplex Voice Agent</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 500ms TTFA</code> (Time-To-First-Audio) | Online: Interruption Handling Latency, Conversation Completion.</li>
+<li><strong>Architecture:</strong> WebRTC Audio Stream -&gt; Streaming VAD (Voice Activity Detection, <code>10ms</code>) -&gt; Streaming ASR (chunked Whisper/Conformer, <code>120ms</code>) -&gt; Low-latency LLM (streaming tokens on first clause, <code>180ms TTFT</code>) -&gt; Streaming TTS (chunked phoneme-to-audio, <code>120ms</code>).</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Waiting for full LLM completion before TTS adds <code>1.5s+</code>; user barge-in causes echo/overlapping audio.</li>
+<li><strong>Fallback:</strong> Cancel in-flight LLM/TTS streams immediately on VAD speech-start; play cached &quot;One moment...&quot; filler if LLM &gt; 400ms.</li>
+</ul>
+<p>#### 8. Edge Perception Pipeline (Autonomous / Robotics)</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 33ms</code> per frame (<code>30 FPS</code> deterministic) | Offline: mAP@50, MOTA | Online: False Brake Rate, Thermal Throttling.</li>
+<li><strong>Architecture:</strong> Camera/LiDAR Sync (<code>2ms</code>) -&gt; TensorRT INT8 Calibration Backbone (shared encoder for Detection + Lane Seg + Depth, <code>14ms</code>) -&gt; Kalman / ByteTrack Temporal Tracker (<code>4ms</code>) -&gt; Occupancy Grid &amp; Safety Watchdog (<code>3ms</code>).</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Thermal throttling on Jetson/Orin or dynamic memory allocation causing GC pauses.</li>
+<li><strong>Fallback:</strong> Pre-allocate all CUDA buffers at boot; if neural tracker drops a frame, propagate Kalman constant-velocity prediction + ultrasonic/radar fallback.</li>
+</ul>
+<p>#### 9. Dynamic Pricing Engine</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 100ms P99</code> | Offline: Uplift Qini AUC, Regret | Online: Gross Margin, Conversion Rate, Price Stability.</li>
+<li><strong>Architecture:</strong> Context Fetch (inventory, competitor price, demand elasticity, <code>10ms</code>) -&gt; Causal Uplift / Elasticity Estimator (<code>15ms</code>) -&gt; Contextual Thompson Sampling Explorer (<code>5ms</code>, bounded exploration) -&gt; <strong>Hard Guardrail Layer</strong> (min margin floor, max daily price delta cap, <code>2ms</code>).</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Feedback loop collapse (only observing demand at chosen prices) or runaway algorithmic price wars.</li>
+<li><strong>Fallback:</strong> Deterministic cost-plus markup table if model confidence is low or features are stale.</li>
+</ul>
+<p>#### 10. Autonomous Coding Agent Platform</p>
+<ul class="clean">
+<li><strong>Target SLA &amp; Metrics:</strong> <code>&lt; 60s</code> per agent step | Offline: SWE-bench Pass@1 | Online: Verified Patch Rate, Sandbox Escape = 0.</li>
+<li><strong>Architecture:</strong> Repo Graph &amp; AST Indexer -&gt; Planner LLM -&gt; Tool-Calling Loop inside <strong>Ephemeral MicroVM/Container Sandbox</strong> (Firecracker/gVisor, network-isolated) -&gt; Deterministic Verifier (pytest + linter + typecheck) -&gt; Human-in-the-loop Diff Review.</li>
+<li><strong>Bottleneck &amp; Failure Mode:</strong> Infinite edit-fail loops burning tokens, or untrusted code executing inside host network.</li>
+<li><strong>Fallback:</strong> Hard cap at <code>N=8</code> iterations or <code>$X</code> token budget; return best partial diff + failing test trace.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/blueprint_simulator.py</code>)</h2>
+<p>In <code>implementations/blueprint_simulator.py</code>, we model all 10 blueprints as structured <code>BlueprintSpec</code> objects:</p>
+<ol class="clean">
+<li><strong><code>StageSpec</code>:</strong> Stores each stage&#x27;s <code>p50_ms</code>, <code>p99_ms</code>, optional <code>timeout_ms</code>, and <code>fallback_ms</code>.</li>
+<li><strong><code>simulate_blueprint(...)</code>:</strong> Runs 2,000 Monte Carlo requests per blueprint using log-normal latency sampling calibrated to each stage&#x27;s P50 and P99.</li>
+<li><strong>With vs. Without Fallback:</strong> Shows side-by-side how enforcing <code>timeout_ms</code> + <code>fallback_ms</code> brings failing blueprints back under their <code>sla_p99_ms</code> budget, and computes cost per 1M requests.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>No Fallback Path:</strong> Designing a pipeline where a timeout or OOM in the primary model returns HTTP 500 to the user.</li>
+<li><strong>Post-Retrieval ACLs in RAG:</strong> Retrieving top-k chunks first and filtering permissions afterward leaks sensitive snippets or yields 0 results.</li>
+<li><strong>Uncalibrated Probabilities in Ads/Fraud:</strong> Using raw neural logits or tree scores in expected-value math (<code>pCTR * Bid</code>) without Platt/Isotonic calibration.</li>
+</ul>
+<h3>Practice Plan (Run Commands)</h3>
+<pre><code># 1. Run the 10-blueprint Monte Carlo SLA &amp; fallback simulator
+python 16_system_design_and_interview_mastery/02_ten_production_blueprints/implementations/blueprint_simulator.py
+
+# 2. Complete the guided SLA &amp; fallback router exercise
+python 16_system_design_and_interview_mastery/02_ten_production_blueprints/exercises/ex_01_blueprint_router.py
+
+# 3. Verify your solution with automated tests
+python 16_system_design_and_interview_mastery/02_ten_production_blueprints/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +803,213 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/blueprint_simulator.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Monte Carlo SLA, Fallback, and Cost Simulator for the 10 Production Blueprints.&quot;&quot;&quot;
+
+from dataclasses import dataclass
+import math
+import random
+
+
+@dataclass(frozen=True)
+class StageSpec:
+    name: str
+    p50_ms: float
+    p99_ms: float
+    timeout_ms: float | None = None
+    fallback_ms: float | None = None
+
+
+@dataclass(frozen=True)
+class BlueprintSpec:
+    name: str
+    sla_p99_ms: float
+    cost_per_1m_req_usd: float
+    stages: tuple[StageSpec, ...]
+
+
+TEN_BLUEPRINTS: tuple[BlueprintSpec, ...] = (
+    BlueprintSpec(
+        name=&quot;1. Real-Time Payment Fraud&quot;,
+        sla_p99_ms=50.0,
+        cost_per_1m_req_usd=18.0,
+        stages=(
+            StageSpec(&quot;Redis Feature Fetch&quot;, 4.0, 9.0),
+            StageSpec(&quot;Inductive GNN&quot;, 14.0, 38.0, timeout_ms=22.0, fallback_ms=2.0),
+            StageSpec(&quot;LightGBM Ensemble&quot;, 6.0, 12.0),
+            StageSpec(&quot;Policy Guardrails&quot;, 1.5, 3.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;2. Feed RecSys&quot;,
+        sla_p99_ms=100.0,
+        cost_per_1m_req_usd=45.0,
+        stages=(
+            StageSpec(&quot;Two-Tower ANN&quot;, 12.0, 24.0),
+            StageSpec(&quot;Light Ranker&quot;, 10.0, 20.0),
+            StageSpec(&quot;DLRM Heavy Ranker&quot;, 22.0, 58.0, timeout_ms=35.0, fallback_ms=4.0),
+            StageSpec(&quot;Diversity Re-ranker&quot;, 5.0, 10.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;3. Search &amp; Ads CTR&quot;,
+        sla_p99_ms=80.0,
+        cost_per_1m_req_usd=35.0,
+        stages=(
+            StageSpec(&quot;Query Understanding&quot;, 3.0, 6.0),
+            StageSpec(&quot;Hybrid BM25+Dense&quot;, 12.0, 22.0),
+            StageSpec(&quot;DeepFM CTR + Calib&quot;, 18.0, 55.0, timeout_ms=32.0, fallback_ms=5.0),
+            StageSpec(&quot;GSP Auction&quot;, 3.0, 6.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;4. Enterprise Agentic RAG&quot;,
+        sla_p99_ms=2500.0,
+        cost_per_1m_req_usd=1200.0,
+        stages=(
+            StageSpec(&quot;ACL + Hybrid RRF&quot;, 45.0, 95.0),
+            StageSpec(&quot;Cross-Encoder Rerank&quot;, 80.0, 180.0),
+            StageSpec(&quot;LLM Synthesis&quot;, 1100.0, 2600.0, timeout_ms=1900.0, fallback_ms=40.0),
+            StageSpec(&quot;PII/Ground Guardrail&quot;, 50.0, 110.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;5. High-Throughput LLM Gateway&quot;,
+        sla_p99_ms=400.0,  # TTFT SLA
+        cost_per_1m_req_usd=450.0,
+        stages=(
+            StageSpec(&quot;Semantic Cache&quot;, 6.0, 14.0),
+            StageSpec(&quot;Complexity Router&quot;, 5.0, 12.0),
+            StageSpec(&quot;vLLM TTFT&quot;, 160.0, 420.0, timeout_ms=300.0, fallback_ms=65.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;6. Diffusion Platform&quot;,
+        sla_p99_ms=4000.0,
+        cost_per_1m_req_usd=3500.0,
+        stages=(
+            StageSpec(&quot;Prompt Safety&quot;, 10.0, 20.0),
+            StageSpec(&quot;LoRA Hot-Swap + DiT&quot;, 2100.0, 4200.0, timeout_ms=3400.0, fallback_ms=300.0),
+            StageSpec(&quot;VAE + NSFW Check&quot;, 180.0, 320.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;7. Full-Duplex Voice Agent&quot;,
+        sla_p99_ms=500.0,  # TTFA SLA
+        cost_per_1m_req_usd=900.0,
+        stages=(
+            StageSpec(&quot;Streaming VAD&quot;, 8.0, 15.0),
+            StageSpec(&quot;Streaming ASR&quot;, 90.0, 150.0),
+            StageSpec(&quot;Streaming LLM TTFT&quot;, 140.0, 320.0, timeout_ms=220.0, fallback_ms=30.0),
+            StageSpec(&quot;Streaming TTS&quot;, 80.0, 130.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;8. Edge Perception (30 FPS)&quot;,
+        sla_p99_ms=33.0,
+        cost_per_1m_req_usd=0.0,  # On-device edge compute
+        stages=(
+            StageSpec(&quot;Sensor Sync&quot;, 1.5, 3.0),
+            StageSpec(&quot;TensorRT INT8&quot;, 12.0, 24.0, timeout_ms=20.0, fallback_ms=4.0),
+            StageSpec(&quot;ByteTrack + Safety&quot;, 3.5, 6.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;9. Dynamic Pricing Engine&quot;,
+        sla_p99_ms=100.0,
+        cost_per_1m_req_usd=22.0,
+        stages=(
+            StageSpec(&quot;Context Fetch&quot;, 6.0, 14.0),
+            StageSpec(&quot;Causal Uplift + TS&quot;, 18.0, 75.0, timeout_ms=45.0, fallback_ms=3.0),
+            StageSpec(&quot;Price Guardrails&quot;, 2.0, 4.0),
+        ),
+    ),
+    BlueprintSpec(
+        name=&quot;10. Autonomous Coding Agent&quot;,
+        sla_p99_ms=60000.0,
+        cost_per_1m_req_usd=25000.0,
+        stages=(
+            StageSpec(&quot;Repo Graph Lookup&quot;, 400.0, 1200.0),
+            StageSpec(&quot;Planner + Patch LLM&quot;, 12000.0, 42000.0, timeout_ms=35000.0, fallback_ms=500.0),
+            StageSpec(&quot;Sandbox Pytest&quot;, 8000.0, 22000.0),
+        ),
+    ),
+)
+
+
+def _sample_lognormal(p50: float, p99: float, rng: random.Random) -&gt; float:
+    &quot;&quot;&quot;Sample latency from a log-normal distribution calibrated to (p50, p99).&quot;&quot;&quot;
+    mu = math.log(max(p50, 1e-6))
+    # z_0.99 ≈ 2.3263
+    sigma = max((math.log(max(p99, p50 + 1e-6)) - mu) / 2.3263, 0.01)
+    return math.exp(rng.gauss(mu, sigma))
+
+
+def simulate_blueprint(
+    bp: BlueprintSpec, n_requests: int = 2000, use_fallbacks: bool = True, seed: int = 42
+) -&gt; dict[str, float | bool]:
+    rng = random.Random(seed)
+    latencies: list[float] = []
+    fallback_count = 0
+
+    for _ in range(n_requests):
+        total = 0.0
+        for stage in bp.stages:
+            lat = _sample_lognormal(stage.p50_ms, stage.p99_ms, rng)
+            if use_fallbacks and stage.timeout_ms is not None and lat &gt; stage.timeout_ms:
+                lat = stage.timeout_ms + (stage.fallback_ms or 0.0)
+                fallback_count += 1
+            total += lat
+        latencies.append(total)
+
+    latencies.sort()
+    p50 = latencies[int(0.50 * n_requests)]
+    p99 = latencies[int(0.99 * n_requests)]
+    return {
+        &quot;p50_ms&quot;: round(p50, 2),
+        &quot;p99_ms&quot;: round(p99, 2),
+        &quot;sla_ok&quot;: p99 &lt;= bp.sla_p99_ms,
+        &quot;fallback_rate_pct&quot;: round(100.0 * fallback_count / n_requests, 2),
+    }
+
+
+def main() -&gt; None:
+    print(f&quot;{&#x27;Blueprint&#x27;:&lt;34} {&#x27;SLA&#x27;:&gt;8} {&#x27;No-FB P99&#x27;:&gt;11} {&#x27;FB P99&#x27;:&gt;10} {&#x27;FB%&#x27;:&gt;7} {&#x27;Pass?&#x27;:&gt;6}&quot;)
+    print(&quot;-&quot; * 82)
+    for bp in TEN_BLUEPRINTS:
+        no_fb = simulate_blueprint(bp, use_fallbacks=False)
+        with_fb = simulate_blueprint(bp, use_fallbacks=True)
+        status = &quot;PASS&quot; if with_fb[&quot;sla_ok&quot;] else &quot;FAIL&quot;
+        print(
+            f&quot;{bp.name:&lt;34} {bp.sla_p99_ms:&gt;7.0f}m &quot;
+            f&quot;{no_fb[&#x27;p99_ms&#x27;]:&gt;9.1f}m {with_fb[&#x27;p99_ms&#x27;]:&gt;9.1f}m &quot;
+            f&quot;{with_fb[&#x27;fallback_rate_pct&#x27;]:&gt;6.2f}% {status:&gt;6}&quot;
+        )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_16.02_0" data-ex="ex_16.02_0" data-idx="0"  /><label for="ex_16.02_0">Ex 16.2.1: Author complete production system design specs (metrics, math, diagrams, failure modes) for 5 of the 10 blueprints.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1022,130 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 16.2.1: Author complete production system design specs (metrics, math, diagrams, failure modes) for 5 of the 10 blueprints.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_blueprint_router.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 16.2.1 — SLA Budget &amp; Circuit-Breaker Fallback Router.
+
+Complete the 3 functions below and run `verify_ex_01.py` to test your work.
+&quot;&quot;&quot;
+
+
+def evaluate_sla_budget(stage_p99_ms: dict[str, float], sla_p99_ms: float) -&gt; tuple[float, bool]:
+    &quot;&quot;&quot;Return (total_p99_ms, meets_sla) for a sequential pipeline.
+
+    Hint:
+    1. Sum all stage latencies in `stage_p99_ms.values()`.
+    2. Check `total &lt;= sla_p99_ms`.
+    &quot;&quot;&quot;
+    # TODO: Implement SLA budget evaluation
+    raise NotImplementedError(&quot;Implement evaluate_sla_budget&quot;)
+
+
+def execute_stage_with_fallback(
+    observed_latency_ms: float,
+    timeout_ms: float,
+    fallback_latency_ms: float,
+) -&gt; tuple[float, bool]:
+    &quot;&quot;&quot;Simulate a single stage with a hard circuit-breaker timeout.
+
+    Returns (effective_latency_ms, used_fallback).
+
+    Hint:
+    - If `observed_latency_ms &lt;= timeout_ms`: return (observed_latency_ms, False)
+    - Else: the caller waited `timeout_ms` before timing out and running fallback,
+      so return (timeout_ms + fallback_latency_ms, True).
+    &quot;&quot;&quot;
+    # TODO: Implement timeout + fallback logic
+    raise NotImplementedError(&quot;Implement execute_stage_with_fallback&quot;)
+
+
+def simulate_p99_with_fallback(
+    stage_samples: list[dict[str, float]],
+    timeouts_ms: dict[str, float],
+    fallbacks_ms: dict[str, float],
+) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Given a list of per-request stage latencies, apply timeouts/fallbacks and
+    return (p99_latency_ms, fallback_trigger_rate).
+
+    Hint:
+    1. For each request dict in `stage_samples`, sum the effective latency of each stage.
+       If stage_name is in `timeouts_ms`, call `execute_stage_with_fallback`.
+    2. Count how many requests triggered at least one fallback.
+    3. Sort total latencies and pick index `int(0.99 * len(totals))` (clamped to `len(totals) - 1`).
+    4. Return (p99_latency_ms, fallback_requests / len(stage_samples)).
+    &quot;&quot;&quot;
+    # TODO: Implement end-to-end P99 simulation with fallbacks
+    raise NotImplementedError(&quot;Implement simulate_p99_with_fallback&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;Edit the TODOs above, then run verify_ex_01.py to check your work.&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 16.2.1 (SLA Budget &amp; Fallback Router).&quot;&quot;&quot;
+
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_blueprint_router as ex
+
+
+def run_tests() -&gt; None:
+    # 1. SLA Budget check
+    total, ok = ex.evaluate_sla_budget({&quot;redis&quot;: 8.0, &quot;gnn&quot;: 38.0, &quot;lgbm&quot;: 12.0}, 50.0)
+    assert abs(total - 58.0) &lt; 1e-6 and ok is False, f&quot;Expected (58.0, False), got {(total, ok)}&quot;
+
+    total2, ok2 = ex.evaluate_sla_budget({&quot;redis&quot;: 8.0, &quot;gnn&quot;: 22.0, &quot;lgbm&quot;: 12.0}, 50.0)
+    assert abs(total2 - 42.0) &lt; 1e-6 and ok2 is True, f&quot;Expected (42.0, True), got {(total2, ok2)}&quot;
+
+    # 2. Single stage fallback
+    lat1, fb1 = ex.execute_stage_with_fallback(15.0, timeout_ms=22.0, fallback_latency_ms=2.0)
+    assert abs(lat1 - 15.0) &lt; 1e-6 and fb1 is False
+
+    lat2, fb2 = ex.execute_stage_with_fallback(38.0, timeout_ms=22.0, fallback_latency_ms=2.0)
+    assert abs(lat2 - 24.0) &lt; 1e-6 and fb2 is True
+
+    # 3. End-to-end P99 simulation with tail spikes
+    rng = random.Random(7)
+    samples = []
+    for i in range(200):
+        # 5% of requests have a massive GNN spike (60ms)
+        gnn = 60.0 if i % 20 == 0 else rng.uniform(8.0, 18.0)
+        samples.append({&quot;redis&quot;: 5.0, &quot;gnn&quot;: gnn, &quot;lgbm&quot;: 8.0})
+
+    p99, fb_rate = ex.simulate_p99_with_fallback(
+        samples,
+        timeouts_ms={&quot;gnn&quot;: 22.0},
+        fallbacks_ms={&quot;gnn&quot;: 2.0},
+    )
+    assert p99 &lt;= 40.0, f&quot;Expected P99 &lt;= 40ms with fallback, got {p99}&quot;
+    assert abs(fb_rate - 0.05) &lt; 1e-6, f&quot;Expected 0.05 fallback rate, got {fb_rate}&quot;
+
+    print(&quot;ALL 16.02 VERIFICATION TESTS PASSED!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1271,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

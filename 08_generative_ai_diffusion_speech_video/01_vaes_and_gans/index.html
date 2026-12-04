@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Variational Autoencoders (ELBO) &amp; GANs (WGAN-GP)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\08_generative_ai_diffusion_speech_video\01_vaes_and_gans]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,197 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>08.01 — Variational Autoencoders (ELBO) &amp; GANs (WGAN-GP)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you train a standard convolutional Autoencoder on 28x28 clothing images with a 2D bottleneck <code>z</code>. Reconstruction looks crisp. Now you want to <em>generate</em> a new shoe by picking a random point <code>z = [0.4, -1.2]</code> in that 2D space and passing it to the decoder. What comes out? Gray static and half-formed sleeves.</p>
+<p>A standard Autoencoder has no reason to pack its latent space smoothly. It memorizes training images into isolated, jagged islands separated by empty voids. Worse, if you try to fix this by making the encoder output a distribution <code>N(mu, sigma^2)</code> and sampling <code>z</code> directly, PyTorch&#x27;s autograd hits a brick wall and refuses to pass gradients back to the encoder.</p>
+<p>Meanwhile, Generative Adversarial Networks (GANs) skip explicit probability densities altogether and pit a Generator against a Discriminator. They produce razor-sharp images, but in practice a vanilla GAN often collapses into generating the exact same image over and over (mode collapse) or suffers vanishing gradients the moment the Discriminator gets too good.</p>
+<p>Today, <strong>every modern latent image and video generator</strong> (Stable Diffusion, SDXL, Flux, Sora, Veo) starts with a <strong>KL-VAE</strong> (often combined with a PatchGAN perceptual loss) to compress pixels <code>8x</code> spatially before diffusion ever touches them. Understanding VAEs and WGAN-GP gives you the foundation of latent generative modeling.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is the classic bug when implementing a VAE: sampling directly from <code>torch.normal(mu, sigma)</code> inside the forward pass.</p>
+<pre><code>import torch
+
+mu = torch.tensor([0.5, -0.3], requires_grad=True)
+sigma = torch.tensor([0.8, 1.2], requires_grad=True)
+
+# BROKEN: torch.normal is a non-differentiable random node
+z = torch.normal(mean=mu, std=sigma)
+loss = (z ** 2).sum()
+loss.backward()
+
+print(&quot;mu.grad:&quot;, mu.grad)       # None!
+print(&quot;sigma.grad:&quot;, sigma.grad) # None!</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<p><code>torch.normal(mu, sigma)</code> draws a random sample from a C++ RNG kernel. There is no deterministic path linking <code>z</code> back to <code>mu</code> or <code>sigma</code> in the computation graph, so <code>loss.backward()</code> stops at <code>z</code> and leaves <code>mu.grad</code> and <code>sigma.grad</code> as <code>None</code> (or raises a <code>RuntimeError</code> in newer PyTorch versions if no leaf requires grad). Your encoder weights never update.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. The Reparameterization Trick</h3>
+<p>Instead of sampling <em>inside</em> the parameter path, we move the randomness outside into a fixed standard normal noise variable <code>eps ~ N(0, I)</code> and compute <code>z</code> as a deterministic, differentiable function of <code>mu</code>, <code>logvar</code>, and <code>eps</code>:</p>
+<pre><code>Formula:
+  std = exp(0.5 * logvar)
+  z   = mu + std * eps,    where eps ~ N(0, I)</code></pre>
+<p>Why <code>logvar</code> (<code>log(sigma^2)</code>) instead of <code>sigma</code> directly?</p>
+<ul class="clean">
+<li>Variance must be strictly positive (<code>sigma &gt; 0</code>), whereas a neural network linear layer outputs unconstrained real numbers <code>(-inf, +inf)</code>.</li>
+<li>Predicting <code>logvar</code> lets the network output any real number; <code>exp(0.5 * logvar)</code> is always positive and numerically smooth.</li>
+</ul>
+<p>Look at how gradients flow now:</p>
+<pre><code>   x (image)
+     |
+  [Encoder]
+   /     \
+  mu    logvar          eps ~ N(0, I)  &lt;-- external constant leaf (no grad needed)
+   \       |            /
+    \    exp(0.5*logvar)
+     \     |          /
+      \    +---(*)---+
+       \       |
+        +-----(+)-----&gt; z  ---&gt; [Decoder] ---&gt; x_hat ---&gt; Loss
+                                                          |
+   &lt;================== backprop flows cleanly ===========+</code></pre>
+<p>Now <code>dz/d(mu) = 1</code> and <code>dz/d(std) = eps</code>. Both <code>mu</code> and <code>logvar</code> receive clean gradients.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. The ELBO Objective (Reconstruction vs. KL Divergence)</h3>
+<p>A VAE maximizes the <strong>Evidence Lower Bound (ELBO)</strong> on <code>log p(x)</code>. Minimizing <code>-ELBO</code> gives two competing terms:</p>
+<pre><code>L_VAE = Reconstruction_Loss(x, x_hat) + beta * KL(q(z|x) || N(0, I))</code></pre>
+<ol class="clean">
+<li><strong>Reconstruction Term</strong> (<code>MSE</code> or <code>BCE</code> summed over pixels, averaged over batch):</li>
+</ol>
+<p>Forces the decoder to reconstruct <code>x</code> accurately from <code>z</code>. If this were the only term, <code>sigma</code> would shrink to <code>0</code> and the VAE would degenerate into a standard Autoencoder with holes in latent space.</p>
+<ol class="clean">
+<li><strong>KL Divergence Term</strong> (<code>KL(N(mu, sigma^2) || N(0, I))</code>):</li>
+</ol>
+<p>For two diagonal Gaussians, the KL divergence has an exact closed form (no sampling needed):</p>
+<pre><code>   KL = -0.5 * sum_{j=1}^{D} (1 + logvar_j - mu_j^2 - exp(logvar_j))</code></pre>
+<p>Let&#x27;s plug in concrete numbers to build intuition:</p>
+<ul class="clean">
+<li>Suppose <code>D = 2</code>, <code>mu = [0.0, 0.0]</code>, <code>logvar = [0.0, 0.0]</code> (<code>sigma = [1.0, 1.0]</code>).</li>
+</ul>
+<p><code>KL = -0.5 * ((1 + 0 - 0 - 1) + (1 + 0 - 0 - 1)) = 0.0</code>.</p>
+<p>The encoder matches the prior <code>N(0, I)</code> perfectly.</p>
+<ul class="clean">
+<li>Suppose <code>mu = [3.0, 0.0]</code>, <code>logvar = [-4.0, 0.0]</code>.</li>
+</ul>
+<p><code>KL = -0.5 * ((1 - 4 - 9 - 0.018) + 0) = +6.009</code>.</p>
+<p>The KL penalty pulls <code>mu</code> back toward <code>0</code> and pushes <code>sigma</code> back toward <code>1</code>, packing all training codes smoothly into the unit ball around the origin.</p>
+<ol class="clean">
+<li><strong>The <code>beta</code> Hyperparameter &amp; Posterior Collapse:</strong></li>
+</ol>
+<ul class="clean">
+<li><code>beta = 1.0</code>: Standard VAE.</li>
+<li><code>beta &gt; 1.0</code> (beta-VAE): Enforces stronger disentanglement, at the cost of blurrier reconstructions.</li>
+<li><strong>Posterior Collapse:</strong> If the decoder is very powerful (e.g., an autoregressive decoder) or <code>beta</code> is too high early in training, the model minimizes loss by setting <code>mu = 0, logvar = 0</code> (<code>KL = 0</code>) and ignoring <code>z</code> completely. Fix: <strong>KL warmup</strong> (anneal <code>beta</code> from <code>0 -&gt; target</code> over the first few thousand steps) or <strong>free bits</strong> (clamp minimum KL per dimension).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Why Stable Diffusion &amp; Flux Use VAEs as 8x Spatial Compressors</h3>
+<p>Running attention or UNet convolutions directly on <code>512 x 512 x 3</code> RGB images (<code>786,432</code> floats per image) is prohibitively expensive (<code>O(N^2)</code> in attention).</p>
+<p>Stable Diffusion / Flux pass the image through a pretrained <strong>KL-VAE</strong> with <code>8x</code> spatial downsampling (<code>2x</code> three times via strided convs) and <code>4</code> (SD 1.5/SDXL) or <code>16</code> (SD3/Flux) latent channels:</p>
+<pre><code>RGB Image:   [B, 3, 512, 512]   = 786,432 values
+     |
+  [VAE Encoder] (3x stride-2 downsamples)
+     v
+Latent z:    [B, 4,  64,  64]   =  16,384 values   (48x smaller!)</code></pre>
+<ul class="clean">
+<li>High-frequency pixel details (exact textures, edges) are handled once by the VAE encoder/decoder.</li>
+<li>The diffusion model operates purely in the <code>64 x 64</code> semantic latent space, cutting compute and VRAM by ~48x.</li>
+<li>Modern VAEs (KL-VAE, VQ-VAE) are trained with <strong>MSE + LPIPS perceptual loss + PatchGAN adversarial loss + tiny KL weight (<code>1e-6</code>)</strong> so reconstructions stay sharp rather than blurry.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. GANs, Mode Collapse, and WGAN-GP</h3>
+<p>A vanilla GAN plays a two-player minimax game:</p>
+<ul class="clean">
+<li><strong>Discriminator <code>D(x)</code></strong> tries to output <code>1</code> for real data and <code>0</code> for fake data <code>G(z)</code>.</li>
+<li><strong>Generator <code>G(z)</code></strong> tries to fool <code>D(G(z))</code> into outputting <code>1</code>.</li>
+</ul>
+<pre><code>  z ~ N(0, I) ---&gt; [Generator G] ---&gt; x_fake --\
+                                                +--&gt; [Critic D] ---&gt; score
+  x_real --------------------------------------/</code></pre>
+<p><strong>Why vanilla GANs fail:</strong></p>
+<ol class="clean">
+<li><strong>Vanishing Gradients:</strong> When <code>D</code> separates real and fake distributions cleanly (common in high dimensions where real images lie on a thin manifold), <code>D</code> saturates at <code>1</code> on reals and <code>0</code> on fakes. The Jensen-Shannon divergence becomes a flat constant <code>log(2)</code>, giving <code>G</code> zero gradient.</li>
+<li><strong>Mode Collapse:</strong> <code>G</code> discovers one image (say, the digit &quot;1&quot;) that fools <code>D</code> and outputs only that image regardless of <code>z</code>.</li>
+</ol>
+<p><strong>WGAN-GP (Wasserstein GAN with Gradient Penalty):</strong></p>
+<p>Instead of classifying real vs. fake with a sigmoid, the <strong>Critic</strong> outputs an unbounded real score <code>D(x) in R</code> approximating the <strong>Earth-Mover (Wasserstein-1) distance</strong>:</p>
+<pre><code>L_Critic = E[D(x_fake)] - E[D(x_real)] + lambda_gp * E[(||grad_{x_hat} D(x_hat)||_2 - 1)^2]
+L_Gen    = -E[D(x_fake)]</code></pre>
+<p>Where <code>x_hat = alpha <em> x_real + (1 - alpha) </em> x_fake</code> with <code>alpha ~ Uniform(0, 1)</code> is a random straight-line interpolation between a real and a fake sample.</p>
+<p><strong>Why the Gradient Penalty works:</strong></p>
+<p>Wasserstein-1 duality requires <code>D</code> to be <strong>1-Lipschitz</strong> (its gradient norm <code>||grad_x D(x)||_2</code> cannot exceed <code>1</code> anywhere). Pushing <code>||grad_{x_hat} D(x_hat)||_2</code> toward <code>1</code> along interpolations between real and fake data keeps the Critic&#x27;s slope smooth and bounded, guaranteeing informative gradients for <code>G</code> even when distributions don&#x27;t overlap.</p>
+<p><strong>Critical Implementation Rule:</strong> Never use <code>BatchNorm</code> inside a WGAN-GP Critic! <code>BatchNorm</code> couples samples across the batch, which violates the per-sample independent gradient penalty <code>||grad_{x_hat_i} D(x_hat_i)||_2</code>. Use <code>LayerNorm</code>, <code>GroupNorm</code>, or <code>InstanceNorm</code> instead.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Two runnable scripts live in <code>implementations/</code>:</p>
+<ol class="clean">
+<li><strong><code>implementations/vae_from_scratch.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>ConvVAE</code>: Downsamples <code>[B, 1, 28, 28]</code> via two <code>stride=2</code> <code>Conv2d</code> layers to <code>[B, 64, 7, 7]</code>, flattens to <code>3136</code>, and projects to <code>mu</code> and <code>logvar</code> of shape <code>[B, latent_dim]</code>.</li>
+<li><code>reparameterize(mu, logvar)</code>: Computes <code>std = torch.exp(0.5 <em> logvar)</code> and <code>mu + std </em> torch.randn_like(std)</code>.</li>
+<li><code>vae_loss(x, x_hat, mu, logvar, beta)</code>: Computes BCE/MSE reconstruction loss + closed-form KL divergence, summed over features and averaged over batch.</li>
+<li><code>generate_latent_grid(model)</code>: Sweeps a <code>2D</code> grid over <code>[-2.5, 2.5] x [-2.5, 2.5]</code> in latent space to verify smooth manifold transitions. Uses a synthetic geometric dataset (circles/crosses/bars) so it runs offline with zero downloads.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/wgan_gp_pytorch.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>Critic</code>: Uses <code>LayerNorm</code> / <code>GroupNorm</code> (no <code>BatchNorm</code>!) and outputs a single unbounded scalar <code>[B, 1]</code>.</li>
+<li><code>compute_gradient_penalty(critic, real, fake, device)</code>: Samples <code>alpha</code> of shape <code>[B, 1, 1, 1]</code>, builds <code>interpolates = (alpha <em> real + (1 - alpha) </em> fake).requires_grad_(True)</code>, calls <code>torch.autograd.grad(..., create_graph=True, retain_graph=True)</code> so second-order gradients flow through the penalty during <code>critic_loss.backward()</code>, and computes <code>((grad_norm - 1.0) ** 2).mean()</code>.</li>
+<li><code>train_step</code>: Updates Critic <code>n_critic=5</code> times per Generator update.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs at a Glance</h3>
+<table><thead><tr><th>Model</th><th>Sample Sharpness</th><th>Mode Coverage</th><th>Training Stability</th><th>Main Role Today</th></tr></thead><tbody><tr><td><strong>Vanilla VAE</strong></td><td>Blurry (MSE averages modes)</td><td>High (covers all modes)</td><td>Very stable</td><td>Latent compressor (with LPIPS+GAN)</td></tr><tr><td><strong>Vanilla GAN</strong></td><td>Sharp</td><td>Low (mode collapse)</td><td>Unstable</td><td>Legacy / specialized upscalers</td></tr><tr><td><strong>WGAN-GP</strong></td><td>Sharp</td><td>Better than vanilla GAN</td><td>Stable (needs <code>n_critic=5</code>)</td><td>Critics, perceptual Discriminators</td></tr><tr><td><strong>KL-VAE + PatchGAN</strong></td><td>Crisp</td><td>High</td><td>Stable</td><td><strong>SDXL / Flux / Sora latent space</strong></td></tr></tbody></table>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Backpropagating through <code>torch.normal(mu, sigma)</code>:</strong> Fails silently (<code>grad=None</code>) or errors out. Always use <code>mu + exp(0.5 <em> logvar) </em> eps</code>.</li>
+<li><strong>Using <code>BatchNorm</code> in a WGAN-GP Critic:</strong> Breaks the per-sample Lipschitz constraint because <code>D(x_hat_i)</code> depends on other items in the batch. Use <code>LayerNorm</code> or <code>InstanceNorm</code>.</li>
+<li><strong>Forgetting <code>create_graph=True</code> in <code>torch.autograd.grad</code>:</strong> Without <code>create_graph=True</code>, the gradient penalty treats the Critic&#x27;s gradients as constants, so minimizing the penalty never actually updates the Critic&#x27;s weights!</li>
+<li><strong>Averaging vs. Summing Reconstruction &amp; KL:</strong> If you take <code>F.mse_loss(..., reduction=&#x27;mean&#x27;)</code> (which divides by <code>B <em> C </em> H <em> W</code>) and add <code>kl.sum(dim=-1).mean()</code>, the KL term dominates by <code>C </em> H <em> W</code> (784x for MNIST!), causing instant posterior collapse. Keep both terms on the <strong>per-sample sum</strong> scale (or divide both by <code>C </em> H * W</code>).</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference implementations:</li>
+</ol>
+<pre><code>   python 08_generative_ai_diffusion_speech_video/01_vaes_and_gans/implementations/vae_from_scratch.py
+   python 08_generative_ai_diffusion_speech_video/01_vaes_and_gans/implementations/wgan_gp_pytorch.py</code></pre>
+<ol class="clean">
+<li>Complete the TODOs in <code>exercises/ex_01_conv_vae.py</code> and verify with:</li>
+</ol>
+<pre><code>   python 08_generative_ai_diffusion_speech_video/01_vaes_and_gans/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +813,343 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/vae_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Convolutional Variational Autoencoder (Conv-VAE) from scratch in PyTorch.
+
+Demonstrates:
+1. Reparameterization trick: z = mu + exp(0.5 * logvar) * eps
+2. ELBO loss = Reconstruction (BCE/MSE) + beta * KL(q(z|x) || N(0, I))
+3. Smooth 2D latent manifold interpolation on synthetic 28x28 shapes (offline-ready).
+&quot;&quot;&quot;
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.data import DataLoader, TensorDataset
+
+
+def make_synthetic_shapes(num_samples: int = 512, seed: int = 42) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Create a synthetic 28x28 grayscale dataset of circles, crosses, and bars.&quot;&quot;&quot;
+    g = torch.Generator().manual_seed(seed)
+    images = torch.zeros(num_samples, 1, 28, 28)
+    yy, xx = torch.meshgrid(
+        torch.linspace(-1.0, 1.0, 28),
+        torch.linspace(-1.0, 1.0, 28),
+        indexing=&quot;ij&quot;,
+    )
+    for i in range(num_samples):
+        mode = i % 3
+        cx = float(torch.empty(1).uniform_(-0.25, 0.25, generator=g))
+        cy = float(torch.empty(1).uniform_(-0.25, 0.25, generator=g))
+        if mode == 0:
+            # Filled circle
+            r = float(torch.empty(1).uniform_(0.30, 0.55, generator=g))
+            mask = ((xx - cx) ** 2 + (yy - cy) ** 2) &lt;= r ** 2
+        elif mode == 1:
+            # Cross
+            mask = (torch.abs(xx - cx) &lt; 0.14) | (torch.abs(yy - cy) &lt; 0.14)
+        else:
+            # Diagonal bar
+            mask = torch.abs((xx - cx) - (yy - cy)) &lt; 0.18
+        images[i, 0] = mask.float()
+    return images
+
+
+class ConvVAE(nn.Module):
+    &quot;&quot;&quot;28x28 Convolutional VAE with a configurable latent dimension.&quot;&quot;&quot;
+
+    def __init__(self, latent_dim: int = 2) -&gt; None:
+        super().__init__()
+        self.latent_dim = latent_dim
+
+        # Encoder: [B, 1, 28, 28] -&gt; [B, 32, 14, 14] -&gt; [B, 64, 7, 7]
+        self.encoder = nn.Sequential(
+            nn.Conv2d(1, 32, kernel_size=4, stride=2, padding=1),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=4, stride=2, padding=1),
+            nn.SiLU(),
+            nn.Flatten(),
+        )
+        self.fc_mu = nn.Linear(64 * 7 * 7, latent_dim)
+        self.fc_logvar = nn.Linear(64 * 7 * 7, latent_dim)
+
+        # Decoder: [B, latent_dim] -&gt; [B, 64, 7, 7] -&gt; [B, 1, 28, 28]
+        self.fc_dec = nn.Linear(latent_dim, 64 * 7 * 7)
+        self.decoder = nn.Sequential(
+            nn.ConvTranspose2d(64, 32, kernel_size=4, stride=2, padding=1),
+            nn.SiLU(),
+            nn.ConvTranspose2d(32, 1, kernel_size=4, stride=2, padding=1),
+            # Outputs logits; apply sigmoid at inference or use binary_cross_entropy_with_logits
+        )
+
+    def encode(self, x: torch.Tensor) -&gt; tuple[torch.Tensor, torch.Tensor]:
+        h = self.encoder(x)
+        return self.fc_mu(h), self.fc_logvar(h)
+
+    @staticmethod
+    def reparameterize(mu: torch.Tensor, logvar: torch.Tensor) -&gt; torch.Tensor:
+        &quot;&quot;&quot;Sample z = mu + std * eps so gradients flow through mu and logvar.&quot;&quot;&quot;
+        std = torch.exp(0.5 * logvar)
+        eps = torch.randn_like(std)
+        return mu + std * eps
+
+    def decode_logits(self, z: torch.Tensor) -&gt; torch.Tensor:
+        h = F.silu(self.fc_dec(z)).view(-1, 64, 7, 7)
+        return self.decoder(h)
+
+    def forward(
+        self, x: torch.Tensor
+    ) -&gt; tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        mu, logvar = self.encode(x)
+        z = self.reparameterize(mu, logvar)
+        logits = self.decode_logits(z)
+        return logits, mu, logvar
+
+
+def vae_elbo_loss(
+    x: torch.Tensor,
+    logits: torch.Tensor,
+    mu: torch.Tensor,
+    logvar: torch.Tensor,
+    beta: float = 1.0,
+) -&gt; tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    Compute negative ELBO = Reconstruction + beta * KL.
+    Both terms are summed per sample and averaged over the batch so their scales match.
+    &quot;&quot;&quot;
+    recon = F.binary_cross_entropy_with_logits(logits, x, reduction=&quot;none&quot;)
+    recon = recon.flatten(1).sum(dim=1).mean()
+
+    # Analytical KL(N(mu, sigma^2) || N(0, I))
+    kl = -0.5 * torch.sum(1.0 + logvar - mu.pow(2) - logvar.exp(), dim=1)
+    kl = kl.mean()
+
+    total = recon + beta * kl
+    return total, recon, kl
+
+
+@torch.no_grad()
+def sample_latent_grid(
+    model: ConvVAE, grid_size: int = 5, span: float = 2.0, device: str = &quot;cpu&quot;
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Decode a 2D grid of latent points in [-span, span]^2.&quot;&quot;&quot;
+    assert model.latent_dim == 2, &quot;2D grid requires latent_dim == 2&quot;
+    model.eval()
+    coords = torch.linspace(-span, span, grid_size, device=device)
+    gy, gx = torch.meshgrid(coords, coords, indexing=&quot;ij&quot;)
+    z_grid = torch.stack([gx.reshape(-1), gy.reshape(-1)], dim=-1)  # [G*G, 2]
+    probs = torch.sigmoid(model.decode_logits(z_grid))
+    return probs.view(grid_size, grid_size, 28, 28)
+
+
+def main() -&gt; None:
+    device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+    torch.manual_seed(0)
+
+    data = make_synthetic_shapes(num_samples=512)
+    loader = DataLoader(TensorDataset(data), batch_size=64, shuffle=True)
+
+    model = ConvVAE(latent_dim=2).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=2e-3)
+
+    for epoch in range(1, 11):
+        # Linear KL warmup over first 5 epochs to prevent posterior collapse
+        beta = min(1.0, epoch / 5.0)
+        total_sum, recon_sum, kl_sum = 0.0, 0.0, 0.0
+        for (x,) in loader:
+            x = x.to(device)
+            logits, mu, logvar = model(x)
+            loss, recon, kl = vae_elbo_loss(x, logits, mu, logvar, beta=beta)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            total_sum += loss.item()
+            recon_sum += recon.item()
+            kl_sum += kl.item()
+
+        n = len(loader)
+        print(
+            f&quot;Epoch {epoch:02d} | beta={beta:.2f} | &quot;
+            f&quot;loss={total_sum/n:.2f} (recon={recon_sum/n:.2f}, kl={kl_sum/n:.2f})&quot;
+        )
+
+    grid = sample_latent_grid(model, grid_size=5, span=2.0, device=device)
+    print(f&quot;Generated 2D latent manifold grid shape: {tuple(grid.shape)}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/wgan_gp_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+WGAN-GP (Wasserstein GAN with Gradient Penalty) in PyTorch.
+
+Key invariants demonstrated:
+1. Critic uses GroupNorm/LayerNorm instead of BatchNorm (BatchNorm couples batch
+   samples and breaks the per-sample 1-Lipschitz gradient penalty).
+2. Gradient penalty uses create_graph=True so second-order gradients flow into
+   Critic parameters during backward().
+3. Critic updates n_critic=5 times per Generator update.
+&quot;&quot;&quot;
+
+import torch
+import torch.nn as nn
+
+
+class Generator(nn.Module):
+    &quot;&quot;&quot;Maps latent z ~ N(0, I) of shape [B, z_dim] to [B, 1, 28, 28] in [-1, 1].&quot;&quot;&quot;
+
+    def __init__(self, z_dim: int = 64) -&gt; None:
+        super().__init__()
+        self.fc = nn.Linear(z_dim, 128 * 7 * 7)
+        self.net = nn.Sequential(
+            nn.BatchNorm2d(128),
+            nn.ReLU(inplace=True),
+            nn.ConvTranspose2d(128, 64, kernel_size=4, stride=2, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.ConvTranspose2d(64, 1, kernel_size=4, stride=2, padding=1),
+            nn.Tanh(),
+        )
+
+    def forward(self, z: torch.Tensor) -&gt; torch.Tensor:
+        h = self.fc(z).view(-1, 128, 7, 7)
+        return self.net(h)
+
+
+class Critic(nn.Module):
+    &quot;&quot;&quot;
+    WGAN-GP Critic. Outputs an unbounded real scalar [B, 1].
+    Uses GroupNorm (1 group = LayerNorm over C,H,W) instead of BatchNorm.
+    &quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(1, 64, kernel_size=4, stride=2, padding=1),
+            nn.LeakyReLU(0.2, inplace=True),
+            nn.Conv2d(64, 128, kernel_size=4, stride=2, padding=1),
+            nn.GroupNorm(num_groups=1, num_channels=128),
+            nn.LeakyReLU(0.2, inplace=True),
+            nn.Flatten(),
+            nn.Linear(128 * 7 * 7, 1),
+        )
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.net(x)
+
+
+def compute_gradient_penalty(
+    critic: Critic, real: torch.Tensor, fake: torch.Tensor
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    Enforce ||grad_{x_hat} D(x_hat)||_2 -&gt; 1 along straight-line interpolations
+    between real and fake samples.
+    &quot;&quot;&quot;
+    batch_size = real.size(0)
+    alpha = torch.rand(batch_size, 1, 1, 1, device=real.device)
+    interpolates = (alpha * real + (1.0 - alpha) * fake).requires_grad_(True)
+
+    scores = critic(interpolates)
+    grads = torch.autograd.grad(
+        outputs=scores,
+        inputs=interpolates,
+        grad_outputs=torch.ones_like(scores),
+        create_graph=True,   # Critical: allow backprop through the gradient norm!
+        retain_graph=True,
+    )[0]
+
+    grads = grads.view(batch_size, -1)
+    grad_norm = grads.norm(2, dim=1)
+    return ((grad_norm - 1.0) ** 2).mean()
+
+
+def main() -&gt; None:
+    device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+    torch.manual_seed(42)
+
+    z_dim = 64
+    lambda_gp = 10.0
+    n_critic = 5
+    batch_size = 32
+
+    gen = Generator(z_dim=z_dim).to(device)
+    critic = Critic().to(device)
+
+    # Standard WGAN-GP Adam betas: (0.0, 0.9)
+    opt_g = torch.optim.Adam(gen.parameters(), lr=1e-4, betas=(0.0, 0.9))
+    opt_c = torch.optim.Adam(critic.parameters(), lr=1e-4, betas=(0.0, 0.9))
+
+    # Synthetic real data in [-1, 1]
+    real_data = torch.sin(torch.linspace(-3, 3, 28 * 28)).view(1, 1, 28, 28)
+    real_batch = real_data.repeat(batch_size, 1, 1, 1).to(device)
+    real_batch = (real_batch + 0.05 * torch.randn_like(real_batch)).clamp(-1.0, 1.0)
+
+    for step in range(1, 6):
+        c_loss_val, gp_val = 0.0, 0.0
+        for _ in range(n_critic):
+            z = torch.randn(batch_size, z_dim, device=device)
+            fake_batch = gen(z).detach()
+
+            c_real = critic(real_batch).mean()
+            c_fake = critic(fake_batch).mean()
+            gp = compute_gradient_penalty(critic, real_batch, fake_batch)
+
+            c_loss = (c_fake - c_real) + lambda_gp * gp
+            opt_c.zero_grad()
+            c_loss.backward()
+            opt_c.step()
+
+            c_loss_val = c_loss.item()
+            gp_val = gp.item()
+
+        # Generator step
+        z = torch.randn(batch_size, z_dim, device=device)
+        fake_batch = gen(z)
+        g_loss = -critic(fake_batch).mean()
+        opt_g.zero_grad()
+        g_loss.backward()
+        opt_g.step()
+
+        print(
+            f&quot;Step {step:02d} | C_loss={c_loss_val:.4f} | &quot;
+            f&quot;GP={gp_val:.4f} | G_loss={g_loss.item():.4f}&quot;
+        )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_08.01_0" data-ex="ex_08.01_0" data-idx="0"  /><label for="ex_08.01_0">Ex 08.1.1: Implement a Conv-VAE in PyTorch and generate smooth 2D latent manifold grids.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1162,188 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 08.1.1: Implement a Conv-VAE in PyTorch and generate smooth 2D latent manifold grids.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_conv_vae.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 08.1.1: Convolutional VAE &amp; Reparameterization Trick
+
+Complete the 4 TODOs below, then run:
+    python 08_generative_ai_diffusion_speech_video/01_vaes_and_gans/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class ExerciseConvVAE(nn.Module):
+    &quot;&quot;&quot;28x28 Convolutional VAE for Ex 08.1.1.&quot;&quot;&quot;
+
+    def __init__(self, latent_dim: int = 2) -&gt; None:
+        super().__init__()
+        self.latent_dim = latent_dim
+        self.encoder = nn.Sequential(
+            nn.Conv2d(1, 32, kernel_size=4, stride=2, padding=1),
+            nn.SiLU(),
+            nn.Conv2d(32, 64, kernel_size=4, stride=2, padding=1),
+            nn.SiLU(),
+            nn.Flatten(),
+        )
+        self.fc_mu = nn.Linear(64 * 7 * 7, latent_dim)
+        self.fc_logvar = nn.Linear(64 * 7 * 7, latent_dim)
+
+        self.fc_dec = nn.Linear(latent_dim, 64 * 7 * 7)
+        self.decoder = nn.Sequential(
+            nn.ConvTranspose2d(64, 32, kernel_size=4, stride=2, padding=1),
+            nn.SiLU(),
+            nn.ConvTranspose2d(32, 1, kernel_size=4, stride=2, padding=1),
+        )
+
+    def encode(self, x: torch.Tensor) -&gt; tuple[torch.Tensor, torch.Tensor]:
+        h = self.encoder(x)
+        return self.fc_mu(h), self.fc_logvar(h)
+
+    @staticmethod
+    def reparameterize(mu: torch.Tensor, logvar: torch.Tensor) -&gt; torch.Tensor:
+        &quot;&quot;&quot;
+        TODO 1: Implement the reparameterization trick.
+        Hint:
+          1. Compute std = torch.exp(0.5 * logvar)
+          2. Sample eps = torch.randn_like(std)
+          3. Return mu + std * eps
+        &quot;&quot;&quot;
+        raise NotImplementedError(&quot;TODO 1: implement reparameterize&quot;)
+
+    def decode_logits(self, z: torch.Tensor) -&gt; torch.Tensor:
+        h = F.silu(self.fc_dec(z)).view(-1, 64, 7, 7)
+        return self.decoder(h)
+
+    def forward(
+        self, x: torch.Tensor
+    ) -&gt; tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        &quot;&quot;&quot;
+        TODO 2: Wire encode -&gt; reparameterize -&gt; decode_logits.
+        Return (logits, mu, logvar).
+        &quot;&quot;&quot;
+        raise NotImplementedError(&quot;TODO 2: implement forward&quot;)
+
+
+def compute_vae_elbo(
+    x: torch.Tensor,
+    logits: torch.Tensor,
+    mu: torch.Tensor,
+    logvar: torch.Tensor,
+    beta: float = 1.0,
+) -&gt; tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    TODO 3: Compute (total_loss, recon_loss, kl_loss).
+    Hint:
+      - recon_loss: F.binary_cross_entropy_with_logits(logits, x, reduction=&quot;none&quot;)
+        summed over (C, H, W) and averaged over batch B.
+      - kl_loss: -0.5 * sum(1 + logvar - mu^2 - exp(logvar), dim=1), averaged over batch B.
+      - total_loss = recon_loss + beta * kl_loss
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 3: implement compute_vae_elbo&quot;)
+
+
+@torch.no_grad()
+def generate_manifold_grid(
+    model: ExerciseConvVAE, grid_size: int = 5, span: float = 2.0
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 4: Decode a 2D grid of points in [-span, span]^2.
+    Return probabilities (after sigmoid) of shape [grid_size, grid_size, 28, 28].
+    Hint:
+      - Use torch.linspace(-span, span, grid_size) and torch.meshgrid(..., indexing=&quot;ij&quot;).
+      - Flatten to [grid_size * grid_size, 2], call model.decode_logits, apply torch.sigmoid,
+        and reshape to [grid_size, grid_size, 28, 28].
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 4: implement generate_manifold_grid&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Automated verification for Exercise 08.1.1 (Conv-VAE).&quot;&quot;&quot;
+
+import math
+import torch
+from ex_01_conv_vae import ExerciseConvVAE, compute_vae_elbo, generate_manifold_grid
+
+
+def test_reparameterize_gradients() -&gt; None:
+    mu = torch.tensor([[1.0, -0.5]], requires_grad=True)
+    logvar = torch.tensor([[0.2, -0.4]], requires_grad=True)
+    z = ExerciseConvVAE.reparameterize(mu, logvar)
+    assert z.shape == (1, 2), f&quot;Expected (1, 2), got {z.shape}&quot;
+    z.sum().backward()
+    assert mu.grad is not None and torch.allclose(mu.grad, torch.ones_like(mu)), (
+        &quot;mu.grad must be 1.0; did you use reparameterization?&quot;
+    )
+    assert logvar.grad is not None, &quot;logvar.grad must not be None!&quot;
+    print(&quot;[PASS] test_reparameterize_gradients&quot;)
+
+
+def test_forward_shapes() -&gt; None:
+    model = ExerciseConvVAE(latent_dim=2)
+    x = torch.rand(4, 1, 28, 28)
+    logits, mu, logvar = model(x)
+    assert logits.shape == (4, 1, 28, 28), f&quot;Bad logits shape: {logits.shape}&quot;
+    assert mu.shape == (4, 2), f&quot;Bad mu shape: {mu.shape}&quot;
+    assert logvar.shape == (4, 2), f&quot;Bad logvar shape: {logvar.shape}&quot;
+    print(&quot;[PASS] test_forward_shapes&quot;)
+
+
+def test_elbo_kl_exactness() -&gt; None:
+    x = torch.full((2, 1, 28, 28), 0.5)
+    logits = torch.zeros_like(x)
+
+    # Case 1: N(0, I) -&gt; KL must be 0.0
+    mu0 = torch.zeros(2, 2)
+    lv0 = torch.zeros(2, 2)
+    total0, recon0, kl0 = compute_vae_elbo(x, logits, mu0, lv0, beta=1.0)
+    assert abs(kl0.item()) &lt; 1e-6, f&quot;Expected KL=0 for N(0,I), got {kl0.item()}&quot;
+    expected_recon = 28 * 28 * math.log(2.0)
+    assert abs(recon0.item() - expected_recon) &lt; 1e-3, (
+        f&quot;Expected recon~{expected_recon:.2f}, got {recon0.item():.2f}&quot;
+    )
+
+    # Case 2: mu=[1, 0], logvar=[0, 0] -&gt; KL = 0.5 * 1^2 = 0.5
+    mu1 = torch.tensor([[1.0, 0.0], [1.0, 0.0]])
+    _, _, kl1 = compute_vae_elbo(x, logits, mu1, lv0, beta=2.0)
+    assert abs(kl1.item() - 0.5) &lt; 1e-5, f&quot;Expected KL=0.5, got {kl1.item()}&quot;
+    print(&quot;[PASS] test_elbo_kl_exactness&quot;)
+
+
+def test_manifold_grid() -&gt; None:
+    model = ExerciseConvVAE(latent_dim=2)
+    grid = generate_manifold_grid(model, grid_size=4, span=1.5)
+    assert grid.shape == (4, 4, 28, 28), f&quot;Expected (4,4,28,28), got {grid.shape}&quot;
+    assert (grid &gt;= 0.0).all() and (grid &lt;= 1.0).all(), &quot;Grid must be probabilities in [0,1]&quot;
+    print(&quot;[PASS] test_manifold_grid&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_reparameterize_gradients()
+    test_forward_shapes()
+    test_elbo_kl_exactness()
+    test_manifold_grid()
+    print(&quot;All Ex 08.1.1 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1469,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Synthetic Data Pipelines, Benchmarks &amp; LLM-as-a-Judge</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\10_llm_finetuning_and_alignment\04_synthetic_data_and_llm_evals]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,135 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>10.04 — Synthetic Data Pipelines, Benchmarks &amp; LLM-as-a-Judge</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You fine-tune a model on 10,000 synthetic examples generated by a frontier teacher model, run a quick pairwise LLM judge, and see an <strong>82% win rate</strong> over your base model. You ship it to production—and within an hour, your customer pipeline breaks:</p>
+<ol class="clean">
+<li><strong>Silent formatting regressions:</strong> 20% of API outputs fail JSON schema validation because the model wraps JSON in markdown backticks or returns strings instead of integers.</li>
+<li><strong>Illusory judge wins:</strong> Your LLM judge had <strong>position bias</strong> (always favoring whichever answer sat in Slot A) and <strong>verbosity bias</strong> (rewarding 300-word fluff over 20-word accuracy). You didn&#x27;t improve the model—you just put the fine-tuned model in Slot A and made it wordier!</li>
+<li><strong>Benchmark inflation:</strong> Your synthetic data generator accidentally paraphrased test questions from your own benchmark, giving fake accuracy gains.</li>
+</ol>
+<p>In this lesson you will master:</p>
+<ul class="clean">
+<li><strong>Synthetic data pipelines:</strong> Rejection sampling (Best-of-N), Evol-Instruct, and n-gram contamination checking.</li>
+<li><strong>Deterministic evaluators:</strong> JSON schema, AST parsing, and sandboxed unit tests (always run these before calling an LLM judge!).</li>
+<li><strong>Debiased LLM-as-a-Judge:</strong> Position swapping, length-bias monitoring, and rubric anchoring.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is how a single-order pairwise LLM judge produces a completely fake 100% win rate:</p>
+<pre><code># BROKEN SINGLE-ORDER PAIRWISE JUDGE
+def evaluate_single_order(prompts, finetuned_outputs, base_outputs, judge_llm):
+    wins = 0
+    for p, ft, base in zip(prompts, finetuned_outputs, base_outputs):
+        # Always puts fine-tuned model in Slot A!
+        verdict = judge_llm(f&quot;Prompt: {p}\nAssistant A: {ft}\nAssistant B: {base}\nWinner?&quot;)
+        if verdict == &quot;A&quot;:
+            wins += 1
+    return wins / len(prompts)
+
+# If `judge_llm` has a 65% Slot-A position bias (common in GPT-4 / Claude / Llama judges),
+# an identical or even WORSE fine-tuned model scores 65%+ win rate!</code></pre>
+<p><strong>Exact failure:</strong> Evaluating <code>(A, B)</code> in a single fixed order conflates model quality with slot preference. Worse, if the fine-tuned model writes longer answers, the judge rewards token count instead of correctness.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Synthetic Data: Best-of-N Rejection Sampling &amp; Contamination Checks</h3>
+<p>When generating synthetic SFT/DPO data, never train on raw unverified generations:</p>
+<ol class="clean">
+<li><strong>Rejection Sampling (Best-of-N):</strong> Sample $N$ diverse completions (e.g., <code>N = 8, T = 0.8</code>) per prompt. Pass every candidate through a <strong>deterministic verifier</strong> (unit tests, math solver, JSON schema, AST) or a high-precision Reward Model. Keep only the highest-scoring passing trace.</li>
+<li><strong>Evol-Instruct:</strong> Iteratively rewrite seed prompts to add constraints, multi-step reasoning, or edge cases, then filter with rejection sampling.</li>
+<li><strong>Contamination Checking:</strong> Extract $n$-grams (typically 8-gram to 13-gram word sequences) from every training example and check for overlap against held-out eval benchmarks. Any contaminated eval item must be removed or flagged.</li>
+</ol>
+<h3>B. The Evaluation Pyramid (Deterministic First, Judge Second)</h3>
+<pre><code>       /  LLM-as-a-Judge  \        &lt;- Open-ended quality, tone, helpfulness
+      /  (Position-Swapped) \         (Expensive, stochastic, needs debiasing)
+     /------------------------\
+    /  Deterministic Evaluators \  &lt;- JSON schema, Python AST, regex, unit tests
+   /    (Zero cost, 100% exact)  \    (Run on EVERY commit / checkpoint!)</code></pre>
+<p>Always check deterministic invariants first: if an output fails <code>json.loads()</code> or <code>ast.parse()</code>, it fails immediately—never ask an LLM judge to grade broken syntax.</p>
+<h3>C. Position-Swapped LLM-as-a-Judge</h3>
+<p>To cancel slot bias, evaluate every pair <strong>twice</strong> in opposite orders:</p>
+<pre><code>Order 1:  (Model A, Model B)  ---&gt;  Judge picks Slot 1 or Slot 2  ---&gt;  Win(A, B) in {1.0, 0.5, 0.0}
+Order 2:  (Model B, Model A)  ---&gt;  Judge picks Slot 1 or Slot 2  ---&gt;  Win(B, A) in {1.0, 0.5, 0.0}</code></pre>
+<p>In Order 2, <code>Win(B, A)</code> is the score for Model B (which sat in Slot 1). Therefore Model A&#x27;s score in Order 2 is <code>1.0 - Win(B, A)</code>. Averaging both orders gives the debiased win rate:</p>
+<p>$$\text{Pairwise\_WinRate}(A) = \frac{1}{2}\Big(\text{Win}(A, B) + \big(1 - \text{Win}(B, A)\big)\Big)$$</p>
+<p><strong>Concrete check with numbers:</strong></p>
+<ul class="clean">
+<li>Suppose a broken judge <strong>always</strong> picks Slot 1 (<code>&quot;A&quot;</code>).</li>
+<li>Order 1 <code>(FT, Base)</code> -&gt; Judge says <code>&quot;A&quot;</code> -&gt; <code>Win(FT, Base) = 1.0</code>.</li>
+<li>Order 2 <code>(Base, FT)</code> -&gt; Judge says <code>&quot;A&quot;</code> -&gt; <code>Win(Base, FT) = 1.0</code>.</li>
+<li><code>Pairwise_WinRate(FT) = 0.5 * (1.0 + (1.0 - 1.0)) = 0.50</code>! Bias completely neutralized.</li>
+<li><strong>Consistency Rate:</strong> Track how often the judge gives logically opposite verdicts (<code>(&quot;A&quot;, &quot;B&quot;)</code>, <code>(&quot;B&quot;, &quot;A&quot;)</code>, or <code>(&quot;TIE&quot;, &quot;TIE&quot;)</code>). Low consistency (&lt;75%) means your rubric is ambiguous or your judge model is too weak.</li>
+<li><strong>Length Penalty / Rubric Anchoring:</strong> Explicitly instruct the judge in the system prompt not to reward length, force a 2-sentence reasoning step <em>before</em> outputting <code>&quot;winner&quot;</code>, and log <code>longer_win_rate</code> to catch verbosity bias.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/synthetic_and_eval_pipeline.py</code></strong> (pure Python, zero dependencies):</li>
+</ol>
+<ul class="clean">
+<li><code>rejection_sample_best_of_n</code>: runs $N$ candidates through a deterministic <code>verifier_fn(cand) -&gt; (passed, score)</code> and picks the best valid output.</li>
+<li><code>check_contamination</code>: builds a set of $n$-grams from training texts and flags any eval sample sharing an $n$-gram.</li>
+<li><code>evaluate_json_schema</code> &amp; <code>evaluate_python_ast</code>: deterministic validators catching malformed JSON, wrong types (including Python&#x27;s <code>isinstance(True, int)</code> gotcha!), and syntax errors.</li>
+<li><code>position_swapped_judge</code>: runs <code>(A, B)</code> and <code>(B, A)</code>, computes <code>0.5 * (win_ab + (1.0 - win_ba))</code>, and checks consistency.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/llm_judge_openai_pattern.py</code></strong> (production structured-output harness):</li>
+</ol>
+<ul class="clean">
+<li><code>RUBRIC_SYSTEM_PROMPT</code>: rubric-anchored prompt enforcing <code>{&quot;reasoning&quot;: ..., &quot;winner&quot;: &quot;A&quot; | &quot;B&quot; | &quot;TIE&quot;}</code> JSON output.</li>
+<li><code>run_pairwise_eval</code>: aggregates <code>mean_win_rate_a</code>, <code>consistency_rate</code>, average lengths, and <code>longer_win_rate</code> across a dataset.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1: Evaluating pairwise LLM judge scores in a single fixed <code>(A, B)</code> order.</strong> Position bias can swing win rates by 10–30%. Always swap positions.</li>
+<li><strong>Trap 2: Using the same model family as both generator and judge without calibration.</strong> Models exhibit <strong>self-preference bias</strong> (e.g., GPT-4 prefers GPT-4 phrasing). Use a strong neutral judge or ensemble, and validate judge agreement against human labels (Cohen&#x27;s $\kappa$).</li>
+<li><strong>Trap 3: Ignoring <code>isinstance(True, int)</code> in Python JSON checks.</strong> In Python, <code>bool</code> is a subclass of <code>int</code>, so <code>isinstance(True, int)</code> returns <code>True</code>! Always explicitly reject booleans when validating integer schema fields.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the synthetic data &amp; debiased judge pipeline:</li>
+</ol>
+<pre><code>   python 10_llm_finetuning_and_alignment/04_synthetic_data_and_llm_evals/implementations/synthetic_and_eval_pipeline.py
+   python 10_llm_finetuning_and_alignment/04_synthetic_data_and_llm_evals/implementations/llm_judge_openai_pattern.py</code></pre>
+<ol class="clean">
+<li>Complete the 2 TODOs in <code>exercises/ex_01_eval_harness.py</code> (<code>verdict_to_score</code> and <code>evaluate_model_pair</code>).</li>
+<li>Run the automated verification suite:</li>
+</ol>
+<pre><code>   python 10_llm_finetuning_and_alignment/04_synthetic_data_and_llm_evals/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +751,354 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/llm_judge_openai_pattern.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Production LLM-as-a-Judge Pattern: Rubric Anchoring &amp; Structured JSON Output
+----------------------------------------------------------------------------
+Demonstrates how frontier eval harnesses (MT-Bench, AlpacaEval 2.0, WildBench)
+construct rubric-anchored judge prompts, enforce structured JSON verdicts, and
+detect length bias across pairwise comparisons.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from typing import Callable, Dict, List
+
+
+RUBRIC_SYSTEM_PROMPT = &quot;&quot;&quot;You are an impartial technical evaluator.
+Compare Assistant A and Assistant B on the user&#x27;s prompt using these strict criteria:
+1. Correctness &amp; factual accuracy (highest weight).
+2. Adherence to constraints (JSON/code/format).
+3. Conciseness — do NOT reward longer answers unless they add genuine accuracy.
+
+Return ONLY valid JSON matching:
+{&quot;reasoning&quot;: &quot;&lt;2 sentences&gt;&quot;, &quot;winner&quot;: &quot;A&quot; | &quot;B&quot; | &quot;TIE&quot;}
+&quot;&quot;&quot;
+
+
+def build_judge_user_prompt(prompt: str, resp_a: str, resp_b: str) -&gt; str:
+    return (
+        f&quot;[User Prompt]\n{prompt}\n\n&quot;
+        f&quot;[Assistant A]\n{resp_a}\n\n&quot;
+        f&quot;[Assistant B]\n{resp_b}\n&quot;
+    )
+
+
+def parse_judge_json(raw_response: str) -&gt; str:
+    &quot;&quot;&quot;Safely extracts &#x27;A&#x27;, &#x27;B&#x27;, or &#x27;TIE&#x27; from structured judge JSON.&quot;&quot;&quot;
+    data = json.loads(raw_response)
+    winner = str(data.get(&quot;winner&quot;, &quot;&quot;)).strip().upper()
+    if winner not in {&quot;A&quot;, &quot;B&quot;, &quot;TIE&quot;}:
+        raise ValueError(f&quot;Invalid winner field: {winner!r}&quot;)
+    return winner
+
+
+@dataclass
+class EvalReport:
+    num_prompts: int
+    mean_win_rate_a: float
+    consistency_rate: float
+    avg_len_a: float
+    avg_len_b: float
+    longer_win_rate: float
+
+
+def run_pairwise_eval(
+    dataset: List[Dict[str, str]],
+    judge_llm_call: Callable[[str, str], str],
+) -&gt; EvalReport:
+    &quot;&quot;&quot;
+    Runs position-swapped evaluation over `dataset` where each item has:
+      {&quot;prompt&quot;: ..., &quot;resp_a&quot;: ..., &quot;resp_b&quot;: ...}
+    and `judge_llm_call(system_prompt, user_prompt)` returns JSON text.
+    &quot;&quot;&quot;
+    total_win_a = 0.0
+    consistent_count = 0
+    longer_wins = 0
+    non_tie_len_cases = 0
+    len_a_sum = 0
+    len_b_sum = 0
+
+    for item in dataset:
+        p = item[&quot;prompt&quot;]
+        a = item[&quot;resp_a&quot;]
+        b = item[&quot;resp_b&quot;]
+        len_a_sum += len(a)
+        len_b_sum += len(b)
+
+        v_ab = parse_judge_json(judge_llm_call(RUBRIC_SYSTEM_PROMPT, build_judge_user_prompt(p, a, b)))
+        v_ba = parse_judge_json(judge_llm_call(RUBRIC_SYSTEM_PROMPT, build_judge_user_prompt(p, b, a)))
+
+        score_ab = {&quot;A&quot;: 1.0, &quot;B&quot;: 0.0, &quot;TIE&quot;: 0.5}[v_ab]
+        score_ba = {&quot;A&quot;: 1.0, &quot;B&quot;: 0.0, &quot;TIE&quot;: 0.5}[v_ba]
+        win_a = 0.5 * (score_ab + (1.0 - score_ba))
+        total_win_a += win_a
+
+        if (v_ab == &quot;A&quot; and v_ba == &quot;B&quot;) or (v_ab == &quot;B&quot; and v_ba == &quot;A&quot;) or (v_ab == &quot;TIE&quot; and v_ba == &quot;TIE&quot;):
+            consistent_count += 1
+
+        if len(a) != len(b) and win_a != 0.5:
+            non_tie_len_cases += 1
+            a_is_longer = len(a) &gt; len(b)
+            if (win_a &gt; 0.5 and a_is_longer) or (win_a &lt; 0.5 and not a_is_longer):
+                longer_wins += 1
+
+    n = len(dataset)
+    return EvalReport(
+        num_prompts=n,
+        mean_win_rate_a=total_win_a / n,
+        consistency_rate=consistent_count / n,
+        avg_len_a=len_a_sum / n,
+        avg_len_b=len_b_sum / n,
+        longer_win_rate=(longer_wins / non_tie_len_cases) if non_tie_len_cases else 0.5,
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    # Mock judge demonstrating end-to-end structured harness
+    def mock_judge(_sys: str, user: str) -&gt; str:
+        # Picks whichever assistant mentions &quot;O(1)&quot;
+        part_a = user.split(&quot;[Assistant A]&quot;)[1].split(&quot;[Assistant B]&quot;)[0]
+        part_b = user.split(&quot;[Assistant B]&quot;)[1]
+        if &quot;O(1)&quot; in part_a and &quot;O(1)&quot; not in part_b:
+            return json.dumps({&quot;reasoning&quot;: &quot;A gives exact complexity.&quot;, &quot;winner&quot;: &quot;A&quot;})
+        if &quot;O(1)&quot; in part_b and &quot;O(1)&quot; not in part_a:
+            return json.dumps({&quot;reasoning&quot;: &quot;B gives exact complexity.&quot;, &quot;winner&quot;: &quot;B&quot;})
+        return json.dumps({&quot;reasoning&quot;: &quot;Equivalent quality.&quot;, &quot;winner&quot;: &quot;TIE&quot;})
+
+    samples = [
+        {&quot;prompt&quot;: &quot;Hash table lookup time?&quot;, &quot;resp_a&quot;: &quot;Average O(1).&quot;, &quot;resp_b&quot;: &quot;Fast.&quot;},
+        {&quot;prompt&quot;: &quot;Stack push time?&quot;, &quot;resp_a&quot;: &quot;Constant.&quot;, &quot;resp_b&quot;: &quot;O(1) time.&quot;},
+    ]
+    report = run_pairwise_eval(samples, mock_judge)
+    print(&quot;EvalReport:&quot;, report)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/synthetic_and_eval_pipeline.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Synthetic Data Generation, Contamination Checking &amp; Debiased LLM-as-a-Judge
+-------------------------------------------------------------------------
+Pure Python (zero external dependencies). Demonstrates:
+1. Best-of-N Rejection Sampling with deterministic verification (AST + unit test).
+2. N-gram benchmark contamination detector (flagging train/eval overlap).
+3. Deterministic JSON schema evaluator (type &amp; required-key checks).
+4. Position-Swapped Pairwise LLM-as-a-Judge:
+     Pairwise_WinRate = 0.5 * (Win(A, B) + (1 - Win(B, A)))
+   plus consistency &amp; length-bias diagnostics.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import ast
+import json
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, List, Set, Tuple
+
+
+# ---------------------------------------------------------------------------
+# 1. Synthetic Data: Best-of-N Rejection Sampling &amp; Contamination Check
+# ---------------------------------------------------------------------------
+
+def rejection_sample_best_of_n(
+    candidates: List[str],
+    verifier_fn: Callable[[str], Tuple[bool, float]],
+) -&gt; Tuple[str | None, float]:
+    &quot;&quot;&quot;
+    Filters N candidate completions using a deterministic verifier and returns
+    the highest-scoring passing candidate (or (None, 0.0) if all fail).
+    &quot;&quot;&quot;
+    best_text: str | None = None
+    best_score = -1.0
+    for cand in candidates:
+        passed, score = verifier_fn(cand)
+        if passed and score &gt; best_score:
+            best_text = cand
+            best_score = score
+    return (best_text, best_score) if best_text is not None else (None, 0.0)
+
+
+def extract_word_ngrams(text: str, n: int = 8) -&gt; Set[Tuple[str, ...]]:
+    words = text.lower().split()
+    if len(words) &lt; n:
+        return {tuple(words)} if words else set()
+    return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
+
+
+def check_contamination(
+    train_texts: List[str],
+    eval_texts: List[str],
+    ngram_n: int = 8,
+) -&gt; List[int]:
+    &quot;&quot;&quot;
+    Returns indices of `eval_texts` that share at least one `ngram_n`-gram with
+    any training example (standard GPT-3 / Llama-3 contamination check).
+    &quot;&quot;&quot;
+    train_ngrams: Set[Tuple[str, ...]] = set()
+    for t in train_texts:
+        train_ngrams.update(extract_word_ngrams(t, ngram_n))
+
+    contaminated_indices: List[int] = []
+    for idx, eval_t in enumerate(eval_texts):
+        if extract_word_ngrams(eval_t, ngram_n) &amp; train_ngrams:
+            contaminated_indices.append(idx)
+    return contaminated_indices
+
+
+# ---------------------------------------------------------------------------
+# 2. Deterministic Evaluators: JSON Schema &amp; Python AST
+# ---------------------------------------------------------------------------
+
+def evaluate_json_schema(
+    raw_output: str,
+    required_types: Dict[str, type],
+) -&gt; Tuple[bool, str]:
+    &quot;&quot;&quot;Validates that `raw_output` is valid JSON with expected keys and types.&quot;&quot;&quot;
+    try:
+        obj: Any = json.loads(raw_output)
+    except json.JSONDecodeError as exc:
+        return False, f&quot;Invalid JSON: {exc}&quot;
+
+    if not isinstance(obj, dict):
+        return False, &quot;Root JSON must be an object/dict&quot;
+
+    for key, expected_type in required_types.items():
+        if key not in obj:
+            return False, f&quot;Missing required key: {key}&quot;
+        if expected_type is int and isinstance(obj[key], bool):
+            return False, f&quot;Key &#x27;{key}&#x27; is bool, expected int&quot;
+        if not isinstance(obj[key], expected_type):
+            return False, f&quot;Key &#x27;{key}&#x27; has type {type(obj[key]).__name__}, expected {expected_type.__name__}&quot;
+    return True, &quot;OK&quot;
+
+
+def evaluate_python_ast(code: str) -&gt; bool:
+    &quot;&quot;&quot;Checks syntactic validity without executing untrusted code.&quot;&quot;&quot;
+    try:
+        ast.parse(code)
+        return True
+    except SyntaxError:
+        return False
+
+
+# ---------------------------------------------------------------------------
+# 3. Position-Swapped Pairwise LLM-as-a-Judge
+# ---------------------------------------------------------------------------
+
+@dataclass
+class JudgeComparison:
+    prompt: str
+    forward_verdict: str   # &quot;A&quot;, &quot;B&quot;, or &quot;TIE&quot; when presented as (A, B)
+    swapped_verdict: str   # &quot;A&quot;, &quot;B&quot;, or &quot;TIE&quot; when presented as (B, A)
+    win_score_a: float     # 1.0 = A wins, 0.5 = tie/inconsistent, 0.0 = B wins
+    consistent: bool
+
+
+def verdict_to_first_slot_score(verdict: str) -&gt; float:
+    &quot;&quot;&quot;Maps a judge verdict (&#x27;A&#x27;, &#x27;B&#x27;, &#x27;TIE&#x27;) to win score for slot-1 response.&quot;&quot;&quot;
+    v = verdict.strip().upper()
+    if v == &quot;A&quot;:
+        return 1.0
+    if v == &quot;B&quot;:
+        return 0.0
+    if v == &quot;TIE&quot;:
+        return 0.5
+    raise ValueError(f&quot;Unknown verdict: {verdict}&quot;)
+
+
+def position_swapped_judge(
+    prompt: str,
+    resp_a: str,
+    resp_b: str,
+    judge_fn: Callable[[str, str, str], str],
+) -&gt; JudgeComparison:
+    &quot;&quot;&quot;
+    Runs the judge in BOTH orders:
+      1) (resp_a, resp_b) -&gt; Win(A, B)
+      2) (resp_b, resp_a) -&gt; Win(B, A) (so A&#x27;s win in swapped order is 1 - Win(B, A))
+    Combines via:
+      Pairwise_WinRate(A) = 0.5 * (Win(A, B) + (1.0 - Win(B, A)))
+    &quot;&quot;&quot;
+    v_fwd = judge_fn(prompt, resp_a, resp_b).strip().upper()
+    v_rev = judge_fn(prompt, resp_b, resp_a).strip().upper()
+
+    win_ab = verdict_to_first_slot_score(v_fwd)
+    win_ba = verdict_to_first_slot_score(v_rev)
+    win_rate_a = 0.5 * (win_ab + (1.0 - win_ba))
+
+    # Consistent if verdicts are exact opposites (A vs B, B vs A) or both TIE
+    consistent = (v_fwd == &quot;A&quot; and v_rev == &quot;B&quot;) or (v_fwd == &quot;B&quot; and v_rev == &quot;A&quot;) or (v_fwd == &quot;TIE&quot; and v_rev == &quot;TIE&quot;)
+
+    return JudgeComparison(
+        prompt=prompt,
+        forward_verdict=v_fwd,
+        swapped_verdict=v_rev,
+        win_score_a=win_rate_a,
+        consistent=consistent,
+    )
+
+
+def demo() -&gt; None:
+    # 1. Rejection sampling
+    cands = [
+        &quot;def add(a, b) return a + b&quot;,       # syntax error
+        &quot;def add(a, b): return a + b&quot;,      # valid, concise
+        &quot;def add(a, b): return a + b + 0&quot;,  # valid, noisy
+    ]
+    best, score = rejection_sample_best_of_n(
+        cands,
+        lambda c: (evaluate_python_ast(c), 1.0 / (len(c) + 1)),
+    )
+    print(&quot;Best-of-N selected:&quot;, best, f&quot;(score={score:.4f})&quot;)
+
+    # 2. Contamination check
+    train = [&quot;The capital of France is Paris and its river is the Seine.&quot;]
+    evals = [&quot;What is the capital of France is Paris and its river is the Seine?&quot;, &quot;Solve 2+2.&quot;]
+    flagged = check_contamination(train, evals, ngram_n=6)
+    print(&quot;Contaminated eval indices:&quot;, flagged)
+    assert flagged == [0]
+
+    # 3. Position-biased judge demonstration
+    # Suppose a broken judge ALWAYS picks slot A (&quot;A&quot;) regardless of content!
+    always_slot_a_judge = lambda _p, _first, _second: &quot;A&quot;
+    res = position_swapped_judge(&quot;Explain gravity&quot;, &quot;Short answer&quot;, &quot;Better answer&quot;, always_slot_a_judge)
+    print(f&quot;Biased judge -&gt; fwd={res.forward_verdict}, rev={res.swapped_verdict}, &quot;
+          f&quot;debiased_win_A={res.win_score_a:.2f}, consistent={res.consistent}&quot;)
+    assert res.win_score_a == 0.5, &quot;Position swapping must neutralize pure slot-A bias to 0.5!&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_10.04_0" data-ex="ex_10.04_0" data-idx="0"  /><label for="ex_10.04_0">Ex 10.4.1: Build an automated eval harness comparing base vs fine-tuned model outputs with position-swap bias correction.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1111,166 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 10.4.1: Build an automated eval harness comparing base vs fine-tuned model outputs with position-swap bias correction.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_eval_harness.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 10.4.1: Automated Eval Harness with Position-Swap Bias Correction
+--------------------------------------------------------------------------
+Your task:
+Build `evaluate_model_pair(samples, judge_fn, required_json_schema=None)` which
+compares a fine-tuned model (`finetuned`) against a base model (`base`) using:
+1. Optional deterministic JSON schema validation (`evaluate_json_schema`) to
+   compute `finetuned_schema_pass_rate` and `base_schema_pass_rate`.
+2. Position-swapped pairwise LLM-as-a-Judge (`judge_fn(prompt, slot_a, slot_b)`)
+   returning `&quot;A&quot;`, `&quot;B&quot;`, or `&quot;TIE&quot;`:
+     Pairwise_WinRate(finetuned) = 0.5 * (Win(FT, Base) + (1 - Win(Base, FT)))
+   where `&quot;A&quot;` -&gt; 1.0, `&quot;B&quot;` -&gt; 0.0, `&quot;TIE&quot;` -&gt; 0.5 for slot 1.
+3. Track `consistency_rate`: fraction of prompts where forward and swapped
+   verdicts agree (e.g., (&quot;A&quot;, &quot;B&quot;), (&quot;B&quot;, &quot;A&quot;), or (&quot;TIE&quot;, &quot;TIE&quot;)).
+
+Run `python exercises/verify_ex_01.py` to test all assertions.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import os
+import sys
+from typing import Callable, Dict, List, Optional
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;)))
+from implementations.synthetic_and_eval_pipeline import evaluate_json_schema  # noqa: E402
+
+
+def verdict_to_score(verdict: str) -&gt; float:
+    &quot;&quot;&quot;Map &#x27;A&#x27; -&gt; 1.0, &#x27;B&#x27; -&gt; 0.0, &#x27;TIE&#x27; -&gt; 0.5.&quot;&quot;&quot;
+    # TODO 1: Implement verdict mapping (case-insensitive, raise ValueError otherwise)
+    raise NotImplementedError(&quot;TODO 1: Implement verdict_to_score&quot;)
+
+
+def evaluate_model_pair(
+    samples: List[Dict[str, str]],
+    judge_fn: Callable[[str, str, str], str],
+    required_json_schema: Optional[Dict[str, type]] = None,
+) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;
+    Each item in `samples` has keys: {&quot;prompt&quot;, &quot;finetuned&quot;, &quot;base&quot;}.
+
+    Returns dict with:
+      - &quot;finetuned_win_rate&quot;: float in [0.0, 1.0]
+      - &quot;consistency_rate&quot;: float in [0.0, 1.0]
+      - &quot;finetuned_schema_pass_rate&quot;: float (1.0 if required_json_schema is None)
+      - &quot;base_schema_pass_rate&quot;: float (1.0 if required_json_schema is None)
+    &quot;&quot;&quot;
+    if not samples:
+        raise ValueError(&quot;samples cannot be empty&quot;)
+
+    # TODO 2: For each sample:
+    #   a) Run judge_fn(prompt, ft, base) and judge_fn(prompt, base, ft)
+    #   b) Compute debiased win rate: 0.5 * (win_ft_base + (1.0 - win_base_ft))
+    #   c) Check consistency between forward and swapped verdicts
+    #   d) If required_json_schema is provided, check both ft and base outputs
+    #      using `evaluate_json_schema(...)`
+    raise NotImplementedError(&quot;TODO 2: Implement evaluate_model_pair&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification Suite for Exercise 10.4.1: Automated Eval Harness &amp; Position-Swap Bias
+Run: python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;)))
+from exercises.ex_01_eval_harness import evaluate_model_pair, verdict_to_score  # noqa: E402
+
+
+def test_verdict_mapping() -&gt; None:
+    assert verdict_to_score(&quot;A&quot;) == 1.0
+    assert verdict_to_score(&quot;b&quot;) == 0.0
+    assert verdict_to_score(&quot; tie &quot;) == 0.5
+    print(&quot;[PASS] test_verdict_mapping&quot;)
+
+
+def test_position_bias_neutralized() -&gt; None:
+    samples = [
+        {&quot;prompt&quot;: &quot;p1&quot;, &quot;finetuned&quot;: &quot;resp1&quot;, &quot;base&quot;: &quot;resp2&quot;},
+        {&quot;prompt&quot;: &quot;p2&quot;, &quot;finetuned&quot;: &quot;resp3&quot;, &quot;base&quot;: &quot;resp4&quot;},
+    ]
+    # Broken judge that ALWAYS prefers slot A!
+    slot_a_biased_judge = lambda _p, _a, _b: &quot;A&quot;
+    metrics = evaluate_model_pair(samples, slot_a_biased_judge)
+
+    assert abs(metrics[&quot;finetuned_win_rate&quot;] - 0.5) &lt; 1e-6, (
+        f&quot;Expected 0.50 debiased win rate under pure slot-A bias, got {metrics[&#x27;finetuned_win_rate&#x27;]}&quot;
+    )
+    assert abs(metrics[&quot;consistency_rate&quot;] - 0.0) &lt; 1e-6, (
+        f&quot;Expected 0.0 consistency under pure slot-A bias, got {metrics[&#x27;consistency_rate&#x27;]}&quot;
+    )
+    print(&quot;[PASS] test_position_bias_neutralized&quot;)
+
+
+def test_schema_and_consistent_judge() -&gt; None:
+    samples = [
+        {
+            &quot;prompt&quot;: &quot;Extract user&quot;,
+            &quot;finetuned&quot;: &#x27;{&quot;name&quot;: &quot;Alice&quot;, &quot;age&quot;: 30}&#x27;,
+            &quot;base&quot;: &#x27;Sure! {&quot;name&quot;: &quot;Alice&quot;, &quot;age&quot;: &quot;30&quot;}&#x27;,
+        },
+        {
+            &quot;prompt&quot;: &quot;Extract item&quot;,
+            &quot;finetuned&quot;: &#x27;{&quot;name&quot;: &quot;Book&quot;, &quot;age&quot;: 5}&#x27;,
+            &quot;base&quot;: &#x27;{&quot;name&quot;: &quot;Book&quot;, &quot;age&quot;: 5}&#x27;,
+        },
+    ]
+
+    def content_judge(_p: str, slot_a: str, slot_b: str) -&gt; str:
+        # Prefers valid clean JSON without conversational wrapper
+        a_clean = slot_a.strip().startswith(&quot;{&quot;)
+        b_clean = slot_b.strip().startswith(&quot;{&quot;)
+        if a_clean and not b_clean:
+            return &quot;A&quot;
+        if b_clean and not a_clean:
+            return &quot;B&quot;
+        return &quot;TIE&quot;
+
+    schema = {&quot;name&quot;: str, &quot;age&quot;: int}
+    metrics = evaluate_model_pair(samples, content_judge, required_json_schema=schema)
+
+    assert abs(metrics[&quot;finetuned_win_rate&quot;] - 0.75) &lt; 1e-6, (
+        f&quot;Expected 0.75 win rate (1 win + 1 tie), got {metrics[&#x27;finetuned_win_rate&#x27;]}&quot;
+    )
+    assert abs(metrics[&quot;consistency_rate&quot;] - 1.0) &lt; 1e-6
+    assert abs(metrics[&quot;finetuned_schema_pass_rate&quot;] - 1.0) &lt; 1e-6
+    assert abs(metrics[&quot;base_schema_pass_rate&quot;] - 0.5) &lt; 1e-6
+    print(&quot;[PASS] test_schema_and_consistent_judge&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_verdict_mapping()
+    test_position_bias_neutralized()
+    test_schema_and_consistent_judge()
+    print(&quot;\nAll 10.04 verification checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1396,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

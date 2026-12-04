@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Deep Transfer Learning, Contrastive SSL &amp; Knowledge Distillation</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\05_computer_vision_and_transfer_learning\04_deep_transfer_ssl_distillation]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,159 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>05.04 — Deep Transfer Learning, Contrastive SSL &amp; Knowledge Distillation</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You are hired to build a skin-lesion classifier with only <code>2,500</code> labeled dermatology images. You download a pretrained ImageNet/DINOv2 backbone, attach a randomly initialized linear head, and unfreeze the entire network with <code>lr = 1e-3</code> using AdamW. Within 2 epochs, validation accuracy drops below a simple linear probe!</p>
+<p>Why? On step 1, your random classification head produces huge, noisy gradients that propagate backward into the pretrained backbone and <strong>shatter</strong> the carefully learned edge and texture filters (catastrophic forgetting).</p>
+<p>Meanwhile, in production, your best model might be a 300M-parameter ViT-Large trained via Self-Supervised Learning (DINOv2 / SimCLR / MAE)—far too slow for a mobile app. You need <strong>Knowledge Distillation</strong> to compress its dark knowledge into a tiny 3M-parameter CNN.</p>
+<p>In this lesson, you will master:</p>
+<ul class="clean">
+<li><strong>Linear Probe vs. Gradual Unfreezing vs. Differential Learning Rates</strong> (and why <code>lr_backbone = 0.01 * lr_head</code> protects pretrained features).</li>
+<li><strong>Self-Supervised Learning (SSL):</strong> SimCLR (InfoNCE &amp; collapse prevention), DINO (self-distillation), and MAE (75% patch masking).</li>
+<li><strong>Knowledge Distillation:</strong> Why temperature <code>T</code> softens logits and why the <strong><code>T^2</code> gradient scaling factor</strong> is mandatory.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Watch what happens when you forget the <code>T^2</code> factor in Knowledge Distillation (<code>L_KD</code>) at high temperature <code>T=4.0</code>:</p>
+<pre><code>import torch
+import torch.nn.functional as F
+
+teacher_logits = torch.tensor([[4.0, 1.0, 0.5]])
+student_logits = torch.tensor([[2.0, 1.5, 0.5]], requires_grad=True)
+
+T = 4.0
+p_t = F.softmax(teacher_logits / T, dim=-1)
+log_p_s = F.log_softmax(student_logits / T, dim=-1)
+
+# BUG: Missing (T ** 2) multiplier!
+loss_broken = F.kl_div(log_p_s, p_t, reduction=&quot;batchmean&quot;)
+loss_broken.backward()
+print(&quot;Grad norm WITHOUT T^2:&quot;, student_logits.grad.norm().item())
+# Grad norm is shrunk by 1 / T^2 = 1 / 16 (16x weaker than intended)!</code></pre>
+<p><strong>Why it broke:</strong></p>
+<p>When you divide logits by <code>T</code>, the derivative of <code>softmax(z / T)</code> with respect to <code>z</code> picks up a <code>1 / T</code> factor for both <code>log_p_s</code> and <code>p_t</code>, shrinking the gradient magnitude by <strong><code>1 / T^2</code></strong>. Without multiplying the KL loss by <code>T^2</code>, raising temperature <code>T</code> silently turns off your distillation signal relative to the cross-entropy loss!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Deep Transfer Learning: Protecting Pretrained Features</h3>
+<pre><code>Step 1: Warmup Head (Linear Probe)
+  [ Frozen Backbone ] ---&gt; [ Trainable Head (lr = 1e-3) ]
+  (Random head aligns with backbone features without corrupting them)
+
+Step 2: Gradual Unfreezing + Differential LRs
+  [ Early Backbone (lr = 1e-5) ] -&gt; [ Late Backbone (lr = 1e-4) ] -&gt; [ Head (lr = 1e-3) ]</code></pre>
+<ul class="clean">
+<li><strong>Linear Probe:</strong> Freeze backbone (<code>requires_grad=False</code>), train only the head. Fast, zero overfitting, but cannot adapt to new domains (e.g., X-rays or satellite imagery).</li>
+<li><strong>Differential Learning Rates:</strong> Assign smaller LRs to earlier layers (<code>1e-5</code> for general Gabor edges, <code>1e-4</code> for high-level semantic blocks, <code>1e-3</code> for the task head).</li>
+<li><strong>BatchNorm Gotcha:</strong> When fine-tuning on tiny batches (<code>B &lt;= 4</code>), keep <code>BatchNorm</code> layers in <code>.eval()</code> mode (frozen running mean/var) or switch to <code>LayerNorm</code>/<code>GroupNorm</code> so noisy batch stats do not corrupt features.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Contrastive SSL: SimCLR, DINO &amp; MAE</h3>
+<p>Labeling millions of images is expensive. Self-Supervised Learning creates training signals from raw images alone:</p>
+<ol class="clean">
+<li><strong>SimCLR (InfoNCE Loss):</strong></li>
+</ol>
+<p>Take an image <code>x</code>, create two random augmented views (<code>x_i</code>, <code>x_j</code>: crop, color jitter, blur). Pass both through encoder + projection MLP to get L2-normalized embeddings <code>z_i, z_j</code>.</p>
+<pre><code>   InfoNCE(i, j) = -log( exp(sim(z_i, z_j) / tau) / sum_{k != i} exp(sim(z_i, z_k) / tau) )</code></pre>
+<ul class="clean">
+<li><strong>Collapse prevention:</strong> Without negative pairs (<code>z_k</code>), the encoder could output a constant vector <code>[1, 0, 0, ...]</code> for every image (<code>loss = 0</code>). Negative pairs push different images apart. Requires large batch sizes (e.g., <code>4096</code>) or a momentum queue (MoCo).</li>
+</ul>
+<ol class="clean">
+<li><strong>DINO (Self-Distillation with No Labels):</strong></li>
+</ol>
+<p>No negative pairs needed! A <strong>student</strong> sees local + global crops; an <strong>EMA teacher</strong> (exponential moving average of student weights) sees only global crops. Collapse is prevented by <strong>centering</strong> (subtracting running mean of teacher logits) and <strong>sharpening</strong> (low teacher temperature).</p>
+<ol class="clean">
+<li><strong>MAE (Masked Autoencoders):</strong></li>
+</ol>
+<p>Split image into <code>16x16</code> patches, <strong>randomly mask 75%</strong> of patches, run the ViT encoder <em>only</em> on the remaining <strong>25% visible patches</strong> (4x faster!), then use a tiny decoder to reconstruct raw pixels of the masked 75%.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Knowledge Distillation (Teacher -&gt; Student)</h3>
+<p>A hard one-hot label <code>[1, 0, 0]</code> only says &quot;this is a cat.&quot; A trained teacher&#x27;s soft probabilities at temperature <code>T=4</code> say <code>[0.70 cat, 0.25 lynx, 0.05 dog]</code>—revealing <strong>which classes look similar</strong> (dark knowledge).</p>
+<pre><code>L_KD = (1 - alpha) * CE(y_true, p_student) + alpha * (T^2) * KL(p_teacher^T || p_student^T)</code></pre>
+<p>Where:</p>
+<ul class="clean">
+<li><code>p_teacher^T = softmax(z_teacher / T)</code></li>
+<li><code>p_student^T = softmax(z_student / T)</code></li>
+<li><code>T^2</code> restores gradient scale so <code>alpha</code> stays invariant when tuning <code>T</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><a href="implementations/transfer_and_kd_pipeline.py"><code>implementations/transfer_and_kd_pipeline.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>build_differential_optimizer(model, base_lr, head_mult)</code>: Splits parameters into backbone vs head groups with different learning rates and weight decay.</li>
+<li><code>distillation_loss(student_logits, teacher_logits, targets, T, alpha)</code>: Computes <code>(1 - alpha) <em> CE + alpha </em> (T*<em>2) </em> KL_div</code> with <code>log_target=False</code>.</li>
+<li><code>run_kd_demo()</code>: Distills a 6-layer Teacher CNN into a 2-layer Student CNN on synthetic classification data and verifies student loss drops.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/simclr_infonce_and_mae.py"><code>implementations/simclr_infonce_and_mae.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>info_nce_loss(z1, z2, temperature)</code>: L2-normalizes <code>(B, D)</code> views, concatenates to <code>(2B, D)</code>, masks out self-similarity on the diagonal, and applies <code>F.cross_entropy</code> against positive pair indices.</li>
+<li><code>mae_random_masking(x, mask_ratio=0.75)</code>: Randomly shuffles <code>N</code> patch tokens per image and keeps only <code>N * (1 - mask_ratio)</code> visible tokens, returning <code>(x_visible, mask, ids_restore)</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap: &quot;Why not use SimCLR with batch size 16?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> SimCLR relies on in-batch negatives (<code>2B - 2</code> negatives per sample). At <code>B=16</code>, there are only <code>30</code> negatives, so the contrastive task is trivial and representations collapse/underfit. Use <strong>MoCo</strong> (memory bank), <strong>DINO</strong> (no negatives needed), or <strong>MAE</strong> for small-batch SSL.</li>
+</ul>
+<ol class="clean">
+<li><strong>Trap: &quot;Why does MAE mask 75% of an image when BERT masks only 15% of text?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> Images have huge spatial redundancy—a masked <code>16x16</code> patch can be trivially copied from its neighbor at 15% masking. At 75% masking, the model cannot rely on local interpolation and must learn semantic object structure.</li>
+</ul>
+<ol class="clean">
+<li><strong>Trap: &quot;Should the teacher be updated during Knowledge Distillation?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> In offline KD, the teacher is <strong>frozen</strong> (<code>model.eval()</code> + <code>torch.no_grad()</code>). In self-distillation (DINO), the teacher is an <strong>EMA</strong> of the student, never updated by backprop.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run both implementation scripts:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/04_deep_transfer_ssl_distillation/implementations/transfer_and_kd_pipeline.py
+   python 05_computer_vision_and_transfer_learning/04_deep_transfer_ssl_distillation/implementations/simclr_infonce_and_mae.py</code></pre>
+<ol class="clean">
+<li>Complete <code>exercises/ex_01_transfer_and_kd.py</code> and verify with:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/04_deep_transfer_ssl_distillation/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +775,204 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/simclr_infonce_and_mae.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;SimCLR InfoNCE Contrastive Loss and MAE 75% Random Patch Masking.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn.functional as F
+
+
+def info_nce_loss(
+    z1: torch.Tensor, z2: torch.Tensor, temperature: float = 0.1
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    SimCLR InfoNCE loss for two augmented views z1, z2 of shape (B, D).
+    &quot;&quot;&quot;
+    batch_size = z1.shape[0]
+    z1 = F.normalize(z1, dim=-1)
+    z2 = F.normalize(z2, dim=-1)
+
+    z = torch.cat([z1, z2], dim=0)  # (2B, D)
+    sim = (z @ z.T) / temperature   # (2B, 2B)
+
+    # Mask out self-similarity on the diagonal
+    mask = torch.eye(2 * batch_size, dtype=torch.bool, device=z.device)
+    sim = sim.masked_fill(mask, float(&quot;-inf&quot;))
+
+    # Positive pair for index i in [0..B-1] is i + B; for i in [B..2B-1] is i - B
+    labels = torch.cat(
+        [
+            torch.arange(batch_size, 2 * batch_size, device=z.device),
+            torch.arange(0, batch_size, device=z.device),
+        ],
+        dim=0,
+    )
+    return F.cross_entropy(sim, labels)
+
+
+def mae_random_masking(
+    x: torch.Tensor, mask_ratio: float = 0.75
+) -&gt; tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    MAE random patch masking: keep (1 - mask_ratio) visible tokens.
+    Args:
+        x: (B, N, D) patch tokens
+    Returns:
+        x_visible: (B, N_keep, D)
+        mask: (B, N) binary mask (0 = keep, 1 = masked)
+        ids_restore: (B, N) indices to unshuffle tokens in decoder
+    &quot;&quot;&quot;
+    b, n, d = x.shape
+    len_keep = int(n * (1.0 - mask_ratio))
+
+    noise = torch.rand(b, n, device=x.device)
+    ids_shuffle = torch.argsort(noise, dim=1)
+    ids_restore = torch.argsort(ids_shuffle, dim=1)
+
+    ids_keep = ids_shuffle[:, :len_keep]
+    x_visible = torch.gather(x, dim=1, index=ids_keep.unsqueeze(-1).expand(-1, -1, d))
+
+    mask = torch.ones((b, n), device=x.device)
+    mask[:, :len_keep] = 0
+    mask = torch.gather(mask, dim=1, index=ids_restore)
+    return x_visible, mask, ids_restore
+
+
+if __name__ == &quot;__main__&quot;:
+    z1 = torch.randn(16, 128)
+    z2 = z1 + 0.05 * torch.randn(16, 128)
+    loss = info_nce_loss(z1, z2, temperature=0.1)
+    print(f&quot;SimCLR InfoNCE loss (aligned pairs): {loss.item():.4f}&quot;)
+
+    tokens = torch.randn(2, 196, 768)
+    vis, mask, ids_restore = mae_random_masking(tokens, mask_ratio=0.75)
+    print(f&quot;MAE masking: {tokens.shape} -&gt; visible={vis.shape}, mask_mean={mask.mean().item():.2f}&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/transfer_and_kd_pipeline.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Differential LR Transfer Learning and Teacher-Student Knowledge Distillation.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class TinyBackboneWithHead(nn.Module):
+    &quot;&quot;&quot;Simple split between pretrained `backbone` and task `head`.&quot;&quot;&quot;
+
+    def __init__(self, num_classes: int = 10) -&gt; None:
+        super().__init__()
+        self.backbone = nn.Sequential(
+            nn.Conv2d(3, 32, 3, padding=1),
+            nn.ReLU(),
+            nn.Conv2d(32, 64, 3, stride=2, padding=1),
+            nn.ReLU(),
+            nn.AdaptiveAvgPool2d(1),
+            nn.Flatten(),
+        )
+        self.head = nn.Linear(64, num_classes)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.head(self.backbone(x))
+
+
+def build_differential_optimizer(
+    model: TinyBackboneWithHead,
+    backbone_lr: float = 1e-4,
+    head_lr: float = 1e-3,
+    weight_decay: float = 1e-2,
+) -&gt; torch.optim.AdamW:
+    &quot;&quot;&quot;Assign lower LR to pretrained backbone and higher LR to the new head.&quot;&quot;&quot;
+    param_groups = [
+        {&quot;params&quot;: model.backbone.parameters(), &quot;lr&quot;: backbone_lr, &quot;weight_decay&quot;: weight_decay},
+        {&quot;params&quot;: model.head.parameters(), &quot;lr&quot;: head_lr, &quot;weight_decay&quot;: weight_decay},
+    ]
+    return torch.optim.AdamW(param_groups)
+
+
+def distillation_loss(
+    student_logits: torch.Tensor,
+    teacher_logits: torch.Tensor,
+    targets: torch.Tensor,
+    temperature: float = 4.0,
+    alpha: float = 0.7,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    L_KD = (1 - alpha) * CE(y, p_s) + alpha * (T^2) * KL(p_t^T || p_s^T)
+    &quot;&quot;&quot;
+    ce_loss = F.cross_entropy(student_logits, targets)
+    p_teacher = F.softmax(teacher_logits / temperature, dim=-1)
+    log_p_student = F.log_softmax(student_logits / temperature, dim=-1)
+    kl_loss = F.kl_div(log_p_student, p_teacher, reduction=&quot;batchmean&quot;) * (temperature ** 2)
+    return (1.0 - alpha) * ce_loss + alpha * kl_loss
+
+
+def run_kd_demo() -&gt; None:
+    torch.manual_seed(42)
+    teacher = nn.Sequential(
+        nn.Conv2d(3, 64, 3, padding=1),
+        nn.ReLU(),
+        nn.Conv2d(64, 128, 3, stride=2, padding=1),
+        nn.ReLU(),
+        nn.AdaptiveAvgPool2d(1),
+        nn.Flatten(),
+        nn.Linear(128, 10),
+    ).eval()
+
+    student = TinyBackboneWithHead(num_classes=10)
+    opt = build_differential_optimizer(student, backbone_lr=5e-4, head_lr=2e-3)
+
+    x = torch.randn(32, 3, 16, 16)
+    y = torch.randint(0, 10, (32,))
+
+    with torch.no_grad():
+        t_logits = teacher(x)
+
+    for step in range(5):
+        opt.zero_grad()
+        s_logits = student(x)
+        loss = distillation_loss(s_logits, t_logits, y, temperature=4.0, alpha=0.7)
+        loss.backward()
+        opt.step()
+        if step in (0, 4):
+            print(f&quot;KD Step {step} | loss={loss.item():.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_kd_demo()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_05.04_0" data-ex="ex_05.04_0" data-idx="0"  /><label for="ex_05.04_0">Ex 05.4.1: Compare Linear Probe vs Uniform FT vs Gradual Unfreezing + Differential LR on a small dataset.</label></div><div class="ex-item"><input type="checkbox" id="ex_05.04_1" data-ex="ex_05.04_1" data-idx="1"  /><label for="ex_05.04_1">Ex 05.4.2: Distill a pretrained teacher into a tiny CNN and benchmark latency vs accuracy.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -599,6 +986,145 @@ textarea.scratch {
 <li>[ ] Ex 05.4.1: Compare Linear Probe vs Uniform FT vs Gradual Unfreezing + Differential LR on a small dataset.</li>
 <li>[ ] Ex 05.4.2: Distill a pretrained teacher into a tiny CNN and benchmark latency vs accuracy.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_transfer_and_kd.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercises 05.4.1 &amp; 05.4.2: Differential LR Optimizer, Knowledge Distillation &amp; InfoNCE.
+
+Complete the TODOs below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def build_differential_optimizer(
+    backbone: nn.Module,
+    head: nn.Module,
+    backbone_lr: float = 1e-4,
+    head_lr: float = 1e-3,
+) -&gt; torch.optim.AdamW:
+    &quot;&quot;&quot;
+    TODO 1 (Ex 05.4.1): Return an AdamW optimizer with 2 parameter groups:
+      - Group 0: backbone.parameters() with lr = backbone_lr
+      - Group 1: head.parameters() with lr = head_lr
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement build_differential_optimizer&quot;)
+
+
+def distillation_loss(
+    student_logits: torch.Tensor,
+    teacher_logits: torch.Tensor,
+    targets: torch.Tensor,
+    temperature: float = 4.0,
+    alpha: float = 0.7,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 2 (Ex 05.4.2): Implement Knowledge Distillation loss:
+      L_KD = (1 - alpha) * CE(targets, student_logits)
+             + alpha * (T^2) * KL(p_teacher^T || p_student^T)
+
+    Hints:
+      1. ce = F.cross_entropy(student_logits, targets)
+      2. p_teacher = F.softmax(teacher_logits / temperature, dim=-1)
+      3. log_p_student = F.log_softmax(student_logits / temperature, dim=-1)
+      4. kl = F.kl_div(log_p_student, p_teacher, reduction=&quot;batchmean&quot;) * (temperature ** 2)
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement distillation_loss&quot;)
+
+
+def info_nce_loss(
+    z1: torch.Tensor, z2: torch.Tensor, temperature: float = 0.1
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 3 (SSL Bonus): Implement SimCLR InfoNCE loss for (B, D) views z1, z2.
+
+    Hints:
+      1. L2-normalize z1 and z2 along dim=-1.
+      2. Concatenate z = torch.cat([z1, z2], dim=0) -&gt; (2B, D).
+      3. Compute sim = (z @ z.T) / temperature.
+      4. Fill diagonal with -inf using torch.eye(2*B, dtype=torch.bool).
+      5. Positive targets: [B..2B-1, 0..B-1]. Return F.cross_entropy(sim, labels).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement info_nce_loss&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercises 05.4.1 &amp; 05.4.2.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+
+from ex_01_transfer_and_kd import (
+    build_differential_optimizer,
+    distillation_loss,
+    info_nce_loss,
+)
+
+
+def run_tests() -&gt; None:
+    # 1. Differential LR check
+    backbone = nn.Linear(16, 16)
+    head = nn.Linear(16, 4)
+    opt = build_differential_optimizer(backbone, head, backbone_lr=1e-4, head_lr=1e-3)
+    assert len(opt.param_groups) == 2
+    assert opt.param_groups[0][&quot;lr&quot;] == 1e-4
+    assert opt.param_groups[1][&quot;lr&quot;] == 1e-3
+
+    # 2. Knowledge Distillation T^2 scaling check
+    s_logits = torch.tensor([[2.0, 0.5, -1.0], [0.1, 1.5, 0.2]], requires_grad=True)
+    t_logits = torch.tensor([[3.0, 0.2, -1.0], [0.0, 2.0, 0.1]])
+    targets = torch.tensor([0, 1])
+
+    loss_t1 = distillation_loss(s_logits, t_logits, targets, temperature=1.0, alpha=1.0)
+    loss_t1.backward()
+    grad_t1 = s_logits.grad.norm().item()
+
+    s_logits.grad.zero_()
+    loss_t4 = distillation_loss(s_logits, t_logits, targets, temperature=4.0, alpha=1.0)
+    loss_t4.backward()
+    grad_t4 = s_logits.grad.norm().item()
+
+    # With T^2 scaling, grad_t4 remains O(1) relative to grad_t1 (not collapsed by 1/16)
+    assert grad_t4 &gt; 0.25 * grad_t1, (
+        f&quot;Gradient collapsed at T=4 ({grad_t4:.4f} vs {grad_t1:.4f}); did you multiply KL by T^2?&quot;
+    )
+
+    # 3. InfoNCE check: aligned pairs must have much lower loss than random pairs
+    torch.manual_seed(0)
+    z1 = torch.randn(16, 64)
+    loss_aligned = info_nce_loss(z1, z1.clone(), temperature=0.1)
+    loss_random = info_nce_loss(z1, torch.randn(16, 64), temperature=0.1)
+    assert loss_aligned &lt; loss_random, &quot;Aligned InfoNCE loss should be lower than random pairs&quot;
+
+    print(&quot;ALL TESTS PASSED for Ex 05.4.1 &amp; 05.4.2 (Transfer, KD &amp; InfoNCE)!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -724,6 +1250,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

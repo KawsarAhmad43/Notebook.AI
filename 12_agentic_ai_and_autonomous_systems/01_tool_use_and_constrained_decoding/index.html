@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Tool Use, Constrained Decoding FSMs &amp; ACI Design</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\12_agentic_ai_and_autonomous_systems\01_tool_use_and_constrained_decoding]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,129 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>12.01 — Tool Use, Constrained Decoding FSMs &amp; ACI Design</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine an autonomous billing agent calling a <code>charge_customer</code> tool in production. Most engineers assume that once an LLM scores high on reasoning benchmarks, it will reliably call APIs. In reality, <strong>most agent failures happen at the tool boundary</strong>:</p>
+<ul class="clean">
+<li>The model wraps JSON in markdown fences (<code> </code>`<code>json ... </code>`<code> </code>) or adds a trailing comma, crashing <code>json.loads()</code>.</li>
+<li>The model passes <code>amount_cents: true</code> or <code>currency: &quot;usd&quot;</code> instead of <code>&quot;USD&quot;</code>, and your backend returns <code>&quot;500 Internal Server Error&quot;</code>.</li>
+<li>The model retries a timed-out payment call without an idempotency key, charging the customer twice.</li>
+</ul>
+<p>In this topic, you will learn how to eliminate syntax failures completely using <strong>Constrained Decoding Finite State Machines (FSMs)</strong>, and how to design an <strong>Agent-Computer Interface (ACI)</strong> so the model self-corrects semantic errors in one turn.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is what happens when you trust unconstrained LLM output and return opaque backend errors:</p>
+<pre><code>import json
+
+# Simulated LLM output with markdown wrapper + wrong type
+llm_output = &#x27;```json\n{&quot;customer_id&quot;: &quot;c_1&quot;, &quot;amount_cents&quot;: &quot;25.00&quot;}\n```&#x27;
+
+# 1. Crashes immediately on json.loads
+args = json.loads(llm_output)  # json.JSONDecodeError!
+
+# 2. Even if parsed, passing &quot;25.00&quot; to an int API returns:
+#    {&quot;error&quot;: &quot;500 Internal Server Error&quot;}
+# The agent has NO idea which field failed or what format was expected, so it loops.</code></pre>
+<p>Two things broke:</p>
+<ol class="clean">
+<li><strong>Syntactic fragility:</strong> Unconstrained sampling assigns non-zero probability to markdown ticks, prose, and invalid tokens.</li>
+<li><strong>Opaque error feedback:</strong> <code>&quot;500 Error&quot;</code> gives the model zero gradient-like signal in context to fix its next tool call.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Constrained Decoding with Token-Level FSM Masks</h3>
+<p>Instead of hoping the LLM outputs valid JSON and fixing it afterward, <strong>Constrained Decoding</strong> forces every sampled token to obey a grammar <em>during</em> token generation.</p>
+<ol class="clean">
+<li>You compile a JSON Schema (or Context-Free Grammar) into a <strong>Finite State Machine (FSM)</strong>.</li>
+<li>At each decoding step $t$, the FSM is in some state $s_t$. We know the exact subset of vocabulary tokens $\text{FSM.allowed}(s_t)$ that can legally continue the JSON from state $s_t$.</li>
+<li>Before softmax, we apply a mask to the raw logit vector $\text{logits} \in \mathbb{R}^{|V|}$:</li>
+</ol>
+<p>$$\text{logits}_{\text{masked}}[v] = \begin{cases} \text{logits}[v] &amp; \text{if } v \in \text{FSM.allowed}(s_t) \\ -\infty &amp; \text{otherwise} \end{cases}$$</p>
+<p>When softmax runs, $e^{-\infty} = 0$. Illegal tokens have <strong>exactly zero probability</strong>.</p>
+<pre><code>Raw Logits (vocab size |V|)         FSM State: COLON_1
+  &quot;oops&quot;       : 10.0  ───────┐
+  &quot;drop_table&quot; :  9.5  ───────┼──► Mask disallowed to -inf ──►  &quot;oops&quot;       : -inf (p=0.0)
+  &quot;calc&quot;       :  3.2  ───────┼──► Keep allowed tokens      ──►  &quot;drop_table&quot; : -inf (p=0.0)
+  &quot;search&quot;     :  0.5  ───────┘                                  &quot;calc&quot;       :  3.2 (chosen!)
+                                                                 &quot;search&quot;     :  0.5</code></pre>
+<p><strong>Concrete example:</strong> Suppose the vocabulary has 21 tokens, and the FSM expects <code>{&quot;action&quot;:&quot;&lt;search|calc&gt;&quot;,&quot;limit&quot;:&lt;1..9&gt;}</code>. Even if <code>&quot;oops&quot;</code> has logit <code>10.0</code> in state <code>START</code>, the only allowed token is <code>&quot;{&quot;</code>, so <code>&quot;{&quot;</code> is selected with probability <code>1.0</code> and the FSM transitions to <code>OPEN_BRACE</code>.</p>
+<blockquote><strong>Important nuance:</strong> Constrained decoding guarantees <strong>syntax</strong> (valid JSON matching field types), <em>not</em> <strong>semantics</strong> (e.g., picking the right <code>customer_id</code>). Also, over-constraining a model to output JSON <em>immediately</em> without letting it think first can hurt reasoning accuracy—which is why production systems allow a <code>&lt;thought&gt;</code> block or <code>reasoning</code> field before the tool call.</blockquote>
+<h3>B. Agent-Computer Interface (ACI) Design</h3>
+<p>Coined in the SWE-agent paper and used across frontier labs, <strong>ACI</strong> is to agents what UI/UX is to humans:</p>
+<ol class="clean">
+<li><strong>Crisp schemas &amp; enums:</strong> Use <code>enum: [&quot;USD&quot;, &quot;EUR&quot;]</code> instead of <code>type: &quot;string&quot;</code> with a vague description.</li>
+<li><strong>Actionable, self-correcting error messages:</strong> Never return <code>&quot;400 Bad Request&quot;</code>. Return:</li>
+</ol>
+<p><code>&quot;$.amount_cents: expected integer, got bool (True) | $.currency: invalid value &#x27;GBP&#x27;. Must be one of [&#x27;USD&#x27;, &#x27;EUR&#x27;]. Example: {\&quot;customer_id\&quot;: \&quot;cust_123\&quot;, \&quot;amount_cents\&quot;: 2500, \&quot;currency\&quot;: \&quot;USD\&quot;}&quot;</code></p>
+<ol class="clean">
+<li><strong>Python <code>bool</code> trap:</strong> In Python, <code>isinstance(True, int)</code> evaluates to <code>True</code>! Always check <code>not isinstance(val, bool)</code> before <code>isinstance(val, int)</code>.</li>
+<li><strong>Idempotency keys:</strong> Agents retry on timeouts. Every mutating tool (<code>charge_customer</code>, <code>send_email</code>, <code>create_ticket</code>) must accept an <code>idempotency_key</code> so retries replay the cached response instead of duplicating side effects.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Open <code>implementations/constrained_fsm_and_aci.py</code>:</p>
+<ul class="clean">
+<li><strong><code>JsonObjectFSM</code> (lines 20–62):</strong> Stores a <code>TRANSITIONS</code> table mapping <code>(state, token) -&gt; next_state</code>. <code>mask_logits(raw_logits)</code> walks the vocabulary and replaces any token not in <code>allowed_tokens()</code> with <code>float(&quot;-inf&quot;)</code>.</li>
+<li><strong><code>simulate_constrained_decoding()</code> (lines 65–95):</strong> Sets adversarial logits (<code>&quot;oops&quot; = 10.0</code>, <code>&#x27;&quot;drop_table&quot;&#x27; = 9.5</code>) at every step, applies <code>fsm.mask_logits</code>, takes <code>argmax</code>, and advances the FSM. It produces valid JSON 100% of the time.</li>
+<li><strong><code>validate_schema()</code> (lines 102–145):</strong> Recursively validates <code>object</code>, <code>string</code>, and <code>integer</code> types, tracking the exact JSONPath (<code>$.amount_cents</code>) so every error pinpoints the broken field.</li>
+<li><strong><code>ToolDispatcher</code> (lines 160–225):</strong> Executes a 5-stage pipeline: tool lookup -&gt; JSON parsing -&gt; schema validation -&gt; idempotency cache check -&gt; tool execution.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs &amp; Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Precomputed DFA bitmasks:</strong> In vLLM / Outlines / llama.cpp, the FSM mask is precomputed once per schema into a bitmask per state, adding <code>&lt; 50 microseconds</code> overhead per token.</li>
+<li><strong>When NOT to constrain:</strong> If you force strict JSON on complex reasoning tasks without a scratchpad field, accuracy drops. Give the model a <code>thought</code> or <code>plan</code> field first, or use two-pass generation.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap:</strong> <em>&quot;We&#x27;ll just upgrade from an 8B model to a 70B model to fix tool call failures.&quot;</em></li>
+</ol>
+<p><strong>Reality:</strong> Improving ACI (enums, actionable error messages, concrete examples in tool descriptions) routinely boosts tool-use reliability more than upgrading model size.</p>
+<ol class="clean">
+<li><strong>Trap:</strong> Returning <code>&quot;500 Error&quot;</code> or raw Python tracebacks to the model. Tracebacks waste context tokens and confuse the agent; structured, one-line actionable errors fix the call on the very next turn.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference implementation:</li>
+</ol>
+<pre><code>   cd 12_agentic_ai_and_autonomous_systems/01_tool_use_and_constrained_decoding
+   python implementations/constrained_fsm_and_aci.py</code></pre>
+<ol class="clean">
+<li>Complete all 3 TODOs in <code>exercises/ex_01_strict_tool_dispatcher.py</code> and verify:</li>
+</ol>
+<pre><code>   python exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +745,338 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/constrained_fsm_and_aci.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+12.01 Implementation: Constrained Decoding FSM + Strict ACI Tool Dispatcher
+Pure Python (zero external dependencies).
+
+Demonstrates:
+1. Token-level Finite State Machine (FSM) logit masking for guaranteed valid JSON.
+2. Strict JSON Schema validator with actionable, self-correcting error messages.
+3. Idempotent Agent-Computer Interface (ACI) tool dispatcher.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+
+
+# ---------------------------------------------------------------------------
+# Part 1: Token-Level Constrained Decoding FSM Simulator
+# ---------------------------------------------------------------------------
+
+class JsonObjectFSM:
+    &quot;&quot;&quot;
+    A minimal character/token-level Finite State Machine for generating:
+        {&quot;action&quot;:&quot;&lt;search|calc&gt;&quot;,&quot;limit&quot;:&lt;1..9&gt;}
+
+    In production (Outlines, vLLM, llama.cpp), a full JSON Schema is compiled
+    into a regex/CFG, then into a DFA where each state precomputes a bitmask
+    over the entire 32k-128k token vocabulary. Here we simulate the exact
+    masking math on a small token vocabulary.
+    &quot;&quot;&quot;
+
+    # Transitions: state -&gt; {allowed_token: next_state}
+    TRANSITIONS: Dict[str, Dict[str, str]] = {
+        &quot;START&quot;: {&quot;{&quot;: &quot;OPEN_BRACE&quot;},
+        &quot;OPEN_BRACE&quot;: {&#x27;&quot;action&quot;&#x27;: &quot;KEY_ACTION&quot;},
+        &quot;KEY_ACTION&quot;: {&quot;:&quot;: &quot;COLON_1&quot;},
+        &quot;COLON_1&quot;: {&#x27;&quot;search&quot;&#x27;: &quot;VAL_ACTION&quot;, &#x27;&quot;calc&quot;&#x27;: &quot;VAL_ACTION&quot;},
+        &quot;VAL_ACTION&quot;: {&quot;,&quot;: &quot;COMMA&quot;},
+        &quot;COMMA&quot;: {&#x27;&quot;limit&quot;&#x27;: &quot;KEY_LIMIT&quot;},
+        &quot;KEY_LIMIT&quot;: {&quot;:&quot;: &quot;COLON_2&quot;},
+        &quot;COLON_2&quot;: {str(d): &quot;VAL_LIMIT&quot; for d in range(1, 10)},
+        &quot;VAL_LIMIT&quot;: {&quot;}&quot;: &quot;END&quot;},
+        &quot;END&quot;: {&quot;&lt;EOS&gt;&quot;: &quot;DONE&quot;},
+    }
+
+    def __init__(self, vocab: List[str]) -&gt; None:
+        self.vocab = vocab
+        self.token_to_id = {tok: i for i, tok in enumerate(vocab)}
+        self.state = &quot;START&quot;
+
+    def allowed_tokens(self) -&gt; Set[str]:
+        return set(self.TRANSITIONS.get(self.state, {}).keys())
+
+    def mask_logits(self, raw_logits: List[float]) -&gt; List[float]:
+        &quot;&quot;&quot;
+        Core Constrained Decoding equation:
+            logits_masked[v] = logits[v] if v in FSM.allowed(state) else -inf
+        &quot;&quot;&quot;
+        if len(raw_logits) != len(self.vocab):
+            raise ValueError(f&quot;Expected {len(self.vocab)} logits, got {len(raw_logits)}&quot;)
+        allowed = self.allowed_tokens()
+        return [
+            raw_logits[i] if self.vocab[i] in allowed else float(&quot;-inf&quot;)
+            for i in range(len(self.vocab))
+        ]
+
+    def step(self, token: str) -&gt; str:
+        allowed = self.TRANSITIONS.get(self.state, {})
+        if token not in allowed:
+            raise ValueError(f&quot;Token {token!r} illegal in state {self.state}; allowed={set(allowed)}&quot;)
+        self.state = allowed[token]
+        return self.state
+
+
+def simulate_constrained_decoding() -&gt; str:
+    vocab = [
+        &quot;{&quot;, &quot;}&quot;, &quot;:&quot;, &quot;,&quot;, &#x27;&quot;action&quot;&#x27;, &#x27;&quot;limit&quot;&#x27;,
+        &#x27;&quot;search&quot;&#x27;, &#x27;&quot;calc&quot;&#x27;, &#x27;&quot;drop_table&quot;&#x27;,
+        &quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;, &quot;6&quot;, &quot;7&quot;, &quot;8&quot;, &quot;9&quot;, &quot;0&quot;,
+        &quot;oops&quot;, &quot;&lt;EOS&gt;&quot;,
+    ]
+    fsm = JsonObjectFSM(vocab)
+
+    # Adversarial raw logits: model &quot;wants&quot; to output &quot;oops&quot; (logit=10.0) or &#x27;&quot;drop_table&quot;&#x27; (9.5)
+    # at every step, while valid tokens have lower raw logits.
+    generated: List[str] = []
+    step_idx = 0
+    while fsm.state != &quot;DONE&quot;:
+        raw_logits = [0.5] * len(vocab)
+        raw_logits[vocab.index(&quot;oops&quot;)] = 10.0
+        raw_logits[vocab.index(&#x27;&quot;drop_table&quot;&#x27;)] = 9.5
+        raw_logits[vocab.index(&#x27;&quot;calc&quot;&#x27;)] = 3.2
+        raw_logits[vocab.index(&quot;5&quot;)] = 4.1
+
+        masked = fsm.mask_logits(raw_logits)
+        # Argmax over masked logits
+        best_id = max(range(len(vocab)), key=lambda i: masked[i])
+        if math.isinf(masked[best_id]) and masked[best_id] &lt; 0:
+            raise RuntimeError(f&quot;Deadlock in FSM state {fsm.state}&quot;)
+
+        chosen_tok = vocab[best_id]
+        fsm.step(chosen_tok)
+        if chosen_tok != &quot;&lt;EOS&gt;&quot;:
+            generated.append(chosen_tok)
+        step_idx += 1
+
+    output_str = &quot;&quot;.join(generated)
+    parsed = json.loads(output_str)
+    print(f&quot;[FSM] Generated guaranteed valid JSON in {step_idx} steps: {parsed}&quot;)
+    return output_str
+
+
+# ---------------------------------------------------------------------------
+# Part 2: Strict Schema Validator + Actionable ACI Error Feedback
+# ---------------------------------------------------------------------------
+
+def validate_schema(payload: Any, schema: Dict[str, Any], path: str = &quot;$&quot;) -&gt; List[str]:
+    &quot;&quot;&quot;
+    Validate payload against a JSON-Schema-like dict.
+    Returns a list of actionable, self-correcting error strings for the LLM.
+    &quot;&quot;&quot;
+    errors: List[str] = []
+    expected_type = schema.get(&quot;type&quot;)
+
+    if expected_type == &quot;object&quot;:
+        if not isinstance(payload, dict):
+            return [f&quot;{path}: expected object (dict), got {type(payload).__name__} ({payload!r}).&quot;]
+        props = schema.get(&quot;properties&quot;, {})
+        required = schema.get(&quot;required&quot;, [])
+        for req in required:
+            if req not in payload:
+                hint = props.get(req, {}).get(&quot;description&quot;, &quot;required field&quot;)
+                errors.append(f&quot;{path}.{req}: missing required field ({hint}).&quot;)
+        if schema.get(&quot;additionalProperties&quot;) is False:
+            extra = set(payload.keys()) - set(props.keys())
+            if extra:
+                errors.append(
+                    f&quot;{path}: unexpected field(s) {sorted(extra)}. Allowed fields: {sorted(props.keys())}.&quot;
+                )
+        for key, val in payload.items():
+            if key in props:
+                errors.extend(validate_schema(val, props[key], path=f&quot;{path}.{key}&quot;))
+        return errors
+
+    if expected_type == &quot;string&quot;:
+        if not isinstance(payload, str):
+            return [f&quot;{path}: expected string, got {type(payload).__name__} ({payload!r}).&quot;]
+        if &quot;enum&quot; in schema and payload not in schema[&quot;enum&quot;]:
+            return [f&quot;{path}: invalid value {payload!r}. Must be one of {schema[&#x27;enum&#x27;]}.&quot;]
+        if &quot;minLength&quot; in schema and len(payload) &lt; schema[&quot;minLength&quot;]:
+            return [f&quot;{path}: string length {len(payload)} &lt; minLength {schema[&#x27;minLength&#x27;]}.&quot;]
+        return errors
+
+    if expected_type == &quot;integer&quot;:
+        # Note: in Python, isinstance(True, int) is True, so explicitly exclude bool!
+        if isinstance(payload, bool) or not isinstance(payload, int):
+            return [f&quot;{path}: expected integer, got {type(payload).__name__} ({payload!r}).&quot;]
+        if &quot;minimum&quot; in schema and payload &lt; schema[&quot;minimum&quot;]:
+            return [f&quot;{path}: value {payload} &lt; minimum {schema[&#x27;minimum&#x27;]}.&quot;]
+        if &quot;maximum&quot; in schema and payload &gt; schema[&quot;maximum&quot;]:
+            return [f&quot;{path}: value {payload} &gt; maximum {schema[&#x27;maximum&#x27;]}.&quot;]
+        return errors
+
+    return errors
+
+
+# ---------------------------------------------------------------------------
+# Part 3: Idempotent ACI Tool Dispatcher
+# ---------------------------------------------------------------------------
+
+@dataclass
+class ToolSpec:
+    name: str
+    description: str
+    schema: Dict[str, Any]
+    fn: Callable[[Dict[str, Any]], Dict[str, Any]]
+    example_call: Dict[str, Any]
+
+
+@dataclass
+class ToolDispatcher:
+    tools: Dict[str, ToolSpec] = field(default_factory=dict)
+    idempotency_cache: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+
+    def register(self, spec: ToolSpec) -&gt; None:
+        self.tools[spec.name] = spec
+
+    def dispatch(
+        self,
+        tool_name: str,
+        raw_args: Any,
+        idempotency_key: Optional[str] = None,
+    ) -&gt; Dict[str, Any]:
+        # 1. Check tool existence with helpful suggestions
+        if tool_name not in self.tools:
+            return {
+                &quot;ok&quot;: False,
+                &quot;error_type&quot;: &quot;UnknownTool&quot;,
+                &quot;message&quot;: f&quot;Tool {tool_name!r} does not exist. Available tools: {sorted(self.tools.keys())}.&quot;,
+            }
+
+        spec = self.tools[tool_name]
+
+        # 2. Parse JSON if raw_args is a string
+        if isinstance(raw_args, str):
+            try:
+                args = json.loads(raw_args)
+            except json.JSONDecodeError as exc:
+                return {
+                    &quot;ok&quot;: False,
+                    &quot;error_type&quot;: &quot;MalformedJSON&quot;,
+                    &quot;message&quot;: (
+                        f&quot;Arguments must be valid JSON ({exc}). &quot;
+                        f&quot;Example valid call: {json.dumps(spec.example_call)}&quot;
+                    ),
+                }
+        else:
+            args = raw_args
+
+        # 3. Validate against strict schema
+        validation_errors = validate_schema(args, spec.schema)
+        if validation_errors:
+            return {
+                &quot;ok&quot;: False,
+                &quot;error_type&quot;: &quot;SchemaValidationError&quot;,
+                &quot;message&quot;: &quot; | &quot;.join(validation_errors) + f&quot; Example: {json.dumps(spec.example_call)}&quot;,
+            }
+
+        # 4. Idempotency check (prevents duplicate side effects on retries)
+        if idempotency_key is not None:
+            cache_key = f&quot;{tool_name}:{idempotency_key}&quot;
+            if cache_key in self.idempotency_cache:
+                cached = dict(self.idempotency_cache[cache_key])
+                cached[&quot;idempotent_replay&quot;] = True
+                return cached
+
+        # 5. Execute tool
+        try:
+            result = spec.fn(args)
+        except Exception as exc:
+            return {
+                &quot;ok&quot;: False,
+                &quot;error_type&quot;: &quot;ExecutionError&quot;,
+                &quot;message&quot;: f&quot;Tool {tool_name!r} failed cleanly: {exc}. Adjust parameters and retry.&quot;,
+            }
+
+        response = {&quot;ok&quot;: True, &quot;result&quot;: result, &quot;idempotent_replay&quot;: False}
+        if idempotency_key is not None:
+            self.idempotency_cache[f&quot;{tool_name}:{idempotency_key}&quot;] = response
+        return response
+
+
+def main() -&gt; None:
+    print(&quot;=== 1. Constrained Decoding FSM Simulation ===&quot;)
+    simulate_constrained_decoding()
+
+    print(&quot;\n=== 2. ACI Strict Tool Dispatcher Demo ===&quot;)
+    ledger: List[Dict[str, Any]] = []
+
+    def charge_customer(args: Dict[str, Any]) -&gt; Dict[str, Any]:
+        ledger.append(args)
+        return {&quot;charged_cents&quot;: args[&quot;amount_cents&quot;], &quot;currency&quot;: args[&quot;currency&quot;], &quot;tx_count&quot;: len(ledger)}
+
+    dispatcher = ToolDispatcher()
+    dispatcher.register(
+        ToolSpec(
+            name=&quot;charge_customer&quot;,
+            description=&quot;Charge a customer in integer cents. Always pass an idempotency_key on retries.&quot;,
+            schema={
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;required&quot;: [&quot;customer_id&quot;, &quot;amount_cents&quot;, &quot;currency&quot;],
+                &quot;additionalProperties&quot;: False,
+                &quot;properties&quot;: {
+                    &quot;customer_id&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;minLength&quot;: 3, &quot;description&quot;: &quot;Customer ID like &#x27;cust_123&#x27;&quot;},
+                    &quot;amount_cents&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 100, &quot;maximum&quot;: 100000},
+                    &quot;currency&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;USD&quot;, &quot;EUR&quot;]},
+                },
+            },
+            fn=charge_customer,
+            example_call={&quot;customer_id&quot;: &quot;cust_123&quot;, &quot;amount_cents&quot;: 2500, &quot;currency&quot;: &quot;USD&quot;},
+        )
+    )
+
+    # Bad call: bool passed as integer, invalid currency, extra field
+    bad_resp = dispatcher.dispatch(
+        &quot;charge_customer&quot;,
+        {&quot;customer_id&quot;: &quot;cust_99&quot;, &quot;amount_cents&quot;: True, &quot;currency&quot;: &quot;GBP&quot;, &quot;note&quot;: &quot;extra&quot;},
+    )
+    print(&quot;Bad call feedback -&gt;&quot;, bad_resp[&quot;message&quot;])
+
+    # Good call + retry with same idempotency_key
+    r1 = dispatcher.dispatch(
+        &quot;charge_customer&quot;,
+        {&quot;customer_id&quot;: &quot;cust_99&quot;, &quot;amount_cents&quot;: 2500, &quot;currency&quot;: &quot;USD&quot;},
+        idempotency_key=&quot;req_abc_1&quot;,
+    )
+    r2 = dispatcher.dispatch(
+        &quot;charge_customer&quot;,
+        {&quot;customer_id&quot;: &quot;cust_99&quot;, &quot;amount_cents&quot;: 2500, &quot;currency&quot;: &quot;USD&quot;},
+        idempotency_key=&quot;req_abc_1&quot;,
+    )
+    print(&quot;First execution -&gt;&quot;, r1)
+    print(&quot;Idempotent retry -&gt;&quot;, r2)
+    assert len(ledger) == 1, &quot;Customer must only be charged once!&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_12.01_0" data-ex="ex_12.01_0" data-idx="0"  /><label for="ex_12.01_0">Ex 12.1.1: Implement a strict tool dispatcher with schema validation and self-correcting error feedback.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1089,203 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 12.1.1: Implement a strict tool dispatcher with schema validation and self-correcting error feedback.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_strict_tool_dispatcher.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 12.1.1: Strict Tool Dispatcher with Schema Validation &amp; FSM Masking
+
+Complete the 3 TODO functions below. Run `python exercises/verify_ex_01.py`
+from the `01_tool_use_and_constrained_decoding` folder to verify your work.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import json
+from typing import Any, Callable, Dict, List, Optional, Set
+
+
+def apply_fsm_mask(raw_logits: List[float], vocab: List[str], allowed_tokens: Set[str]) -&gt; List[float]:
+    &quot;&quot;&quot;
+    TODO 1:
+    Implement token-level constrained decoding logit masking:
+        logits_masked[v] = logits[v] if vocab[v] in allowed_tokens else -inf
+
+    Hint:
+    - Validate that len(raw_logits) == len(vocab); raise ValueError otherwise.
+    - Use float(&quot;-inf&quot;) for disallowed tokens.
+    &quot;&quot;&quot;
+    # TODO: replace with your implementation
+    raise NotImplementedError(&quot;Implement apply_fsm_mask&quot;)
+
+
+def validate_tool_args(payload: Any, schema: Dict[str, Any], path: str = &quot;$&quot;) -&gt; List[str]:
+    &quot;&quot;&quot;
+    TODO 2:
+    Validate `payload` against `schema` and return a list of actionable error strings.
+    Each error string MUST include:
+      - the field path (e.g. &quot;$.limit&quot;)
+      - what went wrong and what is expected (e.g. expected integer, enum values, minimum/maximum)
+
+    Supported schema keywords:
+    - type: &quot;object&quot;, &quot;string&quot;, &quot;integer&quot; (remember: in Python isinstance(True, int) is True!)
+    - required: list of required keys on objects
+    - additionalProperties: if False, reject unknown keys and list allowed keys
+    - properties: dict of field_name -&gt; sub_schema
+    - enum: list of allowed values
+    - minimum / maximum: inclusive bounds for integers
+
+    Hint:
+    - Recurse on object properties using path=f&quot;{path}.{key}&quot;.
+    - Return an empty list [] when valid.
+    &quot;&quot;&quot;
+    # TODO: replace with your implementation
+    raise NotImplementedError(&quot;Implement validate_tool_args&quot;)
+
+
+class StrictToolDispatcher:
+    &quot;&quot;&quot;
+    TODO 3:
+    Implement `dispatch(tool_name, raw_args, idempotency_key=None)` so that:
+    1. Unknown tool_name returns {&quot;ok&quot;: False, &quot;error_type&quot;: &quot;UnknownTool&quot;, &quot;message&quot;: &quot;...&quot;}
+       listing available tool names.
+    2. If raw_args is a JSON string that fails json.loads, return
+       {&quot;ok&quot;: False, &quot;error_type&quot;: &quot;MalformedJSON&quot;, &quot;message&quot;: &quot;...&quot;}.
+    3. If validate_tool_args returns errors, return
+       {&quot;ok&quot;: False, &quot;error_type&quot;: &quot;SchemaValidationError&quot;, &quot;message&quot;: &quot;...&quot;}
+       containing all validation errors.
+    4. If idempotency_key is provided and was already executed for this tool_name,
+       do NOT call the tool function again; return the cached result with
+       &quot;idempotent_replay&quot;: True.
+    5. Otherwise execute the tool function, cache if idempotency_key is set, and return
+       {&quot;ok&quot;: True, &quot;result&quot;: &lt;output&gt;, &quot;idempotent_replay&quot;: False}.
+    &quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self._tools: Dict[str, Dict[str, Any]] = {}
+        self._cache: Dict[str, Dict[str, Any]] = {}
+
+    def register(self, name: str, schema: Dict[str, Any], fn: Callable[[Dict[str, Any]], Any]) -&gt; None:
+        self._tools[name] = {&quot;schema&quot;: schema, &quot;fn&quot;: fn}
+
+    def dispatch(
+        self,
+        tool_name: str,
+        raw_args: Any,
+        idempotency_key: Optional[str] = None,
+    ) -&gt; Dict[str, Any]:
+        # TODO: replace with your implementation
+        raise NotImplementedError(&quot;Implement StrictToolDispatcher.dispatch&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 12.1.1.&quot;&quot;&quot;
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_strict_tool_dispatcher import StrictToolDispatcher, apply_fsm_mask, validate_tool_args
+
+
+def test_apply_fsm_mask() -&gt; None:
+    vocab = [&quot;{&quot;, &quot;}&quot;, &quot;oops&quot;, &#x27;&quot;search&quot;&#x27;, &quot;5&quot;]
+    logits = [1.0, 2.0, 99.0, 3.0, 4.0]
+    masked = apply_fsm_mask(logits, vocab, {&quot;{&quot;, &#x27;&quot;search&quot;&#x27;})
+    assert masked[0] == 1.0
+    assert math.isinf(masked[1]) and masked[1] &lt; 0
+    assert math.isinf(masked[2]) and masked[2] &lt; 0
+    assert masked[3] == 3.0
+    assert math.isinf(masked[4]) and masked[4] &lt; 0
+    print(&quot;[PASS] apply_fsm_mask&quot;)
+
+
+def test_validate_tool_args() -&gt; None:
+    schema = {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [&quot;mode&quot;, &quot;limit&quot;],
+        &quot;additionalProperties&quot;: False,
+        &quot;properties&quot;: {
+            &quot;mode&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;fast&quot;, &quot;deep&quot;]},
+            &quot;limit&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 1, &quot;maximum&quot;: 10},
+        },
+    }
+    assert validate_tool_args({&quot;mode&quot;: &quot;fast&quot;, &quot;limit&quot;: 5}, schema) == []
+
+    # Bool must NOT pass as integer
+    errs_bool = validate_tool_args({&quot;mode&quot;: &quot;fast&quot;, &quot;limit&quot;: True}, schema)
+    assert any(&quot;$.limit&quot; in e for e in errs_bool), f&quot;Expected $.limit error, got {errs_bool}&quot;
+
+    # Out of range + bad enum + extra property
+    errs_multi = validate_tool_args({&quot;mode&quot;: &quot;turbo&quot;, &quot;limit&quot;: 50, &quot;extra&quot;: 1}, schema)
+    assert len(errs_multi) &gt;= 3, f&quot;Expected &gt;=3 errors, got {errs_multi}&quot;
+    print(&quot;[PASS] validate_tool_args&quot;)
+
+
+def test_strict_dispatcher() -&gt; None:
+    calls = 0
+
+    def run_query(args: dict) -&gt; dict:
+        nonlocal calls
+        calls += 1
+        return {&quot;rows&quot;: args[&quot;limit&quot;], &quot;mode&quot;: args[&quot;mode&quot;]}
+
+    disp = StrictToolDispatcher()
+    disp.register(
+        &quot;query_db&quot;,
+        {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;required&quot;: [&quot;mode&quot;, &quot;limit&quot;],
+            &quot;additionalProperties&quot;: False,
+            &quot;properties&quot;: {
+                &quot;mode&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;fast&quot;, &quot;deep&quot;]},
+                &quot;limit&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 1, &quot;maximum&quot;: 10},
+            },
+        },
+        run_query,
+    )
+
+    r_unknown = disp.dispatch(&quot;nope&quot;, {})
+    assert r_unknown[&quot;ok&quot;] is False and r_unknown[&quot;error_type&quot;] == &quot;UnknownTool&quot;
+    assert &quot;query_db&quot; in r_unknown[&quot;message&quot;]
+
+    r_bad_json = disp.dispatch(&quot;query_db&quot;, &quot;{bad json&quot;)
+    assert r_bad_json[&quot;ok&quot;] is False and r_bad_json[&quot;error_type&quot;] == &quot;MalformedJSON&quot;
+
+    r_bad_schema = disp.dispatch(&quot;query_db&quot;, &#x27;{&quot;mode&quot;: &quot;wrong&quot;, &quot;limit&quot;: 0}&#x27;)
+    assert r_bad_schema[&quot;ok&quot;] is False and r_bad_schema[&quot;error_type&quot;] == &quot;SchemaValidationError&quot;
+    assert &quot;$.mode&quot; in r_bad_schema[&quot;message&quot;] and &quot;$.limit&quot; in r_bad_schema[&quot;message&quot;]
+
+    r_ok_1 = disp.dispatch(&quot;query_db&quot;, &#x27;{&quot;mode&quot;: &quot;fast&quot;, &quot;limit&quot;: 3}&#x27;, idempotency_key=&quot;k1&quot;)
+    r_ok_2 = disp.dispatch(&quot;query_db&quot;, &#x27;{&quot;mode&quot;: &quot;fast&quot;, &quot;limit&quot;: 3}&#x27;, idempotency_key=&quot;k1&quot;)
+    assert r_ok_1[&quot;ok&quot;] is True and r_ok_1[&quot;idempotent_replay&quot;] is False
+    assert r_ok_2[&quot;ok&quot;] is True and r_ok_2[&quot;idempotent_replay&quot;] is True
+    assert calls == 1, f&quot;Expected 1 execution, got {calls}&quot;
+    print(&quot;[PASS] StrictToolDispatcher&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_apply_fsm_mask()
+    test_validate_tool_args()
+    test_strict_dispatcher()
+    print(&quot;\nAll Exercise 12.1.1 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1411,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

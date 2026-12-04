@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Deep Learning XAI: Grad-CAM, Integrated Gradients &amp; Attention Rollout</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\14_explainable_ai_and_ai_safety\02_vision_xai_gradcam_ig]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,143 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>14.02 — Deep Learning XAI: Grad-CAM, Integrated Gradients &amp; Attention Rollout</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In medical imaging and autonomous perception, <strong>98% validation accuracy can hide a catastrophic &quot;Clever Hans&quot; shortcut.</strong> A famous clinical example: a chest X-ray pneumonia model trained across multiple hospitals achieved near-perfect AUC on held-out test scans, then collapsed when deployed at a new clinic. Why? ICU patients (who had pneumonia more often) were scanned with portable X-ray machines that stamped a <code>&quot;PORTABLE&quot;</code> watermark in the top-left corner. The CNN learned to read the corner text instead of lung opacity.</p>
+<p>You cannot catch shortcut learning from a confusion matrix. You need spatial and pixel-level attribution methods: <strong>Grad-CAM</strong> (for convolutional feature maps), <strong>Integrated Gradients</strong> (axiomatically sound pixel attributions), and <strong>Attention Rollout</strong> (for Vision Transformers).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Why can&#x27;t we just plot the raw input gradient $\nabla_x f(x)$ (&quot;vanilla saliency&quot;)? Because <strong>gradients saturate to zero in flat regions of ReLU/sigmoid</strong>, even for pixels that caused the prediction:</p>
+<pre><code># Toy ReLU network: f(x) = 1.0 - max(0.0, 1.0 - (x0 + x1))
+# When x0 = 0.9, x1 = 0.9: x0 + x1 = 1.8 &gt; 1.0, so (1.0 - 1.8) is clipped to 0 by ReLU!
+def f(x0, x1):
+    return 1.0 - max(0.0, 1.0 - (x0 + x1))
+
+# At (x0=0.9, x1=0.9), f(0.9, 0.9) = 1.0 (maximum prediction!).
+# Perturb x0 by eps=1e-4 -&gt; f(0.9001, 0.9) = 1.0 -&gt; df/dx0 = 0.0!
+# Perturb x1 by eps=1e-4 -&gt; f(0.9, 0.9001) = 1.0 -&gt; df/dx1 = 0.0!
+# Vanilla gradient says BOTH pixels have ZERO importance, even though f(0, 0) = 0.0!</code></pre>
+<p>Both <code>x0</code> and <code>x1</code> are 100% responsible for pushing $f$ from $0.0$ to $1.0$, yet the local derivative at $(0.9, 0.9)$ is identically zero.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Grad-CAM (Gradient-weighted Class Activation Mapping)</h3>
+<p>Instead of differentiating all the way back to noisy input pixels, Grad-CAM stops at the <strong>last convolutional layer</strong> $A \in \mathbb{R}^{C \times H \times W}$, which still preserves spatial layout $(H \times W)$ while encoding high-level semantic concepts across $C$ channels.</p>
+<pre><code>Input Image [3, 224, 224]
+   |
+   v  Conv Backbone
+Last Conv Map A [C, H, W]  (e.g. [512, 7, 7])
+   |  \
+   |   \---&gt; Global Avg Pool -&gt; Linear -&gt; Class Logit y^c
+   |                                        |
+   |&lt;--- Backprop d(y^c)/d(A^k_{ij}) -------+
+   |
+   v  Spatial average per channel: alpha_k^c = (1 / HW) * sum_{i,j} d(y^c)/d(A^k_{ij})
+   |
+   v  Weighted sum + ReLU: L_GradCAM = ReLU( sum_k alpha_k^c * A^k )  -&gt; [H, W]
+   |
+   v  Bilinear upsample to [224, 224]</code></pre>
+<ul class="clean">
+<li><strong>Why ReLU?</strong> We only want features that have a <em>positive</em> influence on class $c$ (features that increase $y^c$). Negative regions often belong to competing classes.</li>
+<li><strong>Concrete shape check:</strong> If $A$ has shape <code>(512, 7, 7)</code>, <code>d(y^c)/dA</code> has shape <code>(512, 7, 7)</code>. Averaging over <code>(7, 7)</code> gives channel weights $\alpha \in \mathbb{R}^{512}$. Multiplying $\alpha_k A^k$ and summing over $k=1 \dots 512$ produces a <code>(7, 7)</code> heatmap.</li>
+</ul>
+<h3>B. Integrated Gradients (IG)</h3>
+<p>Integrated Gradients fixes gradient saturation by integrating gradients along a <strong>straight-line path</strong> from a neutral baseline $x&#x27;$ (e.g., blurred image or mean gray) to the actual input $x$:</p>
+<p>$$\text{IG}_i(x) = (x_i - x&#x27;_i) \int_0^1 \frac{\partial F(x&#x27; + \alpha (x - x&#x27;))}{\partial x_i}\, d\alpha$$</p>
+<p>In practice, we approximate the integral with an $m$-step Riemann sum ($\alpha_k = \frac{k}{m}$ for $k=1 \dots m$, typically $m = 50 \text{ to } 300$):</p>
+<p>$$\text{IG}_i^{\text{approx}}(x) = (x_i - x&#x27;_i) \cdot \frac{1}{m} \sum_{k=1}^{m} \frac{\partial F\left(x&#x27; + \frac{k}{m}(x - x&#x27;)\right)}{\partial x_i}$$</p>
+<p><strong>Why IG is gold-standard (Completeness Axiom):</strong></p>
+<p>By the Fundamental Theorem of Calculus for line integrals, the attributions sum <em>exactly</em> to the output difference:</p>
+<p>$$\sum_{i=1}^D \text{IG}_i(x) = F(x) - F(x&#x27;)$$</p>
+<p>In our &quot;Watch It Break&quot; example $f(x_0, x_1) = 1 - \max(0, 1 - (x_0 + x_1))$ with baseline $(0, 0)$ and input $(0.9, 0.9)$:</p>
+<ul class="clean">
+<li>For $\alpha \in [0, 0.555]$, $x&#x27; + \alpha(x - x&#x27;)$ is in the active linear region where $\frac{\partial f}{\partial x_0} = \frac{\partial f}{\partial x_1} = 1$.</li>
+<li>For $\alpha \in (0.555, 1]$, the gradient is $0$.</li>
+<li>Integral $= 0.9 \times 0.555 = 0.5$ for <em>each</em> feature, summing to $0.5 + 0.5 = 1.0 = f(0.9, 0.9) - f(0, 0)$!</li>
+</ul>
+<p><strong>The Baseline $x&#x27;$ Trap:</strong> If you use an all-black image $x&#x27; = 0$ as baseline, then for any black pixel in $x$ ($x_i = 0$), $(x_i - x&#x27;_i) = 0$, so $\text{IG}_i(x) = 0$ <strong>no matter how important that black object is</strong> (e.g., a black dog or dark lesion). Always check your baseline!</p>
+<h3>C. Why Raw Attention $\neq$ Explanation, and Attention Rollout</h3>
+<p>In a Vision Transformer (ViT), plotting the last layer&#x27;s self-attention matrix $A_L$ is misleading because:</p>
+<ol class="clean">
+<li>Residual connections ($x_{l+1} = x_l + \text{Attn}(x_l)$) carry half the information <em>around</em> the attention weights.</li>
+<li>Tokens mix across layers, so layer $L$ attends to already-mixed representations.</li>
+</ol>
+<p><strong>Attention Rollout</strong> (Abnar &amp; Zuidema, 2020) tracks information flow from layer $1$ to $L$ by averaging heads $\bar{A}_l$, adding the identity matrix $I$ for the residual skip connection, re-normalizing rows, and multiplying matrices across layers:</p>
+<p>$$\tilde{A}_l = 0.5\,\bar{A}_l + 0.5\,I, \qquad R_L = \tilde{A}_L \tilde{A}_{L-1} \cdots \tilde{A}_1$$</p>
+<p>The <code>[CLS]</code> token&#x27;s row in $R_L$ gives the cumulative attention flow from every input patch to the final classification token.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><code>implementations/pure_python_ig_and_gradcam.py</code> (zero dependencies):</li>
+</ol>
+<ul class="clean">
+<li>Implements a tiny 2D Conv + ReLU + Global Average Pooling + Linear classifier in pure Python on an <code>8x8</code> grayscale image.</li>
+<li><code>compute_gradcam_2d(...)</code>: Runs forward pass saving feature maps <code>A</code>, computes exact analytical gradients <code>dL/dA</code> via backprop, averages spatially to get <code>alpha</code>, and returns <code>ReLU(sum_k alpha_k * A_k)</code>.</li>
+<li><code>integrated_gradients_2d(...)</code>: Runs $m$-step Riemann sum along <code>x&#x27; + alpha * (x - x&#x27;)</code> using exact finite-difference/analytical input gradients, and verifies the Completeness axiom <code>|sum(IG) - (F(x) - F(x&#x27;))| &lt; 1e-3</code>.</li>
+<li><code>attention_rollout(...)</code>: Computes $R_L = \prod_l (0.5 \bar{A}_l + 0.5 I)$ across transformer layers.</li>
+</ul>
+<ol class="clean">
+<li><code>implementations/pytorch_gradcam_ig_rollout.py</code> (production PyTorch):</li>
+</ol>
+<ul class="clean">
+<li><code>GradCAM</code>: Attaches <code>register_forward_hook</code> and <code>register_full_backward_hook</code> to any target <code>nn.Conv2d</code> layer, computes channel weights, ReLU heatmap, and <code>F.interpolate</code> upsampling.</li>
+<li><code>integrated_gradients</code>: Batches all $m$ interpolated images into a single <code>[m, C, H, W]</code> tensor for one fast GPU forward+backward pass via <code>torch.autograd.grad</code>.</li>
+<li><code>attention_rollout</code>: Computes batched ViT rollout across <code>[L, B, Heads, T, T]</code> attention tensors.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Grad-CAM</strong> is fast (1 forward + 1 backward pass) and great for coarse localization (&quot;is the model looking at the lung or the corner watermark?&quot;), but its spatial resolution is limited to the last conv grid (e.g., <code>7x7</code>).</li>
+<li><strong>Integrated Gradients</strong> gives sharp pixel-level attributions and satisfies Completeness, but costs $m$ forward+backward passes (50x–200x slower) and requires careful baseline selection.</li>
+<li><strong>Sanity Checks (Adebayo et al.):</strong> Always run a weight-randomization sanity check. If your saliency map looks the same after randomizing the final layer&#x27;s weights, your method is acting like an edge detector, not explaining the model!</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1:</strong> Using an all-zero (black) baseline $x&#x27; = 0$ in Integrated Gradients when dark pixels carry the target signal—$(x_i - 0) = 0$ forces zero attribution on black pixels.</li>
+<li><strong>Trap 2:</strong> Claiming raw ViT attention weights are a faithful explanation—they ignore residual skip connections and value vector norms.</li>
+<li><strong>Trap 3:</strong> Forgetting <code>ReLU</code> in Grad-CAM, which mixes negative-evidence regions (supporting other classes) into the target heatmap.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python implementation:</li>
+</ol>
+<p><code>python 14_explainable_ai_and_ai_safety/02_vision_xai_gradcam_ig/implementations/pure_python_ig_and_gradcam.py</code></p>
+<ol class="clean">
+<li>Complete the 4 <code>TODO</code> functions in <code>exercises/ex_01_gradcam_ig_shortcut.py</code>.</li>
+<li>Verify your solution:</li>
+</ol>
+<p><code>python 14_explainable_ai_and_ai_safety/02_vision_xai_gradcam_ig/exercises/verify_ex_01.py</code></p></div>
           </section>
           
 
@@ -579,13 +759,337 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pure_python_ig_and_gradcam.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch Vision XAI in pure Python (zero external dependencies).
+
+Implements:
+1. Tiny 2D Conv + ReLU + GAP + Linear network with analytical Grad-CAM.
+2. Integrated Gradients (Riemann sum) with Completeness verification.
+3. Attention Rollout across multi-layer attention matrices.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from typing import Callable, List, Sequence, Tuple
+
+Grid2D = List[List[float]]
+
+
+def conv2d_valid_relu(
+    image: Grid2D,
+    kernels: List[Grid2D],
+    bias: List[float],
+) -&gt; List[Grid2D]:
+    &quot;&quot;&quot;Apply 3x3 valid convolution + ReLU over an HxW image for C channels.&quot;&quot;&quot;
+    h, w = len(image), len(image[0])
+    out_channels: List[Grid2D] = []
+    for c, kernel in enumerate(kernels):
+        kh, kw = len(kernel), len(kernel[0])
+        oh, ow = h - kh + 1, w - kw + 1
+        fmap: Grid2D = []
+        for i in range(oh):
+            row: List[float] = []
+            for j in range(ow):
+                val = bias[c]
+                for ki in range(kh):
+                    for kj in range(kw):
+                        val += image[i + ki][j + kj] * kernel[ki][kj]
+                row.append(max(0.0, val))
+            fmap.append(row)
+        out_channels.append(fmap)
+    return out_channels
+
+
+def forward_cnn(
+    image: Grid2D,
+    kernels: List[Grid2D],
+    conv_bias: List[float],
+    head_weights: List[float],
+    head_bias: float,
+) -&gt; Tuple[float, List[Grid2D]]:
+    &quot;&quot;&quot;Forward pass: Conv2d+ReLU -&gt; Global Avg Pool -&gt; Linear logit.&quot;&quot;&quot;
+    fmaps = conv2d_valid_relu(image, kernels, conv_bias)
+    c_count = len(fmaps)
+    oh, ow = len(fmaps[0]), len(fmaps[0][0])
+    hw = oh * ow
+    logit = head_bias
+    for c in range(c_count):
+        gap_c = sum(fmaps[c][i][j] for i in range(oh) for j in range(ow)) / hw
+        logit += head_weights[c] * gap_c
+    return logit, fmaps
+
+
+def compute_gradcam_2d(
+    fmaps: List[Grid2D],
+    head_weights: List[float],
+) -&gt; Grid2D:
+    &quot;&quot;&quot;Compute exact Grad-CAM for a GAP + Linear head over Conv feature maps.
+
+    Because logit = sum_c w_c * (1/HW) * sum_{i,j} A^c_{ij},
+    d(logit)/d(A^c_{ij}) = w_c / (HW), so alpha_c = w_c / (HW).
+    &quot;&quot;&quot;
+    c_count = len(fmaps)
+    oh, ow = len(fmaps[0]), len(fmaps[0][0])
+    hw = oh * ow
+
+    cam: Grid2D = [[0.0] * ow for _ in range(oh)]
+    for c in range(c_count):
+        alpha_c = head_weights[c] / hw
+        for i in range(oh):
+            for j in range(ow):
+                cam[i][j] += alpha_c * fmaps[c][i][j]
+
+    # Apply ReLU to keep only positive class-supporting evidence
+    return [[max(0.0, cam[i][j]) for j in range(ow)] for i in range(oh)]
+
+
+def integrated_gradients_2d(
+    model_fn: Callable[[Grid2D], float],
+    image: Grid2D,
+    baseline: Grid2D,
+    steps: int = 50,
+    eps: float = 1e-4,
+) -&gt; Grid2D:
+    &quot;&quot;&quot;Compute Integrated Gradients via m-step Riemann sum + central differences.&quot;&quot;&quot;
+    h, w = len(image), len(image[0])
+    grad_accum: Grid2D = [[0.0] * w for _ in range(h)]
+
+    for k in range(1, steps + 1):
+        alpha = k / steps
+        interp = [
+            [baseline[i][j] + alpha * (image[i][j] - baseline[i][j]) for j in range(w)]
+            for i in range(h)
+        ]
+        for i in range(h):
+            for j in range(w):
+                orig = interp[i][j]
+                interp[i][j] = orig + eps
+                f_plus = model_fn(interp)
+                interp[i][j] = orig - eps
+                f_minus = model_fn(interp)
+                interp[i][j] = orig
+                grad_accum[i][j] += (f_plus - f_minus) / (2.0 * eps)
+
+    return [
+        [(image[i][j] - baseline[i][j]) * (grad_accum[i][j] / steps) for j in range(w)]
+        for i in range(h)
+    ]
+
+
+def attention_rollout(
+    layer_attentions: Sequence[List[List[float]]],
+    residual_weight: float = 0.5,
+) -&gt; List[List[float]]:
+    &quot;&quot;&quot;Compute Attention Rollout R_L = prod_l (w * A_l + (1 - w) * I), row-normalized.&quot;&quot;&quot;
+    n = len(layer_attentions[0])
+    rollout = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+
+    for attn in layer_attentions:
+        # Mix with identity for residual connection and row-normalize
+        aug: List[List[float]] = []
+        for i in range(n):
+            row = [
+                residual_weight * attn[i][j] + (1.0 - residual_weight) * (1.0 if i == j else 0.0)
+                for j in range(n)
+            ]
+            row_sum = sum(row)
+            aug.append([v / row_sum for v in row])
+
+        # Matrix multiply: next_rollout = aug @ rollout
+        next_rollout = [[0.0] * n for _ in range(n)]
+        for i in range(n):
+            for j in range(n):
+                next_rollout[i][j] = sum(aug[i][k] * rollout[k][j] for k in range(n))
+        rollout = next_rollout
+
+    return rollout
+
+
+def main() -&gt; None:
+    # Synthetic 8x8 &quot;X-ray&quot;: lung lesion at bottom-right (rows 5-6, cols 5-6),
+    # hospital &quot;PORTABLE&quot; watermark shortcut at top-left (rows 0-1, cols 0-1).
+    image: Grid2D = [[0.1] * 8 for _ in range(8)]
+    # Watermark shortcut (bright 1.0)
+    image[0][0] = image[0][1] = image[1][0] = image[1][1] = 1.0
+    # Mild lung opacity (0.5)
+    image[5][5] = image[5][6] = image[6][5] = image[6][6] = 0.5
+
+    # Channel 0 detects bright 2x2+ corners; Channel 1 is neutral
+    k0 = [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 0.0]]
+    k1 = [[0.0, 0.0, 0.0], [0.0, 0.2, 0.0], [0.0, 0.0, 0.0]]
+    kernels = [k0, k1]
+    conv_bias = [-1.5, 0.0]
+    head_weights = [4.0, 0.5]
+    head_bias = -0.2
+
+    def model_fn(img: Grid2D) -&gt; float:
+        logit, _ = forward_cnn(img, kernels, conv_bias, head_weights, head_bias)
+        return logit
+
+    logit, fmaps = forward_cnn(image, kernels, conv_bias, head_weights, head_bias)
+    cam = compute_gradcam_2d(fmaps, head_weights)
+    print(f&quot;Predicted logit: {logit:.4f}&quot;)
+    print(&quot;Grad-CAM (6x6) top-left corner vs bottom-right:&quot;)
+    print(f&quot;  top-left[0][0] = {cam[0][0]:.4f}  |  bottom-right[4][4] = {cam[4][4]:.4f}&quot;)
+
+    baseline: Grid2D = [[0.0] * 8 for _ in range(8)]
+    ig = integrated_gradients_2d(model_fn, image, baseline, steps=60)
+    ig_sum = sum(ig[i][j] for i in range(8) for j in range(8))
+    fx_diff = model_fn(image) - model_fn(baseline)
+    print(&quot;\nIntegrated Gradients Completeness check:&quot;)
+    print(f&quot;  sum(IG) = {ig_sum:.4f} | F(x) - F(x&#x27;) = {fx_diff:.4f}&quot;)
+    print(f&quot;  IG at watermark (0,0) = {ig[0][0]:.4f} | IG at lung (5,5) = {ig[5][5]:.4f}&quot;)
+
+    # Attention Rollout over 2 layers, 3 tokens ([CLS], patch1, patch2)
+    a1 = [[0.5, 0.4, 0.1], [0.1, 0.8, 0.1], [0.1, 0.2, 0.7]]
+    a2 = [[0.4, 0.5, 0.1], [0.2, 0.7, 0.1], [0.1, 0.1, 0.8]]
+    rollout = attention_rollout([a1, a2])
+    print(&quot;\nAttention Rollout [CLS] row:&quot;, [round(v, 4) for v in rollout[0]])
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pytorch_gradcam_ig_rollout.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production PyTorch Vision XAI: Grad-CAM, Batched Integrated Gradients &amp; ViT Rollout.
+
+Requires: torch
+Run:
+    python pytorch_gradcam_ig_rollout.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import sys
+
+
+def main() -&gt; None:
+    try:
+        import torch
+        import torch.nn as nn
+        import torch.nn.functional as F
+    except ImportError as exc:
+        print(
+            f&quot;PyTorch not installed ({exc}).\n&quot;
+            &quot;Install with: pip install torch\n&quot;
+            &quot;For zero-dependency execution, run pure_python_ig_and_gradcam.py instead.&quot;
+        )
+        sys.exit(0)
+
+    class GradCAM:
+        &quot;&quot;&quot;Hook-based Grad-CAM for any nn.Module with a target Conv2d layer.&quot;&quot;&quot;
+
+        def __init__(self, model: nn.Module, target_layer: nn.Module) -&gt; None:
+            self.model = model
+            self.activations: torch.Tensor | None = None
+            self.gradients: torch.Tensor | None = None
+            target_layer.register_forward_hook(self._save_activation)
+            target_layer.register_full_backward_hook(self._save_gradient)
+
+        def _save_activation(self, _mod: nn.Module, _inp: tuple, out: torch.Tensor) -&gt; None:
+            self.activations = out.detach()
+
+        def _save_gradient(
+            self, _mod: nn.Module, _grad_in: tuple, grad_out: tuple[torch.Tensor, ...]
+        ) -&gt; None:
+            self.gradients = grad_out[0].detach()
+
+        def __call__(self, x: torch.Tensor, class_idx: int) -&gt; torch.Tensor:
+            self.model.zero_grad()
+            logits = self.model(x)
+            score = logits[:, class_idx].sum()
+            score.backward()
+
+            assert self.activations is not None and self.gradients is not None
+            # Global average pooling of gradients over spatial dims (H, W)
+            weights = self.gradients.mean(dim=(2, 3), keepdim=True)  # [B, C, 1, 1]
+            cam = (weights * self.activations).sum(dim=1, keepdim=True)  # [B, 1, H, W]
+            cam = F.relu(cam)
+            cam = F.interpolate(cam, size=x.shape[2:], mode=&quot;bilinear&quot;, align_corners=False)
+            cam_min = cam.amin(dim=(2, 3), keepdim=True)
+            cam_max = cam.amax(dim=(2, 3), keepdim=True)
+            return (cam - cam_min) / (cam_max - cam_min + 1e-8)
+
+    def integrated_gradients(
+        model: nn.Module,
+        x: torch.Tensor,
+        baseline: torch.Tensor,
+        class_idx: int,
+        steps: int = 50,
+    ) -&gt; torch.Tensor:
+        &quot;&quot;&quot;Batched Integrated Gradients in one forward+backward pass.&quot;&quot;&quot;
+        alphas = torch.linspace(1.0 / steps, 1.0, steps, device=x.device).view(-1, 1, 1, 1)
+        scaled = baseline + alphas * (x - baseline)  # [steps, C, H, W]
+        scaled.requires_grad_(True)
+        logits = model(scaled)[:, class_idx].sum()
+        grads = torch.autograd.grad(logits, scaled)[0]  # [steps, C, H, W]
+        avg_grads = grads.mean(dim=0, keepdim=True)
+        return (x - baseline) * avg_grads
+
+    def attention_rollout(attentions: list[torch.Tensor]) -&gt; torch.Tensor:
+        &quot;&quot;&quot;Compute ViT Attention Rollout over a list of [B, Heads, T, T] tensors.&quot;&quot;&quot;
+        b, _, t, _ = attentions[0].shape
+        eye = torch.eye(t, device=attentions[0].device).unsqueeze(0).expand(b, -1, -1)
+        rollout = eye.clone()
+        for attn in attentions:
+            mean_heads = attn.mean(dim=1)  # [B, T, T]
+            aug = 0.5 * mean_heads + 0.5 * eye
+            aug = aug / aug.sum(dim=-1, keepdim=True)
+            rollout = torch.bmm(aug, rollout)
+        return rollout
+
+    # Quick smoke test on a tiny CNN
+    cnn = nn.Sequential(
+        nn.Conv2d(1, 8, kernel_size=3, padding=1),
+        nn.ReLU(),
+        nn.Conv2d(8, 16, kernel_size=3, padding=1),
+        nn.ReLU(),
+        nn.AdaptiveAvgPool2d(1),
+        nn.Flatten(),
+        nn.Linear(16, 2),
+    )
+    x = torch.rand(1, 1, 16, 16)
+    gcam = GradCAM(cnn, cnn[2])
+    heatmap = gcam(x, class_idx=1)
+    ig = integrated_gradients(cnn, x, torch.zeros_like(x), class_idx=1, steps=40)
+    with torch.no_grad():
+        diff = (cnn(x)[0, 1] - cnn(torch.zeros_like(x))[0, 1]).item()
+    print(&quot;Grad-CAM shape:&quot;, tuple(heatmap.shape))
+    print(f&quot;IG Completeness: sum={ig.sum().item():.4f} vs F(x)-F(x&#x27;)={diff:.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_14.02_0" data-ex="ex_14.02_0" data-idx="0"  /><label for="ex_14.02_0">Ex 14.2.1: Implement Grad-CAM and Integrated Gradients in PyTorch and catch a synthetic background shortcut.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1102,163 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 14.2.1: Implement Grad-CAM and Integrated Gradients in PyTorch and catch a synthetic background shortcut.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_gradcam_ig_shortcut.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Ex 14.2.1: Implement Grad-CAM and Integrated Gradients to catch a shortcut.
+
+Complete the 4 TODO functions below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from typing import Callable, List, Tuple
+
+Grid2D = List[List[float]]
+
+
+def compute_gradcam(
+    fmaps: List[Grid2D],
+    channel_grads: List[Grid2D],
+) -&gt; Grid2D:
+    &quot;&quot;&quot;Compute ReLU-masked Grad-CAM from feature maps A and gradients dY/dA.
+
+    Args:
+        fmaps: List of C feature maps, each HxW.
+        channel_grads: List of C gradient maps, each HxW.
+
+    Returns:
+        HxW Grad-CAM heatmap with ReLU applied.
+    &quot;&quot;&quot;
+    # TODO:
+    # 1. For each channel c, compute alpha_c = mean(channel_grads[c]) over all H*W cells.
+    # 2. Initialize HxW cam = 0.0, accumulate cam[i][j] += alpha_c * fmaps[c][i][j].
+    # 3. Apply max(0.0, cam[i][j]) elementwise and return.
+    raise NotImplementedError
+
+
+def integrated_gradients(
+    model_fn: Callable[[Grid2D], float],
+    image: Grid2D,
+    baseline: Grid2D,
+    steps: int = 50,
+    eps: float = 1e-4,
+) -&gt; Grid2D:
+    &quot;&quot;&quot;Compute Integrated Gradients over `steps` Riemann points using central diffs.&quot;&quot;&quot;
+    # TODO:
+    # 1. Initialize HxW grad_accum to 0.0.
+    # 2. For k in range(1, steps + 1):
+    #    - alpha = k / steps
+    #    - interp[i][j] = baseline[i][j] + alpha * (image[i][j] - baseline[i][j])
+    #    - For each pixel (i, j), estimate dF/d(interp[i][j]) via central difference:
+    #      (model_fn(interp with +eps) - model_fn(interp with -eps)) / (2 * eps)
+    #    - Accumulate into grad_accum[i][j]
+    # 3. Return (image[i][j] - baseline[i][j]) * (grad_accum[i][j] / steps).
+    raise NotImplementedError
+
+
+def check_completeness(
+    model_fn: Callable[[Grid2D], float],
+    image: Grid2D,
+    baseline: Grid2D,
+    ig_map: Grid2D,
+) -&gt; float:
+    &quot;&quot;&quot;Return absolute Completeness error: |sum(ig_map) - (F(image) - F(baseline))|.&quot;&quot;&quot;
+    # TODO: Compute sum of all cells in ig_map and compare to model_fn(image) - model_fn(baseline).
+    raise NotImplementedError
+
+
+def diagnose_shortcut(
+    heatmap: Grid2D,
+    watermark_box: Tuple[int, int, int, int],
+    pathology_box: Tuple[int, int, int, int],
+) -&gt; str:
+    &quot;&quot;&quot;Compare mean attribution in watermark_box vs pathology_box.
+
+    Each box is (r_start, r_end, c_start, c_end) with exclusive end indices.
+    Return &quot;SHORTCUT&quot; if watermark mean &gt; pathology mean, else &quot;PATHOLOGY&quot;.
+    &quot;&quot;&quot;
+    # TODO: Compute mean absolute attribution inside each box and compare.
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification tests for Ex 14.2.1 (pure Python).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_gradcam_ig_shortcut as ex  # noqa: E402
+
+
+def test_gradcam_and_ig_shortcut() -&gt; None:
+    # 6x6 image: top-left 2x2 is watermark (value 1.0), bottom-right 2x2 is pathology (value 0.6)
+    image = [[0.1] * 6 for _ in range(6)]
+    for r in range(2):
+        for c in range(2):
+            image[r][c] = 1.0
+    for r in range(4, 6):
+        for c in range(4, 6):
+            image[r][c] = 0.6
+
+    # Shortcut-infected model: saturates on top-left 2x2 sum &gt; 1.0, ignores bottom-right
+    def shortcut_model(img):
+        wm_sum = sum(img[r][c] for r in range(2) for c in range(2))
+        return 1.0 - max(0.0, 2.0 - wm_sum)
+
+    # Grad-CAM test with 2 channels: ch0 activates top-left, ch1 activates bottom-right
+    fmap0 = [[0.0] * 4 for _ in range(4)]
+    fmap0[0][0] = 2.5
+    fmap1 = [[0.0] * 4 for _ in range(4)]
+    fmap1[3][3] = 2.5
+    grad0 = [[1.0] * 4 for _ in range(4)]
+    grad1 = [[-0.5] * 4 for _ in range(4)]  # negative gradient -&gt; clipped by ReLU
+
+    cam = ex.compute_gradcam([fmap0, fmap1], [grad0, grad1])
+    assert cam[0][0] &gt; 2.0, f&quot;Expected strong activation at (0,0), got {cam[0][0]}&quot;
+    assert cam[3][3] == 0.0, f&quot;Expected ReLU to clip negative channel at (3,3), got {cam[3][3]}&quot;
+
+    # Integrated Gradients with zero baseline
+    baseline = [[0.0] * 6 for _ in range(6)]
+    ig = ex.integrated_gradients(shortcut_model, image, baseline, steps=50)
+    err = ex.check_completeness(shortcut_model, image, baseline, ig)
+    assert err &lt; 0.05, f&quot;Completeness error too high: {err}&quot;
+
+    verdict = ex.diagnose_shortcut(ig, (0, 2, 0, 2), (4, 6, 4, 6))
+    assert verdict == &quot;SHORTCUT&quot;, f&quot;Expected SHORTCUT, got {verdict}&quot;
+
+    # Verify black-baseline trap: if target feature is 0.0 and baseline is 0.0, IG gives 0.0
+    dark_img = [[0.5] * 6 for _ in range(6)]
+    dark_img[4][4] = 0.0  # dark lesion pixel
+    ig_dark = ex.integrated_gradients(
+        lambda im: 1.0 - im[4][4], dark_img, baseline, steps=20
+    )
+    assert abs(ig_dark[4][4]) &lt; 1e-9, &quot;Expected 0 attribution when x_i == baseline_i == 0&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    test_gradcam_and_ig_shortcut()
+    print(&quot;ALL 14.02 VERIFICATION TESTS PASSED!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1384,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

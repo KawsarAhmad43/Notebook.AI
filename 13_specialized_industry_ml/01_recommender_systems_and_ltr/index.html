@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,20 +569,21 @@ textarea.scratch {
           <h1>Recommender Systems, Two-Tower Retrieval &amp; Search Ranking</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
             <span class="pill">Applied ML</span>
           </div>
           <div class="meta-row" style="margin-top:10px;">
-            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../03_classical_ml_and_experimentation/03_gradient_boosting_gbdt/index.html">03.03 XGBoost (2nd-Order), LightGBM (GOSS/EFB) &amp; CatBoost</a><a class="pill warn" href="../../04_deep_learning_and_model_making/03_optimizers_and_lr_schedules/index.html">04.03 SGD+Momentum, Adam, AdamW &amp; LR Schedules</a>
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../03_classical_ml_and_experimentation/06_gradient_boosting_gbdt/index.html">03.06 Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</a><a class="pill warn" href="../../04_deep_learning_and_model_making/03_optimizers_and_lr_schedules/index.html">04.03 SGD+Momentum, Adam, AdamW &amp; LR Schedules</a>
           </div>
           <div class="action-bar">
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\13_specialized_industry_ml\01_recommender_systems_and_ltr]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,174 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>13.01 — Recommender Systems, Two-Tower Retrieval &amp; Search Ranking</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you run recommendations for a video platform with <strong>50 million active videos</strong> and <strong>100 million daily users</strong>. When a user opens the home feed, you have <strong>50 milliseconds</strong> to pick the top 20 videos they will actually watch.</p>
+<p>If you try to run a big neural network (with user history, video metadata, device type, and time of day) on all 50 million videos for a single request, you would need 50 million forward passes per user visit. Even at 10 microseconds per item, that is <strong>500 seconds</strong> per page load—completely impossible.</p>
+<p>On the other hand, if you only use a tiny linear model, it will miss subtle feature interactions (like &quot;this user watches short coding tutorials on mobile at 11 PM, but long documentaries on TV on Sunday&quot;).</p>
+<p>In this lesson, you will learn how YouTube, TikTok, Meta, and Amazon solve this using a <strong>4-stage funnel</strong>, <strong>Two-Tower Neural Retrieval</strong>, <strong>DLRM-style Heavy Ranking</strong>, <strong>Learning-to-Rank (NDCG@K)</strong>, and <strong>Position Bias correction</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Suppose you train a click-prediction ranker directly on logged feed data without correcting for <strong>where</strong> each item was shown. Look at what happens:</p>
+<pre><code># Logged feed data: users only click items they actually look at.
+# Examination probability (propensity) drops sharply down the page:
+propensity = {1: 0.90, 2: 0.60, 3: 0.40, 4: 0.25}
+
+# Item A is mediocre (true relevance = 0.30), but was shown at Rank 1.
+# Item B is great (true relevance = 0.70), but was buried at Rank 4.
+observed_ctr_A = propensity[1] * 0.30  # 0.270
+observed_ctr_B = propensity[4] * 0.70  # 0.175
+
+# A naive ranker trained on raw clicks concludes:
+assert observed_ctr_A &gt; observed_ctr_B  # 0.270 &gt; 0.175 -&gt; ranks A above B!</code></pre>
+<p><strong>Why it broke:</strong> Raw clicks confound <strong>relevance</strong> with <strong>position</strong>. Because users rarely scroll to Rank 4, Item B received fewer clicks even though users who actually saw it liked it more than twice as much (<code>0.70</code> vs <code>0.30</code>). Training on raw clicks locks in a self-reinforcing feedback loop where mediocre items at the top stay at the top forever.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. The 4-Stage Recommender Funnel</h3>
+<p>To score 50 million items in 50 ms, production systems split the job into four progressively smaller, smarter stages:</p>
+<pre><code>  50,000,000 items (Full Catalog)
+         |
+         v  [Stage 1: Candidate Generation / Retrieval]  (~5 ms)
+            Two-Tower Neural Net + Approximate Nearest Neighbor (FAISS/ScaNN)
+            Picks ~1,000 candidates using fast dot products.
+         |
+         v  [Stage 2: Pre-Ranking]  (~5 ms)
+            Lightweight distilled model / small dot-product scorer.
+            Narrows 1,000 -&gt; ~200 items.
+         |
+         v  [Stage 3: Heavy Ranking]  (~25 ms)
+            DLRM / DeepFM / Cross-Network with full user-item cross features.
+            Scores 200 items accurately -&gt; predicts P(click), P(watch_time).
+         |
+         v  [Stage 4: Re-Ranking]  (~5 ms)
+            Business rules, diversity (MMR), freshness, deduplication, ad slots.
+            Outputs final top 20 items to the user.</code></pre>
+<h3>B. Collaborative Filtering, ALS, and BPR</h3>
+<p>Before deep learning, recommendations relied on <strong>Matrix Factorization</strong>: represent each user <code>u</code> as a vector <code>p_u</code> of shape <code>(D,)</code> and each item <code>i</code> as a vector <code>q_i</code> of shape <code>(D,)</code>, so predicted affinity is <code>dot(p_u, q_i)</code>.</p>
+<ul class="clean">
+<li><strong>ALS (Alternating Least Squares):</strong> Used for explicit ratings or weighted implicit confidence. Freeze item vectors <code>Q</code> and solve closed-form least squares for user vectors <code>P</code>, then freeze <code>P</code> and solve for <code>Q</code>.</li>
+<li><strong>BPR (Bayesian Personalized Ranking):</strong> Most real-world data is <strong>implicit feedback</strong> (clicks, watches—you never observe &quot;explicit dislike&quot;, only &quot;clicked&quot; vs &quot;not clicked&quot;). BPR trains on triplets <code>(user u, positive item i+, negative item i-)</code> so the positive scores higher than the negative:</li>
+</ul>
+<pre><code>diff = dot(p_u, q_pos) - dot(p_u, q_neg)
+L_BPR = -log(sigmoid(diff)) = log(1 + exp(-diff))</code></pre>
+<p>If <code>dot(u, pos) = 2.0</code> and <code>dot(u, neg) = 0.5</code>, then <code>diff = 1.5</code> and <code>L_BPR = log(1 + exp(-1.5)) = 0.201</code>. If the negative scores higher (<code>diff = -2.0</code>), loss jumps to <code>2.127</code>, pushing <code>p_u</code> toward <code>q_pos</code> and away from <code>q_neg</code>.</p>
+<h3>C. Two-Tower Retrieval &amp; In-Batch Negatives</h3>
+<p>Matrix factorization only uses IDs—it fails completely on <strong>cold-start</strong> items (a brand-new video with zero clicks). <strong>Two-Tower Retrieval</strong> fixes this by replacing ID lookup tables with two separate neural networks:</p>
+<pre><code>  User Features (ID, history, country)       Item Features (ID, title, tags, creator)
+                 |                                              |
+                 v                                              v
+           [User Tower MLP]                               [Item Tower MLP]
+                 |                                              |
+                 v                                              v
+        u = L2_norm(out)  (B, D)                       v = L2_norm(out)  (B, D)
+                 \                                              /
+                  \---------&gt; Cosine Similarity = u @ v.T &lt;----/
+                                     (B, B) matrix</code></pre>
+<p>Because the two towers never mix inside the hidden layers, we can <strong>precompute</strong> <code>v</code> for all 50 million items offline and index them in an ANN (Approximate Nearest Neighbor) index like FAISS or ScaNN. At serving time, we only run the User Tower <strong>once</strong> to get <code>u</code> and query the ANN index in ~5 ms.</p>
+<p><strong>In-Batch Negatives (InfoNCE):</strong> Given a batch of <code>B</code> positive pairs <code>(u_i, v_i)</code>, we compute the <code>(B, B)</code> similarity matrix <code>logits = (U @ V.T) / tau</code>, where <code>tau</code> (temperature, e.g., <code>0.07</code> to <code>0.2</code>) sharpens the distribution. The diagonal <code>(i, i)</code> is the positive pair; all <code>B - 1</code> off-diagonal items in the batch act as free negatives:</p>
+<pre><code>L_InfoNCE = CrossEntropy(logits, labels=[0, 1, ..., B-1])</code></pre>
+<p><strong>Watch out for Sampling Bias (log-Q correction):</strong> Popular items appear in batches far more often, so they get pushed down as negatives too aggressively. Subtracting <code>log P(item_j)</code> from column <code>j</code> of <code>logits</code> (<code>logits[:, j] -= log(Q_j)</code>) corrects this popularity bias.</p>
+<h3>D. DLRM / DeepFM for Stage-3 Heavy Ranking</h3>
+<p>A Two-Tower model compresses the entire user and entire item into single <code>D</code>-dimensional vectors before they ever interact. That bottleneck loses fine-grained cross signals (e.g., <code>user_device == &quot;TV&quot;</code> AND <code>video_length &gt; 40min</code>).</p>
+<p>In Stage 3, we only have ~200 candidates, so we can afford <strong>early feature interaction</strong>. <strong>DLRM (Deep Learning Recommendation Model)</strong> embeds every sparse categorical field (<code>user_id</code>, <code>item_id</code>, <code>category</code>, <code>device</code>) into <code>(B, D)</code>, passes dense numerical features through a Bottom MLP to <code>(B, D)</code>, stacks all <code>F</code> vectors into <code>(B, F, D)</code>, and computes <strong>all pairwise dot products</strong> <code>(B, F, D) @ (B, D, F) -&gt; (B, F, F)</code>. The upper triangle (<code>F*(F-1)/2</code> scalar interactions) is concatenated with the dense vector and fed to a Top MLP.</p>
+<h3>E. Learning-to-Rank (LTR) &amp; NDCG@K</h3>
+<p>Rankers are trained in one of three paradigms:</p>
+<ol class="clean">
+<li><strong>Pointwise:</strong> Predict <code>P(click)</code> per <code>(user, item)</code> independently (binary cross-entropy). Fast, well-calibrated probabilities, ignores relative ordering.</li>
+<li><strong>Pairwise:</strong> Predict which of two items <code>(i, j)</code> should rank higher (BPR, RankNet, LambdaRank).</li>
+<li><strong>Listwise:</strong> Optimize the full permutation&#x27;s metric directly (ListNet, Softmax Cross-Entropy over a slate).</li>
+</ol>
+<p>To evaluate ranking quality at the top of the page, we use <strong>NDCG@K (Normalized Discounted Cumulative Gain)</strong>:</p>
+<pre><code>DCG@K  = sum_{i=0}^{K-1} (2^{rel_i} - 1) / log2(i + 2)
+NDCG@K = DCG@K / IDCG@K</code></pre>
+<p>Concrete example: suppose <code>K = 3</code>, relevant items are <code>{10, 20}</code>, and our model outputs <code>[10, 99, 20]</code>.</p>
+<ul class="clean">
+<li>Binary relevances: <code>[1, 0, 1]</code>.</li>
+<li><code>DCG@3 = (2^1 - 1)/log2(2) + 0 + (2^1 - 1)/log2(4) = 1.0 + 0.5 = 1.5</code>.</li>
+<li>Ideal ordering puts both relevant items first: <code>[1, 1, 0]</code>.</li>
+<li><code>IDCG@3 = 1.0/log2(2) + 1.0/log2(3) = 1.0 + 0.6309 = 1.6309</code>.</li>
+<li><code>NDCG@3 = 1.5 / 1.6309 = 0.9197</code>.</li>
+</ul>
+<h3>F. Position Bias &amp; Inverse Propensity Scoring (IPS)</h3>
+<p>In Section 2, Item A at Rank 1 had <code>CTR = 0.270</code> (<code>propensity = 0.90</code>) and Item B at Rank 4 had <code>CTR = 0.175</code> (<code>propensity = 0.25</code>). Dividing each observed click by its rank propensity <code>p_k</code> (estimated via small randomized swap experiments):</p>
+<pre><code>IPS_A = 0.270 / 0.90 = 0.30
+IPS_B = 0.175 / 0.25 = 0.70</code></pre>
+<p>IPS recovers the exact true relevance ordering (<code>B &gt; A</code>).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/two_tower_bpr_scratch.py</code> (Pure Python):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>dcg_at_k</code> &amp; <code>ndcg_at_k</code>: Exact implementation of the <code>log2(idx + 2)</code> discount and ideal-ordering normalization.</li>
+<li><code>bpr_step</code>: Numerically stable pairwise BPR loss and SGD update using branched <code>exp</code> so large negative differences never overflow.</li>
+<li><code>PurePythonTwoTower.train_in_batch_step</code>: Computes <code>(B, B)</code> cosine similarity logits divided by <code>temperature</code>, applies stable log-sum-exp softmax, and updates user/item embeddings.</li>
+<li><code>demonstrate_position_bias</code>: Reproduces the Rank 1 vs Rank 4 IPS calculation.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/two_tower_pytorch.py</code> (Production PyTorch):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>UserTower</code> &amp; <code>ItemTower</code>: Concatenate ID embeddings with dense features, project via MLP, and return <code>F.normalize(out, p=2, dim=-1)</code> of shape <code>(B, D)</code>.</li>
+<li><code>in_batch_infonce_loss</code>: Computes <code>(user_vecs @ item_vecs.T) / temperature</code>, applies optional <code>item_log_probs</code> (log-Q correction), and runs <code>F.cross_entropy</code> against <code>torch.arange(B)</code>.</li>
+<li><code>DLRMRanker</code>: Stacks <code>dense_repr</code> and sparse field embeddings into <code>(B, F, D)</code>, computes <code>torch.bmm</code> pairwise dot products, extracts <code>torch.triu_indices(..., offset=1)</code>, and feeds the Top MLP.</li>
+<li><code>evaluate_retrieval</code>: Masks out training-seen items (<code>-1e9</code>), takes <code>torch.topk(..., k=10)</code>, and computes <code>Recall@10</code> and <code>NDCG@10</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Retrieval vs Ranking:</strong> Never put cross-features (like <code>user_age * item_price</code>) inside a Two-Tower model—that breaks the ability to precompute item vectors for ANN search. Save cross-features for Stage 3 (DLRM/DeepFM).</li>
+<li><strong>Cold-Start:</strong> Use content features (text/image embeddings, category, creator ID) in the Item Tower and session/context features in the User Tower so new users and new items still get meaningful embeddings without historical ID interactions.</li>
+<li><strong>Calibration:</strong> Stage 3 rankers often need well-calibrated <code>P(click)</code> or <code>P(conversion)</code> (for ad auctions or multi-objective blending like <code>w1 <em> P(click) + w2 </em> E[watch_time]</code>). Pointwise BCE + calibration (isotonic/Platt) is standard here, whereas Stage 1 retrieval only cares about relative ordering.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Training on raw clicks without position/selection bias correction:</strong> Always mention propensity weighting (IPS) or adding <code>position</code> as a feature during training and setting it to a constant (or dropping it) at serving time.</li>
+<li><strong>Offline-Online Metric Mismatch:</strong> Optimizing offline AUC/NDCG on clicks alone can hurt long-term retention (clickbait!). Production teams pair click models with watch-time, satisfaction surveys, and negative signals (skip/hide), then validate via online A/B tests.</li>
+<li><strong>In-batch negatives without log-Q correction:</strong> Popular items get penalized too hard because they appear as negatives in almost every batch.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python demo:</li>
+</ol>
+<pre><code>   python 13_specialized_industry_ml/01_recommender_systems_and_ltr/implementations/two_tower_bpr_scratch.py</code></pre>
+<ol class="clean">
+<li>Complete all 6 functions in <code>exercises/ex_01_two_tower_ltr.py</code> (<code>l2_normalize</code>, <code>dcg_at_k</code>, <code>ndcg_at_k</code>, <code>bpr_pair_loss</code>, <code>in_batch_softmax_loss</code>, <code>retrieve_top_k</code>).</li>
+<li>Verify your solution:</li>
+</ol>
+<pre><code>   python 13_specialized_industry_ml/01_recommender_systems_and_ltr/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +790,506 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/two_tower_bpr_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Pure-Python Two-Tower &amp; BPR Recommender + Ranking Metrics (From Scratch)
+========================================================================
+Demonstrates:
+1. L2-normalized User &amp; Item embeddings trained with In-Batch InfoNCE (Two-Tower)
+   and Pairwise BPR loss.
+2. Exact Recall@K and NDCG@K computation.
+3. Why naive click-rate ranking fails under Position Bias, and how Inverse
+   Propensity Scoring (IPS) corrects it.
+
+Runs with Python 3.12 standard library only (no numpy/torch required).
+&quot;&quot;&quot;
+
+import math
+import random
+from typing import Dict, List, Sequence, Set, Tuple
+
+
+def dot(a: Sequence[float], b: Sequence[float]) -&gt; float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def l2_norm(v: Sequence[float]) -&gt; float:
+    return math.sqrt(sum(x * x for x in v))
+
+
+def normalize(v: Sequence[float], eps: float = 1e-12) -&gt; List[float]:
+    n = l2_norm(v)
+    if n &lt; eps:
+        return [0.0 for _ in v]
+    return [x / n for x in v]
+
+
+def recall_at_k(ranked_items: Sequence[int], relevant: Set[int], k: int) -&gt; float:
+    if not relevant:
+        return 0.0
+    hits = sum(1 for item in ranked_items[:k] if item in relevant)
+    return hits / len(relevant)
+
+
+def dcg_at_k(relevances: Sequence[float], k: int) -&gt; float:
+    total = 0.0
+    for idx, rel in enumerate(relevances[:k]):
+        # Position is 1-indexed: log2(idx + 2) -&gt; log2(2), log2(3), ...
+        total += (2.0**rel - 1.0) / math.log2(idx + 2)
+    return total
+
+
+def ndcg_at_k(ranked_items: Sequence[int], relevant: Set[int], k: int) -&gt; float:
+    if not relevant:
+        return 0.0
+    rels = [1.0 if item in relevant else 0.0 for item in ranked_items[:k]]
+    dcg = dcg_at_k(rels, k)
+    ideal_rels = [1.0] * min(len(relevant), k)
+    idcg = dcg_at_k(ideal_rels, k)
+    return dcg / idcg if idcg &gt; 0.0 else 0.0
+
+
+def bpr_step(
+    u: List[float],
+    pos: List[float],
+    neg: List[float],
+    lr: float = 0.05,
+    reg: float = 1e-4,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Bayesian Personalized Ranking (BPR) pairwise update:
+        L = -log(sigmoid(dot(u, pos) - dot(u, neg)))
+    &quot;&quot;&quot;
+    diff = dot(u, pos) - dot(u, neg)
+    # Numerically stable sigmoid(-diff) = 1 / (1 + exp(diff))
+    if diff &gt;= 0:
+        exp_neg = math.exp(-diff)
+        sig_neg_diff = exp_neg / (1.0 + exp_neg)
+        loss = math.log1p(exp_neg)
+    else:
+        exp_pos = math.exp(diff)
+        sig_neg_diff = 1.0 / (1.0 + exp_pos)
+        loss = -diff + math.log1p(exp_pos)
+
+    # Gradients: dL/du = -sig(-diff) * (pos - neg)
+    for d in range(len(u)):
+        g_u = -sig_neg_diff * (pos[d] - neg[d]) + reg * u[d]
+        g_pos = -sig_neg_diff * u[d] + reg * pos[d]
+        g_neg = sig_neg_diff * u[d] + reg * neg[d]
+        u[d] -= lr * g_u
+        pos[d] -= lr * g_pos
+        neg[d] -= lr * g_neg
+    return loss
+
+
+class PurePythonTwoTower:
+    &quot;&quot;&quot;
+    Minimal Two-Tower model where User Tower and Item Tower map IDs + side features
+    (cluster preference) into a shared D-dimensional unit hypersphere.
+    Trained with In-Batch Softmax (InfoNCE) loss.
+    &quot;&quot;&quot;
+
+    def __init__(self, num_users: int, num_items: int, dim: int = 16, seed: int = 42):
+        rng = random.Random(seed)
+        scale = 1.0 / math.sqrt(dim)
+        self.dim = dim
+        self.user_emb = [
+            [rng.uniform(-scale, scale) for _ in range(dim)] for _ in range(num_users)
+        ]
+        self.item_emb = [
+            [rng.uniform(-scale, scale) for _ in range(dim)] for _ in range(num_items)
+        ]
+
+    def train_in_batch_step(
+        self,
+        batch_pairs: List[Tuple[int, int]],
+        temperature: float = 0.2,
+        lr: float = 0.1,
+    ) -&gt; float:
+        &quot;&quot;&quot;
+        For a batch of B (user_i, item_i) positive pairs, treat the other B-1 items
+        in the batch as negatives (in-batch negatives).
+        &quot;&quot;&quot;
+        bsz = len(batch_pairs)
+        u_vecs = [normalize(self.user_emb[u]) for u, _ in batch_pairs]
+        v_vecs = [normalize(self.item_emb[i]) for _, i in batch_pairs]
+
+        total_loss = 0.0
+        # Accumulate gradients on normalized vectors (straight-through approximation
+        # for simplicity in pure Python; PyTorch autograd handles exact chain rule).
+        u_grads = [[0.0] * self.dim for _ in range(bsz)]
+        v_grads = [[0.0] * self.dim for _ in range(bsz)]
+
+        for row in range(bsz):
+            logits = [dot(u_vecs[row], v_vecs[col]) / temperature for col in range(bsz)]
+            max_logit = max(logits)
+            exps = [math.exp(l - max_logit) for l in logits]
+            denom = sum(exps)
+            probs = [e / denom for e in exps]
+
+            total_loss += -math.log(max(probs[row], 1e-12))
+
+            for col in range(bsz):
+                coeff = (probs[col] - (1.0 if col == row else 0.0)) / (temperature * bsz)
+                for d in range(self.dim):
+                    u_grads[row][d] += coeff * v_vecs[col][d]
+                    v_grads[col][d] += coeff * u_vecs[row][d]
+
+        for idx, (u_id, i_id) in enumerate(batch_pairs):
+            for d in range(self.dim):
+                self.user_emb[u_id][d] -= lr * u_grads[idx][d]
+                self.item_emb[i_id][d] -= lr * v_grads[idx][d]
+
+        return total_loss / bsz
+
+    def score_all_items(self, user_id: int) -&gt; List[Tuple[int, float]]:
+        u = normalize(self.user_emb[user_id])
+        scored = [
+            (item_id, dot(u, normalize(vec)))
+            for item_id, vec in enumerate(self.item_emb)
+        ]
+        scored.sort(key=lambda x: x[1], reverse=True)
+        return scored
+
+
+def build_synthetic_recsys_data(
+    num_users: int = 40,
+    num_items: int = 80,
+    num_clusters: int = 4,
+    seed: int = 7,
+) -&gt; Tuple[List[Tuple[int, int]], Dict[int, Set[int]], Dict[int, Set[int]]]:
+    &quot;&quot;&quot;
+    Each user belongs to a latent taste cluster (0..3) and each item belongs to
+    a topic cluster. Users interact primarily with items in their cluster.
+    Returns (train_pairs, train_seen, test_relevant).
+    &quot;&quot;&quot;
+    rng = random.Random(seed)
+    user_cluster = {u: u % num_clusters for u in range(num_users)}
+    item_cluster = {i: i % num_clusters for i in range(num_items)}
+
+    train_pairs: List[Tuple[int, int]] = []
+    train_seen: Dict[int, Set[int]] = {u: set() for u in range(num_users)}
+    test_relevant: Dict[int, Set[int]] = {u: set() for u in range(num_users)}
+
+    for u in range(num_users):
+        c = user_cluster[u]
+        cluster_items = [i for i in range(num_items) if item_cluster[i] == c]
+        rng.shuffle(cluster_items)
+        # 12 train interactions, 4 held-out test interactions
+        for i in cluster_items[:12]:
+            train_pairs.append((u, i))
+            train_seen[u].add(i)
+        for i in cluster_items[12:16]:
+            test_relevant[u].add(i)
+
+    return train_pairs, train_seen, test_relevant
+
+
+def demonstrate_position_bias() -&gt; None:
+    &quot;&quot;&quot;
+    Shows how an inferior item placed at Rank 1 gets higher raw CTR than a better
+    item placed at Rank 4, and how Inverse Propensity Scoring (IPS) recovers true
+    relevance.
+    &quot;&quot;&quot;
+    # Examination probabilities (propensities) by rank position 1..4
+    propensity = {1: 0.90, 2: 0.60, 3: 0.40, 4: 0.25}
+
+    # True relevance P(click | examined, item)
+    true_rel_A = 0.30  # Mediocre item, shown at Rank 1
+    true_rel_B = 0.70  # Great item, shown at Rank 4
+
+    observed_ctr_A = propensity[1] * true_rel_A  # 0.27
+    observed_ctr_B = propensity[4] * true_rel_B  # 0.175
+
+    ips_A = observed_ctr_A / propensity[1]
+    ips_B = observed_ctr_B / propensity[4]
+
+    print(&quot;=== Position Bias Demo ===&quot;)
+    print(f&quot;Item A (Rank 1): observed CTR = {observed_ctr_A:.3f}, IPS = {ips_A:.3f}&quot;)
+    print(f&quot;Item B (Rank 4): observed CTR = {observed_ctr_B:.3f}, IPS = {ips_B:.3f}&quot;)
+    print(&quot;Naive ranker picks A &gt; B (wrong!). IPS-debiased ranker picks B &gt; A (correct!).\n&quot;)
+
+
+def main() -&gt; None:
+    demonstrate_position_bias()
+
+    train_pairs, train_seen, test_relevant = build_synthetic_recsys_data()
+    model = PurePythonTwoTower(num_users=40, num_items=80, dim=16, seed=42)
+
+    rng = random.Random(123)
+    batch_size = 16
+    for epoch in range(1, 26):
+        rng.shuffle(train_pairs)
+        losses = []
+        for start in range(0, len(train_pairs), batch_size):
+            batch = train_pairs[start : start + batch_size]
+            if len(batch) &lt; 2:
+                continue
+            losses.append(model.train_in_batch_step(batch, temperature=0.25, lr=0.15))
+        if epoch in (1, 10, 25):
+            avg_loss = sum(losses) / len(losses)
+            recalls, ndcgs = [], []
+            for u, rel_set in test_relevant.items():
+                ranked = [
+                    item_id
+                    for item_id, _ in model.score_all_items(u)
+                    if item_id not in train_seen[u]
+                ]
+                recalls.append(recall_at_k(ranked, rel_set, k=10))
+                ndcgs.append(ndcg_at_k(ranked, rel_set, k=10))
+            print(
+                f&quot;Epoch {epoch:02d} | In-Batch Loss: {avg_loss:.4f} | &quot;
+                f&quot;Recall@10: {sum(recalls)/len(recalls):.4f} | &quot;
+                f&quot;NDCG@10: {sum(ndcgs)/len(ndcgs):.4f}&quot;
+            )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/two_tower_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Production-Pattern PyTorch Two-Tower Retriever + DLRM Feature Interaction Ranker
+================================================================================
+Covers:
+1. Stage 1 Candidate Generation: UserTower + ItemTower -&gt; L2-normalized (B, D)
+   embeddings trained with In-Batch InfoNCE Loss + optional log-Q popularity
+   debiasing.
+2. Stage 3 Heavy Ranking: DLRM-style pairwise dot-product feature interaction
+   layer across dense and sparse embeddings.
+3. Evaluation on Recall@10 and NDCG@10.
+&quot;&quot;&quot;
+
+from typing import Dict, List, Set, Tuple
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class UserTower(nn.Module):
+    &quot;&quot;&quot;Maps user ID + dense user context features to an L2-normalized embedding.&quot;&quot;&quot;
+
+    def __init__(self, num_users: int, user_feat_dim: int, emb_dim: int = 32):
+        super().__init__()
+        self.user_emb = nn.Embedding(num_users, emb_dim)
+        self.mlp = nn.Sequential(
+            nn.Linear(emb_dim + user_feat_dim, emb_dim * 2),
+            nn.ReLU(),
+            nn.Linear(emb_dim * 2, emb_dim),
+        )
+
+    def forward(self, user_ids: torch.Tensor, user_feats: torch.Tensor) -&gt; torch.Tensor:
+        # user_ids: (B,), user_feats: (B, F_u)
+        x = torch.cat([self.user_emb(user_ids), user_feats], dim=-1)
+        out = self.mlp(x)
+        return F.normalize(out, p=2, dim=-1)  # (B, D)
+
+
+class ItemTower(nn.Module):
+    &quot;&quot;&quot;Maps item ID + dense item metadata to an L2-normalized embedding.&quot;&quot;&quot;
+
+    def __init__(self, num_items: int, item_feat_dim: int, emb_dim: int = 32):
+        super().__init__()
+        self.item_emb = nn.Embedding(num_items, emb_dim)
+        self.mlp = nn.Sequential(
+            nn.Linear(emb_dim + item_feat_dim, emb_dim * 2),
+            nn.ReLU(),
+            nn.Linear(emb_dim * 2, emb_dim),
+        )
+
+    def forward(self, item_ids: torch.Tensor, item_feats: torch.Tensor) -&gt; torch.Tensor:
+        # item_ids: (B,), item_feats: (B, F_i)
+        x = torch.cat([self.item_emb(item_ids), item_feats], dim=-1)
+        out = self.mlp(x)
+        return F.normalize(out, p=2, dim=-1)  # (B, D)
+
+
+def in_batch_infonce_loss(
+    user_vecs: torch.Tensor,
+    item_vecs: torch.Tensor,
+    temperature: float = 0.07,
+    item_log_probs: torch.Tensor | None = None,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    Computes symmetric or user-&gt;item InfoNCE loss using in-batch negatives.
+    user_vecs: (B, D), item_vecs: (B, D)
+    item_log_probs: optional (B,) log P(item) for sampling-bias correction (log-Q).
+    &quot;&quot;&quot;
+    logits = (user_vecs @ item_vecs.T) / temperature  # (B, B)
+    if item_log_probs is not None:
+        # Subtract log P(j) from column j so popular items aren&#x27;t over-penalized
+        logits = logits - item_log_probs.unsqueeze(0)
+    labels = torch.arange(user_vecs.size(0), device=user_vecs.device)
+    return F.cross_entropy(logits, labels)
+
+
+class DLRMRanker(nn.Module):
+    &quot;&quot;&quot;
+    Stage-3 Heavy Ranker: computes explicit pairwise dot-product interactions
+    between dense bottom-MLP output and multiple sparse field embeddings
+    (user, item, category, device), then feeds upper-triangular interactions
+    into a top MLP to predict P(click / conversion).
+    &quot;&quot;&quot;
+
+    def __init__(self, field_sizes: List[int], dense_dim: int, emb_dim: int = 16):
+        super().__init__()
+        self.embeddings = nn.ModuleList(
+            [nn.Embedding(sz, emb_dim) for sz in field_sizes]
+        )
+        self.bottom_mlp = nn.Sequential(
+            nn.Linear(dense_dim, emb_dim),
+            nn.ReLU(),
+        )
+        num_fields = len(field_sizes) + 1  # sparse fields + 1 dense representation
+        num_interactions = (num_fields * (num_fields - 1)) // 2
+        self.top_mlp = nn.Sequential(
+            nn.Linear(emb_dim + num_interactions, 64),
+            nn.ReLU(),
+            nn.Linear(64, 1),
+        )
+
+    def forward(self, dense_x: torch.Tensor, sparse_x: torch.Tensor) -&gt; torch.Tensor:
+        # dense_x: (B, dense_dim), sparse_x: (B, num_sparse_fields)
+        dense_repr = self.bottom_mlp(dense_x)  # (B, D)
+        sparse_reprs = [
+            emb(sparse_x[:, idx]) for idx, emb in enumerate(self.embeddings)
+        ]
+        # Stack all representations: (B, F, D)
+        all_vecs = torch.stack([dense_repr] + sparse_reprs, dim=1)
+        # Pairwise dot products: (B, F, F)
+        interactions = torch.bmm(all_vecs, all_vecs.transpose(1, 2))
+        f = all_vecs.size(1)
+        triu_idx = torch.triu_indices(f, f, offset=1, device=dense_x.device)
+        flat_inter = interactions[:, triu_idx[0], triu_idx[1]]  # (B, F*(F-1)/2)
+
+        concat = torch.cat([dense_repr, flat_inter], dim=-1)
+        return self.top_mlp(concat).squeeze(-1)  # (B,) logits
+
+
+@torch.no_grad()
+def evaluate_retrieval(
+    user_tower: UserTower,
+    item_tower: ItemTower,
+    user_feats: torch.Tensor,
+    item_feats: torch.Tensor,
+    train_seen: Dict[int, Set[int]],
+    test_relevant: Dict[int, Set[int]],
+    k: int = 10,
+) -&gt; Tuple[float, float]:
+    user_tower.eval()
+    item_tower.eval()
+
+    num_users = user_feats.size(0)
+    num_items = item_feats.size(0)
+    u_ids = torch.arange(num_users, device=user_feats.device)
+    i_ids = torch.arange(num_items, device=item_feats.device)
+
+    all_u = user_tower(u_ids, user_feats)  # (U, D)
+    all_i = item_tower(i_ids, item_feats)  # (I, D)
+    scores = all_u @ all_i.T  # (U, I)
+
+    recalls, ndcgs = [], []
+    for u, rel_set in test_relevant.items():
+        if not rel_set:
+            continue
+        u_scores = scores[u].clone()
+        for seen_i in train_seen.get(u, set()):
+            u_scores[seen_i] = -1e9
+        topk_items = torch.topk(u_scores, k=k).indices.tolist()
+
+        hits = sum(1 for it in topk_items if it in rel_set)
+        recalls.append(hits / len(rel_set))
+
+        dcg = sum(
+            (1.0 / math.log2(idx + 2))
+            for idx, it in enumerate(topk_items)
+            if it in rel_set
+        )
+        idcg = sum(1.0 / math.log2(idx + 2) for idx in range(min(len(rel_set), k)))
+        ndcgs.append(dcg / idcg if idcg &gt; 0 else 0.0)
+
+    return sum(recalls) / len(recalls), sum(ndcgs) / len(ndcgs)
+
+
+if __name__ == &quot;__main__&quot;:
+    torch.manual_seed(42)
+    num_users, num_items, clusters = 100, 200, 5
+    user_feats = F.one_hot(torch.arange(num_users) % clusters, clusters).float()
+    item_feats = F.one_hot(torch.arange(num_items) % clusters, clusters).float()
+
+    u_tower = UserTower(num_users, clusters, emb_dim=32)
+    i_tower = ItemTower(num_items, clusters, emb_dim=32)
+    opt = torch.optim.Adam(
+        list(u_tower.parameters()) + list(i_tower.parameters()), lr=3e-3
+    )
+
+    # Synthetic train/test split by cluster
+    train_pairs: List[Tuple[int, int]] = []
+    train_seen: Dict[int, Set[int]] = {u: set() for u in range(num_users)}
+    test_rel: Dict[int, Set[int]] = {u: set() for u in range(num_users)}
+    for u in range(num_users):
+        c = u % clusters
+        matching = [i for i in range(num_items) if i % clusters == c]
+        for i in matching[:20]:
+            train_pairs.append((u, i))
+            train_seen[u].add(i)
+        for i in matching[20:25]:
+            test_rel[u].add(i)
+
+    for epoch in range(1, 16):
+        u_tower.train()
+        i_tower.train()
+        perm = torch.randperm(len(train_pairs))
+        for start in range(0, len(train_pairs), 64):
+            idx = perm[start : start + 64]
+            if len(idx) &lt; 2:
+                continue
+            b_u = torch.tensor([train_pairs[j][0] for j in idx])
+            b_i = torch.tensor([train_pairs[j][1] for j in idx])
+            loss = in_batch_infonce_loss(
+                u_tower(b_u, user_feats[b_u]),
+                i_tower(b_i, item_feats[b_i]),
+                temperature=0.1,
+            )
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+
+    r10, n10 = evaluate_retrieval(
+        u_tower, i_tower, user_feats, item_feats, train_seen, test_rel, k=10
+    )
+    print(f&quot;PyTorch Two-Tower Eval -&gt; Recall@10: {r10:.4f}, NDCG@10: {n10:.4f}&quot;)
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_13.01_0" data-ex="ex_13.01_0" data-idx="0"  /><label for="ex_13.01_0">Ex 13.1.1: Build a Two-Tower retrieval model on MovieLens and evaluate Recall@10 and NDCG@10.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1302,222 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 13.1.1: Build a Two-Tower retrieval model on MovieLens and evaluate Recall@10 and NDCG@10.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_two_tower_ltr.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 13.01: Two-Tower Retrieval &amp; Learning-to-Rank Metrics
+==============================================================
+Complete the 5 TODO functions below using pure Python (no external libraries).
+Run `python verify_ex_01.py` from this folder to check your work.
+&quot;&quot;&quot;
+
+import math
+from typing import List, Sequence, Set, Tuple
+
+
+def l2_normalize(vec: Sequence[float], eps: float = 1e-12) -&gt; List[float]:
+    &quot;&quot;&quot;
+    Return the unit-length L2-normalized copy of `vec`.
+    If the L2 norm is smaller than `eps`, return a list of zeros of the same length.
+
+    Hint:
+      norm = math.sqrt(sum(x * x for x in vec))
+    &quot;&quot;&quot;
+    # TODO: Implement l2_normalize
+    raise NotImplementedError
+
+
+def dcg_at_k(relevances: Sequence[float], k: int) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Discounted Cumulative Gain at K:
+        DCG@K = sum_{i=0}^{min(k, len(relevances))-1} (2^rel_i - 1) / log2(i + 2)
+
+    Example:
+      relevances = [1.0, 0.0, 1.0], k = 3
+      -&gt; (2^1 - 1)/log2(2) + 0 + (2^1 - 1)/log2(4) = 1.0 + 0.5 = 1.5
+    &quot;&quot;&quot;
+    # TODO: Implement dcg_at_k
+    raise NotImplementedError
+
+
+def ndcg_at_k(ranked_items: Sequence[int], relevant_items: Set[int], k: int) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Normalized DCG@K for binary relevance (1.0 if item in relevant_items else 0.0).
+    Return 0.0 if `relevant_items` is empty or `k &lt;= 0`.
+
+    Hint:
+      1. Build `rels = [1.0 if item in relevant_items else 0.0 for item in ranked_items[:k]]`.
+      2. Compute `dcg = dcg_at_k(rels, k)`.
+      3. Ideal ordering puts `min(len(relevant_items), k)` ones at the front:
+         `ideal_rels = [1.0] * min(len(relevant_items), k)`
+         `idcg = dcg_at_k(ideal_rels, k)`
+      4. Return `dcg / idcg` (or 0.0 if idcg == 0).
+    &quot;&quot;&quot;
+    # TODO: Implement ndcg_at_k
+    raise NotImplementedError
+
+
+def bpr_pair_loss(
+    user_vec: Sequence[float],
+    pos_vec: Sequence[float],
+    neg_vec: Sequence[float],
+) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the Bayesian Personalized Ranking (BPR) pairwise loss for one triplet:
+        diff = dot(user_vec, pos_vec) - dot(user_vec, neg_vec)
+        loss = -log(sigmoid(diff)) = log(1 + exp(-diff))
+
+    Hint:
+      Use a numerically stable form so large negative `diff` does not overflow:
+      - If diff &gt;= 0: math.log1p(math.exp(-diff))
+      - Else: -diff + math.log1p(math.exp(diff))
+    &quot;&quot;&quot;
+    # TODO: Implement bpr_pair_loss
+    raise NotImplementedError
+
+
+def in_batch_softmax_loss(
+    user_vecs: Sequence[Sequence[float]],
+    item_vecs: Sequence[Sequence[float]],
+    temperature: float = 0.1,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Compute mean In-Batch InfoNCE (cross-entropy) loss over a batch of B pairs.
+    Assume `user_vecs[i]` is paired with `item_vecs[i]`, and all `item_vecs[j]`
+    for j != i act as in-batch negatives.
+
+    Steps:
+      1. L2-normalize each vector in `user_vecs` and `item_vecs`.
+      2. For each row i in 0..B-1:
+         - Compute logits[j] = dot(u_i, v_j) / temperature for j in 0..B-1.
+         - Compute log-softmax stably:
+             m = max(logits)
+             log_denom = m + math.log(sum(math.exp(l - m) for l in logits))
+             row_loss = -(logits[i] - log_denom)
+      3. Return the average `row_loss` across all B rows.
+    &quot;&quot;&quot;
+    # TODO: Implement in_batch_softmax_loss
+    raise NotImplementedError
+
+
+def retrieve_top_k(
+    user_vec: Sequence[float],
+    item_vecs: Sequence[Sequence[float]],
+    k: int,
+    exclude_ids: Set[int] | None = None,
+) -&gt; List[Tuple[int, float]]:
+    &quot;&quot;&quot;
+    Score all items by cosine similarity (dot product of L2-normalized vectors),
+    skipping any item ID in `exclude_ids`, and return the top `k` `(item_id, score)`
+    pairs sorted by descending score.
+    &quot;&quot;&quot;
+    # TODO: Implement retrieve_top_k
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 13.01 (Two-Tower Retrieval &amp; LTR).&quot;&quot;&quot;
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_two_tower_ltr as ex
+
+
+def test_l2_normalize() -&gt; None:
+    out = ex.l2_normalize([3.0, 4.0])
+    assert len(out) == 2
+    assert math.isclose(out[0], 0.6, rel_tol=1e-6)
+    assert math.isclose(out[1], 0.8, rel_tol=1e-6)
+    zeros = ex.l2_normalize([0.0, 0.0, 0.0])
+    assert zeros == [0.0, 0.0, 0.0]
+
+
+def test_dcg_and_ndcg() -&gt; None:
+    dcg = ex.dcg_at_k([1.0, 0.0, 1.0], k=3)
+    assert math.isclose(dcg, 1.5, rel_tol=1e-6), f&quot;Expected 1.5, got {dcg}&quot;
+
+    # Ideal ranking -&gt; 1.0
+    assert math.isclose(ex.ndcg_at_k([10, 20, 30], {10, 20}, k=3), 1.0, rel_tol=1e-6)
+    # Empty relevant -&gt; 0.0
+    assert ex.ndcg_at_k([10, 20], set(), k=2) == 0.0
+    # Imperfect ranking: relevant at pos 1 and pos 3 (0-indexed: 0 and 2)
+    # DCG = 1 + 0.5 = 1.5; IDCG = 1 + 1/log2(3) = 1.63092975
+    n = ex.ndcg_at_k([10, 99, 20], {10, 20}, k=3)
+    expected = 1.5 / (1.0 + 1.0 / math.log2(3))
+    assert math.isclose(n, expected, rel_tol=1e-6), f&quot;Expected {expected}, got {n}&quot;
+
+
+def test_bpr_pair_loss() -&gt; None:
+    # Equal scores -&gt; log(2)
+    l_eq = ex.bpr_pair_loss([1.0, 0.0], [1.0, 0.0], [1.0, 0.0])
+    assert math.isclose(l_eq, math.log(2.0), rel_tol=1e-6)
+    # Positive much higher than negative -&gt; near 0
+    l_good = ex.bpr_pair_loss([1.0, 0.0], [10.0, 0.0], [-10.0, 0.0])
+    assert l_good &lt; 1e-6
+    # Extreme negative diff must not overflow
+    l_bad = ex.bpr_pair_loss([1.0, 0.0], [-1000.0, 0.0], [1000.0, 0.0])
+    assert math.isclose(l_bad, 2000.0, rel_tol=1e-6)
+
+
+def test_in_batch_softmax_loss() -&gt; None:
+    users = [[1.0, 0.0], [0.0, 1.0]]
+    items = [[1.0, 0.0], [0.0, 1.0]]
+    loss_aligned = ex.in_batch_softmax_loss(users, items, temperature=0.1)
+    # Logits per row: [10.0, 0.0] -&gt; -log(exp(10)/(exp(10)+1)) = log(1 + exp(-10))
+    expected = math.log1p(math.exp(-10.0))
+    assert math.isclose(loss_aligned, expected, rel_tol=1e-6)
+
+    # Swapped items should have high loss (~10.0)
+    loss_swapped = ex.in_batch_softmax_loss(users, [[0.0, 1.0], [1.0, 0.0]], temperature=0.1)
+    assert loss_swapped &gt; 9.9
+
+
+def test_retrieve_top_k() -&gt; None:
+    u = [1.0, 0.0]
+    items = [
+        [0.0, 1.0],   # 0: cos=0
+        [2.0, 0.0],   # 1: cos=1.0
+        [1.0, 1.0],   # 2: cos=0.7071
+        [-1.0, 0.0],  # 3: cos=-1.0
+    ]
+    top2 = ex.retrieve_top_k(u, items, k=2, exclude_ids={1})
+    assert len(top2) == 2
+    assert top2[0][0] == 2 and math.isclose(top2[0][1], 1.0 / math.sqrt(2.0), rel_tol=1e-6)
+    assert top2[1][0] == 0 and math.isclose(top2[1][1], 0.0, abs_tol=1e-6)
+
+
+if __name__ == &quot;__main__&quot;:
+    tests = [
+        test_l2_normalize,
+        test_dcg_and_ndcg,
+        test_bpr_pair_loss,
+        test_in_batch_softmax_loss,
+        test_retrieve_top_k,
+    ]
+    for fn in tests:
+        fn()
+        print(f&quot;[PASS] {fn.__name__}&quot;)
+    print(&quot;\nAll 13.01 verification tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1643,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

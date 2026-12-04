@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Custom nn.Module Design, Activations, Init &amp; muP Scaling</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\04_deep_learning_and_model_making\02_custom_architectures_and_init]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,145 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>04.02 — Custom nn.Module Design, Activations, Init &amp; muP Scaling</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you build a 30-layer neural network with hidden width $d = 512$, initialize weights with standard normal <code>N(0, 1)</code>, and press train. On step 1, your loss immediately prints <code>NaN</code> — or worse, it stays frozen at <code>2.302</code> (random guessing on 10 classes) forever with zero gradient flow.</p>
+<p>Why? Because multiplying a signal through 30 linear layers compounds variance <strong>exponentially</strong>. If each layer multiplies variance by $512$, after 30 layers the signal is $512^{30} \approx 10^{81}$ (<code>inf</code> / <code>NaN</code> in float32). If each layer shrinks variance by $0.5$, after 30 layers the signal is $0.5^{30} \approx 10^{-9}$ (dead gradients).</p>
+<p>Even after fixing initialization, frontier labs hit a second scaling wall: you tune your learning rate on a cheap 40M-parameter proxy model (<code>width = 512</code>), then scale up 4x (<code>width = 2048</code>) for the $1M+ training run — and the 2048-wide model diverges! <strong>Maximal Update Parametrization (muP)</strong> solves this so optimal hyperparameters transfer unchanged from 50M to 70B+ models.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is a 30-layer ReLU network initialized with <code>N(0, 1)</code> vs. <code>N(0, 0.01)</code> vs. Kaiming init (<code>std = sqrt(2 / 512)</code>). Notice what happens to the activation standard deviation after 30 matrix multiplies:</p>
+<pre><code>import math, random
+
+def simulate_30_layers(init_std: float, width: int = 512, layers: int = 30) -&gt; float:
+    x = [random.gauss(0.0, 1.0) for _ in range(width)]
+    for _ in range(layers):
+        # y_j = ReLU(sum_i x_i * w_ij)
+        next_x = []
+        for _ in range(width):
+            dot = sum(xi * random.gauss(0.0, init_std) for xi in x)
+            next_x.append(max(0.0, dot))
+        x = next_x
+        if any(math.isinf(v) or math.isnan(v) for v in x):
+            return float(&quot;inf&quot;)
+    return (sum(v * v for v in x) / width) ** 0.5
+
+print(&quot;N(0, 1.0)  :&quot;, simulate_30_layers(1.0))               # -&gt; inf (explodes!)
+print(&quot;N(0, 0.01) :&quot;, simulate_30_layers(0.01))              # -&gt; ~1e-26 (collapses!)
+print(&quot;Kaiming    :&quot;, simulate_30_layers((2 / 512) ** 0.5))  # -&gt; ~1.0 (preserved!)</code></pre>
+<p><strong>Why it broke:</strong> Each output neuron sums <code>width = 512</code> independent terms $x_i W_{ij}$. For independent zero-mean variables, variances add:</p>
+<p>$$\text{Var}(y_j) = \text{fan\_in} \cdot \text{Var}(x) \cdot \text{Var}(W)$$</p>
+<p>When <code>init_std = 1.0</code>, every layer multiplies variance by $512$. After 30 layers, $\text{Var} = 512^{30}$, overflowing float32. When <code>init_std = 0.01</code>, every layer multiplies variance by $512 \times 0.0001 = 0.0512$, shrinking the signal to zero.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>Activation Functions: Saturation vs. Smooth Gates</h3>
+<ol class="clean">
+<li><strong>Sigmoid / Tanh:</strong> Squash values into $(0, 1)$ or $(-1, 1)$. For $|z| &gt; 3$, the slope $\sigma&#x27;(z) \approx 0$ (<strong>saturation</strong>), killing gradients in deep networks.</li>
+<li><strong>ReLU ($\max(0, x)$):</strong> Unbounded on the positive side (no saturation), slope $1$ for $x &gt; 0$, $0$ for $x \le 0$. Kills half the variance, and can suffer from &quot;dead ReLUs&quot; if a neuron&#x27;s pre-activation stays negative for all inputs.</li>
+<li><strong>GELU / SiLU (Swish):</strong> $x \cdot \sigma(x)$ (SiLU) or $x \cdot \Phi(x)$ (GELU). Smooth, non-monotonic near $0$, avoids dead-neuron cliffs, and is the standard in modern Transformers (GPT, LLaMA uses SwiGLU).</li>
+</ol>
+<h3>Xavier (Glorot) vs. Kaiming (He) Variance Math</h3>
+<p>Let $y = W x$ where $x \in \mathbb{R}^{d_{\text{in}}}$, $W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$, and $W_{ij}$ has mean $0$ and variance $\sigma_W^2$. Assuming $x_i$ and $W_{ij}$ are independent with zero mean:</p>
+<p>$$\text{Var}(y_j) = \sum_{i=1}^{d_{\text{in}}} \text{Var}(W_{ji} x_i) = d_{\text{in}} \cdot \sigma_W^2 \cdot \mathbb{E}[x_i^2]$$</p>
+<ul class="clean">
+<li><strong>Linear / Tanh (Xavier / Glorot):</strong> Near zero, $\tanh(z) \approx z$, so there is no variance halving. To keep $\text{Var}(y) = \text{Var}(x)$ forward and $\text{Var}(\nabla x) = \text{Var}(\nabla y)$ backward:</li>
+</ul>
+<p>$$\sigma_W^2 = \frac{1}{\text{fan\_in}} \quad \text{or} \quad \frac{2}{\text{fan\_in} + \text{fan\_out}}$$</p>
+<ul class="clean">
+<li><strong>ReLU (Kaiming / He):</strong> ReLU zeroes out all negative pre-activations (half the symmetric distribution), which cuts $\mathbb{E}[\text{ReLU}(y)^2] = \frac{1}{2} \text{Var}(y)$. To compensate for that factor of $\frac{1}{2}$, we double the weight variance:</li>
+</ul>
+<p>$$\text{Var}(W) = \frac{2}{\text{fan\_in}} \implies \text{std}(W) = \sqrt{\frac{2}{\text{fan\_in}}}$$</p>
+<h3>Residual Scaling ($1/\sqrt{2L}$)</h3>
+<p>In a Transformer or ResNet with $L$ residual blocks, each block adds a branch to the residual stream:</p>
+<p>$$x_{l+1} = x_l + f_l(x_l)$$</p>
+<p>If $\text{Var}(x_0) = 1$ and each residual branch $f_l(x_l)$ also has unit variance, then after $L$ blocks (e.g., $L = 32$ layers, 64 attention+MLP sub-blocks):</p>
+<p>$$\text{Var}(x_L) = 1 + 2L$$</p>
+<p>To keep the residual stream variance $O(1)$ regardless of depth $L$, GPT-2 / LLaMA scale the output projection of each residual branch by $\frac{1}{\sqrt{2L}}$ so each branch contributes $\frac{1}{2L}$ variance, summing to $1 + 2L \cdot \frac{1}{2L} = 2$.</p>
+<pre><code>Standard Residual Stream (explodes with depth L):
+  Var=1 ──[+ f_1 (Var=1)]──&gt; Var=2 ──[+ f_2 (Var=1)]──&gt; ... ──&gt; Var = 1 + 2L
+
+Scaled Residual Stream (1/sqrt(2L) on output projections):
+  Var=1 ──[+ f_1 (Var=1/2L)]──&gt; Var=1+1/2L ──&gt; ... ──&gt; Var = 2 (constant with L!)</code></pre>
+<h3>Custom <code>nn.Module</code> Composition &amp; Shape Assertions</h3>
+<p>In production PyTorch, every custom <code>nn.Module</code>:</p>
+<ol class="clean">
+<li>Declares submodules cleanly in <code>__init__</code> (never in <code>forward</code>).</li>
+<li>Uses explicit shape assertions (<code>assert x.shape[-1] == self.d_model</code>) or <code>einops</code>-style comments <code>(B, T, D)</code> so silent broadcasting bugs cannot slip through.</li>
+<li>Applies custom <code>self.apply(self._init_weights)</code> in <code>__init__</code>, explicitly scaling residual output projections (<code>c_proj</code> / <code>w_out</code>) by $\frac{1}{\sqrt{2 \cdot \text{n\_layers}}}$.</li>
+</ol>
+<h3>muP (Maximal Update Parametrization) Width-Scaling Intuition</h3>
+<p>Why does Standard Parametrization (SP) break when you scale width $d$ from $512$ to $2048$?</p>
+<p>Consider one gradient step on $y = W x$ where $W \in \mathbb{R}^{d \times d}$:</p>
+<ul class="clean">
+<li>In SP, $W \sim \mathcal{N}(0, 1/d)$ and $\eta$ is constant.</li>
+<li>The update $\Delta W = -\eta \nabla_W L$. Because $\nabla_W L = (\nabla_y L) x^T$ sums over the width, changing width $d \to 4d$ changes the magnitude of $\Delta y = (\Delta W) x$ relative to $y$.</li>
+<li>In SP with AdamW, $\Delta W_{ij} \approx \pm \eta$ (elementwise sign), so $\Delta y = \Delta W x$ has standard deviation $\propto \eta \cdot \sqrt{d}$ — <strong>it grows with width!</strong> At $d = 2048$, the activation update explodes unless you shrink $\eta$.</li>
+<li><strong>muP</strong> sets per-layer init variance and learning rate scaling with width multiplier $m = d / d_{\text{base}}$:</li>
+<li><strong>Input weights</strong> ($d_{\text{in}} \to d$): init $\propto 1/\sqrt{d_{\text{in}}}$, Adam LR $\propto 1$ (constant).</li>
+<li><strong>Hidden weights</strong> ($d \to d$): init $\propto 1/\sqrt{d}$, Adam LR $\propto 1/d$ (or $1/m$).</li>
+<li><strong>Output / Readout weights</strong> ($d \to d_{\text{out}}$): init $\propto 1/d$ (or $0$), Adam LR $\propto 1/d$ (or $1/m$).</li>
+</ul>
+<p>With muP, $\Delta y$ stays $\Theta(1)$ at <em>any</em> width $d$, so the optimal learning rate found on a 40M proxy model transfers directly to a 70B model.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Inside <code>implementations/</code>, you have two files:</p>
+<ol class="clean">
+<li><strong><code>implementations/init_variance_monitor.py</code></strong> (zero external dependencies):</li>
+</ol>
+<ul class="clean">
+<li>Simulates signal propagation (mean &amp; variance) across 30 layers for <code>N(0, 1)</code>, <code>Xavier</code>, and <code>Kaiming</code> initializations, plus residual stream scaling with and without $1/\sqrt{2L}$.</li>
+<li>Prints a layer-by-layer variance table so you can watch explosion, collapse, and preservation numerically.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/custom_residual_mlp.py</code></strong> (PyTorch <code>nn.Module</code> patterns):</li>
+</ol>
+<ul class="clean">
+<li>Defines <code>SwiGLUBlock</code> and <code>ResidualMLP</code> with explicit shape checks <code>(B, D)</code>, Kaiming/Xavier init, $1/\sqrt{2L}$ residual output scaling, and an optional muP parameter-group helper (<code>get_mup_param_groups</code>) that scales hidden/output LR by $1/\text{width\_mult}$.</li>
+<li>Gracefully reports if PyTorch is not installed so <code>py_compile</code> and reading work in any environment.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Scaling hidden width 4x while keeping the same Standard Parametrization LR:</strong> In AdamW, hidden layer updates scale as $\eta \sqrt{d}$. Increasing width 4x without scaling hidden LR by $1/4$ (muP) causes training instability.</li>
+<li><strong>Using Xavier init with ReLU:</strong> Under-scales variance by $2\times$ per layer; over 30 layers, $0.5^{30} \approx 10^{-9}$ kills the signal.</li>
+<li><strong>Forgetting $1/\sqrt{2L}$ on residual output projections:</strong> Causes residual stream variance to grow linearly with depth $L$, destabilizing deep Transformers before LayerNorm/RMSNorm can compensate.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 04_deep_learning_and_model_making/02_custom_architectures_and_init/implementations/init_variance_monitor.py
+python 04_deep_learning_and_model_making/02_custom_architectures_and_init/exercises/verify_ex_01.py</code></pre>
+<p>In <code>exercises/ex_01_init_variance.py</code>, you will implement <code>kaiming_std</code>, <code>xavier_std</code>, and <code>residual_scale</code>, and verify that your 30-layer ReLU network preserves unit variance within <code>[0.2, 5.0]</code> while <code>N(0, 1)</code> explodes.</p></div>
           </section>
           
 
@@ -579,13 +761,240 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/custom_residual_mlp.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Production PyTorch patterns:
+1. Custom nn.Module composition (SwiGLUBlock + ResidualMLP) with explicit shape checks.
+2. Kaiming/Xavier init + 1/sqrt(2L) residual output projection scaling.
+3. muP (Maximal Update Parametrization) parameter-group LR scaling helper.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+from typing import Any, Dict, List
+
+
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+
+
+if HAS_TORCH:
+
+    class SwiGLUBlock(nn.Module):
+        &quot;&quot;&quot;Modern Transformer-style gated MLP residual block: x + W_out(SiLU(W_gate x) * (W_up x)).&quot;&quot;&quot;
+
+        def __init__(self, d_model: int, hidden_mult: int = 4, num_layers: int = 12) -&gt; None:
+            super().__init__()
+            d_hidden = d_model * hidden_mult
+            self.d_model = d_model
+            self.norm = nn.RMSNorm(d_model) if hasattr(nn, &quot;RMSNorm&quot;) else nn.LayerNorm(d_model)
+            self.w_gate = nn.Linear(d_model, d_hidden, bias=False)
+            self.w_up = nn.Linear(d_model, d_hidden, bias=False)
+            self.w_out = nn.Linear(d_hidden, d_model, bias=False)
+            # Mark output projection for 1/sqrt(2L) residual scaling
+            self.w_out._is_residual_proj = True  # type: ignore[attr-defined]
+            self.num_layers = num_layers
+
+        def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+            assert x.shape[-1] == self.d_model, f&quot;Expected last dim {self.d_model}, got {x.shape}&quot;
+            h = self.norm(x)
+            gated = F.silu(self.w_gate(h)) * self.w_up(h)
+            return x + self.w_out(gated)
+
+    class ResidualMLP(nn.Module):
+        &quot;&quot;&quot;Custom Residual MLP with Kaiming/Xavier init and 1/sqrt(2L) residual scaling.&quot;&quot;&quot;
+
+        def __init__(self, d_in: int, d_model: int, d_out: int, num_layers: int = 12) -&gt; None:
+            super().__init__()
+            self.num_layers = num_layers
+            self.in_proj = nn.Linear(d_in, d_model)
+            self.blocks = nn.ModuleList(
+                [SwiGLUBlock(d_model=d_model, num_layers=num_layers) for _ in range(num_layers)]
+            )
+            self.out_norm = nn.LayerNorm(d_model)
+            self.head = nn.Linear(d_model, d_out, bias=False)
+            self.apply(self._init_weights)
+
+        def _init_weights(self, module: nn.Module) -&gt; None:
+            if isinstance(module, nn.Linear):
+                std = 1.0 / math.sqrt(module.in_features)
+                if getattr(module, &quot;_is_residual_proj&quot;, False):
+                    std = std / math.sqrt(2.0 * self.num_layers)
+                nn.init.normal_(module.weight, mean=0.0, std=std)
+                if module.bias is not None:
+                    nn.init.zeros_(module.bias)
+
+        def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+            h = self.in_proj(x)
+            for block in self.blocks:
+                h = block(h)
+            return self.head(self.out_norm(h))
+
+    def get_mup_param_groups(
+        model: ResidualMLP, base_lr: float, width_mult: float
+    ) -&gt; List[Dict[str, Any]]:
+        &quot;&quot;&quot;
+        muP AdamW LR scaling:
+        - Input projection (fixed d_in -&gt; scaled d_model): LR = base_lr
+        - Hidden layers (scaled -&gt; scaled): LR = base_lr / width_mult
+        - Output head (scaled d_model -&gt; fixed d_out): LR = base_lr / width_mult
+        &quot;&quot;&quot;
+        input_params, hidden_params, head_params = [], [], []
+        for name, param in model.named_parameters():
+            if not param.requires_grad:
+                continue
+            if name.startswith(&quot;in_proj&quot;):
+                input_params.append(param)
+            elif name.startswith(&quot;head&quot;):
+                head_params.append(param)
+            else:
+                hidden_params.append(param)
+        return [
+            {&quot;params&quot;: input_params, &quot;lr&quot;: base_lr},
+            {&quot;params&quot;: hidden_params, &quot;lr&quot;: base_lr / width_mult},
+            {&quot;params&quot;: head_params, &quot;lr&quot;: base_lr / width_mult},
+        ]
+
+
+def main() -&gt; None:
+    if not HAS_TORCH:
+        print(&quot;PyTorch not installed; skipping PyTorch ResidualMLP demo.&quot;)
+        return
+
+    model = ResidualMLP(d_in=32, d_model=128, d_out=10, num_layers=12)
+    x = torch.randn(8, 32)
+    out = model(x)
+    print(f&quot;ResidualMLP output shape: {tuple(out.shape)}, std={out.std().item():.4f}&quot;)
+    groups = get_mup_param_groups(model, base_lr=1e-3, width_mult=4.0)
+    print(&quot;muP LRs:&quot;, [g[&quot;lr&quot;] for g in groups])
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/init_variance_monitor.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+30-layer activation variance monitor (pure Python, zero external dependencies).
+Compares N(0, 1), Xavier (1/fan_in), and Kaiming (2/fan_in) on ReLU networks,
+plus residual stream variance with and without 1/sqrt(2L) scaling.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+import random
+from typing import List
+
+
+def variance(vec: List[float]) -&gt; float:
+    n = len(vec)
+    mean = sum(vec) / n
+    return sum((v - mean) ** 2 for v in vec) / n
+
+
+def second_moment(vec: List[float]) -&gt; float:
+    return sum(v * v for v in vec) / len(vec)
+
+
+def run_mlp_variance_probe(
+    init_name: str,
+    init_std: float,
+    width: int = 128,
+    num_layers: int = 30,
+    use_relu: bool = True,
+    seed: int = 42,
+) -&gt; List[float]:
+    rng = random.Random(seed)
+    x = [rng.gauss(0.0, 1.0) for _ in range(width)]
+    moments = [second_moment(x)]
+
+    for _ in range(num_layers):
+        next_x: List[float] = []
+        for _ in range(width):
+            dot = sum(xi * rng.gauss(0.0, init_std) for xi in x)
+            next_x.append(max(0.0, dot) if use_relu else dot)
+        x = next_x
+        m = second_moment(x)
+        moments.append(m)
+        if math.isinf(m) or math.isnan(m) or m &gt; 1e12:
+            break
+    return moments
+
+
+def run_residual_probe(num_blocks: int = 32, width: int = 64, scale_by_depth: bool = True) -&gt; float:
+    &quot;&quot;&quot;Simulate x_{l+1} = x_l + scale * f_l(x_l) where f_l outputs unit-variance features.&quot;&quot;&quot;
+    rng = random.Random(7)
+    x = [rng.gauss(0.0, 1.0) for _ in range(width)]
+    branch_scale = (1.0 / math.sqrt(2.0 * num_blocks)) if scale_by_depth else 1.0
+
+    for _ in range(num_blocks):
+        # Simulate two residual sub-branches per block (e.g., Attention + MLP)
+        for _ in range(2):
+            branch = [rng.gauss(0.0, 1.0) for _ in range(width)]
+            x = [xi + branch_scale * bi for xi, bi in zip(x, branch)]
+    return variance(x)
+
+
+def main() -&gt; None:
+    width = 128
+    layers = 30
+    configs = [
+        (&quot;N(0, 1.0)  [Explodes]&quot;, 1.0),
+        (&quot;Xavier     [Collapses]&quot;, math.sqrt(1.0 / width)),
+        (&quot;Kaiming    [Preserved]&quot;, math.sqrt(2.0 / width)),
+    ]
+
+    print(f&quot;=== 30-Layer ReLU Second-Moment Probe (width={width}) ===&quot;)
+    for name, std in configs:
+        moments = run_mlp_variance_probe(name, std, width=width, num_layers=layers)
+        L1 = f&quot;{moments[1]:.3e}&quot; if len(moments) &gt; 1 else &quot;N/A&quot;
+        L10 = f&quot;{moments[10]:.3e}&quot; if len(moments) &gt; 10 else &quot;OVERFLOW&quot;
+        L30 = f&quot;{moments[30]:.3e}&quot; if len(moments) &gt; 30 else &quot;OVERFLOW&quot;
+        print(f&quot;{name:24s} | L1={L1:10s} | L10={L10:10s} | L30={L30:10s}&quot;)
+
+    print(&quot;\n=== 32-Block Residual Stream Variance ===&quot;)
+    unscaled = run_residual_probe(num_blocks=32, scale_by_depth=False)
+    scaled = run_residual_probe(num_blocks=32, scale_by_depth=True)
+    print(f&quot;Unscaled residual stream Var(x_32)        = {unscaled:.2f} (expected ~65.0)&quot;)
+    print(f&quot;1/sqrt(2L) scaled residual Var(x_32)      = {scaled:.2f} (expected ~2.0)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_04.02_0" data-ex="ex_04.02_0" data-idx="0"  /><label for="ex_04.02_0">Ex 04.2.1: Compare signal variance across 30 layers under N(0,1) vs Kaiming init.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1007,127 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 04.2.1: Compare signal variance across 30 layers under N(0,1) vs Kaiming init.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_init_variance.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 04.2.1 — Signal Variance Across 30 Layers (N(0,1) vs Kaiming Init)
+
+Your task:
+1. Implement `kaiming_std(fan_in)` for ReLU layers.
+2. Implement `xavier_std(fan_in, fan_out)` for linear/tanh layers.
+3. Implement `residual_branch_scale(num_layers)` for 1/sqrt(2L) residual scaling.
+4. Implement `measure_30_layer_second_moment(init_std, width, num_layers, seed)`
+   to propagate a unit-variance vector through 30 ReLU linear layers.
+
+Run verification with:
+    python 04_deep_learning_and_model_making/02_custom_architectures_and_init/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+import random
+from typing import List
+
+
+def kaiming_std(fan_in: int) -&gt; float:
+    &quot;&quot;&quot;Return Kaiming/He normal standard deviation for ReLU: sqrt(2 / fan_in).&quot;&quot;&quot;
+    # TODO 1: Return sqrt(2.0 / fan_in)
+    raise NotImplementedError(&quot;Complete TODO 1 in kaiming_std&quot;)
+
+
+def xavier_std(fan_in: int, fan_out: int) -&gt; float:
+    &quot;&quot;&quot;Return Xavier/Glorot normal standard deviation: sqrt(2 / (fan_in + fan_out)).&quot;&quot;&quot;
+    # TODO 2: Return sqrt(2.0 / (fan_in + fan_out))
+    raise NotImplementedError(&quot;Complete TODO 2 in xavier_std&quot;)
+
+
+def residual_branch_scale(num_layers: int) -&gt; float:
+    &quot;&quot;&quot;Return 1 / sqrt(2 * num_layers) scaling factor for residual output projections.&quot;&quot;&quot;
+    # TODO 3: Return 1.0 / math.sqrt(2.0 * num_layers)
+    raise NotImplementedError(&quot;Complete TODO 3 in residual_branch_scale&quot;)
+
+
+def measure_30_layer_second_moment(
+    init_std: float,
+    width: int = 128,
+    num_layers: int = 30,
+    seed: int = 42,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Propagate a random N(0, 1) vector of length `width` through `num_layers`
+    ReLU linear layers, each with weights drawn from N(0, init_std^2).
+    Return the final layer&#x27;s mean squared activation (second moment), or float(&#x27;inf&#x27;)
+    if values overflow.
+    &quot;&quot;&quot;
+    # TODO 4:
+    # 1. Initialize x = [rng.gauss(0.0, 1.0) for _ in range(width)] using rng = random.Random(seed)
+    # 2. For each of `num_layers` layers, compute width output neurons:
+    #    y_j = max(0.0, sum(xi * rng.gauss(0.0, init_std) for xi in x))
+    # 3. Guard against overflow (if any v &gt; 1e100 or math.isinf(v), return float(&quot;inf&quot;))
+    # 4. Return sum(v * v for v in x) / width
+    raise NotImplementedError(&quot;Complete TODO 4 in measure_30_layer_second_moment&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification tests for Exercise 04.2.1 (ex_01_init_variance.py).
+&quot;&quot;&quot;
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_init_variance import (
+    kaiming_std,
+    measure_30_layer_second_moment,
+    residual_branch_scale,
+    xavier_std,
+)
+
+
+def test_formulas() -&gt; None:
+    assert abs(kaiming_std(128) - math.sqrt(2.0 / 128)) &lt; 1e-9
+    assert abs(xavier_std(128, 128) - math.sqrt(1.0 / 128)) &lt; 1e-9
+    assert abs(residual_branch_scale(32) - (1.0 / math.sqrt(64.0))) &lt; 1e-9
+    print(&quot;[PASS] Init &amp; residual scaling formulas&quot;)
+
+
+def test_30_layer_variance() -&gt; None:
+    m_bad = measure_30_layer_second_moment(init_std=1.0, width=64, num_layers=30, seed=42)
+    m_xavier = measure_30_layer_second_moment(
+        init_std=xavier_std(64, 64), width=64, num_layers=30, seed=42
+    )
+    m_kaiming = measure_30_layer_second_moment(
+        init_std=kaiming_std(64), width=64, num_layers=30, seed=42
+    )
+    print(f&quot;[INFO] 30-layer 2nd moment -&gt; N(0,1): {m_bad:.3e} | Xavier: {m_xavier:.3e} | Kaiming: {m_kaiming:.4f}&quot;)
+    assert math.isinf(m_bad) or m_bad &gt; 1e20, &quot;N(0, 1) must explode over 30 layers&quot;
+    assert m_xavier &lt; 1e-6, &quot;Xavier on ReLU must collapse over 30 layers&quot;
+    assert 0.1 &lt;= m_kaiming &lt;= 10.0, f&quot;Kaiming should preserve O(1) signal, got {m_kaiming}&quot;
+    print(&quot;[PASS] 30-layer signal preservation verified!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_formulas()
+    test_30_layer_variance()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1253,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

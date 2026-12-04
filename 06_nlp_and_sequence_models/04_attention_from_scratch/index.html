@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Scaled Dot-Product Attention &amp; Causal Masking</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\06_nlp_and_sequence_models\04_attention_from_scratch]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,121 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>06.04 — Scaled Dot-Product Attention &amp; Causal Masking</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In <code>06.03</code>, we saw why RNNs stall GPUs ($O(T)$ sequential steps) and lose long-range information inside a single fixed-size hidden vector $h_T$.</p>
+<p><strong>Attention</strong> replaces that sequential bottleneck with a single parallel matrix operation where every token directly queries every other token in <strong>$O(1)$ path length</strong>. It is the core kernel inside every LLM, Vision-Language Model (VLM), and Diffusion Cross-Attention block.</p>
+<p>Yet two subtle bugs trip up engineers implementing attention for the first time:</p>
+<ol class="clean">
+<li>Forgetting the $1/\sqrt{d_k}$ scaling factor, which silently kills gradients when $d_k$ is large.</li>
+<li>Applying the causal mask <em>after</em> Softmax instead of <em>before</em> Softmax, which leaks future tokens and breaks probability normalization.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code># Bug 1: Masking AFTER Softmax leaks future tokens!
+# Suppose token 0 has raw scores [1.0, 1.0, 10.0] (huge score on future token 2).
+#
+# If you run Softmax FIRST:
+#   softmax([1.0, 1.0, 10.0]) -&gt; [0.0001, 0.0001, 0.9998]
+# Then zero out the future positions:
+#   [0.0001, 0.0, 0.0]   &lt;-- Does NOT sum to 1! Token 0&#x27;s output shrinks to 0.0001 * V[0]!
+#
+# Correct order: add -inf BEFORE Softmax:
+#   softmax([1.0, -inf, -inf]) -&gt; [1.0, 0.0, 0.0]   &lt;-- Exact, sums to 1.0, zero leakage!</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. From Bahdanau Additive Attention to Scaled Dot-Product</h3>
+<p>Bahdanau (2014) computed alignment scores with a small MLP: $v^\top \tanh(W_1 q + W_2 k)$. That worked, but couldn&#x27;t be reduced to a single batched matrix multiply (<code>GEMM</code>).</p>
+<p>Vaswani et al. (2017) replaced the MLP with a <strong>dot product</strong> between Queries ($Q$), Keys ($K$), and Values ($V$):</p>
+<p>$$\text{Attn}(Q, K, V) = \text{softmax}\left(\frac{Q K^\top}{\sqrt{d_k}} + M\right) V$$</p>
+<p>Track every tensor shape for batch size $B$, heads $H$, sequence length $T$, and head dimension $d_k$:</p>
+<pre><code>Q: (B, H, T, d_k)   @   K^T: (B, H, d_k, T)   ──►   Scores: (B, H, T, T)
+                                                          │
+                                                    / sqrt(d_k) + M
+                                                          │
+                                                          ▼
+Output: (B, H, T, d_v)  ◄──  @ V: (B, H, T, d_v)  ◄──  Weights: (B, H, T, T)</code></pre>
+<h3>B. Why $1/\sqrt{d_k}$ Is Mathematically Mandatory</h3>
+<p>Suppose $q, k \in \mathbb{R}^{d_k}$ have independent entries with mean $0$ and variance $1$. Their dot product is:</p>
+<p>$$q \cdot k = \sum_{i=1}^{d_k} q_i k_i$$</p>
+<ul class="clean">
+<li>Each product $q_i k_i$ has mean $0$ and variance $1$.</li>
+<li>Summing $d_k$ independent terms gives <strong>variance $= d_k$</strong> (standard deviation $= \sqrt{d_k}$).</li>
+</ul>
+<p>At $d_k = 1024$, raw dot products swing between $-64$ and $+64$. Feeding $[-30, +35, -10]$ into Softmax produces <code>[0.0, 1.0, 0.0]</code>—a <strong>saturated one-hot vector</strong>.</p>
+<p>Look at the Softmax Jacobian $J_{ij} = p_i(\delta_{ij} - p_j)$: when $p = [0, 1, 0]$, every single entry of $J$ is $0$! Gradients vanish to zero.</p>
+<p>Dividing by $\sqrt{d_k}$ resets the variance back to <strong>1.0</strong>, keeping Softmax in its smooth, high-gradient regime.</p>
+<h3>C. Causal Masking vs. Padding Masks</h3>
+<ul class="clean">
+<li><strong>Causal Mask (Decoder / Autoregressive LLMs):</strong> Token $i$ can only attend to tokens $j \le i$. We add an upper-triangular matrix $M$ with $0$ on/below the diagonal and $-\infty$ strictly above it <em>before</em> Softmax (<code>e^{-inf} = 0</code>).</li>
+<li><strong>Padding Mask (Variable-length batches):</strong> Shorter sequences in a batch are padded with <code>&lt;PAD&gt;</code>. Their key columns get $-\infty$ <em>before</em> Softmax so real tokens never attend to garbage pad embeddings.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/attention_from_scratch.py</code></strong> (pure Python):</li>
+</ol>
+<ul class="clean">
+<li><code>scaled_dot_product_attention(Q, K, V, mask, scale)</code>: Computes $Q K^\top$, scales by $1/\sqrt{d_k}$ when <code>scale=True</code>, adds <code>mask</code> before calling <code>softmax_row</code>, then multiplies by <code>V</code>.</li>
+<li><code>softmax_jacobian_frobenius_norm(probs)</code>: Computes $\|J\|_F = \sqrt{\sum_{i,j} (p_i(\delta_{ij} - p_j))^2}$.</li>
+<li><code>demonstrate_scaling_vs_saturation(d_k=1024)</code>: Empirically compares the Jacobian norm with and without $1/\sqrt{d_k}$ scaling.</li>
+<li><code>demonstrate_causal_mask_bug()</code>: Contrasts pre-softmax <code>-inf</code> masking against the post-softmax zeroing bug.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/attention_pytorch.py</code></strong> (PyTorch):</li>
+</ol>
+<ul class="clean">
+<li><code>manual_sdpa(q, k, v, attn_mask, is_causal)</code>: Reference <code>(B, H, T, d_k)</code> implementation using <code>torch.triu(..., diagonal=1)</code> and <code>masked_fill(..., float(&quot;-inf&quot;))</code>.</li>
+<li><code>MultiHeadAttention</code>: Projects <code>x</code> to <code>Q, K, V</code> with one fused <code>3 * d_model</code> linear layer, reshapes to <code>(B, H, T, d_head)</code>, and calls <code>F.scaled_dot_product_attention</code> (which dispatches to FlashAttention on CUDA).</li>
+<li><code>verify_pytorch_attention()</code>: Checks exact numerical parity against <code>F.scaled_dot_product_attention</code> and runs <code>torch.autograd.gradcheck</code> in <code>float64</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Practical Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Quadratic memory in naive attention:</strong> Materializing the <code>(B, H, T, T)</code> attention matrix takes $O(T^2)$ VRAM. At $T = 32\text{k}$, <code>32768^2 * 2 bytes</code> is <strong>2.1 GB per head per batch item</strong>! Production systems use <strong>FlashAttention</strong> (<code>F.scaled_dot_product_attention</code>), which tiles $Q, K, V$ in GPU SRAM and never materializes the $T \times T$ matrix in HBM.</li>
+<li><strong>FP16/BF16 <code>-inf</code> gotcha:</strong> Never use <code>-1e9</code> in FP16 (max negative is <code>-65504</code>, so <code>-1e9</code> overflows); always use <code>float(&quot;-inf&quot;)</code> or <code>torch.finfo(scores.dtype).min</code>.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Masking after Softmax:</strong> Causes probability rows not to sum to 1 and leaks future context into normalization denominators. Always add <code>-inf</code> <em>before</em> Softmax.</li>
+<li><strong>Why $1/\sqrt{d_k}$ instead of $1/d_k$:</strong> Because the standard deviation of a sum of $d_k$ unit-variance variables is $\sqrt{d_k}$, not $d_k$. Dividing by $d_k$ would shrink variance to $1/d_k$ and collapse scores toward uniform $1/T$.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 06_nlp_and_sequence_models\04_attention_from_scratch\implementations\attention_from_scratch.py</code></pre>
+<p>Then complete <code>exercises/ex_01_scaled_attention_grad.py</code> and verify:</p>
+<pre><code>python 06_nlp_and_sequence_models\04_attention_from_scratch\exercises\verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +737,271 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/attention_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch Scaled Dot-Product Attention, Causal Masking &amp; Softmax Saturation.
+
+Zero external dependencies (pure Python). Demonstrates:
+1. Exact Q @ K^T / sqrt(d_k) + M -&gt; softmax -&gt; @ V mechanics.
+2. Causal lower-triangular -inf mask (BEFORE softmax) vs the post-softmax bug.
+3. Padding mask for variable-length batches.
+4. Empirical proof: at d_k=1024 without 1/sqrt(d_k) scaling, dot products have
+   variance 1024 (std=32), Softmax saturates to a one-hot vector, and
+   Softmax Jacobian gradients vanish toward 0.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import random
+from typing import List, Optional, Tuple
+
+
+Matrix = List[List[float]]
+
+
+def matmul(A: Matrix, B: Matrix) -&gt; Matrix:
+    &quot;&quot;&quot;Multiply (M, K) @ (K, N) -&gt; (M, N).&quot;&quot;&quot;
+    rows_a, cols_a = len(A), len(A[0])
+    cols_b = len(B[0])
+    out = [[0.0] * cols_b for _ in range(rows_a)]
+    for i in range(rows_a):
+        for k in range(cols_a):
+            aik = A[i][k]
+            for j in range(cols_b):
+                out[i][j] += aik * B[k][j]
+    return out
+
+
+def transpose(A: Matrix) -&gt; Matrix:
+    return [[A[r][c] for r in range(len(A))] for c in range(len(A[0]))]
+
+
+def softmax_row(row: List[float]) -&gt; List[float]:
+    &quot;&quot;&quot;Numerically stable row-wise softmax.&quot;&quot;&quot;
+    max_val = max(row)
+    if max_val == -math.inf:
+        return [0.0 for _ in row]
+    exps = [0.0 if x == -math.inf else math.exp(x - max_val) for x in row]
+    total = sum(exps)
+    return [e / total for e in exps]
+
+
+def causal_mask(seq_len: int) -&gt; Matrix:
+    &quot;&quot;&quot;Lower-triangular allowed (0.0), strictly upper-triangular -inf.&quot;&quot;&quot;
+    return [
+        [0.0 if j &lt;= i else -math.inf for j in range(seq_len)]
+        for i in range(seq_len)
+    ]
+
+
+def scaled_dot_product_attention(
+    Q: Matrix,
+    K: Matrix,
+    V: Matrix,
+    mask: Optional[Matrix] = None,
+    scale: bool = True,
+) -&gt; Tuple[Matrix, Matrix]:
+    &quot;&quot;&quot;Compute Attn(Q, K, V) = softmax((Q K^T) / sqrt(d_k) + M) V.&quot;&quot;&quot;
+    d_k = len(Q[0])
+    scores = matmul(Q, transpose(K))  # (T_q, T_k)
+    inv_sqrt_dk = (1.0 / math.sqrt(d_k)) if scale else 1.0
+
+    for i in range(len(scores)):
+        for j in range(len(scores[0])):
+            scores[i][j] *= inv_sqrt_dk
+            if mask is not None:
+                scores[i][j] += mask[i][j]
+
+    attn_weights = [softmax_row(row) for row in scores]
+    output = matmul(attn_weights, V)  # (T_q, d_v)
+    return output, attn_weights
+
+
+def softmax_jacobian_frobenius_norm(probs: List[float]) -&gt; float:
+    &quot;&quot;&quot;Frobenius norm of Softmax Jacobian J_ij = p_i * (delta_ij - p_j).
+
+    When Softmax saturates to one-hot (p_k ~ 1.0, others ~ 0.0),
+    every entry p_i * (delta_ij - p_j) approaches 0 -&gt; gradients vanish!
+    &quot;&quot;&quot;
+    n = len(probs)
+    sq_sum = 0.0
+    for i in range(n):
+        for j in range(n):
+            j_ij = probs[i] * ((1.0 if i == j else 0.0) - probs[j])
+            sq_sum += j_ij * j_ij
+    return math.sqrt(sq_sum)
+
+
+def demonstrate_scaling_vs_saturation(d_k: int = 1024, seq_len: int = 8) -&gt; None:
+    rng = random.Random(42)
+    Q = [[rng.gauss(0.0, 1.0) for _ in range(d_k)] for _ in range(seq_len)]
+    K = [[rng.gauss(0.0, 1.0) for _ in range(d_k)] for _ in range(seq_len)]
+    V = [[rng.gauss(0.0, 1.0) for _ in range(4)] for _ in range(seq_len)]
+
+    _, w_unscaled = scaled_dot_product_attention(Q, K, V, scale=False)
+    _, w_scaled = scaled_dot_product_attention(Q, K, V, scale=True)
+
+    jac_unscaled = sum(softmax_jacobian_frobenius_norm(r) for r in w_unscaled) / seq_len
+    jac_scaled = sum(softmax_jacobian_frobenius_norm(r) for r in w_scaled) / seq_len
+
+    print(f&quot;=== Softmax Saturation at d_k={d_k} ===&quot;)
+    print(f&quot;Unscaled avg Softmax Jacobian norm: {jac_unscaled:.6e} (max weight={max(w_unscaled[0]):.4f})&quot;)
+    print(f&quot;Scaled   avg Softmax Jacobian norm: {jac_scaled:.6e} (max weight={max(w_scaled[0]):.4f})&quot;)
+
+
+def demonstrate_causal_mask_bug() -&gt; None:
+    T = 3
+    Q = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+    K = [[1.0, 0.0], [0.0, 1.0], [2.0, 2.0]]
+    V = [[10.0], [20.0], [99.0]]  # Token 2 is a future secret!
+
+    mask = causal_mask(T)
+    out_correct, w_correct = scaled_dot_product_attention(Q, K, V, mask=mask)
+
+    # BUGGY: Softmax first, then zero out upper triangle (row 0 doesn&#x27;t sum to 1 &amp; leaks scale!)
+    _, w_unmasked = scaled_dot_product_attention(Q, K, V, mask=None)
+    w_buggy = [
+        [w_unmasked[i][j] if j &lt;= i else 0.0 for j in range(T)]
+        for i in range(T)
+    ]
+    print(&quot;\n=== Causal Masking (Before vs After Softmax) ===&quot;)
+    print(f&quot;Correct row 0 weights (sum={sum(w_correct[0]):.2f}): {[round(x, 3) for x in w_correct[0]]}&quot;)
+    print(f&quot;Buggy   row 0 weights (sum={sum(w_buggy[0]):.2f}): {[round(x, 3) for x in w_buggy[0]]}&quot;)
+    print(f&quot;Correct token 0 output: {out_correct[0][0]:.2f} (only sees V[0]=10.0)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demonstrate_causal_mask_bug()
+    demonstrate_scaling_vs_saturation(d_k=1024, seq_len=8)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/attention_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production PyTorch Scaled Dot-Product Attention &amp; Multi-Head Attention.
+
+Implements:
+1. Batched `(B, H, T, d_k)` Scaled Dot-Product Attention with causal + padding masks.
+2. Comparison against `torch.nn.functional.scaled_dot_product_attention` (FlashAttention).
+3. Finite-difference gradient check (`torch.autograd.gradcheck`) in float64.
+
+Requires PyTorch (`pip install torch`).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from typing import Optional
+
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+except ImportError:
+    torch = None
+    nn = None
+    F = None
+
+
+def manual_sdpa(
+    q: &quot;torch.Tensor&quot;,
+    k: &quot;torch.Tensor&quot;,
+    v: &quot;torch.Tensor&quot;,
+    attn_mask: Optional[&quot;torch.Tensor&quot;] = None,
+    is_causal: bool = False,
+) -&gt; &quot;torch.Tensor&quot;:
+    &quot;&quot;&quot;Reference PyTorch SDPA for shapes (B, H, T_q, d_k) and (B, H, T_k, d_k).&quot;&quot;&quot;
+    d_k = q.size(-1)
+    scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(d_k)
+
+    if is_causal:
+        t_q, t_k = q.size(-2), k.size(-2)
+        causal = torch.triu(
+            torch.ones(t_q, t_k, device=q.device, dtype=torch.bool), diagonal=1
+        )
+        scores = scores.masked_fill(causal, float(&quot;-inf&quot;))
+
+    if attn_mask is not None:
+        # Additive float mask (0.0 for keep, -inf for mask)
+        scores = scores + attn_mask
+
+    weights = F.softmax(scores, dim=-1)
+    return torch.matmul(weights, v)
+
+
+if nn is not None:
+    class MultiHeadAttention(nn.Module):
+        def __init__(self, d_model: int, num_heads: int) -&gt; None:
+            super().__init__()
+            assert d_model % num_heads == 0
+            self.num_heads = num_heads
+            self.d_head = d_model // num_heads
+            self.qkv_proj = nn.Linear(d_model, 3 * d_model, bias=False)
+            self.out_proj = nn.Linear(d_model, d_model, bias=False)
+
+        def forward(self, x: &quot;torch.Tensor&quot;, is_causal: bool = True) -&gt; &quot;torch.Tensor&quot;:
+            B, T, D = x.shape
+            qkv = self.qkv_proj(x).view(B, T, 3, self.num_heads, self.d_head)
+            q, k, v = qkv.unbind(dim=2)  # each (B, T, H, d_head)
+            q = q.transpose(1, 2)  # (B, H, T, d_head)
+            k = k.transpose(1, 2)
+            v = v.transpose(1, 2)
+            out = F.scaled_dot_product_attention(q, k, v, is_causal=is_causal)
+            return self.out_proj(out.transpose(1, 2).contiguous().view(B, T, D))
+
+
+def verify_pytorch_attention() -&gt; None:
+    if torch is None:
+        print(&quot;PyTorch not installed in this environment. Install torch to run PyTorch SDPA checks.&quot;)
+        return
+
+    torch.manual_seed(0)
+    q = torch.randn(2, 4, 6, 8, dtype=torch.float64, requires_grad=True)
+    k = torch.randn(2, 4, 6, 8, dtype=torch.float64, requires_grad=True)
+    v = torch.randn(2, 4, 6, 8, dtype=torch.float64, requires_grad=True)
+
+    out_manual = manual_sdpa(q, k, v, is_causal=True)
+    out_torch = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+    assert torch.allclose(out_manual, out_torch, atol=1e-12)
+
+    passed = torch.autograd.gradcheck(
+        lambda qq, kk, vv: manual_sdpa(qq, kk, vv, is_causal=True),
+        (q, k, v),
+        eps=1e-6,
+        atol=1e-5,
+    )
+    print(f&quot;PyTorch SDPA parity &amp; gradcheck passed: {passed}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    verify_pytorch_attention()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_06.04_0" data-ex="ex_06.04_0" data-idx="0"  /><label for="ex_06.04_0">Ex 06.4.1: Prove empirically how Softmax gradients vanish at d_k=1024 without 1/sqrt(d_k) scaling.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1014,150 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 06.4.1: Prove empirically how Softmax gradients vanish at d_k=1024 without 1/sqrt(d_k) scaling.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_scaled_attention_grad.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 06.4.1: Scaled Dot-Product Attention, Causal Masking &amp; Saturation Proof.
+
+Goal:
+    1. Implement `softmax_stable` and `causal_mask`.
+    2. Implement `scaled_dot_product_attention(Q, K, V, mask=None, scale=True)`.
+    3. Implement `softmax_jacobian_norm(probs)` to empirically prove why
+       1/sqrt(d_k) scaling prevents vanishing Softmax gradients at d_k=1024.
+
+Run verification:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from typing import List, Optional, Tuple
+
+
+Matrix = List[List[float]]
+
+
+def softmax_stable(row: List[float]) -&gt; List[float]:
+    &quot;&quot;&quot;Compute numerically stable softmax on a 1D list of logits (handling -inf).&quot;&quot;&quot;
+    # TODO:
+    # 1. Find `m = max(row)`. If `m == -math.inf`, return `[0.0] * len(row)`.
+    # 2. Compute `exps = [0.0 if x == -math.inf else math.exp(x - m) for x in row]`.
+    # 3. Divide each entry by `sum(exps)`.
+    raise NotImplementedError(&quot;Implement softmax_stable&quot;)
+
+
+def causal_mask(seq_len: int) -&gt; Matrix:
+    &quot;&quot;&quot;Return a (seq_len, seq_len) additive mask with 0.0 for j &lt;= i and -inf for j &gt; i.&quot;&quot;&quot;
+    # TODO: Build a 2D list where entry [i][j] is 0.0 if j &lt;= i else -math.inf.
+    raise NotImplementedError(&quot;Implement causal_mask&quot;)
+
+
+def scaled_dot_product_attention(
+    Q: Matrix,
+    K: Matrix,
+    V: Matrix,
+    mask: Optional[Matrix] = None,
+    scale: bool = True,
+) -&gt; Tuple[Matrix, Matrix]:
+    &quot;&quot;&quot;Compute Attn(Q, K, V) = softmax((Q @ K^T) / sqrt(d_k) + M) @ V.
+
+    Shapes:
+        Q: (T_q, d_k), K: (T_k, d_k), V: (T_k, d_v), mask: (T_q, T_k)
+    Returns:
+        (output of shape (T_q, d_v), attn_weights of shape (T_q, T_k))
+    &quot;&quot;&quot;
+    # TODO:
+    # 1. Compute raw scores[i][j] = sum_d Q[i][d] * K[j][d].
+    # 2. If `scale` is True, divide each score by math.sqrt(len(Q[0])).
+    # 3. If `mask` is not None, add mask[i][j] BEFORE softmax!
+    # 4. Apply `softmax_stable` to each row to get `attn_weights`.
+    # 5. Multiply `attn_weights @ V` to get `output`.
+    raise NotImplementedError(&quot;Implement scaled_dot_product_attention&quot;)
+
+
+def softmax_jacobian_norm(probs: List[float]) -&gt; float:
+    &quot;&quot;&quot;Compute Frobenius norm of Softmax Jacobian: J_ij = p_i * (delta_ij - p_j).&quot;&quot;&quot;
+    # TODO:
+    # Sum `(p_i * ((1.0 if i == j else 0.0) - p_j)) ** 2` over all i, j
+    # and return math.sqrt(total).
+    raise NotImplementedError(&quot;Implement softmax_jacobian_norm&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Automated verification for Exercise 06.4.1 (Scaled Dot-Product Attention).&quot;&quot;&quot;
+
+import math
+import random
+from ex_01_scaled_attention_grad import (
+    causal_mask,
+    scaled_dot_product_attention,
+    softmax_jacobian_norm,
+    softmax_stable,
+)
+
+
+def run_tests() -&gt; None:
+    # 1. Stable softmax with -inf
+    s = softmax_stable([1000.0, 1000.0, -math.inf])
+    assert abs(s[0] - 0.5) &lt; 1e-6 and abs(s[1] - 0.5) &lt; 1e-6 and s[2] == 0.0
+
+    # 2. Causal mask prevents future leakage
+    Q = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+    K = [[1.0, 0.0], [0.0, 1.0], [5.0, 5.0]]
+    V = [[10.0], [20.0], [999.0]]
+    mask = causal_mask(3)
+    out, weights = scaled_dot_product_attention(Q, K, V, mask=mask, scale=True)
+
+    # Row 0 can only attend to token 0 -&gt; weight[0] == [1.0, 0.0, 0.0], out[0] == [10.0]
+    assert abs(weights[0][0] - 1.0) &lt; 1e-6
+    assert weights[0][1] == 0.0 and weights[0][2] == 0.0
+    assert abs(out[0][0] - 10.0) &lt; 1e-6
+    # Row 1 cannot attend to token 2
+    assert weights[1][2] == 0.0
+    assert abs(sum(weights[1]) - 1.0) &lt; 1e-6
+
+    # 3. Empirical Softmax saturation proof at d_k=1024
+    rng = random.Random(42)
+    d_k = 1024
+    T = 8
+    Q_big = [[rng.gauss(0.0, 1.0) for _ in range(d_k)] for _ in range(T)]
+    K_big = [[rng.gauss(0.0, 1.0) for _ in range(d_k)] for _ in range(T)]
+    V_big = [[rng.gauss(0.0, 1.0) for _ in range(4)] for _ in range(T)]
+
+    _, w_unscaled = scaled_dot_product_attention(Q_big, K_big, V_big, scale=False)
+    _, w_scaled = scaled_dot_product_attention(Q_big, K_big, V_big, scale=True)
+
+    jac_unscaled = sum(softmax_jacobian_norm(r) for r in w_unscaled) / T
+    jac_scaled = sum(softmax_jacobian_norm(r) for r in w_scaled) / T
+
+    assert jac_unscaled &lt; 0.02, f&quot;Expected saturated unscaled Jacobian &lt; 0.02, got {jac_unscaled}&quot;
+    assert jac_scaled &gt; 0.25, f&quot;Expected healthy scaled Jacobian &gt; 0.25, got {jac_scaled}&quot;
+
+    print(
+        &quot;ALL TESTS PASSED: Causal masking &amp; d_k=1024 Softmax saturation proof verified! &quot;
+        f&quot;(jac_unscaled={jac_unscaled:.4e} vs jac_scaled={jac_scaled:.4f})&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1283,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

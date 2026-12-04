@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>GPU Hardware (HBM/SRAM, Roofline) &amp; Custom Triton Kernels</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\00_engineering_gpu_foundation\04_gpu_architecture_and_triton]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,148 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>00.04 — GPU Architecture (HBM/SRAM, Roofline) &amp; Custom Triton Kernels</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you write a custom Softmax or RMSNorm in PyTorch by chaining standard ops: <code>max</code>, <code>sub</code>, <code>exp</code>, <code>sum</code>, <code>div</code>. Even though the math is tiny, your custom op runs <strong>4x–5x slower</strong> than FlashAttention or a Triton fused kernel.</p>
+<p>Why? Because <strong>GPUs are starving for memory bandwidth, not math units</strong>. Every separate PyTorch op reads the full tensor from slow GPU High-Bandwidth Memory (<strong>HBM</strong>, ~3.35 TB/s on H100) and writes the result right back to HBM.</p>
+<p>Today you will learn the GPU memory hierarchy (SMs, Warps, Tensor Cores, SRAM vs. HBM), how to use the <strong>Roofline Model</strong> to prove whether a kernel is memory-bound or compute-bound, why <strong>kernel fusion</strong> cuts HBM traffic 3x–5x, and how to write a blocked/tiled GPU kernel in <strong>OpenAI Triton</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code>import torch
+
+def unfused_softmax(x: torch.Tensor) -&gt; torch.Tensor:
+    # Each line launches a separate CUDA kernel and round-trips `x` to HBM!
+    m = x.max(dim=-1, keepdim=True).values   # HBM read (N*D) + write (N)
+    z = x - m                                # HBM read (N*D + N) + write (N*D)
+    e = torch.exp(z)                         # HBM read (N*D) + write (N*D)
+    s = e.sum(dim=-1, keepdim=True)          # HBM read (N*D) + write (N)
+    return e / s                             # HBM read (N*D + N) + write (N*D)</code></pre>
+<p>For a <code>(4096, 4096)</code> FP16 tensor (33.5 MB), this unfused function moves <strong>~300 MB</strong> across HBM instead of <strong>67 MB</strong> (1 read + 1 write). Nearly 80% of the runtime is wasted waiting on HBM!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. GPU Hardware Hierarchy: HBM vs. Shared SRAM</h3>
+<p>An NVIDIA H100 GPU has <strong>132 Streaming Multiprocessors (SMs)</strong>. Inside each SM, threads execute in lockstep groups of 32 called <strong>Warps</strong>, and specialized <strong>Tensor Cores</strong> perform 4x4 / 16x16 matrix multiplies in a single cycle.</p>
+<pre><code>┌────────────────────────────────────────────────────────────────┐
+│  Off-Chip HBM3 (Global Memory): 80 GB   |  ~3.35 TB/s (SLOW)   │
+└──────────────────────────▲─────────────────────────▲───────────┘
+                           │ (Every unfused op       │
+                           │  pays this trip!)       │
+┌──────────────────────────▼─────────────────────────▼───────────┐
+│  On-Chip Shared SRAM / L1 Cache: ~256 KB/SM | ~20+ TB/s (FAST) │
+│  Registers:                      ~256 KB/SM | Fastest          │
+│  SM Compute:  Warps (32 threads) + Tensor Cores (989 TFLOP/s)  │
+└────────────────────────────────────────────────────────────────┘</code></pre>
+<ul class="clean">
+<li><strong>HBM</strong> is huge (80 GB) but ~6x–10x slower than on-chip <strong>SRAM</strong>.</li>
+<li><strong>SRAM</strong> is tiny (~256 KB per SM) but blazingly fast (~20+ TB/s). You fit <strong>tiles</strong> (blocks) of a matrix or row into SRAM, do all math there, and write back to HBM once.</li>
+</ul>
+<h3>B. The Roofline Model: Math vs. Memory Bandwidth</h3>
+<p>How fast <em>can</em> a kernel run on a given GPU? The <strong>Roofline Model</strong> answers this with two formulas:</p>
+<pre><code>Arithmetic Intensity:   I = FLOPs / Bytes_HBM           (FLOPs per Byte moved)
+Achievable Perf:        Perf = min(Peak_FLOPs, I * BW_HBM)</code></pre>
+<p>On an <strong>H100 SXM</strong> (<code>Peak_FLOPs = 989 TFLOP/s</code> FP16, <code>BW_HBM = 3.35 TB/s</code>):</p>
+<ul class="clean">
+<li><strong>Ridge Point:</strong> <code>989 / 3.35 ≈ 295.2 FLOPs/Byte</code>.</li>
+<li>If <code>I &lt; 295.2</code>, the kernel hits the <strong>memory-bandwidth roof</strong> (<code>memory-bound</code>).</li>
+<li>If <code>I &gt;= 295.2</code>, the kernel hits the <strong>compute roof</strong> (<code>compute-bound</code>).</li>
+</ul>
+<p>Compare two real kernels (<code>FP16</code>, 2 bytes/element):</p>
+<ol class="clean">
+<li><strong>Large Matmul (<code>M = N = K = 4096</code>):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>FLOPs = 2 * 4096^3 ≈ 137.4 GFLOPs</code></li>
+<li><code>Bytes_HBM = (4096^2 + 4096^2 + 4096^2) * 2 ≈ 100.7 MB</code></li>
+<li><code>I = 137.4e9 / 100.7e6 = 1365.3 FLOPs/Byte</code> (<code>&gt;&gt; 295.2</code>) -&gt; <strong>Compute-bound!</strong> Achieves ~989 TFLOP/s.</li>
+</ul>
+<ol class="clean">
+<li><strong>Elementwise ReLU (<code>4096 x 4096</code>):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>FLOPs = 1 * 4096^2</code> (1 comparison per element)</li>
+<li><code>Bytes_HBM = 2 <em> 4096^2 </em> 2</code> (1 read + 1 write = 4 bytes/element)</li>
+<li><code>I = 1 / 4 = 0.25 FLOPs/Byte</code> (<code>&lt;&lt; 295.2</code>) -&gt; <strong>Memory-bound!</strong> Achieves only <code>0.25 * 3.35 = 0.84 TFLOP/s</code> (&lt;0.1% of peak!).</li>
+</ul>
+<h3>C. Kernel Fusion &amp; Online Tiled Softmax</h3>
+<p>Because elementwise ops, Softmax, and LayerNorm/RMSNorm all have low arithmetic intensity (<code>I ≈ 0.25–5</code>), <strong>fusing</strong> multiple ops into one kernel keeps intermediate values in SRAM/registers and cuts HBM round-trips 3x–5x.</p>
+<p>What if a row is too long to fit in SRAM at once? <strong>Online Softmax</strong> processes the row in tiles of <code>block_size</code>, maintaining a running max <code>m</code> and running exp-sum <code>l</code>:</p>
+<ul class="clean">
+<li>When a new tile has a larger max <code>new_m = max(m, tile_m)</code>, rescale the old sum: <code>l = l * exp(m - new_m) + sum(exp(tile - new_m))</code>.</li>
+<li>This is the exact trick behind <strong>FlashAttention</strong>.</li>
+</ul>
+<h3>D. OpenAI Triton Programming Model</h3>
+<p>Triton lets you write blocked GPU kernels in Python without manual CUDA thread indexing or shared-memory bank-conflict math:</p>
+<ul class="clean">
+<li><code>tl.program_id(0)</code>: Which row/tile this program instance owns.</li>
+<li><code>tl.arange(0, BLOCK_SIZE)</code>: Vectorized offset array (must be a power of 2).</li>
+<li><code>tl.load(ptr + offsets, mask=mask, other=-inf)</code>: Coalesced HBM read into SRAM/registers.</li>
+<li><code>tl.store(out_ptr + offsets, val, mask=mask)</code>: Coalesced HBM write.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ol class="clean">
+<li><strong><code>implementations/roofline_and_tiled_softmax.py</code> (From-Scratch, Zero Dependencies):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>GPUSpec</code> defines <code>H100_SXM</code> and <code>A100_SXM</code> and computes <code>ridge_point</code>.</li>
+<li><code>roofline_analysis(...)</code> computes <code>I</code>, achievable TFLOP/s, GPU utilization %, and <code>&quot;compute-bound&quot;</code> vs <code>&quot;memory-bound&quot;</code>.</li>
+<li><code>tiled_online_softmax_row(row, block_size)</code> simulates SRAM tiling using online <code>(m, l)</code> rescaling and verifies <code>&lt; 1e-12</code> error against naive Softmax.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/fused_softmax_triton.py</code> (Production OpenAI Triton):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>@triton.jit def _fused_softmax_kernel(...)</code> loads one row into SRAM/registers with <code>tl.load</code>, computes <code>max</code>, <code>exp</code>, <code>sum</code>, <code>/</code> in-register, and writes once with <code>tl.store</code>.</li>
+<li><code>triton_softmax(x)</code> launches the 1D grid <code>(n_rows,)</code> with <code>BLOCK_SIZE = triton.next_power_of_2(n_cols)</code> and verifies numerical parity with <code>torch.softmax</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;Fewer FLOPs = faster kernel&quot; (FALSE):</strong> If an algebraic trick saves 20% FLOPs on a memory-bound kernel but adds one extra HBM read/write pass, it will run <strong>slower</strong>, not faster. Always optimize <strong>HBM bytes moved</strong> first when <code>I &lt; ridge_point</code>.</li>
+<li><strong>Non-power-of-2 <code>BLOCK_SIZE</code> in Triton:</strong> Triton vector instructions require power-of-2 block sizes (<code>triton.next_power_of_2(n_cols)</code>) with a <code>mask = col_offsets &lt; n_cols</code> guard.</li>
+<li><strong>SRAM capacity limit:</strong> Making <code>BLOCK_SIZE</code> huge (e.g. 65536) can exceed per-SM SRAM/register limits and hurt <strong>occupancy</strong> (fewer concurrent warps hiding memory latency).</li>
+</ol>
+<h3>Run &amp; Practice Commands</h3>
+<pre><code># 1. Run the from-scratch Roofline analyzer &amp; tiled online Softmax simulator
+python 00_engineering_gpu_foundation/04_gpu_architecture_and_triton/implementations/roofline_and_tiled_softmax.py
+
+# 2. Run the production Triton fused Softmax (requires Linux + CUDA GPU + triton)
+python 00_engineering_gpu_foundation/04_gpu_architecture_and_triton/implementations/fused_softmax_triton.py
+
+# 3. Complete exercises/ex_01_roofline_and_fused_softmax.py, then verify:
+python 00_engineering_gpu_foundation/04_gpu_architecture_and_triton/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +764,245 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/fused_softmax_triton.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Production OpenAI Triton Fused Softmax Kernel + PyTorch Parity Check.
+
+Fuses row-wise Softmax into a single GPU kernel:
+  - One Triton program instance (`tl.program_id(0)`) handles one row.
+  - Loads the entire row into fast on-chip SRAM/registers once (`tl.load`).
+  - Computes max, subtract, exp, sum, and divide in SRAM.
+  - Writes the normalized row back to HBM once (`tl.store`).
+
+This cuts HBM memory traffic from ~10 passes (unfused PyTorch ops) down to
+2 passes (1 read + 1 write). Gracefully reports if torch/triton/CUDA are absent.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+try:
+    import torch
+    import triton
+    import triton.language as tl
+    HAS_TRITON = True
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    triton = None  # type: ignore[assignment]
+    tl = None  # type: ignore[assignment]
+    HAS_TRITON = False
+
+
+if HAS_TRITON:
+
+    @triton.jit
+    def _fused_softmax_kernel(
+        output_ptr,
+        input_ptr,
+        input_row_stride,
+        output_row_stride,
+        n_cols,
+        BLOCK_SIZE: tl.constexpr,
+    ):
+        row_idx = tl.program_id(0)
+        row_start_ptr = input_ptr + row_idx * input_row_stride
+        col_offsets = tl.arange(0, BLOCK_SIZE)
+        mask = col_offsets &lt; n_cols
+
+        # Single HBM read into SRAM/registers; mask out-of-bounds to -inf
+        row = tl.load(row_start_ptr + col_offsets, mask=mask, other=-float(&quot;inf&quot;))
+
+        # Numerically stable softmax purely in SRAM/registers
+        row_minus_max = row - tl.max(row, axis=0)
+        numerator = tl.exp(row_minus_max)
+        denominator = tl.sum(numerator, axis=0)
+        softmax_output = numerator / denominator
+
+        # Single HBM write
+        out_row_start_ptr = output_ptr + row_idx * output_row_stride
+        tl.store(out_row_start_ptr + col_offsets, softmax_output, mask=mask)
+
+
+    def triton_softmax(x: &quot;torch.Tensor&quot;) -&gt; &quot;torch.Tensor&quot;:
+        assert x.ndim == 2 and x.is_cuda, &quot;Input must be a 2D CUDA tensor&quot;
+        n_rows, n_cols = x.shape
+        block_size = triton.next_power_of_2(n_cols)
+        out = torch.empty_like(x)
+        _fused_softmax_kernel[(n_rows,)](
+            out,
+            x,
+            x.stride(0),
+            out.stride(0),
+            n_cols,
+            BLOCK_SIZE=block_size,
+        )
+        return out
+
+
+def main() -&gt; None:
+    if not HAS_TRITON:
+        print(&quot;OpenAI Triton (and/or PyTorch) is not installed in this environment.&quot;)
+        print(&quot;On Linux + NVIDIA GPU, install with `pip install torch triton` to run the live GPU kernel.&quot;)
+        print(&quot;Use `roofline_and_tiled_softmax.py` in this folder for the CPU-executable tiled simulator.&quot;)
+        return
+
+    if not torch.cuda.is_available():
+        print(&quot;CUDA GPU not detected; Triton kernels require an NVIDIA/AMD GPU.&quot;)
+        return
+
+    torch.manual_seed(0)
+    x = torch.randn(1024, 768, device=&quot;cuda&quot;, dtype=torch.float32)
+    y_triton = triton_softmax(x)
+    y_torch = torch.softmax(x, dim=-1)
+    max_diff = (y_triton - y_torch).abs().max().item()
+    print(f&quot;Triton vs torch.softmax max abs diff: {max_diff:.2e}&quot;)
+    assert torch.allclose(y_triton, y_torch, atol=1e-6)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/roofline_and_tiled_softmax.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;From-scratch GPU Roofline calculator + Tiled Online Softmax simulator.
+
+Part 1 (Roofline Model):
+  Computes Arithmetic Intensity I = FLOPs / Bytes_HBM and Achievable Performance
+  = min(Peak_FLOPs, I * BW_HBM) for common ML kernels on H100 / A100 GPUs.
+
+Part 2 (Tiled Online Softmax):
+  Simulates how SRAM-tiled kernels (like Triton / FlashAttention) compute exact
+  Softmax over a long row of length D in chunks of `block_size` without ever
+  materializing multiple HBM passes:
+    - Maintains running max `m` and running exp-sum `l` across tiles.
+    - Rescales `l` by `exp(m_old - m_new)` when a new tile has a larger max.
+    - Achieves bit-accurate parity with standard 3-pass Softmax.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class GPUSpec:
+    name: str
+    peak_tflops_fp16: float
+    hbm_bw_tb_s: float
+
+    @property
+    def ridge_point(self) -&gt; float:
+        &quot;&quot;&quot;FLOPs/Byte threshold where kernel transitions from memory-bound to compute-bound.&quot;&quot;&quot;
+        return (self.peak_tflops_fp16 * 1e12) / (self.hbm_bw_tb_s * 1e12)
+
+
+H100_SXM = GPUSpec(&quot;NVIDIA H100 SXM (FP16 Tensor Core)&quot;, peak_tflops_fp16=989.0, hbm_bw_tb_s=3.35)
+A100_SXM = GPUSpec(&quot;NVIDIA A100 SXM (FP16 Tensor Core)&quot;, peak_tflops_fp16=312.0, hbm_bw_tb_s=2.04)
+
+
+def roofline_analysis(name: str, flops: float, bytes_hbm: float, gpu: GPUSpec) -&gt; dict[str, float | str]:
+    intensity = flops / bytes_hbm
+    achieved_tflops = min(gpu.peak_tflops_fp16, (intensity * gpu.hbm_bw_tb_s))
+    bound = &quot;compute-bound&quot; if intensity &gt;= gpu.ridge_point else &quot;memory-bound&quot;
+    return {
+        &quot;kernel&quot;: name,
+        &quot;intensity_flops_per_byte&quot;: intensity,
+        &quot;ridge_point&quot;: gpu.ridge_point,
+        &quot;achieved_tflops&quot;: achieved_tflops,
+        &quot;utilization_pct&quot;: 100.0 * achieved_tflops / gpu.peak_tflops_fp16,
+        &quot;regime&quot;: bound,
+    }
+
+
+def naive_softmax_row(row: list[float]) -&gt; list[float]:
+    &quot;&quot;&quot;Standard 3-pass safe softmax (simulates 3 HBM passes if unfused).&quot;&quot;&quot;
+    m = max(row)
+    exps = [math.exp(x - m) for x in row]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+
+def tiled_online_softmax_row(row: list[float], block_size: int = 4) -&gt; list[float]:
+    &quot;&quot;&quot;2-pass tiled online softmax (simulates SRAM blocking over a long row).
+
+    Pass 1 (streaming tiles): update running (m, l) in SRAM without storing all exps.
+    Pass 2 (streaming tiles): write normalized outputs exp(x - m) / l.
+    &quot;&quot;&quot;
+    n = len(row)
+    m = -math.inf
+    l = 0.0
+
+    # Tile pass 1: online max and sum-of-exps
+    for start in range(0, n, block_size):
+        tile = row[start : start + block_size]
+        tile_m = max(tile)
+        new_m = max(m, tile_m)
+        # Rescale previous accumulator to the new max
+        l = l * math.exp(m - new_m) + sum(math.exp(x - new_m) for x in tile)
+        m = new_m
+
+    # Tile pass 2: normalize and write output
+    out = [0.0] * n
+    for start in range(0, n, block_size):
+        end = min(start + block_size, n)
+        for idx in range(start, end):
+            out[idx] = math.exp(row[idx] - m) / l
+    return out
+
+
+def demo() -&gt; None:
+    print(f&quot;=== Roofline Analysis on {H100_SXM.name} (Ridge Point = {H100_SXM.ridge_point:.1f} FLOPs/Byte) ===&quot;)
+    # 1. FP16 Matmul: M=N=K=4096 -&gt; 2*M*N*K FLOPs, (M*K + K*N + M*N)*2 bytes
+    m = n = k = 4096
+    mm_flops = 2.0 * m * n * k
+    mm_bytes = (m * k + k * n + m * n) * 2.0
+    print(&quot;Matmul 4096x4096:&quot;, roofline_analysis(&quot;Matmul_4096&quot;, mm_flops, mm_bytes, H100_SXM))
+
+    # 2. Elementwise ReLU on 16M FP16 elements: 1 FLOP/elem, 2 bytes read + 2 bytes write = 4 bytes/elem
+    elems = 16_000_000
+    relu_flops = 1.0 * elems
+    relu_bytes = 4.0 * elems
+    print(&quot;Elementwise ReLU:&quot;, roofline_analysis(&quot;ReLU_16M&quot;, relu_flops, relu_bytes, H100_SXM))
+
+    # 3. Tiled online softmax parity check
+    logits = [1000.0, 1001.5, 998.0, -500.0, 1002.0, 999.0, 1000.25, 1001.0, 995.0]
+    ref = naive_softmax_row(logits)
+    tiled = tiled_online_softmax_row(logits, block_size=3)
+    max_err = max(abs(a - b) for a, b in zip(ref, tiled))
+    print(f&quot;\nTiled Online Softmax max error vs reference: {max_err:.2e}&quot;)
+    assert max_err &lt; 1e-12
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_00.04_0" data-ex="ex_00.04_0" data-idx="0"  /><label for="ex_00.04_0">Ex 00.4.1: Compute arithmetic intensity for matmul (M=N=K=4096) vs elementwise ReLU and classify compute vs memory bound.</label></div><div class="ex-item"><input type="checkbox" id="ex_00.04_1" data-ex="ex_00.04_1" data-idx="1"  /><label for="ex_00.04_1">Ex 00.4.2: Implement a tiled fused Softmax kernel and verify numerical parity with torch.softmax.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -599,6 +1016,151 @@ textarea.scratch {
 <li>[ ] Ex 00.4.1: Compute arithmetic intensity for matmul (M=N=K=4096) vs elementwise ReLU and classify compute vs memory bound.</li>
 <li>[ ] Ex 00.4.2: Implement a tiled fused Softmax kernel and verify numerical parity with torch.softmax.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_roofline_and_fused_softmax.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercises 00.4.1 &amp; 00.4.2 — Roofline Model &amp; Tiled Online Softmax.
+
+Complete the functions below, then run:
+  python 00_engineering_gpu_foundation/04_gpu_architecture_and_triton/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+
+
+def roofline_metrics(
+    flops: float,
+    bytes_hbm: float,
+    peak_tflops: float = 989.0,
+    hbm_bw_tb_s: float = 3.35,
+) -&gt; tuple[float, float, str]:
+    &quot;&quot;&quot;Return (arithmetic_intensity, achievable_tflops, regime) for a kernel.
+
+    `regime` must be &quot;compute-bound&quot; if arithmetic_intensity &gt;= ridge_point,
+    otherwise &quot;memory-bound&quot;.
+
+    Hint:
+      1. arithmetic_intensity = flops / bytes_hbm  (units: FLOPs / Byte)
+      2. ridge_point = peak_tflops / hbm_bw_tb_s   (since 10^12 / 10^12 cancels!)
+      3. achievable_tflops = min(peak_tflops, arithmetic_intensity * hbm_bw_tb_s)
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement roofline_metrics&quot;)
+
+
+def matmul_and_relu_intensity(
+    m: int = 4096,
+    n: int = 4096,
+    k: int = 4096,
+    bytes_per_elem: int = 2,
+) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Return (matmul_intensity, relu_intensity) in FLOPs/Byte for FP16 tensors.
+
+    Hint:
+      1. Matmul (M, K) @ (K, N) -&gt; (M, N):
+         - FLOPs = 2 * m * n * k  (multiply + add per inner product term)
+         - HBM bytes (1 read A, 1 read B, 1 write C) = (m * k + k * n + m * n) * bytes_per_elem
+      2. Elementwise ReLU on an (M, N) tensor:
+         - FLOPs = 1 * m * n  (one comparison/max per element)
+         - HBM bytes (1 read + 1 write) = 2 * m * n * bytes_per_elem
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement matmul_and_relu_intensity&quot;)
+
+
+def tiled_online_softmax(row: list[float], block_size: int) -&gt; list[float]:
+    &quot;&quot;&quot;Compute numerically stable row-wise softmax in SRAM-style tiles of `block_size`.
+
+    Must NOT call `max(row)` on the whole row at once — process `row` in slices
+    `row[start : start + block_size]` using online max/sum rescaling:
+      1. Initialize `m = -math.inf`, `l = 0.0`.
+      2. Pass 1 (over tiles of `block_size`):
+           tile_m = max(tile)
+           new_m = max(m, tile_m)
+           l = l * math.exp(m - new_m) + sum(math.exp(x - new_m) for x in tile)
+           m = new_m
+      3. Pass 2 (over tiles of `block_size`):
+           Write `math.exp(x - m) / l` for each element in the tile.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement tiled_online_softmax&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercises 00.4.1 &amp; 00.4.2.&quot;&quot;&quot;
+
+import math
+
+from ex_01_roofline_and_fused_softmax import (
+    matmul_and_relu_intensity,
+    roofline_metrics,
+    tiled_online_softmax,
+)
+
+
+def _reference_softmax(row: list[float]) -&gt; list[float]:
+    m = max(row)
+    exps = [math.exp(x - m) for x in row]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+
+def main() -&gt; None:
+    # 1. Arithmetic intensity for 4096x4096x4096 FP16 matmul vs ReLU
+    mm_i, relu_i = matmul_and_relu_intensity(4096, 4096, 4096, bytes_per_elem=2)
+    # Matmul: 2 * 4096^3 / (3 * 4096^2 * 2) = 4096 / 3 ≈ 1365.33 FLOPs/Byte
+    assert abs(mm_i - (4096.0 / 3.0)) &lt; 1e-6, f&quot;Expected ~1365.33 FLOPs/Byte, got {mm_i}&quot;
+    # ReLU: 1 / (2 * 2) = 0.25 FLOPs/Byte
+    assert abs(relu_i - 0.25) &lt; 1e-9, f&quot;Expected 0.25 FLOPs/Byte, got {relu_i}&quot;
+
+    # 2. Roofline classification on H100 (989 TFLOP/s, 3.35 TB/s -&gt; ridge ~295.2)
+    mm_flops = 2.0 * 4096**3
+    mm_bytes = 3.0 * (4096**2) * 2.0
+    i_mm, perf_mm, reg_mm = roofline_metrics(mm_flops, mm_bytes, peak_tflops=989.0, hbm_bw_tb_s=3.35)
+    assert reg_mm == &quot;compute-bound&quot;, f&quot;Matmul 4096 should be compute-bound, got {reg_mm}&quot;
+    assert abs(perf_mm - 989.0) &lt; 1e-6
+
+    relu_flops = float(4096 * 4096)
+    relu_bytes = float(4096 * 4096 * 4)
+    i_rl, perf_rl, reg_rl = roofline_metrics(relu_flops, relu_bytes, peak_tflops=989.0, hbm_bw_tb_s=3.35)
+    assert reg_rl == &quot;memory-bound&quot;, f&quot;ReLU should be memory-bound, got {reg_rl}&quot;
+    assert abs(perf_rl - (0.25 * 3.35)) &lt; 1e-6, f&quot;Expected 0.8375 TFLOP/s, got {perf_rl}&quot;
+
+    # 3. Tiled online softmax numerical parity across block sizes and extreme logits
+    test_rows = [
+        [1.0, 2.0, 3.0, 4.0, 5.0],
+        [1000.0, 1001.5, -1000.0, 1002.0, 999.0, 1000.25, 998.5],
+        [-50.0, -51.0, -49.5, -60.0],
+    ]
+    for row in test_rows:
+        ref = _reference_softmax(row)
+        for bs in (1, 2, 3, 4, 16):
+            got = tiled_online_softmax(row, block_size=bs)
+            assert len(got) == len(row)
+            assert abs(sum(got) - 1.0) &lt; 1e-12, f&quot;Probabilities must sum to 1, got {sum(got)}&quot;
+            max_err = max(abs(a - b) for a, b in zip(ref, got))
+            assert max_err &lt; 1e-12, f&quot;Parity failed for block_size={bs}: max_err={max_err}&quot;
+
+    print(&quot;ALL CHECKS PASSED for Exercises 00.4.1 &amp; 00.4.2!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
                 </div>
                 
         </div>
@@ -724,6 +1286,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

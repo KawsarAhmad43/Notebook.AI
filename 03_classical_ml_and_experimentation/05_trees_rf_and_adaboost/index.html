@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03.05 CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=03">Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</a> <span>/</span> <span>03.05</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 03 Topics</h3>
+        <a class="side-link" href="../01_linear_and_polynomial_regression/index.html"><span class="mono-id">○ 03.01</span><span>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</span></a><a class="side-link" href="../02_logistic_and_softmax_regression/index.html"><span class="mono-id">○ 03.02</span><span>Logistic &amp; Multiclass Softmax Regression (From Scratch)</span></a><a class="side-link" href="../03_knn_and_naive_bayes/index.html"><span class="mono-id">○ 03.03</span><span>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</span></a><a class="side-link" href="../04_svm_and_kernel_trick/index.html"><span class="mono-id">○ 03.04</span><span>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</span></a><a class="side-link current" href="../05_trees_rf_and_adaboost/index.html"><span class="mono-id">○ 03.05</span><span>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</span></a><a class="side-link" href="../06_gradient_boosting_gbdt/index.html"><span class="mono-id">○ 03.06</span><span>Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</span></a><a class="side-link" href="../07_clustering_kmeans_dbscan_hierarchical_gmm/index.html"><span class="mono-id">○ 03.07</span><span>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</span></a><a class="side-link" href="../08_dimensionality_reduction_pca_tsne_umap/index.html"><span class="mono-id">○ 03.08</span><span>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</span></a><a class="side-link" href="../09_semi_supervised_and_hybrid_ml/index.html"><span class="mono-id">○ 03.09</span><span>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</span></a><a class="side-link" href="../10_validation_calibration_and_experimentation/index.html"><span class="mono-id">○ 03.10</span><span>CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=03">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 03 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 03 / Topic 03.05 &middot; 03_classical_ml_and_experimentation/05_trees_rf_and_adaboost</div>
+          <h1>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Applied ML</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../02_data_engineering_and_datacentric_ai/02_data_leakage_forensics/index.html">02.02 Data Leakage Forensics (Preprocessing, Temporal, Group, Proxy)</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>03.05 — CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you are predicting loan defaults from tabular data: <code>income</code>, <code>credit_score</code>, <code>debt_ratio</code>. Linear models draw a single straight cut, which fails when risk lives in rectangular pockets (e.g., <em>high debt AND low income</em> OR <em>very low credit score</em>).</p>
+<p>A <strong>CART Decision Tree</strong> carves space into readable <code>if-else</code> boxes. Yet a single deep tree is unstable: flip 5 rows in the training set and the whole tree structure can change!</p>
+<ul class="clean">
+<li><strong>Random Forest (Bagging)</strong> tames that variance by averaging many independent trees trained on random subsets of rows and features.</li>
+<li><strong>AdaBoost (Boosting)</strong> goes the opposite direction: it takes weak 1-split trees (<strong>stumps</strong>) and trains them sequentially, forcing each new stump to focus on the mistakes of previous stumps.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at what happens when you fit a single 1-split decision stump on an XOR-style quadrant dataset (positive when <code>x1</code> and <code>x2</code> have the same sign):</p>
+<pre><code># Class 1: (+, +) and (-, -) | Class 0: (+, -) and (-, +)
+# A single stump can only cut along ONE axis: e.g., x1 &lt;= 0.0
+# Left side has 50% Class 1 and 50% Class 0 -&gt; 50% accuracy (coin flip)!</code></pre>
+<p><strong>Why it broke:</strong> A single axis-aligned cut cannot isolate diagonal quadrants. You need either deeper recursive splits (CART), an ensemble of diverse trees (Random Forest), or weighted combinations of stumps across both axes (AdaBoost).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. CART Decision Trees (Gini, Entropy, MSE)</h3>
+<p>At each node, CART checks every feature <code>j</code> and every midpoint threshold <code>t</code> to find the split <code>(j, t)</code> that makes the left and right child nodes as <strong>pure</strong> as possible.</p>
+<ol class="clean">
+<li><strong>Gini Impurity (Classification):</strong></li>
+</ol>
+<p><code>Gini = 1 - sum_c (p_c)^2</code></p>
+<ul class="clean">
+<li>Pure node (<code>[10, 0]</code>): <code>1 - (1.0^2 + 0.0^2) = 0.0</code> (best).</li>
+<li>50/50 split (<code>[5, 5]</code>): <code>1 - (0.5^2 + 0.5^2) = 0.5</code> (worst for 2 classes).</li>
+</ul>
+<ol class="clean">
+<li><strong>Entropy (Classification):</strong></li>
+</ol>
+<p><code>Entropy = -sum_c p_c * log2(p_c)</code> (<code>0.0</code> when pure, <code>1.0</code> when 50/50).</p>
+<ol class="clean">
+<li><strong>MSE Variance Reduction (Regression):</strong></li>
+</ol>
+<p><code>MSE = (1 / N) * sum((y_i - mean(y))^2)</code></p>
+<p>We pick the split maximizing <strong>Information Gain</strong>:</p>
+<p><code>Gain = Impurity(parent) - [ (N_left / N) <em> Impurity(left) + (N_right / N) </em> Impurity(right) ]</code></p>
+<pre><code>        [ x1 &lt;= 0.2 ? ]  (Gini = 0.50)
+         /           \
+      True           False
+       /               \
+ [ x2 &lt;= -0.1 ? ]    [ Class 1 ]</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Random Forests (Bagging + Feature Subsampling)</h3>
+<p>A single deep tree has <strong>low bias, high variance</strong> (it overfits noise). Random Forest reduces variance by averaging <code>T</code> decorrelated trees:</p>
+<ol class="clean">
+<li><strong>Bootstrap Sampling:</strong> Each tree trains on <code>N</code> rows sampled <em>with replacement</em> (~63.2% unique rows, leaving ~36.8% &quot;out-of-bag&quot;).</li>
+<li><strong>Feature Subsampling (<code>sqrt(p)</code>):</strong> At every split, each tree only considers a random subset of <code>sqrt(p)</code> features! Without this, one dominant feature would make all <code>T</code> trees look identical, killing the benefit of averaging.</li>
+<li><strong>Prediction:</strong> Majority vote across all <code>T</code> trees.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. AdaBoost (Adaptive Boosting)</h3>
+<p>Instead of deep independent trees, AdaBoost builds <code>T</code> <strong>decision stumps</strong> (<code>max_depth = 1</code>) sequentially on labels <code>y_i in {-1, +1}</code>:</p>
+<ol class="clean">
+<li>Start with equal sample weights: <code>w_i = 1 / N</code>.</li>
+<li>Train stump <code>t</code> using <code>w_i</code> inside Gini impurity (misclassifying heavy-weight points hurts more!).</li>
+<li>Compute weighted error <code>err_t = sum(w_i for misclassified i)</code>.</li>
+<li>Compute the stump&#x27;s voting power:</li>
+</ol>
+<p><code>alpha_t = 0.5 * ln((1 - err_t) / err_t)</code></p>
+<p><em>(If <code>err_t = 0.1</code>, <code>alpha_t = 1.10</code>. If <code>err_t = 0.5</code>, <code>alpha_t = 0.0</code>.)</em></p>
+<ol class="clean">
+<li>Update weights and normalize so <code>sum(w_i) = 1</code>:</li>
+</ol>
+<p><code>w_i &lt;- w_i <em> exp(-alpha_t </em> y_i * pred_i)</code></p>
+<ul class="clean">
+<li>Correct (<code>y_i * pred_i = +1</code>): weight shrinks by <code>exp(-alpha_t)</code>.</li>
+<li>Wrong (<code>y_i * pred_i = -1</code>): weight grows by <code>exp(+alpha_t)</code> so the next stump focuses on it!</li>
+</ul>
+<ol class="clean">
+<li>Final prediction: <code>sign(sum_t alpha_t * stump_t(x))</code>.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ol class="clean">
+<li><a href="implementations/trees_rf_adaboost_scratch.py"><code>implementations/trees_rf_adaboost_scratch.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>gini_impurity(y, sample_weights)</code> handles both unweighted counts and AdaBoost sample weights.</li>
+<li><code>CARTDecisionTree._best_split</code> tests midpoint thresholds <code>(vals[k] + vals[k+1]) / 2</code> across <code>max_features</code> randomly sampled columns.</li>
+<li><code>RandomForestClassifier.fit</code> draws bootstrap indices <code>[rng.randrange(n) for _ in range(n)]</code> and sets <code>max_features = int(sqrt(d))</code>.</li>
+<li><code>AdaBoostClassifier.fit</code> maps <code>{0, 1} -&gt; {-1, +1}</code>, fits <code>CARTDecisionTree(max_depth=1)</code> with <code>sample_weights</code>, computes <code>alpha</code>, and reweights.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/production_trees_rf_adaboost.py"><code>implementations/production_trees_rf_adaboost.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>Demonstrates <code>DecisionTreeClassifier</code>, <code>RandomForestClassifier</code>, <code>AdaBoostClassifier</code>, and compares Gini importance vs <code>permutation_importance</code> when a noisy high-cardinality ID column is present.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Use Cases</h3>
+<ul class="clean">
+<li><strong>Random Forests:</strong> Reliable, low-tuning baseline for tabular classification/regression and anomaly scoring. Hard to overfit with more trees (<code>n_estimators</code>).</li>
+<li><strong>AdaBoost:</strong> Historical bridge from simple stumps to Gradient Boosting (XGBoost/LightGBM), which generalizes AdaBoost to arbitrary differentiable losses.</li>
+</ul>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;Why shouldn&#x27;t you trust Gini <code>feature_importances_</code> on tabular data with user IDs or zip codes?&quot;</strong> High-cardinality features offer many split points and inflate Gini impurity reduction by pure chance. Always verify with <strong>Permutation Importance</strong> on a validation set!</li>
+<li><strong>&quot;Does adding more trees to a Random Forest overfit?&quot;</strong> No—averaging more independent trees reduces variance without increasing bias. (Adding more trees to <em>Boosting</em>, however, can overfit noisy labels!)</li>
+<li><strong>&quot;Do decision trees need <code>StandardScaler</code>?&quot;</strong> No—tree splits (<code>x_j &lt;= t</code>) are invariant to monotonic scaling of features.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 03_classical_ml_and_experimentation/05_trees_rf_and_adaboost/implementations/trees_rf_adaboost_scratch.py
+python 03_classical_ml_and_experimentation/05_trees_rf_and_adaboost/exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> Decision trees split space with readable if-else rules; Random Forests average independent trees (bagging) while AdaBoost reweights hard mistakes sequentially.</p>
+            <ul class="clean"><li>CART recursive splitting (Gini, Entropy, MSE variance reduction).</li><li>Bagging + sqrt(p) feature subsampling in Random Forests.</li><li>AdaBoost (SAMME/binary): sample weight reweighting w_i * exp(alpha_t * err) and stump voting.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">alpha_t = 0.5 * ln((1 - err_t) / err_t)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Random Forests are reliable low-tuning baselines; AdaBoost bridges simple stumps and Gradient Boosting.</p>
+            <ul class="clean"><li>Trusting tree Gini impurity importance on high-cardinality IDs instead of permutation importance.</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch CART Tree, Random Forest, and AdaBoost Classifier in pure Python/NumPy.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 03.05 CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch CART Tree, Random Forest, and AdaBoost Classifier in pure Python/NumPy.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_trees_rf_adaboost.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+03.05 - Production CART Trees, Random Forests, AdaBoost &amp; Permutation Importance
+with scikit-learn.
+&quot;&quot;&quot;
+
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+
+def main():
+    X_core, y = make_moons(n_samples=400, noise=0.25, random_state=42)
+    # Append a high-cardinality random ID feature to demonstrate Gini importance trap
+    rng = np.random.RandomState(42)
+    noisy_id = rng.randint(0, 1000, size=(len(X_core), 1))
+    X = np.hstack([X_core, noisy_id])
+
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+
+    dt = DecisionTreeClassifier(max_depth=6, random_state=42).fit(X_tr, y_tr)
+    rf = RandomForestClassifier(n_estimators=100, max_depth=6, random_state=42).fit(X_tr, y_tr)
+    ada = AdaBoostClassifier(n_estimators=50, random_state=42).fit(X_tr, y_tr)
+
+    for name, m in [(&quot;DecisionTree&quot;, dt), (&quot;RandomForest&quot;, rf), (&quot;AdaBoost&quot;, ada)]:
+        print(f&quot;{name:14s} | Test Acc: {accuracy_score(y_te, m.predict(X_te)):.3f}&quot;)
+
+    # Compare Gini impurity importance vs Permutation importance on test set
+    perm = permutation_importance(rf, X_te, y_te, n_repeats=10, random_state=42)
+    print(&quot;\nFeature importances [x1, x2, random_id]:&quot;)
+    print(&quot;  RF Gini importance:       &quot;, np.round(rf.feature_importances_, 3).tolist())
+    print(&quot;  RF Permutation importance:&quot;, np.round(perm.importances_mean, 3).tolist())
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/trees_rf_adaboost_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+03.05 - CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)
+Zero-dependency pure Python implementations using only `math`, `random`, and `collections`.
+&quot;&quot;&quot;
+
+import math
+import random
+from collections import Counter
+
+
+def gini_impurity(y, sample_weights=None):
+    if not y:
+        return 0.0
+    if sample_weights is None:
+        n = len(y)
+        counts = Counter(y)
+        return 1.0 - sum((c / n) ** 2 for c in counts.values())
+
+    total_w = sum(sample_weights)
+    if total_w &lt;= 0.0:
+        return 0.0
+    w_counts = {}
+    for label, w in zip(y, sample_weights):
+        w_counts[label] = w_counts.get(label, 0.0) + w
+    return 1.0 - sum((wc / total_w) ** 2 for wc in w_counts.values())
+
+
+def entropy_impurity(y, sample_weights=None):
+    if not y:
+        return 0.0
+    if sample_weights is None:
+        n = len(y)
+        counts = Counter(y)
+        return -sum((c / n) * math.log2(c / n) for c in counts.values() if c &gt; 0)
+
+    total_w = sum(sample_weights)
+    if total_w &lt;= 0.0:
+        return 0.0
+    w_counts = {}
+    for label, w in zip(y, sample_weights):
+        w_counts[label] = w_counts.get(label, 0.0) + w
+    return -sum(
+        (wc / total_w) * math.log2(wc / total_w)
+        for wc in w_counts.values()
+        if wc &gt; 0
+    )
+
+
+def mse_impurity(y, sample_weights=None):
+    if not y:
+        return 0.0
+    mean_y = sum(y) / len(y)
+    return sum((v - mean_y) ** 2 for v in y) / len(y)
+
+
+class TreeNode:
+    def __init__(self, feature=None, threshold=None, left=None, right=None, value=None):
+        self.feature = feature
+        self.threshold = threshold
+        self.left = left
+        self.right = right
+        self.value = value
+
+    def is_leaf(self):
+        return self.value is not None
+
+
+class CARTDecisionTree:
+    &quot;&quot;&quot;
+    CART Decision Tree supporting:
+    - Classification: criterion=&#x27;gini&#x27; or &#x27;entropy&#x27; (supports sample_weights for AdaBoost)
+    - Regression: criterion=&#x27;mse&#x27;
+    &quot;&quot;&quot;
+
+    def __init__(self, max_depth=5, min_samples_split=2, criterion=&quot;gini&quot;, max_features=None):
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.criterion = criterion
+        self.max_features = max_features
+        self.root = None
+        self._rng = random.Random(42)
+
+        if criterion == &quot;gini&quot;:
+            self._impurity_fn = gini_impurity
+        elif criterion == &quot;entropy&quot;:
+            self._impurity_fn = entropy_impurity
+        elif criterion == &quot;mse&quot;:
+            self._impurity_fn = mse_impurity
+        else:
+            raise ValueError(f&quot;Unknown criterion: {criterion}&quot;)
+
+    def _leaf_value(self, y, weights):
+        if self.criterion == &quot;mse&quot;:
+            return sum(y) / len(y)
+        if weights is None:
+            return Counter(y).most_common(1)[0][0]
+        w_counts = {}
+        for label, w in zip(y, weights):
+            w_counts[label] = w_counts.get(label, 0.0) + w
+        return max(w_counts.items(), key=lambda kv: kv[1])[0]
+
+    def _best_split(self, X, y, weights):
+        n = len(X)
+        d = len(X[0])
+        parent_imp = self._impurity_fn(y, weights)
+        total_w = sum(weights) if weights is not None else float(n)
+
+        feat_indices = list(range(d))
+        if self.max_features is not None and self.max_features &lt; d:
+            feat_indices = self._rng.sample(feat_indices, self.max_features)
+
+        best_gain = 0.0
+        best_feat = None
+        best_thresh = None
+
+        for j in feat_indices:
+            vals = sorted(set(row[j] for row in X))
+            if len(vals) &lt;= 1:
+                continue
+            # Midpoint thresholds between consecutive unique sorted values
+            thresholds = [(vals[k] + vals[k + 1]) / 2.0 for k in range(len(vals) - 1)]
+
+            for thresh in thresholds:
+                left_y, right_y = [], []
+                left_w, right_w = ([] if weights is not None else None), (
+                    [] if weights is not None else None
+                )
+                for i, row in enumerate(X):
+                    if row[j] &lt;= thresh:
+                        left_y.append(y[i])
+                        if weights is not None:
+                            left_w.append(weights[i])
+                    else:
+                        right_y.append(y[i])
+                        if weights is not None:
+                            right_w.append(weights[i])
+
+                if not left_y or not right_y:
+                    continue
+
+                lw = sum(left_w) if left_w is not None else float(len(left_y))
+                rw = sum(right_w) if right_w is not None else float(len(right_y))
+                child_imp = (lw / total_w) * self._impurity_fn(left_y, left_w) + (
+                    rw / total_w
+                ) * self._impurity_fn(right_y, right_w)
+                gain = parent_imp - child_imp
+
+                if gain &gt; best_gain:
+                    best_gain = gain
+                    best_feat = j
+                    best_thresh = thresh
+
+        return best_feat, best_thresh, best_gain
+
+    def _build(self, X, y, weights, depth):
+        # Stopping conditions: pure node, max depth, or too few samples
+        if (
+            depth &gt;= self.max_depth
+            or len(y) &lt; self.min_samples_split
+            or len(set(y)) == 1
+        ):
+            return TreeNode(value=self._leaf_value(y, weights))
+
+        feat, thresh, gain = self._best_split(X, y, weights)
+        if feat is None or gain &lt;= 1e-12:
+            return TreeNode(value=self._leaf_value(y, weights))
+
+        left_X, left_y, right_X, right_y = [], [], [], []
+        left_w, right_w = ([] if weights is not None else None), (
+            [] if weights is not None else None
+        )
+
+        for i, row in enumerate(X):
+            if row[feat] &lt;= thresh:
+                left_X.append(row)
+                left_y.append(y[i])
+                if weights is not None:
+                    left_w.append(weights[i])
+            else:
+                right_X.append(row)
+                right_y.append(y[i])
+                if weights is not None:
+                    right_w.append(weights[i])
+
+        left_child = self._build(left_X, left_y, left_w, depth + 1)
+        right_child = self._build(right_X, right_y, right_w, depth + 1)
+        return TreeNode(feature=feat, threshold=thresh, left=left_child, right=right_child)
+
+    def fit(self, X, y, sample_weights=None, seed=42):
+        self._rng = random.Random(seed)
+        self.root = self._build(X, y, sample_weights, depth=0)
+        return self
+
+    def _predict_one(self, row, node):
+        if node.is_leaf():
+            return node.value
+        if row[node.feature] &lt;= node.threshold:
+            return self._predict_one(row, node.left)
+        return self._predict_one(row, node.right)
+
+    def predict(self, X):
+        return [self._predict_one(row, self.root) for row in X]
+
+
+class RandomForestClassifier:
+    &quot;&quot;&quot;Bagging + sqrt(p) random feature subsampling over CART decision trees.&quot;&quot;&quot;
+
+    def __init__(self, n_estimators=25, max_depth=6, min_samples_split=2, seed=42):
+        self.n_estimators = n_estimators
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.seed = seed
+        self.trees = []
+
+    def fit(self, X, y):
+        rng = random.Random(self.seed)
+        n = len(X)
+        d = len(X[0])
+        max_feat = max(1, int(math.sqrt(d)))
+        self.trees = []
+
+        for t in range(self.n_estimators):
+            # Bootstrap sample (N rows drawn with replacement)
+            indices = [rng.randrange(n) for _ in range(n)]
+            X_boot = [X[i] for i in indices]
+            y_boot = [y[i] for i in indices]
+
+            tree = CARTDecisionTree(
+                max_depth=self.max_depth,
+                min_samples_split=self.min_samples_split,
+                criterion=&quot;gini&quot;,
+                max_features=max_feat,
+            )
+            tree.fit(X_boot, y_boot, seed=self.seed + t)
+            self.trees.append(tree)
+        return self
+
+    def predict(self, X):
+        all_preds = [tree.predict(X) for tree in self.trees]
+        out = []
+        for i in range(len(X)):
+            votes = [all_preds[t][i] for t in range(len(self.trees))]
+            out.append(Counter(votes).most_common(1)[0][0])
+        return out
+
+
+class AdaBoostClassifier:
+    &quot;&quot;&quot;
+    Binary AdaBoost using Decision Stumps (max_depth=1).
+    Labels {0, 1} are mapped internally to {-1, +1}.
+    &quot;&quot;&quot;
+
+    def __init__(self, n_estimators=30):
+        self.n_estimators = n_estimators
+        self.stumps = []
+        self.alphas = []
+
+    def fit(self, X, y):
+        n = len(X)
+        y_signed = [-1 if v &lt;= 0 else 1 for v in y]
+        weights = [1.0 / n] * n
+        self.stumps = []
+        self.alphas = []
+
+        for t in range(self.n_estimators):
+            stump = CARTDecisionTree(max_depth=1, criterion=&quot;gini&quot;)
+            stump.fit(X, y_signed, sample_weights=weights, seed=100 + t)
+            preds = stump.predict(X)
+
+            # Weighted classification error
+            err = sum(w for w, p, yt in zip(weights, preds, y_signed) if p != yt)
+            err = min(max(err, 1e-10), 1.0 - 1e-10)
+
+            # If stump is worse than coin flip, stop early
+            if err &gt;= 0.5:
+                break
+
+            alpha = 0.5 * math.log((1.0 - err) / err)
+
+            # Reweight: increase weights on misclassified samples
+            new_weights = []
+            for w, p, yt in zip(weights, preds, y_signed):
+                new_weights.append(w * math.exp(-alpha * yt * p))
+            total_w = sum(new_weights)
+            weights = [w / total_w for w in new_weights]
+
+            self.stumps.append(stump)
+            self.alphas.append(alpha)
+        return self
+
+    def predict(self, X):
+        scores = [0.0] * len(X)
+        for stump, alpha in zip(self.stumps, self.alphas):
+            preds = stump.predict(X)
+            for i, p in enumerate(preds):
+                scores[i] += alpha * p
+        return [1 if s &gt;= 0.0 else 0 for s in scores]
+
+
+def make_noisy_circle(n_samples=220, seed=42):
+    rng = random.Random(seed)
+    X, y = [], []
+    for _ in range(n_samples):
+        x1 = rng.uniform(-1.6, 1.6)
+        x2 = rng.uniform(-1.6, 1.6)
+        label = 1 if (x1 * x1 + x2 * x2) &lt;= 1.25 else 0
+        if rng.random() &lt; 0.06:
+            label = 1 - label
+        X.append([x1, x2, rng.gauss(0, 1), rng.gauss(0, 1)])
+        y.append(label)
+    return X, y
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;=== CART vs Random Forest vs AdaBoost on Noisy Circle ===&quot;)
+    X, y = make_noisy_circle(n_samples=220, seed=42)
+    X_tr, y_tr = X[:160], y[:160]
+    X_te, y_te = X[160:], y[160:]
+
+    stump = CARTDecisionTree(max_depth=1).fit(X_tr, y_tr)
+    deep_tree = CARTDecisionTree(max_depth=8).fit(X_tr, y_tr)
+    rf = RandomForestClassifier(n_estimators=25, max_depth=5, seed=42).fit(X_tr, y_tr)
+    ada = AdaBoostClassifier(n_estimators=30).fit(X_tr, y_tr)
+
+    for name, model in [
+        (&quot;Single Stump (depth=1)&quot;, stump),
+        (&quot;Deep CART Tree (depth=8)&quot;, deep_tree),
+        (&quot;Random Forest (25 trees)&quot;, rf),
+        (&quot;AdaBoost (30 stumps)&quot;, ada),
+    ]:
+        tr_acc = sum(p == yt for p, yt in zip(model.predict(X_tr), y_tr)) / len(y_tr)
+        te_acc = sum(p == yt for p, yt in zip(model.predict(X_te), y_te)) / len(y_te)
+        print(f&quot;{name:26s} | Train Acc: {tr_acc*100:5.1f}% | Test Acc: {te_acc*100:5.1f}%&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_03.05_0" data-ex="ex_03.05_0" data-idx="0"  /><label for="ex_03.05_0">Ex 03.5.1: Build CART, Random Forest, and AdaBoost from scratch and compare accuracy on noisy non-linear data.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 03.05 CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 03.5.1: Build CART, Random Forest, and AdaBoost from scratch and compare accuracy on noisy non-linear data.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_trees_rf_adaboost_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 03.5.1: Implement Gini impurity, CART Decision Tree splitting,
+and AdaBoost weight updates from scratch.
+
+Complete every TODO below, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+from collections import Counter
+
+
+def gini_impurity(y, sample_weights=None):
+    # TODO 1: Compute weighted (or unweighted) Gini impurity:
+    #   G = 1.0 - sum_c (w_c / total_w)^2
+    raise NotImplementedError(&quot;Implement gini_impurity&quot;)
+
+
+class TreeNode:
+    def __init__(self, feature=None, threshold=None, left=None, right=None, value=None):
+        self.feature = feature
+        self.threshold = threshold
+        self.left = left
+        self.right = right
+        self.value = value
+
+    def is_leaf(self):
+        return self.value is not None
+
+
+class CARTDecisionTree:
+    def __init__(self, max_depth=3, min_samples_split=2):
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.root = None
+
+    def _leaf_value(self, y, weights):
+        if weights is None:
+            return Counter(y).most_common(1)[0][0]
+        w_counts = {}
+        for label, w in zip(y, weights):
+            w_counts[label] = w_counts.get(label, 0.0) + w
+        return max(w_counts.items(), key=lambda kv: kv[1])[0]
+
+    def _best_split(self, X, y, weights):
+        # TODO 2: For every feature j and midpoint threshold:
+        #   Split into left (row[j] &lt;= thresh) and right (row[j] &gt; thresh).
+        #   Compute weighted child Gini impurity and gain = parent_gini - child_gini.
+        #   Return (best_feat, best_thresh, best_gain).
+        raise NotImplementedError(&quot;Implement CARTDecisionTree._best_split&quot;)
+
+    def _build(self, X, y, weights, depth):
+        if depth &gt;= self.max_depth or len(y) &lt; self.min_samples_split or len(set(y)) == 1:
+            return TreeNode(value=self._leaf_value(y, weights))
+        feat, thresh, gain = self._best_split(X, y, weights)
+        if feat is None or gain &lt;= 1e-12:
+            return TreeNode(value=self._leaf_value(y, weights))
+
+        left_X, left_y, right_X, right_y = [], [], [], []
+        left_w = [] if weights is not None else None
+        right_w = [] if weights is not None else None
+        for i, row in enumerate(X):
+            if row[feat] &lt;= thresh:
+                left_X.append(row)
+                left_y.append(y[i])
+                if weights is not None:
+                    left_w.append(weights[i])
+            else:
+                right_X.append(row)
+                right_y.append(y[i])
+                if weights is not None:
+                    right_w.append(weights[i])
+
+        return TreeNode(
+            feature=feat,
+            threshold=thresh,
+            left=self._build(left_X, left_y, left_w, depth + 1),
+            right=self._build(right_X, right_y, right_w, depth + 1),
+        )
+
+    def fit(self, X, y, sample_weights=None):
+        self.root = self._build(X, y, sample_weights, depth=0)
+        return self
+
+    def _predict_one(self, row, node):
+        if node.is_leaf():
+            return node.value
+        if row[node.feature] &lt;= node.threshold:
+            return self._predict_one(row, node.left)
+        return self._predict_one(row, node.right)
+
+    def predict(self, X):
+        return [self._predict_one(row, self.root) for row in X]
+
+
+class AdaBoostClassifier:
+    def __init__(self, n_estimators=25):
+        self.n_estimators = n_estimators
+        self.stumps = []
+        self.alphas = []
+
+    def fit(self, X, y):
+        # TODO 3: Implement binary AdaBoost with decision stumps (max_depth=1):
+        #   1. Map labels {0, 1} -&gt; {-1, +1}; initialize weights = [1/N]*N
+        #   2. Fit stump = CARTDecisionTree(max_depth=1).fit(X, y_signed, sample_weights=weights)
+        #   3. Compute weighted error err = sum(w for w, p, yt in ... if p != yt)
+        #   4. Clamp err to [1e-10, 1-1e-10]; break if err &gt;= 0.5
+        #   5. alpha = 0.5 * math.log((1 - err) / err)
+        #   6. Update w_i = w_i * math.exp(-alpha * yt * p) and normalize weights to sum to 1.0
+        raise NotImplementedError(&quot;Implement AdaBoostClassifier.fit&quot;)
+
+    def predict(self, X):
+        scores = [0.0] * len(X)
+        for stump, alpha in zip(self.stumps, self.alphas):
+            for i, p in enumerate(stump.predict(X)):
+                scores[i] += alpha * p
+        return [1 if s &gt;= 0.0 else 0 for s in scores]
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 03.5.1 (CART &amp; AdaBoost from scratch).&quot;&quot;&quot;
+
+import random
+from ex_01_trees_rf_adaboost_scratch import (
+    AdaBoostClassifier,
+    CARTDecisionTree,
+    gini_impurity,
+)
+
+
+def test_gini_impurity():
+    assert abs(gini_impurity([0, 0, 0, 0]) - 0.0) &lt; 1e-9
+    assert abs(gini_impurity([0, 0, 1, 1]) - 0.5) &lt; 1e-9
+    assert abs(gini_impurity([0, 1], sample_weights=[0.8, 0.2]) - (1.0 - 0.64 - 0.04)) &lt; 1e-9
+    print(&quot;[PASS] gini_impurity (unweighted &amp; weighted)&quot;)
+
+
+def test_cart_and_adaboost_nonlinear():
+    random.seed(42)
+    X, y = [], []
+    for _ in range(180):
+        x1 = random.uniform(-2.0, 2.0)
+        x2 = random.uniform(-2.0, 2.0)
+        X.append([x1, x2])
+        y.append(1 if (x1 * x1 + x2 * x2) &lt; 1.8 else 0)
+
+    X_tr, y_tr = X[:130], y[:130]
+    X_te, y_te = X[130:], y[130:]
+
+    stump = CARTDecisionTree(max_depth=1).fit(X_tr, y_tr)
+    stump_acc = sum(p == yt for p, yt in zip(stump.predict(X_te), y_te)) / len(y_te)
+
+    tree = CARTDecisionTree(max_depth=4).fit(X_tr, y_tr)
+    tree_acc = sum(p == yt for p, yt in zip(tree.predict(X_te), y_te)) / len(y_te)
+
+    ada = AdaBoostClassifier(n_estimators=30).fit(X_tr, y_tr)
+    ada_acc = sum(p == yt for p, yt in zip(ada.predict(X_te), y_te)) / len(y_te)
+
+    assert tree_acc &gt;= 0.85, f&quot;Expected CART depth=4 &gt;= 85%, got {tree_acc*100:.1f}%&quot;
+    assert ada_acc &gt;= 0.85, f&quot;Expected AdaBoost &gt;= 85%, got {ada_acc*100:.1f}%&quot;
+    assert ada_acc &gt; stump_acc + 0.15, &quot;AdaBoost must strongly beat a single stump&quot;
+    print(
+        f&quot;[PASS] Stump={stump_acc*100:.1f}% | CART(d=4)={tree_acc*100:.1f}% | AdaBoost={ada_acc*100:.1f}%&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    test_gini_impurity()
+    test_cart_and_adaboost_nonlinear()
+    print(&quot;\nAll 03.05 tests passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/04_svm_and_kernel_trick/index.html">&larr; 03.04 Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/06_gradient_boosting_gbdt/index.html">03.06 Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch) &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "03.05";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Distributed Training: DDP, FSDP/ZeRO &amp; 3D Parallelism</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\15_mlops_inference_and_edge_ai\01_distributed_training_ddp_fsdp]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,192 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>15.01 — Distributed Training: DDP, FSDP/ZeRO &amp; 3D Parallelism</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose your team needs to fine-tune or pre-train a <strong>7B</strong> or <strong>70B</strong> parameter Transformer using <strong>AdamW</strong> in <strong>BF16 mixed precision</strong> on <strong>80 GB H100 GPUs</strong>.</p>
+<p>You might think: &quot;7B parameters at 2 bytes each (BF16) is only 14 GB. That easily fits on one 80 GB GPU!&quot;</p>
+<p>It does not. During training, you do not just store the model weights. You store:</p>
+<ul class="clean">
+<li>BF16 weights (<code>2 bytes/param</code>)</li>
+<li>BF16 gradients (<code>2 bytes/param</code>)</li>
+<li>FP32 master copy of weights (<code>4 bytes/param</code>, needed so small gradient updates do not underflow in BF16)</li>
+<li>FP32 AdamW first moment <code>m</code> (<code>4 bytes/param</code>)</li>
+<li>FP32 AdamW second moment <code>v</code> (<code>4 bytes/param</code>)</li>
+</ul>
+<p>That is <strong>16 bytes per parameter</strong> before counting a single activation tensor:</p>
+<ul class="clean">
+<li><strong>7B model:</strong> <code>7e9 * 16 bytes = 112 GB</code> -&gt; <strong>OOM on a single 80 GB H100.</strong></li>
+<li><strong>70B model:</strong> <code>70e9 * 16 bytes = 1,120 GB (~1.12 TB)</code> -&gt; Needs <strong>at least 14 H100s</strong> just to hold the static model states, plus extra GPUs for activations and batch throughput.</li>
+</ul>
+<p>In this lesson, you will learn how <strong>DDP</strong>, <strong>ZeRO / FSDP (Stages 1, 2, 3)</strong>, <strong>Tensor Parallelism (TP)</strong>, and <strong>Pipeline Parallelism (PP)</strong> split memory and communication across GPUs so you can size clusters accurately and avoid catastrophic network bottlenecks.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Two classic mistakes happen when engineers scale beyond one GPU:</p>
+<pre><code>import torch
+import torch.nn as nn
+
+# MISTAKE 1: Naive single-GPU AdamW on a 7B model (~112 GB static state)
+model = load_7b_bf16_model().cuda()          # 14 GB
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4)
+loss = model(batch.cuda()).loss
+loss.backward()                               # +14 GB grads
+optimizer.step()                              # +84 GB FP32 master + m + v -&gt; CUDA OOM!
+
+# MISTAKE 2: Using legacy nn.DataParallel instead of DistributedDataParallel (DDP)
+model = nn.DataParallel(model)                # Single Python process!
+# GPU 0 becomes a traffic jam: scatters inputs, gathers outputs, computes loss,
+# and synchronizes gradients through Python&#x27;s GIL on every single step.</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<ol class="clean">
+<li><strong>Static state explosion:</strong> <code>optimizer.step()</code> lazily allocates FP32 <code>m</code> and <code>v</code> states (8 bytes/param) plus FP32 master weights if using mixed precision, blowing past 80 GB.</li>
+<li><strong>DataParallel bottleneck:</strong> <code>nn.DataParallel</code> runs in one process, saturates GPU 0&#x27;s PCIe/NVLink, and hits the Python GIL. Production always uses <strong><code>DistributedDataParallel</code> (DDP)</strong> (1 process per GPU via <code>torchrun</code>) or <strong>FSDP/ZeRO</strong>.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. The 16 Bytes/Param Rule (Mixed-Precision AdamW)</h3>
+<p>For a model with <code>Psi</code> parameters trained in BF16/FP16 with FP32 AdamW:</p>
+<pre><code>Static Memory per Parameter (16 bytes total):
++------------------+------------------+------------------+------------------+------------------+
+| BF16 Weights (2B)| BF16 Grads (2B)  | FP32 Master (4B) | AdamW m (4B)     | AdamW v (4B)     |
++------------------+------------------+------------------+------------------+------------------+
+|&lt;--- 2 bytes ----&gt;|&lt;--- 2 bytes ----&gt;|&lt;---------------- 12 bytes (Optimizer State) ----------&gt;|</code></pre>
+<ul class="clean">
+<li><strong>7B (<code>7e9</code> params):</strong> <code>7e9 * 16 = 112 GB</code> (14 GB weights + 14 GB grads + 84 GB optimizer).</li>
+<li><strong>70B (<code>70e9</code> params):</strong> <code>70e9 * 16 = 1,120 GB</code> (140 GB weights + 140 GB grads + 840 GB optimizer).</li>
+</ul>
+<p><em>(Note: Pure FP32 training is <code>4 + 4 + 4 + 4 = 16 bytes/param</code> too, because weights and grads are already FP32 so no separate FP32 master copy is needed. Mixed-precision BF16 keeps compute fast on Tensor Cores while keeping optimizer updates numerically stable.)</em></p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. DDP &amp; Ring-AllReduce</h3>
+<p>In <strong>DDP</strong>, every GPU (<code>N</code> total GPUs) holds a <strong>full replica</strong> of weights, gradients, and optimizer states (<code>16 * Psi</code> bytes per GPU). Each GPU processes a different micro-batch of data.</p>
+<p>Before <code>optimizer.step()</code>, all GPUs must average their gradients. Instead of sending all gradients to GPU 0, NCCL uses <strong>Ring-AllReduce</strong>, which has two phases:</p>
+<ol class="clean">
+<li><strong>Reduce-Scatter:</strong> Each GPU sends <code>1/N</code> chunks around the ring, summing as it goes. After <code>N - 1</code> hops, each GPU holds the fully summed <code>1/N</code> shard of the gradient.</li>
+<li><strong>All-Gather:</strong> Each GPU broadcasts its summed <code>1/N</code> shard around the ring. After <code>N - 1</code> hops, every GPU has the full averaged gradient.</li>
+</ol>
+<pre><code>Ring-AllReduce (N=4 GPUs, total model size = Psi bytes):
+  Reduce-Scatter: (N-1)/N * Psi bytes sent per GPU
+  All-Gather:     (N-1)/N * Psi bytes sent per GPU
+  Total comm/GPU: 2 * (N-1)/N * Psi bytes  (~ 2 * Psi for large N)</code></pre>
+<p><strong>Why DDP is fast:</strong> PyTorch groups gradients into <strong>buckets</strong> (default 25 MB). As soon as the backward pass finishes computing gradients for the last layers, DDP launches Ring-AllReduce for that bucket <strong>in parallel</strong> with computing earlier layers&#x27; gradients. Communication overlaps with backward compute.</p>
+<p><strong>Limitation of DDP:</strong> Every GPU still pays <code>16 * Psi</code> bytes of memory. If the model doesn&#x27;t fit on 1 GPU, DDP cannot help.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. ZeRO / FSDP (Sharding Across Data-Parallel GPUs)</h3>
+<p><strong>ZeRO (Zero Redundancy Optimizer)</strong>—implemented in PyTorch as <strong>FSDP (Fully Sharded Data Parallel)</strong>—keeps the data-parallel workflow, but removes redundant copies across the <code>N</code> GPUs:</p>
+<table><thead><tr><th>Strategy</th><th>What is Sharded Across <code>N</code> GPUs?</th><th>Per-GPU Static VRAM (Bytes/Param)</th><th>Comm Volume per Step (per GPU)</th></tr></thead><tbody><tr><td><strong>DDP</strong></td><td>Nothing (full replica)</td><td><code>2 + 2 + 12 = 16</code></td><td><code>2 * Psi</code> (AllReduce grads)</td></tr><tr><td><strong>ZeRO-1</strong></td><td>Optimizer States (<code>m, v, FP32_w</code>)</td><td><code>2 + 2 + 12/N</code></td><td><code>2 * Psi</code> (ReduceScatter grads + AllGather params)</td></tr><tr><td><strong>ZeRO-2</strong></td><td>Optimizer + Gradients</td><td><code>2 + (2 + 12)/N = 2 + 14/N</code></td><td><code>2 * Psi</code> (ReduceScatter grads + AllGather params)</td></tr><tr><td><strong>ZeRO-3 / FSDP</strong></td><td>Optimizer + Grads + <strong>Weights</strong></td><td><code>(2 + 2 + 12)/N = 16/N</code></td><td><code>3 * Psi</code> (AllGather params fwd + AllGather params bwd + ReduceScatter grads)</td></tr></tbody></table>
+<p>Let&#x27;s check concrete numbers for <strong>70B (<code>Psi = 70e9</code>, BF16 size = 140 GB)</strong> across <strong><code>N = 64</code> GPUs</strong>:</p>
+<ul class="clean">
+<li><strong>DDP:</strong> <code>1,120 GB / GPU</code> -&gt; <strong>Impossible</strong> on 80 GB H100s.</li>
+<li><strong>ZeRO-1:</strong> <code>70e9 * (4 + 12/64) = 293.1 GB / GPU</code> -&gt; Still OOM.</li>
+<li><strong>ZeRO-2:</strong> <code>70e9 * (2 + 14/64) = 155.3 GB / GPU</code> -&gt; Still OOM.</li>
+<li><strong>ZeRO-3 / FSDP:</strong> <code>70e9 * (16/64) = 17.5 GB / GPU</code> -&gt; <strong>Fits easily</strong> with 62.5 GB left for activations and KV/batch!</li>
+</ul>
+<p>Notice the trade-off in ZeRO-3: because weights are discarded after each layer&#x27;s forward pass, FSDP must <strong>AllGather</strong> weights again before that layer&#x27;s backward pass, increasing communication from <code>2 <em> Psi</code> to <code>3 </em> Psi</code> (a 1.5x comm increase, overlapped with compute via prefetching).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. Tensor Parallelism (TP) &amp; Pipeline Parallelism (PP)</h3>
+<p>When a single layer is huge or <code>N</code> gets so large that batch-size per GPU shrinks too much, we add <strong>Model Parallelism</strong>:</p>
+<ol class="clean">
+<li><strong>Tensor Parallelism (Megatron-LM style):</strong></li>
+</ol>
+<p>Splits individual matrix multiplications across <code>TP</code> GPUs. In a Transformer MLP (<code>Y = GeLU(X <em> W1) </em> W2</code>):</p>
+<ul class="clean">
+<li><code>W1</code> is split <strong>column-wise</strong> across <code>TP</code> GPUs (each GPU computes a slice of the hidden dimension; GeLU runs locally without communication).</li>
+<li><code>W2</code> is split <strong>row-wise</strong> across <code>TP</code> GPUs (each GPU multiplies its local hidden slice by its rows of <code>W2</code>, then <strong>1 AllReduce</strong> sums the partial outputs).</li>
+<li>Attention + MLP together require <strong>2 AllReduces per Transformer layer</strong> in forward and <strong>2 in backward</strong>.</li>
+<li><strong>Hardware rule:</strong> Because TP synchronizes <em>inside every single layer</em> on the critical path, it <strong>must</strong> stay inside a single node over <strong>NVLink (~900 GB/s on H100)</strong>. Running TP over 100 Gbps Ethernet stalls the GPUs waiting on network.</li>
+</ul>
+<ol class="clean">
+<li><strong>Pipeline Parallelism (PP):</strong></li>
+</ol>
+<p>Splits layers across <code>PP</code> stages (e.g., layers 0-19 on GPU 0, 20-39 on GPU 1).</p>
+<ul class="clean">
+<li>Naive sequential execution leaves GPUs idle waiting for earlier stages (<strong>pipeline bubble</strong>).</li>
+<li>Splitting a global batch into <code>m</code> micro-batches and using the <strong>1F1B (One-Forward-One-Backward)</strong> schedule keeps memory bounded and shrinks the idle bubble fraction to:</li>
+</ul>
+<pre><code>     Bubble Fraction = (PP - 1) / (m + PP - 1)</code></pre>
+<ul class="clean">
+<li>Example: <code>PP = 4</code> stages, <code>m = 32</code> micro-batches -&gt; <code>(4 - 1) / (32 + 4 - 1) = 3 / 35 = 8.6%</code> idle time.</li>
+<li>PP only sends activation tensors between adjacent stages (point-to-point <code>Send/Recv</code>), so it works well <strong>across nodes</strong>.</li>
+</ul>
+<ol class="clean">
+<li><strong>3D Parallelism:</strong></li>
+</ol>
+<p>Combine all three: <code>World Size = DP <em> TP </em> PP</code>.</p>
+<p>For a 70B model on 64 H100s (8 nodes x 8 GPUs/node):</p>
+<ul class="clean">
+<li><code>TP = 8</code> (intra-node NVLink)</li>
+<li><code>PP = 4</code> (across 4 nodes)</li>
+<li><code>DP = 2</code> (ZeRO-1 across the 2 remaining replicas) -&gt; <code>8 <em> 4 </em> 2 = 64 GPUs</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>We provide two files in <code>implementations/</code>:</p>
+<ol class="clean">
+<li><a href="implementations/vram_and_comm_estimator.py"><code>implementations/vram_and_comm_estimator.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>DistributedConfig</code> &amp; <code>estimate_memory_and_comm()</code>: Computes exact per-GPU static VRAM (weights, gradients, optimizer states), approximate activation memory, communication bytes per step, and pipeline bubble fraction for DDP, ZeRO-1/2/3, TP, PP, and 3D configs.</li>
+<li><code>simulate_ring_allreduce_ms()</code>: Models Ring-AllReduce latency (<code>alpha</code> network latency + <code>2<em>(N-1)/N </em> bytes / bandwidth</code>) across NVLink (900 GB/s) vs InfiniBand (50 GB/s) vs Ethernet (12.5 GB/s).</li>
+<li><code>compare_7b_and_70b()</code>: Prints a side-by-side table showing where DDP/ZeRO-1/ZeRO-2 OOM on 80 GB H100s and how ZeRO-3 / 3D Parallelism solves it.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/ddp_torchrun_train.py"><code>implementations/ddp_torchrun_train.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>A clean, production-structured PyTorch DDP training script launched via <code>torchrun --nproc_per_node=...</code>.</li>
+<li>Demonstrates <code>dist.init_process_group</code>, <code>DistributedSampler(shuffle=True)</code> + <code>sampler.set_epoch(epoch)</code>, <code>model.no_sync()</code> during gradient accumulation (skipping redundant AllReduces until the final micro-step), and rank-0-only checkpoint saving.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1: Running Tensor Parallelism across nodes.</strong> TP triggers AllReduce inside every layer&#x27;s forward and backward pass. Over Ethernet/InfiniBand, communication latency dominates compute. Keep <code>TP &lt;= 8</code> (intra-node NVLink).</li>
+<li><strong>Trap 2: Forgetting Activation Memory.</strong> Static VRAM (16B/param) is only half the story. Long sequences (<code>seq_len = 8192+</code>) and large micro-batches blow up activations. Use <strong>Activation Checkpointing</strong> (recompute forward activations during backward) + <strong>FlashAttention</strong> to trade ~33% extra compute for massive activation VRAM savings.</li>
+<li><strong>Trap 3: Confusing <code>no_sync()</code> in DDP gradient accumulation.</strong> If you accumulate gradients for 4 micro-steps without <code>with model.no_sync():</code> on the first 3 steps, DDP wastes bandwidth running Ring-AllReduce 4 times instead of 1.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the VRAM &amp; communication estimator:</li>
+</ol>
+<pre><code>   python 15_mlops_inference_and_edge_ai/01_distributed_training_ddp_fsdp/implementations/vram_and_comm_estimator.py</code></pre>
+<ol class="clean">
+<li>Complete the guided exercise in <code>exercises/ex_01_vram_calculator.py</code> and verify your math:</li>
+</ol>
+<pre><code>   python 15_mlops_inference_and_edge_ai/01_distributed_training_ddp_fsdp/exercises/verify_ex_01.py</code></pre>
+<ol class="clean">
+<li>(If PyTorch is installed) Run a local 2-process CPU/Gloo DDP test:</li>
+</ol>
+<pre><code>   torchrun --nproc_per_node=2 15_mlops_inference_and_edge_ai/01_distributed_training_ddp_fsdp/implementations/ddp_torchrun_train.py --backend gloo</code></pre></div>
           </section>
           
 
@@ -579,13 +808,331 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/ddp_torchrun_train.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Production-Pattern PyTorch DDP Training Script (launched via torchrun).
+
+Usage (2 GPUs with NCCL):
+    torchrun --nproc_per_node=2 ddp_torchrun_train.py --backend nccl
+
+Usage (2 CPU processes with Gloo for local testing):
+    torchrun --nproc_per_node=2 ddp_torchrun_train.py --backend gloo
+
+Key production patterns demonstrated:
+1. Rank/Local-Rank initialization via environment variables set by torchrun.
+2. DistributedSampler with set_epoch() so every epoch shuffles differently.
+3. Gradient accumulation with model.no_sync() to avoid redundant AllReduces.
+4. Rank-0-only logging and checkpoint saving (plus dist.barrier() sync).
+&quot;&quot;&quot;
+
+import argparse
+import os
+from contextlib import nullcontext
+
+try:
+    import torch
+    import torch.distributed as dist
+    import torch.nn as nn
+    from torch.nn.parallel import DistributedDataParallel as DDP
+    from torch.utils.data import DataLoader, TensorDataset
+    from torch.utils.data.distributed import DistributedSampler
+    TORCH_AVAILABLE = True
+except ImportError:
+    TORCH_AVAILABLE = False
+
+
+def setup_distributed(backend: str) -&gt; tuple[int, int, int]:
+    &quot;&quot;&quot;Initialize process group and return (rank, local_rank, world_size).&quot;&quot;&quot;
+    dist.init_process_group(backend=backend)
+    rank = int(os.environ[&quot;RANK&quot;])
+    local_rank = int(os.environ[&quot;LOCAL_RANK&quot;])
+    world_size = int(os.environ[&quot;WORLD_SIZE&quot;])
+    if backend == &quot;nccl&quot; and torch.cuda.is_available():
+        torch.cuda.set_device(local_rank)
+    return rank, local_rank, world_size
+
+
+def build_tiny_model(d_model: int = 256) -&gt; &quot;nn.Module&quot;:
+    return nn.Sequential(
+        nn.Linear(d_model, d_model * 4),
+        nn.GELU(),
+        nn.Linear(d_model * 4, d_model),
+    )
+
+
+def train(args: argparse.Namespace) -&gt; None:
+    if not TORCH_AVAILABLE:
+        raise RuntimeError(&quot;PyTorch is required to run ddp_torchrun_train.py.&quot;)
+
+    rank, local_rank, world_size = setup_distributed(args.backend)
+    device = torch.device(f&quot;cuda:{local_rank}&quot; if args.backend == &quot;nccl&quot; else &quot;cpu&quot;)
+
+    # Deterministic init across ranks so all replicas start with identical weights
+    torch.manual_seed(42)
+    model = build_tiny_model().to(device)
+    ddp_model = DDP(model, device_ids=[local_rank] if args.backend == &quot;nccl&quot; else None)
+
+    optimizer = torch.optim.AdamW(ddp_model.parameters(), lr=3e-4)
+    loss_fn = nn.MSELoss()
+
+    # Synthetic dataset
+    x = torch.randn(512, 256)
+    y = torch.randn(512, 256)
+    dataset = TensorDataset(x, y)
+    sampler = DistributedSampler(dataset, num_replicas=world_size, rank=rank, shuffle=True)
+    loader = DataLoader(dataset, batch_size=args.batch_size, sampler=sampler)
+
+    for epoch in range(args.epochs):
+        sampler.set_epoch(epoch)  # Crucial: changes shard shuffle order each epoch
+        ddp_model.train()
+        optimizer.zero_grad(set_to_none=True)
+
+        for step, (bx, by) in enumerate(loader):
+            bx, by = bx.to(device), by.to(device)
+            is_sync_step = ((step + 1) % args.grad_accum == 0) or ((step + 1) == len(loader))
+
+            # Skip Ring-AllReduce on intermediate micro-steps to save network bandwidth
+            sync_ctx = nullcontext() if is_sync_step else ddp_model.no_sync()
+            with sync_ctx:
+                preds = ddp_model(bx)
+                loss = loss_fn(preds, by) / args.grad_accum
+                loss.backward()
+
+            if is_sync_step:
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
+
+        if rank == 0:
+            print(f&quot;[Epoch {epoch + 1}/{args.epochs}] last_loss={loss.item() * args.grad_accum:.4f}&quot;)
+
+    # Rank-0-only checkpointing
+    if rank == 0 and args.save_path:
+        torch.save(ddp_model.module.state_dict(), args.save_path)
+        print(f&quot;Saved checkpoint to {args.save_path}&quot;)
+
+    dist.barrier()
+    dist.destroy_process_group()
+
+
+def parse_args() -&gt; argparse.Namespace:
+    parser = argparse.ArgumentParser(description=&quot;PyTorch DDP torchrun reference script&quot;)
+    parser.add_argument(&quot;--backend&quot;, type=str, default=&quot;gloo&quot;, choices=[&quot;nccl&quot;, &quot;gloo&quot;])
+    parser.add_argument(&quot;--epochs&quot;, type=int, default=2)
+    parser.add_argument(&quot;--batch-size&quot;, type=int, default=32)
+    parser.add_argument(&quot;--grad-accum&quot;, type=int, default=2)
+    parser.add_argument(&quot;--save-path&quot;, type=str, default=&quot;&quot;)
+    return parser.parse_args()
+
+
+if __name__ == &quot;__main__&quot;:
+    if not TORCH_AVAILABLE:
+        print(&quot;PyTorch not installed in this environment. Install torch and run via torchrun.&quot;)
+    else:
+        train(parse_args())
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/vram_and_comm_estimator.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Distributed Training VRAM, Communication &amp; Pipeline Bubble Estimator (Pure Python).
+
+Models exact static per-GPU memory (weights, gradients, optimizer states) for:
+- DDP
+- ZeRO-1 (sharded optimizer)
+- ZeRO-2 (sharded optimizer + gradients)
+- ZeRO-3 / FSDP (sharded optimizer + gradients + weights)
+- 3D Parallelism (DP x TP x PP)
+
+Also models Ring-AllReduce time over NVLink vs InfiniBand vs Ethernet.
+&quot;&quot;&quot;
+
+from dataclasses import dataclass
+from typing import Literal
+
+Strategy = Literal[&quot;ddp&quot;, &quot;zero1&quot;, &quot;zero2&quot;, &quot;zero3&quot;]
+
+BYTES_PER_GB = 1024 ** 3
+
+
+@dataclass
+class ClusterSpec:
+    num_gpus: int
+    gpu_vram_gb: float = 80.0
+    intra_node_bw_gbps: float = 900.0   # NVLink 4.0 unidirectional ~450, bidir ~900 GB/s
+    inter_node_bw_gbps: float = 50.0    # 400 Gbps InfiniBand = 50 GB/s
+
+
+@dataclass
+class TrainingConfig:
+    params_billions: float
+    strategy: Strategy = &quot;zero3&quot;
+    dp_size: int = 8
+    tp_size: int = 1
+    pp_size: int = 1
+    micro_batches: int = 16
+    precision_bytes: int = 2            # 2 for BF16/FP16, 4 for FP32
+    use_adamw: bool = True
+    activation_gb_per_gpu: float = 8.0  # Approximate activation + workspace overhead
+
+
+@dataclass
+class MemoryAndCommReport:
+    weights_gb: float
+    grads_gb: float
+    optimizer_gb: float
+    activations_gb: float
+    total_vram_gb: float
+    fits_in_vram: bool
+    comm_volume_gb_per_step: float
+    pipeline_bubble_fraction: float
+
+
+def estimate_memory_and_comm(cfg: TrainingConfig, cluster: ClusterSpec) -&gt; MemoryAndCommReport:
+    &quot;&quot;&quot;Compute exact per-GPU static VRAM, comm volume, and pipeline bubble.&quot;&quot;&quot;
+    if cfg.dp_size * cfg.tp_size * cfg.pp_size != cluster.num_gpus:
+        raise ValueError(
+            f&quot;dp*tp*pp ({cfg.dp_size}*{cfg.tp_size}*{cfg.pp_size}) &quot;
+            f&quot;must equal cluster.num_gpus ({cluster.num_gpus})&quot;
+        )
+
+    total_params = cfg.params_billions * 1e9
+    # Model parallelism (TP * PP) splits the base model parameters before DP/ZeRO
+    local_params = total_params / (cfg.tp_size * cfg.pp_size)
+
+    # Bytes per parameter in mixed-precision AdamW:
+    # BF16 weights (2B) + BF16 grads (2B) + FP32 master (4B) + m (4B) + v (4B) = 16B
+    w_bytes = cfg.precision_bytes
+    g_bytes = cfg.precision_bytes
+    opt_bytes = (12 if cfg.precision_bytes == 2 else 8) if cfg.use_adamw else 0
+
+    dp = cfg.dp_size
+    if cfg.strategy == &quot;ddp&quot;:
+        w_shard, g_shard, opt_shard = 1, 1, 1
+        comm_factor = 2.0 * (dp - 1) / dp if dp &gt; 1 else 0.0
+    elif cfg.strategy == &quot;zero1&quot;:
+        w_shard, g_shard, opt_shard = 1, 1, dp
+        comm_factor = 2.0 * (dp - 1) / dp if dp &gt; 1 else 0.0
+    elif cfg.strategy == &quot;zero2&quot;:
+        w_shard, g_shard, opt_shard = 1, dp, dp
+        comm_factor = 2.0 * (dp - 1) / dp if dp &gt; 1 else 0.0
+    elif cfg.strategy == &quot;zero3&quot;:
+        w_shard, g_shard, opt_shard = dp, dp, dp
+        # Fwd AllGather (1x) + Bwd AllGather (1x) + ReduceScatter Grads (1x) = 3x
+        comm_factor = 3.0 * (dp - 1) / dp if dp &gt; 1 else 0.0
+    else:
+        raise ValueError(f&quot;Unknown strategy: {cfg.strategy}&quot;)
+
+    weights_gb = (local_params * w_bytes / w_shard) / BYTES_PER_GB
+    grads_gb = (local_params * g_bytes / g_shard) / BYTES_PER_GB
+    optimizer_gb = (local_params * opt_bytes / opt_shard) / BYTES_PER_GB
+    total_vram_gb = weights_gb + grads_gb + optimizer_gb + cfg.activation_gb_per_gpu
+
+    # DP communication volume per GPU per step (on local_params in precision_bytes)
+    model_bytes_local = local_params * cfg.precision_bytes
+    comm_volume_gb = (comm_factor * model_bytes_local) / BYTES_PER_GB
+
+    # 1F1B Pipeline bubble fraction: (PP - 1) / (m + PP - 1)
+    pp = cfg.pp_size
+    m = cfg.micro_batches
+    bubble = (pp - 1) / (m + pp - 1) if pp &gt; 1 else 0.0
+
+    return MemoryAndCommReport(
+        weights_gb=round(weights_gb, 2),
+        grads_gb=round(grads_gb, 2),
+        optimizer_gb=round(optimizer_gb, 2),
+        activations_gb=round(cfg.activation_gb_per_gpu, 2),
+        total_vram_gb=round(total_vram_gb, 2),
+        fits_in_vram=total_vram_gb &lt;= cluster.gpu_vram_gb,
+        comm_volume_gb_per_step=round(comm_volume_gb, 2),
+        pipeline_bubble_fraction=round(bubble, 4),
+    )
+
+
+def simulate_ring_allreduce_ms(
+    tensor_bytes: float,
+    num_gpus: int,
+    bandwidth_gbps: float,
+    latency_us_per_hop: float = 5.0,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Estimate Ring-AllReduce time in milliseconds.
+    Ring-AllReduce sends 2 * (N - 1) / N * tensor_bytes across 2 * (N - 1) hops.
+    &quot;&quot;&quot;
+    if num_gpus &lt;= 1:
+        return 0.0
+    bytes_transferred = 2.0 * (num_gpus - 1) / num_gpus * tensor_bytes
+    bw_bytes_per_sec = bandwidth_gbps * 1e9
+    transfer_ms = (bytes_transferred / bw_bytes_per_sec) * 1000.0
+    hop_ms = (2 * (num_gpus - 1) * latency_us_per_hop) / 1000.0
+    return round(transfer_ms + hop_ms, 3)
+
+
+def main() -&gt; None:
+    print(&quot;=== Distributed Training VRAM &amp; Comm Comparison (80 GB H100s) ===\n&quot;)
+    scenarios = [
+        (&quot;7B DDP (8 GPUs)&quot;, ClusterSpec(8), TrainingConfig(7.0, &quot;ddp&quot;, dp_size=8)),
+        (&quot;7B ZeRO-1 (8 GPUs)&quot;, ClusterSpec(8), TrainingConfig(7.0, &quot;zero1&quot;, dp_size=8)),
+        (&quot;7B ZeRO-2 (8 GPUs)&quot;, ClusterSpec(8), TrainingConfig(7.0, &quot;zero2&quot;, dp_size=8)),
+        (&quot;7B ZeRO-3 (8 GPUs)&quot;, ClusterSpec(8), TrainingConfig(7.0, &quot;zero3&quot;, dp_size=8)),
+        (&quot;70B DDP (64 GPUs)&quot;, ClusterSpec(64), TrainingConfig(70.0, &quot;ddp&quot;, dp_size=64)),
+        (&quot;70B ZeRO-2 (64 GPUs)&quot;, ClusterSpec(64), TrainingConfig(70.0, &quot;zero2&quot;, dp_size=64)),
+        (&quot;70B ZeRO-3 (64 GPUs)&quot;, ClusterSpec(64), TrainingConfig(70.0, &quot;zero3&quot;, dp_size=64)),
+        (
+            &quot;70B 3D: TP=8, PP=4, DP=2 (ZeRO-1, 64 GPUs)&quot;,
+            ClusterSpec(64),
+            TrainingConfig(70.0, &quot;zero1&quot;, dp_size=2, tp_size=8, pp_size=4, micro_batches=32),
+        ),
+    ]
+
+    header = f&quot;{&#x27;Scenario&#x27;:&lt;42} {&#x27;W(GB)&#x27;:&gt;6} {&#x27;G(GB)&#x27;:&gt;6} {&#x27;Opt(GB)&#x27;:&gt;8} {&#x27;Tot(GB)&#x27;:&gt;8} {&#x27;Fits?&#x27;:&gt;6} {&#x27;Comm(GB)&#x27;:&gt;9} {&#x27;Bubble&#x27;:&gt;7}&quot;
+    print(header)
+    print(&quot;-&quot; * len(header))
+    for name, cluster, cfg in scenarios:
+        r = estimate_memory_and_comm(cfg, cluster)
+        fits_str = &quot;YES&quot; if r.fits_in_vram else &quot;OOM&quot;
+        print(
+            f&quot;{name:&lt;42} {r.weights_gb:&gt;6.1f} {r.grads_gb:&gt;6.1f} {r.optimizer_gb:&gt;8.1f} &quot;
+            f&quot;{r.total_vram_gb:&gt;8.1f} {fits_str:&gt;6} {r.comm_volume_gb_per_step:&gt;9.1f} &quot;
+            f&quot;{r.pipeline_bubble_fraction * 100:&gt;6.1f}%&quot;
+        )
+
+    print(&quot;\n=== Ring-AllReduce Latency for 14 GB (7B BF16 Grads) across 8 GPUs ===&quot;)
+    grads_bytes = 7e9 * 2
+    for link_name, bw in [(&quot;NVLink (900 GB/s)&quot;, 900.0), (&quot;InfiniBand (50 GB/s)&quot;, 50.0), (&quot;100GbE (12.5 GB/s)&quot;, 12.5)]:
+        ms = simulate_ring_allreduce_ms(grads_bytes, num_gpus=8, bandwidth_gbps=bw)
+        print(f&quot;  {link_name:&lt;22}: {ms:&gt;8.2f} ms&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_15.01_0" data-ex="ex_15.01_0" data-idx="0"  /><label for="ex_15.01_0">Ex 15.1.1: Build an exact distributed VRAM calculator for 7B/70B models and execute a local DDP training run.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1145,172 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 15.1.1: Build an exact distributed VRAM calculator for 7B/70B models and execute a local DDP training run.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_vram_calculator.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 15.1.1 — Build an Exact Distributed VRAM &amp; Parallelism Calculator.
+
+Instructions:
+Complete the 4 functions below (marked with TODO). Do NOT change function signatures.
+Run `python verify_ex_01.py` in this folder to test your implementation.
+&quot;&quot;&quot;
+
+from typing import Literal
+
+Strategy = Literal[&quot;ddp&quot;, &quot;zero1&quot;, &quot;zero2&quot;, &quot;zero3&quot;]
+BYTES_PER_GB = 1024 ** 3
+
+
+def estimate_static_vram_gb(
+    params_billions: float,
+    strategy: Strategy,
+    dp_size: int,
+    tp_size: int = 1,
+    pp_size: int = 1,
+) -&gt; dict[str, float]:
+    &quot;&quot;&quot;
+    Compute per-GPU static VRAM (in GB, using 1024**3 bytes/GB) for mixed-precision
+    BF16 + FP32 AdamW training (16 bytes/param total: 2B weights + 2B grads + 12B optimizer).
+
+    Returns a dict with keys:
+      &#x27;weights_gb&#x27;, &#x27;grads_gb&#x27;, &#x27;optimizer_gb&#x27;, &#x27;total_static_gb&#x27;
+
+    Hints:
+    1. Total parameters = params_billions * 1e9.
+    2. Tensor + Pipeline parallelism split the model first:
+       local_params = total_params / (tp_size * pp_size)
+    3. Across `dp_size` GPUs:
+       - &#x27;ddp&#x27;  : nothing sharded (w_div=1, g_div=1, opt_div=1)
+       - &#x27;zero1&#x27;: optimizer sharded (w_div=1, g_div=1, opt_div=dp_size)
+       - &#x27;zero2&#x27;: optimizer + grads sharded (w_div=1, g_div=dp_size, opt_div=dp_size)
+       - &#x27;zero3&#x27;: all sharded (w_div=dp_size, g_div=dp_size, opt_div=dp_size)
+    &quot;&quot;&quot;
+    # TODO: Implement exact per-GPU static VRAM calculation
+    raise NotImplementedError(&quot;Complete estimate_static_vram_gb&quot;)
+
+
+def estimate_dp_comm_gb(
+    params_billions: float,
+    strategy: Strategy,
+    dp_size: int,
+    tp_size: int = 1,
+    pp_size: int = 1,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Compute per-GPU Data-Parallel communication volume per step (in GB, 1024**3)
+    for BF16 (2 bytes/param).
+
+    Hints:
+    - If dp_size &lt;= 1, communication is 0.0.
+    - local_model_bytes = (params_billions * 1e9 / (tp_size * pp_size)) * 2
+    - DDP / ZeRO-1 / ZeRO-2: Ring-AllReduce or ReduceScatter+AllGather = 2 * (dp-1)/dp * local_model_bytes
+    - ZeRO-3: Fwd AllGather + Bwd AllGather + ReduceScatter = 3 * (dp-1)/dp * local_model_bytes
+    &quot;&quot;&quot;
+    # TODO: Implement DP communication volume
+    raise NotImplementedError(&quot;Complete estimate_dp_comm_gb&quot;)
+
+
+def pipeline_bubble_fraction(pp_size: int, num_micro_batches: int) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the 1F1B pipeline bubble (idle time) fraction.
+
+    Hint:
+    - If pp_size &lt;= 1, bubble is 0.0.
+    - Otherwise: (pp_size - 1) / (num_micro_batches + pp_size - 1)
+    &quot;&quot;&quot;
+    # TODO: Implement pipeline bubble fraction
+    raise NotImplementedError(&quot;Complete pipeline_bubble_fraction&quot;)
+
+
+def recommend_strategy(
+    params_billions: float,
+    num_gpus: int,
+    gpu_vram_gb: float = 80.0,
+    activation_gb: float = 12.0,
+) -&gt; Strategy:
+    &quot;&quot;&quot;
+    Return the lowest-communication strategy (&#x27;ddp&#x27;, &#x27;zero1&#x27;, &#x27;zero2&#x27;, &#x27;zero3&#x27;)
+    that fits (total_static_gb + activation_gb &lt;= gpu_vram_gb) using pure DP (tp=1, pp=1).
+    If even &#x27;zero3&#x27; does not fit, return &#x27;zero3&#x27;.
+
+    Hint:
+    Check strategies in order: [&#x27;ddp&#x27;, &#x27;zero1&#x27;, &#x27;zero2&#x27;, &#x27;zero3&#x27;].
+    &quot;&quot;&quot;
+    # TODO: Pick the minimal-communication strategy that fits in VRAM
+    raise NotImplementedError(&quot;Complete recommend_strategy&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 15.1.1 (ex_01_vram_calculator.py).&quot;&quot;&quot;
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_vram_calculator as ex
+
+
+class TestVRAMCalculator(unittest.TestCase):
+    def test_7b_ddp_8_gpus(self) -&gt; None:
+        res = ex.estimate_static_vram_gb(7.0, &quot;ddp&quot;, dp_size=8)
+        # 7e9 * 16 / 1024^3 = 104.308 GB
+        self.assertAlmostEqual(res[&quot;weights_gb&quot;], 13.0385, places=2)
+        self.assertAlmostEqual(res[&quot;grads_gb&quot;], 13.0385, places=2)
+        self.assertAlmostEqual(res[&quot;optimizer_gb&quot;], 78.231, places=2)
+        self.assertAlmostEqual(res[&quot;total_static_gb&quot;], 104.308, places=2)
+
+    def test_70b_zero3_64_gpus(self) -&gt; None:
+        res = ex.estimate_static_vram_gb(70.0, &quot;zero3&quot;, dp_size=64)
+        # 70e9 * 16 / 64 / 1024^3 = 16.298 GB
+        self.assertAlmostEqual(res[&quot;total_static_gb&quot;], 16.298, places=2)
+
+    def test_3d_parallelism_70b(self) -&gt; None:
+        # 70B with TP=8, PP=4, DP=2 (ZeRO-1)
+        res = ex.estimate_static_vram_gb(70.0, &quot;zero1&quot;, dp_size=2, tp_size=8, pp_size=4)
+        # local_params = 70e9 / 32 = 2.1875e9
+        # bytes/param = 2 + 2 + 12/2 = 10 -&gt; 21.875e9 / 1024^3 = 20.373 GB
+        self.assertAlmostEqual(res[&quot;total_static_gb&quot;], 20.373, places=2)
+
+    def test_comm_volume_zero2_vs_zero3(self) -&gt; None:
+        c2 = ex.estimate_dp_comm_gb(7.0, &quot;zero2&quot;, dp_size=8)
+        c3 = ex.estimate_dp_comm_gb(7.0, &quot;zero3&quot;, dp_size=8)
+        # ZeRO-3 communicates 1.5x ZeRO-2
+        self.assertAlmostEqual(c3 / c2, 1.5, places=4)
+        self.assertAlmostEqual(c2, 2.0 * (7 / 8) * (7e9 * 2 / (1024 ** 3)), places=2)
+
+    def test_pipeline_bubble(self) -&gt; None:
+        self.assertEqual(ex.pipeline_bubble_fraction(1, 16), 0.0)
+        self.assertAlmostEqual(ex.pipeline_bubble_fraction(4, 32), 3 / 35, places=5)
+
+    def test_recommend_strategy(self) -&gt; None:
+        # 7B on 8x 80GB H100: DDP is 104.3 + 12 = 116.3 (OOM), ZeRO-1 is 13+13+9.78+12 = 47.8 (Fits!)
+        self.assertEqual(ex.recommend_strategy(7.0, num_gpus=8, gpu_vram_gb=80.0, activation_gb=12.0), &quot;zero1&quot;)
+        # 1B on 8x 80GB: DDP is 14.9 + 12 = 26.9 (Fits!)
+        self.assertEqual(ex.recommend_strategy(1.0, num_gpus=8, gpu_vram_gb=80.0, activation_gb=12.0), &quot;ddp&quot;)
+        # 70B on 64x 80GB: ZeRO-3 is 16.3 + 12 = 28.3 (Fits!)
+        self.assertEqual(ex.recommend_strategy(70.0, num_gpus=64, gpu_vram_gb=80.0, activation_gb=12.0), &quot;zero3&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1436,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

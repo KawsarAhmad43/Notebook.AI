@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>BatchNorm vs LayerNorm vs RMSNorm, Dropout &amp; Clipping</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\04_deep_learning_and_model_making\04_normalization_and_regularization]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,145 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>04.04 — BatchNorm vs LayerNorm vs RMSNorm, Dropout &amp; Clipping</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You train an image or sequence classifier to 96% validation accuracy. You deploy it to production where requests arrive <strong>one sample at a time</strong> (<code>batch_size = 1</code>). Suddenly, accuracy collapses to 10% (random guessing) — or even crashes with <code>ValueError: Expected more than 1 value per channel when training</code>!</p>
+<p>Why? Because <strong>BatchNorm</strong> computes mean and variance <strong>across the batch axis</strong>. At <code>batch_size = 1</code> in <code>model.train()</code> mode, the batch variance is <code>0.0</code>, or worse, <code>model.eval()</code> uses stale running statistics that drifted from your training distribution. Meanwhile, in NLP and LLMs, tokens in a batch have variable lengths and padding, making batch-axis normalization completely broken.</p>
+<p>That is why modern Transformers switched to <strong>LayerNorm</strong> (normalizing across the feature axis of each token independently) and then to <strong>RMSNorm</strong> (dropping mean subtraction for ~15% faster fused GPU kernels).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is how <code>BatchNorm</code> breaks on <code>batch_size = 1</code> or when you forget <code>model.eval()</code>:</p>
+<pre><code># Simulate BatchNorm1d on a batch of 2 samples vs 1 sample, each with 3 features
+def batchnorm_train(batch):  # shape: (B, D)
+    B, D = len(batch), len(batch[0])
+    out = []
+    # Compute mean &amp; var ACROSS the batch axis (axis=0)
+    means = [sum(batch[b][d] for b in range(B)) / B for d in range(D)]
+    vars_ = [sum((batch[b][d] - means[d]) ** 2 for b in range(B)) / B for d in range(D)]
+    for b in range(B):
+        out.append([(batch[b][d] - means[d]) / ((vars_[d] + 1e-5) ** 0.5) for d in range(D)])
+    return out
+
+# At inference with B = 1, x - mean == 0 for EVERY feature!
+print(batchnorm_train([[10.0, -5.0, 3.0]]))  # -&gt; [[0.0, 0.0, 0.0]] — ALL information destroyed!</code></pre>
+<p><strong>Why it broke:</strong> When $B = 1$, the sample <em>is</em> the batch mean (<code>batch[0][d] == means[d]</code>). Subtracting the batch mean zeroes out every single feature! In PyTorch, <code>nn.BatchNorm1d</code> raises a <code>ValueError</code> in <code>train()</code> mode when <code>B = 1</code>, and if you forget <code>model.eval()</code>, or if your running stats didn&#x27;t match, inference predictions collapse.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>Which Tensor Axis Gets Normalized?</h3>
+<p>Consider an activation tensor $X$ of shape <code>(B, T, D)</code> (Batch, Sequence Length, Feature Dimension), or <code>(B, D)</code> for an MLP:</p>
+<pre><code>Tensor shape: (B, D)  [B rows = samples, D cols = features]
+
+BatchNorm (axis=0):          LayerNorm (axis=-1):         RMSNorm (axis=-1):
+  [ x00  x01  x02 ]            [ x00  x01  x02 ]  -&gt; norm    [ x00  x01  x02 ]  -&gt; rms
+  [ x10  x11  x12 ]            [ x10  x11  x12 ]  -&gt; norm    [ x10  x11  x12 ]  -&gt; rms
+  [ x20  x21  x22 ]
+     |    |    |
+   mean &amp; var per col        mean &amp; var per row (token)    RMS per row (no mean!)</code></pre>
+<ol class="clean">
+<li><strong>BatchNorm1d (<code>axis=0</code>):</strong></li>
+</ol>
+<ul class="clean">
+<li>Training: $\mu_j = \frac{1}{B}\sum_{b=1}^B x_{b,j}$, $\sigma_j^2 = \frac{1}{B}\sum_{b=1}^B (x_{b,j} - \mu_j)^2$. Updates running EMA: <code>running_mean = (1 - m) <em> running_mean + m </em> mu</code>.</li>
+<li>Eval (<code>model.eval()</code>): Uses frozen <code>running_mean</code> and <code>running_var</code>.</li>
+<li><strong>Concrete numbers:</strong> For <code>X = [[2, 4], [4, 8]]</code>, col 0 has $\mu_0 = 3, \sigma_0^2 = 1 \implies$ normalized col 0 is <code>[-1, +1]</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong>LayerNorm (<code>axis=-1</code>):</strong></li>
+</ol>
+<ul class="clean">
+<li>Computes $\mu_i, \sigma_i^2$ independently for <strong>each sample/token</strong> across its $D$ features:</li>
+</ul>
+<p>$$\text{LayerNorm}(x) = \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} \odot \gamma + \beta$$</p>
+<ul class="clean">
+<li>Zero batch dependence! Works identically at <code>batch_size = 1</code> and on variable-length sequences.</li>
+</ul>
+<ol class="clean">
+<li><strong>RMSNorm (<code>axis=-1</code>, no mean subtraction, no $\beta$):</strong></li>
+</ol>
+<ul class="clean">
+<li>Empirical finding (Zhang &amp; Sennrich, 2019): re-centering (subtracting $\mu$) is unnecessary; re-scaling by the Root Mean Square is enough:</li>
+</ul>
+<p>$$\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{D}\sum_{j=1}^D x_j^2 + \epsilon}} \odot \gamma$$</p>
+<ul class="clean">
+<li><strong>Why 15% faster?</strong> Skips the first reduction pass (computing $\mu$) and skips $\beta$ addition, cutting memory reads/writes in fused CUDA/Triton kernels. Used in LLaMA, Mistral, Gemma, Qwen.</li>
+</ul>
+<h3>Inverted Dropout</h3>
+<p>During training with drop probability $p$ (e.g., $p = 0.2$):</p>
+<ul class="clean">
+<li>Randomly zero out each activation with probability $p$.</li>
+<li><strong>Scale remaining activations by $\frac{1}{1 - p}$</strong> during training (<code>x * mask / (1 - p)</code>).</li>
+<li>Why? So $\mathbb{E}[x_{\text{train}}] = (1 - p) \cdot \frac{x}{1 - p} + p \cdot 0 = x$. At inference (<code>model.eval()</code>), dropout becomes a pure identity no-op (<code>return x</code>) with zero extra math!</li>
+</ul>
+<h3>Label Smoothing</h3>
+<p>With one-hot targets <code>[0, 1, 0]</code> and Cross-Entropy loss, the model is pushed to make logits approach $+\infty$ to drive $\text{softmax} \to 1.0$, causing overconfidence. <strong>Label smoothing</strong> ($\alpha = 0.1$, $K$ classes) replaces the hard target with:</p>
+<p>$$y_k^{\text{smooth}} = (1 - \alpha) y_k + \frac{\alpha}{K}$$</p>
+<p>For $K=3, \alpha=0.1$: <code>[0, 1, 0]</code> becomes <code>[0.0333, 0.9333, 0.0333]</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Inside <code>implementations/</code>, you have two files:</p>
+<ol class="clean">
+<li><strong><code>implementations/norms_from_scratch.py</code></strong> (pure Python, zero external dependencies):</li>
+</ol>
+<ul class="clean">
+<li>Implements <code>BatchNorm1d</code> (with <code>train()</code>/<code>eval()</code> mode switching and running mean/var EMA), <code>LayerNorm</code>, <code>RMSNorm</code>, <code>InvertedDropout</code>, and <code>label_smoothed_cross_entropy</code>.</li>
+<li>Prints concrete numerical outputs on a <code>(2, 4)</code> tensor so you can inspect every axis.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/broken_network_clinic.py</code></strong> (PyTorch debugging clinic):</li>
+</ol>
+<ul class="clean">
+<li>Demonstrates the 5 classic bugs that silently break training:</li>
+</ul>
+<ol class="clean">
+<li>Passing <code>softmax(logits)</code> into <code>nn.CrossEntropyLoss</code> (double softmax!).</li>
+<li>Missing <code>optimizer.zero_grad()</code> (gradients accumulate across batches).</li>
+<li>Leaving <code>BatchNorm</code> in <code>train()</code> mode during single-sample inference (or forgetting <code>model.eval()</code>).</li>
+<li>Exploding gradients without <code>clip_grad_norm_</code>.</li>
+<li>Bad initialization (<code>N(0, 1)</code> on deep networks) or zero-init symmetry.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Using BatchNorm on variable-length sequences or <code>batch_size=1</code>:</strong> Padding tokens pollute batch statistics, and <code>batch_size=1</code> fails in <code>train()</code> mode. Always use LayerNorm or RMSNorm for sequences.</li>
+<li><strong>Passing probabilities into <code>nn.CrossEntropyLoss</code>:</strong> PyTorch&#x27;s <code>CrossEntropyLoss</code> expects <strong>raw unnormalized logits</strong> because it applies <code>log_softmax</code> internally for numerical stability. Passing <code>F.softmax(logits)</code> squashes gradients and caps confidence.</li>
+<li><strong>Forgetting <code>model.eval()</code> during validation/inference:</strong> Leaves Dropout active (noisy predictions) and BatchNorm using batch stats instead of running stats.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 04_deep_learning_and_model_making/04_normalization_and_regularization/implementations/norms_from_scratch.py
+python 04_deep_learning_and_model_making/04_normalization_and_regularization/exercises/verify_ex_01.py</code></pre>
+<p>In <code>exercises/ex_01_broken_clinic.py</code>, you will implement <code>RMSNorm</code> and <code>LayerNorm</code> from scratch and diagnose &amp; fix the 5 broken training/inference patterns.</p></div>
           </section>
           
 
@@ -579,13 +761,253 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/broken_network_clinic.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Broken Network Clinic (PyTorch Reference):
+Demonstrates 5 classic PyTorch bugs and their exact fixes:
+1. Double-softmax (passing F.softmax(logits) into nn.CrossEntropyLoss).
+2. Missing optimizer.zero_grad().
+3. BatchNorm in train() mode on batch_size=1 during inference.
+4. Exploding gradients without clip_grad_norm_.
+5. Bad N(0, 1) initialization on deep networks vs Kaiming init.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+
+
+def run_clinic() -&gt; None:
+    if not HAS_TORCH:
+        print(&quot;PyTorch not installed; read the 5 clinic patterns below or run norms_from_scratch.py.&quot;)
+        return
+
+    torch.manual_seed(0)
+
+    # Bug 1: CrossEntropyLoss expects RAW logits, not softmax probabilities
+    logits = torch.tensor([[2.0, 0.5, -1.0]])
+    target = torch.tensor([0])
+    bad_loss = F.cross_entropy(F.softmax(logits, dim=-1), target)
+    good_loss = F.cross_entropy(logits, target)
+    print(f&quot;Bug 1 (Double Softmax): bad_loss={bad_loss.item():.4f} vs good_loss={good_loss.item():.4f}&quot;)
+
+    # Bug 2: Missing zero_grad() accumulates gradients across steps
+    w = torch.tensor([1.0], requires_grad=True)
+    for _ in range(3):
+        (w * 2.0).backward()
+    print(f&quot;Bug 2 (No zero_grad): w.grad after 3 steps={w.grad.item():.1f} (expected 2.0, got 6.0!)&quot;)
+
+    # Bug 3: BatchNorm in train() mode with B=1 raises ValueError
+    bn = nn.BatchNorm1d(4)
+    try:
+        bn(torch.randn(1, 4))
+    except ValueError as e:
+        print(f&quot;Bug 3 (BN train B=1): Caught expected error -&gt; {e}&quot;)
+    bn.eval()
+    _ = bn(torch.randn(1, 4))
+    print(&quot;Bug 3 Fixed: bn.eval() works cleanly on B=1&quot;)
+
+    # Bug 4: Exploding gradient clipping
+    g_tensor = torch.tensor([100.0, 100.0], requires_grad=True)
+    (g_tensor.sum() * 10.0).backward()
+    norm_before = torch.nn.utils.clip_grad_norm_([g_tensor], max_norm=1.0)
+    print(f&quot;Bug 4 (Grad Clip): norm_before={norm_before:.2f}, norm_after={g_tensor.grad.norm():.2f}&quot;)
+
+    # Bug 5: Deep N(0, 1) init explodes vs Kaiming
+    layers = nn.Sequential(*[nn.Sequential(nn.Linear(64, 64, bias=False), nn.ReLU()) for _ in range(20)])
+    for m in layers.modules():
+        if isinstance(m, nn.Linear):
+            nn.init.normal_(m.weight, 0.0, 1.0)
+    print(f&quot;Bug 5 (N(0,1) 20L): out std = {layers(torch.randn(4, 64)).std().item():.3e}&quot;)
+    for m in layers.modules():
+        if isinstance(m, nn.Linear):
+            nn.init.kaiming_normal_(m.weight, nonlinearity=&quot;relu&quot;)
+    print(f&quot;Bug 5 Fixed (Kaiming 20L): out std = {layers(torch.randn(4, 64)).std().item():.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_clinic()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/norms_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+From-scratch BatchNorm1d, LayerNorm, RMSNorm, InvertedDropout, and Label Smoothing
+in pure Python (zero external dependencies).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+import random
+from typing import List
+
+
+Matrix = List[List[float]]
+
+
+class BatchNorm1d:
+    &quot;&quot;&quot;Normalizes across the batch axis (axis=0) for each feature column.&quot;&quot;&quot;
+
+    def __init__(self, num_features: int, eps: float = 1e-5, momentum: float = 0.1) -&gt; None:
+        self.num_features = num_features
+        self.eps = eps
+        self.momentum = momentum
+        self.gamma = [1.0] * num_features
+        self.beta = [0.0] * num_features
+        self.running_mean = [0.0] * num_features
+        self.running_var = [1.0] * num_features
+        self.training = True
+
+    def train(self) -&gt; None:
+        self.training = True
+
+    def eval(self) -&gt; None:
+        self.training = False
+
+    def __call__(self, x: Matrix) -&gt; Matrix:
+        B = len(x)
+        D = self.num_features
+        if self.training:
+            assert B &gt; 1, &quot;BatchNorm1d in train() mode requires batch_size &gt; 1!&quot;
+            mean = [sum(x[b][d] for b in range(B)) / B for d in range(D)]
+            var = [sum((x[b][d] - mean[d]) ** 2 for b in range(B)) / B for d in range(D)]
+            for d in range(D):
+                self.running_mean[d] = (1.0 - self.momentum) * self.running_mean[d] + self.momentum * mean[d]
+                self.running_var[d] = (1.0 - self.momentum) * self.running_var[d] + self.momentum * var[d]
+        else:
+            mean = self.running_mean
+            var = self.running_var
+
+        out: Matrix = []
+        for b in range(B):
+            row = [
+                self.gamma[d] * ((x[b][d] - mean[d]) / math.sqrt(var[d] + self.eps)) + self.beta[d]
+                for d in range(D)
+            ]
+            out.append(row)
+        return out
+
+
+class LayerNorm:
+    &quot;&quot;&quot;Normalizes across the feature axis (axis=-1) independently per row/token.&quot;&quot;&quot;
+
+    def __init__(self, normalized_shape: int, eps: float = 1e-5) -&gt; None:
+        self.D = normalized_shape
+        self.eps = eps
+        self.gamma = [1.0] * self.D
+        self.beta = [0.0] * self.D
+
+    def __call__(self, x: Matrix) -&gt; Matrix:
+        out: Matrix = []
+        for row in x:
+            mean = sum(row) / self.D
+            var = sum((v - mean) ** 2 for v in row) / self.D
+            inv_std = 1.0 / math.sqrt(var + self.eps)
+            out.append([self.gamma[d] * (row[d] - mean) * inv_std + self.beta[d] for d in range(self.D)])
+        return out
+
+
+class RMSNorm:
+    &quot;&quot;&quot;Root Mean Square Layer Normalization: no mean subtraction, no beta shift.&quot;&quot;&quot;
+
+    def __init__(self, normalized_shape: int, eps: float = 1e-6) -&gt; None:
+        self.D = normalized_shape
+        self.eps = eps
+        self.gamma = [1.0] * self.D
+
+    def __call__(self, x: Matrix) -&gt; Matrix:
+        out: Matrix = []
+        for row in x:
+            ms = sum(v * v for v in row) / self.D
+            inv_rms = 1.0 / math.sqrt(ms + self.eps)
+            out.append([self.gamma[d] * row[d] * inv_rms for d in range(self.D)])
+        return out
+
+
+class InvertedDropout:
+    &quot;&quot;&quot;Scales kept activations by 1/(1-p) during training; identity at eval.&quot;&quot;&quot;
+
+    def __init__(self, p: float = 0.2, seed: int = 42) -&gt; None:
+        assert 0.0 &lt;= p &lt; 1.0
+        self.p = p
+        self.training = True
+        self.rng = random.Random(seed)
+
+    def __call__(self, x: Matrix) -&gt; Matrix:
+        if not self.training or self.p == 0.0:
+            return x
+        scale = 1.0 / (1.0 - self.p)
+        return [
+            [v * scale if self.rng.random() &gt;= self.p else 0.0 for v in row]
+            for row in x
+        ]
+
+
+def label_smoothed_cross_entropy(logits: List[float], target_idx: int, smoothing: float = 0.1) -&gt; float:
+    K = len(logits)
+    max_l = max(logits)
+    exps = [math.exp(l - max_l) for l in logits]
+    sum_exps = sum(exps)
+    log_probs = [(l - max_l) - math.log(sum_exps) for l in logits]
+
+    loss = 0.0
+    for k in range(K):
+        target_prob = (1.0 - smoothing) if k == target_idx else 0.0
+        target_prob += smoothing / K
+        loss -= target_prob * log_probs[k]
+    return loss
+
+
+def demo() -&gt; None:
+    x = [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]]
+    bn = BatchNorm1d(4)
+    ln = LayerNorm(4)
+    rms = RMSNorm(4)
+
+    print(&quot;BatchNorm1d(train):&quot;, [[round(v, 3) for v in r] for r in bn(x)])
+    bn.eval()
+    print(&quot;BatchNorm1d(eval, B=1):&quot;, [[round(v, 3) for v in r] for r in bn([x[0]])])
+    print(&quot;LayerNorm:&quot;, [[round(v, 3) for v in r] for r in ln(x)])
+    print(&quot;RMSNorm  :&quot;, [[round(v, 3) for v in r] for r in rms(x)])
+    print(&quot;Label-smoothed CE (smoothing=0.1):&quot;, round(label_smoothed_cross_entropy([2.0, 0.5, -1.0], 0, 0.1), 4))
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_04.04_0" data-ex="ex_04.04_0" data-idx="0"  /><label for="ex_04.04_0">Ex 04.4.1: Diagnose and fix 5 deliberately broken PyTorch scripts (logits/loss, zero_grad, BN eval, exploding grads, bad init).</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1020,163 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 04.4.1: Diagnose and fix 5 deliberately broken PyTorch scripts (logits/loss, zero_grad, BN eval, exploding grads, bad init).</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_broken_clinic.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 04.4.1 — Normalization &amp; Broken Network Clinic
+
+Your task:
+1. Implement `student_layernorm` and `student_rmsnorm` in pure Python.
+2. Fix the 5 deliberately broken functions below:
+   - `bug1_cross_entropy_from_logits`: currently applies softmax before log-loss!
+   - `bug2_train_step_zero_grad`: currently forgets to zero gradients between steps!
+   - `bug3_batchnorm_eval_mode`: currently uses batch stats instead of running stats at eval!
+   - `bug4_clip_gradients`: currently returns unclipped exploding gradients!
+   - `bug5_kaiming_init_std`: currently returns 1.0 instead of Kaiming ReLU std!
+
+Run verification with:
+    python 04_deep_learning_and_model_making/04_normalization_and_regularization/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+from typing import List
+
+
+def student_layernorm(row: List[float], gamma: List[float], beta: List[float], eps: float = 1e-5) -&gt; List[float]:
+    # TODO 1: Normalize `row` across its features using mean and variance, then scale by gamma and shift by beta.
+    raise NotImplementedError(&quot;Complete TODO 1 in student_layernorm&quot;)
+
+
+def student_rmsnorm(row: List[float], gamma: List[float], eps: float = 1e-6) -&gt; List[float]:
+    # TODO 2: Normalize `row` by sqrt(mean(x^2) + eps) and scale by gamma (NO mean subtraction).
+    raise NotImplementedError(&quot;Complete TODO 2 in student_rmsnorm&quot;)
+
+
+def bug1_cross_entropy_from_logits(logits: List[float], target_idx: int) -&gt; float:
+    &quot;&quot;&quot;BUG 1: Currently converts logits -&gt; probs with softmax, then treats probs as logits!&quot;&quot;&quot;
+    # BROKEN CODE (fix this!):
+    max_l = max(logits)
+    exps = [math.exp(v - max_l) for v in logits]
+    probs = [e / sum(exps) for e in exps]
+    # Passing `probs` into another log-softmax is the classic double-softmax bug!
+    m2 = max(probs)
+    exps2 = [math.exp(p - m2) for p in probs]
+    probs2 = [e / sum(exps2) for e in exps2]
+    return -math.log(probs2[target_idx])
+
+
+def bug2_accumulate_grads_correctly(grad_steps: List[float]) -&gt; float:
+    &quot;&quot;&quot;BUG 2: Simulates 3 steps of gradient computation without zero_grad().&quot;&quot;&quot;
+    # BROKEN CODE (fix so each step starts with grad = 0.0 and returns ONLY the final step&#x27;s grad):
+    grad = 0.0
+    for g in grad_steps:
+        grad += g  # Missing zero_grad()!
+    return grad
+
+
+def bug3_batchnorm_infer_single(
+    x: List[float], running_mean: List[float], running_var: List[float], eps: float = 1e-5
+) -&gt; List[float]:
+    &quot;&quot;&quot;BUG 3: Currently computes batch stats on a single sample (batch_size=1), zeroing it out!&quot;&quot;&quot;
+    # BROKEN CODE (fix to use running_mean and running_var instead of x itself!):
+    batch_mean = x  # At B=1, sample == mean!
+    batch_var = [0.0 for _ in x]
+    return [(xi - m) / math.sqrt(v + eps) for xi, m, v in zip(x, batch_mean, batch_var)]
+
+
+def bug4_clip_gradients(grads: List[float], max_norm: float = 1.0) -&gt; List[float]:
+    &quot;&quot;&quot;BUG 4: Returns exploding gradients untouched instead of global L2 norm clipping.&quot;&quot;&quot;
+    # BROKEN CODE (fix to scale grads by max_norm / total_norm when total_norm &gt; max_norm):
+    return list(grads)
+
+
+def bug5_kaiming_init_std(fan_in: int) -&gt; float:
+    &quot;&quot;&quot;BUG 5: Returns 1.0 (which explodes deep ReLU nets) instead of Kaiming ReLU std.&quot;&quot;&quot;
+    # BROKEN CODE (fix to return sqrt(2.0 / fan_in)):
+    return 1.0
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification tests for Exercise 04.4.1 (ex_01_broken_clinic.py).
+&quot;&quot;&quot;
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_broken_clinic import (
+    bug1_cross_entropy_from_logits,
+    bug2_accumulate_grads_correctly,
+    bug3_batchnorm_infer_single,
+    bug4_clip_gradients,
+    bug5_kaiming_init_std,
+    student_layernorm,
+    student_rmsnorm,
+)
+
+
+def test_norms() -&gt; None:
+    row = [1.0, 2.0, 3.0, 4.0]
+    gamma = [1.0] * 4
+    beta = [0.0] * 4
+    ln = student_layernorm(row, gamma, beta)
+    assert abs(sum(ln) / 4.0) &lt; 1e-6, &quot;LayerNorm output must have 0 mean when beta=0&quot;
+    assert abs(sum(v * v for v in ln) / 4.0 - 1.0) &lt; 1e-4, &quot;LayerNorm output must have ~1 variance&quot;
+
+    rms = student_rmsnorm(row, gamma)
+    expected_rms = math.sqrt((1 + 4 + 9 + 16) / 4.0 + 1e-6)
+    assert abs(rms[0] - 1.0 / expected_rms) &lt; 1e-5
+    assert abs(rms[3] - 4.0 / expected_rms) &lt; 1e-5
+    print(&quot;[PASS] LayerNorm &amp; RMSNorm from scratch&quot;)
+
+
+def test_5_clinic_fixes() -&gt; None:
+    # Bug 1: Cross-entropy on [2.0, 0.0, 0.0], target=0 -&gt; -log(e^2 / (e^2 + 2)) = 0.24026...
+    ce = bug1_cross_entropy_from_logits([2.0, 0.0, 0.0], 0)
+    expected_ce = -math.log(math.exp(2.0) / (math.exp(2.0) + 2.0))
+    assert abs(ce - expected_ce) &lt; 1e-5, f&quot;Bug 1 still broken: got {ce:.5f}, expected {expected_ce:.5f}&quot;
+
+    # Bug 2: zero_grad() before final step
+    g = bug2_accumulate_grads_correctly([5.0, 3.0, 2.0])
+    assert abs(g - 2.0) &lt; 1e-6, f&quot;Bug 2 still broken: expected 2.0, got {g}&quot;
+
+    # Bug 3: BatchNorm eval mode uses running stats
+    bn_out = bug3_batchnorm_infer_single([3.0, 5.0], running_mean=[1.0, 1.0], running_var=[4.0, 4.0], eps=0.0)
+    assert abs(bn_out[0] - 1.0) &lt; 1e-4 and abs(bn_out[1] - 2.0) &lt; 1e-4, f&quot;Bug 3 still broken: {bn_out}&quot;
+
+    # Bug 4: Global L2 grad norm clipping
+    clipped = bug4_clip_gradients([30.0, 40.0], max_norm=1.0)
+    norm = math.sqrt(sum(v * v for v in clipped))
+    assert abs(norm - 1.0) &lt; 1e-6, f&quot;Bug 4 still broken: clipped norm={norm}&quot;
+
+    # Bug 5: Kaiming std
+    assert abs(bug5_kaiming_init_std(128) - math.sqrt(2.0 / 128)) &lt; 1e-9, &quot;Bug 5 still broken&quot;
+    print(&quot;[PASS] All 5 Broken Network Clinic bugs fixed!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_norms()
+    test_5_clinic_fixes()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1302,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

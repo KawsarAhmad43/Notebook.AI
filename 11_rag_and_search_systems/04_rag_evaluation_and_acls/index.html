@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>RAG Evaluation (Recall/Faithfulness), ACLs &amp; Freshness Pipelines</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\11_rag_and_search_systems\04_rag_evaluation_and_acls]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,136 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>11.04 — RAG Evaluation (Recall/Faithfulness), ACLs &amp; Freshness Pipelines</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Shipping an enterprise RAG system introduces three production failures that never show up in a weekend prototype:</p>
+<ol class="clean">
+<li><strong>Permission Leakage / Empty Results:</strong> An engineer asks <em>&quot;What is the Q4 bonus plan?&quot;</em>. The top-3 global vector matches are all restricted <code>exec</code>-only compensation docs. If your system filters permissions <em>after</em> vector search, it drops all 3 and tells the engineer <em>&quot;No documents found&quot;</em>—even though an <code>eng</code>-accessible bonus rubric exists at rank #4! Worse, if a naive cache or error message reveals the restricted doc titles, you fail a SOC2 security audit.</li>
+<li><strong>Stale &amp; Ghost Documents:</strong> When a Confluence page is edited or an employee&#x27;s termination policy is deleted, re-indexing the entire 10M-doc corpus nightly wastes thousands of dollars in embedding API calls, while skipping deletions leaves &quot;ghost&quot; chunks answering with deleted policies.</li>
+<li><strong>Blaming the Wrong Component:</strong> When a user says <em>&quot;The RAG bot hallucinated!&quot;</em>, you cannot fix it until you measure <strong>Retriever</strong> errors (<code>Recall@K</code>, <code>MRR</code>, <code>NDCG</code>, <code>Context Precision</code>) separately from <strong>Generator</strong> errors (<code>Faithfulness</code>, <code>Answer Relevance</code>).</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is the classic <strong>Post-Filter ACL Bug</strong> in 8 lines:</p>
+<pre><code># Corpus sorted by similarity to &quot;Q4 bonus plan&quot;:
+global_top_3 = [
+    (&quot;exec_bonus_1&quot;, {&quot;exec&quot;}, 0.96),
+    (&quot;exec_bonus_2&quot;, {&quot;exec&quot;}, 0.94),
+    (&quot;exec_bonus_3&quot;, {&quot;exec&quot;}, 0.91),
+]
+# Rank #4 was (&quot;eng_bonus_1&quot;, {&quot;eng&quot;}, 0.85) — never even fetched!
+
+user_roles = {&quot;eng&quot;}
+# BROKEN: Post-filter after top-k=3 returns EMPTY list []!
+authorized = [doc for doc, roles, _ in global_top_3 if roles &amp; user_roles]
+print(&quot;Post-filter result:&quot;, authorized)  # []</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<p>Top-K selection happened <em>before</em> permission checking. Whenever <code>K</code> restricted documents outscore the user&#x27;s authorized documents, the user gets <strong>zero</strong> context, causing the LLM to either refuse or hallucinate.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Document-Level ACLs: Pre-Filtering vs Post-Filtering</h3>
+<pre><code>BROKEN (Post-Filter):
+  Query -&gt; Vector Top-K (unfiltered) -&gt; [exec_1, exec_2, exec_3] -&gt; ACL Filter -&gt; [] (Empty!)
+
+SECURE (Pre-Filter):
+  Query + User Roles {&quot;eng&quot;} -&gt; ACL Bitmap/Metadata Filter FIRST -&gt; [eng_1, eng_2, ...] -&gt; Vector Top-K -&gt; [eng_1]</code></pre>
+<p>In production vector DBs (Qdrant, Milvus, Weaviate, pgvector, Pinecone):</p>
+<ol class="clean">
+<li>Store <code>allowed_roles</code> / <code>allowed_users</code> as indexed payload metadata on every chunk.</li>
+<li>At query time, pass the user&#x27;s JWT roles into the <strong>pre-filter</strong> predicate so the ANN index (HNSW/IVF) only evaluates or returns nodes whose ACL bitmap intersects <code>user_roles</code>.</li>
+<li><strong>Never cache</strong> retrieved answers globally across users—cache keys must include <code>hash(sorted(user_roles))</code> or only cache post-ACL results.</li>
+</ol>
+<h3>B. Incremental Freshness Pipelines (Content Hashing + Deletion Sync)</h3>
+<p>Re-embedding unchanged documents burns GPU/API budget. Instead, maintain a lightweight metadata store <code>{doc_id -&gt; sha256(text + roles)}</code>:</p>
+<ul class="clean">
+<li><strong>Unchanged hash:</strong> Skip embedding and vector upsert completely (<code>O(1)</code> hash check).</li>
+<li><strong>Changed hash:</strong> Re-chunk, re-embed, and overwrite all chunks for <code>doc_id</code>.</li>
+<li><strong>Missing from source snapshot (or webhook delete):</strong> Tombstone/delete all chunks with <code>doc_id</code> from both the vector index and BM25 index.</li>
+</ul>
+<h3>C. Separating Retriever vs Generator Evaluation (RAG Triad)</h3>
+<p>Never evaluate RAG with a single end-to-end &quot;accuracy&quot; score. Split it into two layers:</p>
+<ol class="clean">
+<li><strong>Retriever Metrics (Did we fetch the right chunks?)</strong></li>
+</ol>
+<ul class="clean">
+<li><code>Recall@K</code>: Fraction of all ground-truth relevant docs that appear in the top-<code>K</code>.</li>
+<li><code>MRR@K</code> (Mean Reciprocal Rank): <code>1 / rank_of_first_relevant_doc</code>. Rewards pushing the answer to Rank #1.</li>
+<li><code>NDCG@K</code>: Rewards placing relevant docs higher using logarithmic discount <code>1 / log2(rank + 1)</code>.</li>
+<li><code>Context Precision</code>: <code>Precision_ctx = relevant_retrieved / total_retrieved</code>. Measures signal-to-noise ratio in the LLM&#x27;s context window.</li>
+</ul>
+<ol class="clean">
+<li><strong>Generator Metrics (Did the LLM obey the fetched chunks?)</strong></li>
+</ol>
+<ul class="clean">
+<li><strong>Claim-Level Faithfulness:</strong> Decompose the LLM&#x27;s answer into atomic claims (e.g., <code>&quot;service_5 uses port_8005&quot;</code>). Check what fraction of claims are <strong>entailed</strong> by the retrieved context. If <code>Recall@5 = 1.0</code> but <code>Faithfulness = 0.4</code>, your <strong>prompt/LLM</strong> is hallucinating. If <code>Recall@5 = 0.6</code> and <code>Faithfulness = 0.9</code>, your <strong>retriever</strong> is the bottleneck!</li>
+<li><strong>Answer Relevance:</strong> Does the generated answer actually address the user&#x27;s question (vs dodging it)?</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/acl_freshness_retriever.py</code></strong></li>
+</ol>
+<ul class="clean">
+<li><code>SecureFreshRetriever.sync_corpus()</code>: Computes SHA-256 over <code>text + sorted(allowed_roles)</code>, skips unchanged docs, updates modified docs, and deletes removed <code>doc_id</code>s.</li>
+<li><code>broken_post_filter_search()</code> vs <code>pre_filtered_search()</code>: Side-by-side proof showing post-filter returning <code>[]</code> for <code>eng</code> on <code>&quot;Q4 bonus plan&quot;</code> while pre-filter cleanly returns <code>eng_bonus_1</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/rag_eval_harness.py</code></strong></li>
+</ol>
+<ul class="clean">
+<li><code>recall_at_k</code>, <code>context_precision</code>, <code>mrr_at_k</code>, <code>ndcg_at_k</code>: Exact retriever metrics.</li>
+<li><code>claim_faithfulness</code>, <code>answer_relevance</code>: Generator metrics.</li>
+<li><code>build_25_golden_cases()</code> &amp; <code>evaluate_suite()</code>: Evaluates a 25-question golden dataset comparing Baseline Dense vs Hybrid+Reranker across all 6 metrics.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Practical Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Gate CI/CD on a 25–100 Question Golden Set:</strong> Every time you change chunk size, embedding model, prompt, or reranker, run the golden eval suite and block deployment if <code>Recall@5</code> or <code>Faithfulness</code> regresses.</li>
+<li><strong>Pre-filter Performance in HNSW:</strong> If a user&#x27;s ACL filter matches <code>&lt; 1%</code> of the corpus, standard HNSW graph traversal can stall or lose recall (because most neighbors fail the filter). Production engines (Qdrant, Vespa) automatically fall back to exact brute-force scan over the <code>&lt; 1%</code> filtered subset, which is both faster and 100% accurate!</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Post-filtering ACLs after Top-K:</strong> Returns empty context when restricted docs outrank authorized docs, and can leak existence via side-channels.</li>
+<li><strong>Checking only end-to-end answer correctness:</strong> Without <code>Recall@K</code> vs <code>Faithfulness</code>, you cannot tell whether to fix chunking/retrieval or fix the system prompt.</li>
+<li><strong>Forgetting ACL changes in content hashes:</strong> If a doc&#x27;s text stays identical but its <code>allowed_roles</code> changes from <code>[&quot;eng&quot;]</code> to <code>[&quot;exec&quot;]</code>, hashing only <code>text</code> will skip updating the ACL metadata in the vector DB—leaving a security hole! Always hash <code>text + roles</code>.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 11_rag_and_search_systems/04_rag_evaluation_and_acls/implementations/acl_freshness_retriever.py
+python 11_rag_and_search_systems/04_rag_evaluation_and_acls/implementations/rag_eval_harness.py
+# Complete TODOs in exercises/ex_01_eval_and_acl.py, then verify:
+python 11_rag_and_search_systems/04_rag_evaluation_and_acls/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +752,392 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/acl_freshness_retriever.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Production Enterprise RAG: ACL Pre-Filtering &amp; Incremental Freshness Pipeline.
+
+Demonstrates:
+  1. Why post-filtering ACLs AFTER top-k search fails (returns 0 results or leaks).
+  2. How metadata pre-filtering enforces RBAC before scoring/top-k selection.
+  3. Incremental indexing with SHA-256 content hashing and deletion sync.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+from typing import Dict, List, Sequence, Set, Tuple
+
+
+def _tokenize(text: str) -&gt; List[str]:
+    return re.findall(r&quot;[a-z0-9_]+&quot;, text.lower())
+
+
+def _content_hash(text: str, allowed_roles: Sequence[str]) -&gt; str:
+    payload = f&quot;{text}||roles={&#x27;,&#x27;.join(sorted(allowed_roles))}&quot;
+    return hashlib.sha256(payload.encode(&quot;utf-8&quot;)).hexdigest()
+
+
+@dataclass
+class UserPrincipal:
+    user_id: str
+    roles: Set[str]
+
+
+@dataclass
+class IndexedDoc:
+    doc_id: str
+    text: str
+    allowed_roles: Set[str]
+    content_hash: str
+    tf: Counter[str] = field(default_factory=Counter)
+
+
+class SecureFreshRetriever:
+    &quot;&quot;&quot;
+    Enterprise retriever with:
+      - Pre-filtered RBAC/ACL enforcement (zero unauthorized doc scoring/leakage)
+      - SHA-256 incremental upsert + deletion sync
+    &quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self.docs: Dict[str, IndexedDoc] = {}
+        self.stats = {&quot;inserted&quot;: 0, &quot;updated&quot;: 0, &quot;skipped_unchanged&quot;: 0, &quot;deleted&quot;: 0}
+
+    def sync_corpus(
+        self, incoming_docs: Sequence[Tuple[str, str, Sequence[str]]]
+    ) -&gt; Dict[str, int]:
+        &quot;&quot;&quot;
+        Incremental sync:
+          - Skip unchanged docs (matching SHA-256 hash)
+          - Re-index modified or new docs
+          - Tombstone/delete docs missing from incoming snapshot
+        &quot;&quot;&quot;
+        batch_stats = {&quot;inserted&quot;: 0, &quot;updated&quot;: 0, &quot;skipped_unchanged&quot;: 0, &quot;deleted&quot;: 0}
+        incoming_ids: Set[str] = set()
+
+        for doc_id, text, roles in incoming_docs:
+            incoming_ids.add(doc_id)
+            h = _content_hash(text, roles)
+            existing = self.docs.get(doc_id)
+
+            if existing is not None and existing.content_hash == h:
+                batch_stats[&quot;skipped_unchanged&quot;] += 1
+                continue
+
+            tf = Counter(_tokenize(text))
+            self.docs[doc_id] = IndexedDoc(
+                doc_id=doc_id,
+                text=text,
+                allowed_roles=set(roles),
+                content_hash=h,
+                tf=tf,
+            )
+            if existing is None:
+                batch_stats[&quot;inserted&quot;] += 1
+            else:
+                batch_stats[&quot;updated&quot;] += 1
+
+        # Deletion sync
+        to_delete = [did for did in self.docs if did not in incoming_ids]
+        for did in to_delete:
+            del self.docs[did]
+            batch_stats[&quot;deleted&quot;] += 1
+
+        for k, v in batch_stats.items():
+            self.stats[k] += v
+        return batch_stats
+
+    def _score_doc(self, q_toks: Sequence[str], doc: IndexedDoc) -&gt; float:
+        if not q_toks:
+            return 0.0
+        # Cosine-like TF overlap for crisp deterministic ranking
+        hits = sum(doc.tf.get(t, 0) for t in q_toks)
+        norm = math.sqrt(sum(c * c for c in doc.tf.values())) or 1.0
+        return hits / norm
+
+    def broken_post_filter_search(
+        self, query: str, user: UserPrincipal, top_k: int = 3
+    ) -&gt; List[Tuple[str, float]]:
+        &quot;&quot;&quot;
+        ANTI-PATTERN: Searches ALL docs globally, takes top_k, THEN filters ACLs.
+        If top_k are all restricted, returns [] even when authorized docs exist!
+        &quot;&quot;&quot;
+        q_toks = _tokenize(query)
+        all_scored = [
+            (self._score_doc(q_toks, d), d.doc_id) for d in self.docs.values()
+        ]
+        all_scored.sort(key=lambda x: x[0], reverse=True)
+        top_global = all_scored[:top_k]
+        # Post-filter:
+        return [
+            (did, sc)
+            for sc, did in top_global
+            if sc &gt; 0.0 and (self.docs[did].allowed_roles &amp; user.roles)
+        ]
+
+    def pre_filtered_search(
+        self, query: str, user: UserPrincipal, top_k: int = 3
+    ) -&gt; List[Tuple[str, float]]:
+        &quot;&quot;&quot;
+        SECURE PATTERN: Applies ACL predicate BEFORE top-k scoring/selection.
+        &quot;&quot;&quot;
+        q_toks = _tokenize(query)
+        authorized_scored = []
+        for d in self.docs.values():
+            if not (d.allowed_roles &amp; user.roles):
+                continue  # Pre-filter: never even score unauthorized documents
+            sc = self._score_doc(q_toks, d)
+            if sc &gt; 0.0:
+                authorized_scored.append((sc, d.doc_id))
+        authorized_scored.sort(key=lambda x: x[0], reverse=True)
+        return [(did, sc) for sc, did in authorized_scored[:top_k]]
+
+
+def run_acl_and_freshness_demo() -&gt; None:
+    retriever = SecureFreshRetriever()
+    v1_docs = [
+        (&quot;exec_bonus_1&quot;, &quot;Q4 executive compensation bonus plan details&quot;, [&quot;exec&quot;]),
+        (&quot;exec_bonus_2&quot;, &quot;Q4 executive equity bonus refresh schedule&quot;, [&quot;exec&quot;]),
+        (&quot;exec_bonus_3&quot;, &quot;Q4 executive cash bonus payout dates&quot;, [&quot;exec&quot;]),
+        (&quot;eng_bonus_1&quot;, &quot;Engineering Q4 performance bonus rubric and guidelines&quot;, [&quot;eng&quot;, &quot;exec&quot;]),
+    ]
+    print(&quot;Initial sync:&quot;, retriever.sync_corpus(v1_docs))
+
+    eng_user = UserPrincipal(user_id=&quot;alice&quot;, roles={&quot;eng&quot;})
+    query = &quot;Q4 bonus plan&quot;
+
+    post_res = retriever.broken_post_filter_search(query, eng_user, top_k=3)
+    pre_res = retriever.pre_filtered_search(query, eng_user, top_k=3)
+    print(f&quot;\nQuery=&#x27;{query}&#x27; for role=&#x27;eng&#x27;:&quot;)
+    print(f&quot;  Broken Post-Filter (top_k=3): {post_res}  &lt;-- EMPTY!&quot;)
+    print(f&quot;  Secure Pre-Filter  (top_k=3): {pre_res}&quot;)
+
+    # Incremental update: edit eng_bonus_1, delete exec_bonus_3, keep others unchanged
+    v2_docs = [
+        (&quot;exec_bonus_1&quot;, &quot;Q4 executive compensation bonus plan details&quot;, [&quot;exec&quot;]),
+        (&quot;exec_bonus_2&quot;, &quot;Q4 executive equity bonus refresh schedule&quot;, [&quot;exec&quot;]),
+        (&quot;eng_bonus_1&quot;, &quot;Updated Engineering Q4 bonus rubric with L5 bands&quot;, [&quot;eng&quot;, &quot;exec&quot;]),
+    ]
+    print(&quot;\nIncremental sync v2:&quot;, retriever.sync_corpus(v2_docs))
+
+
+if __name__ == &quot;__main__&quot;:
+    run_acl_and_freshness_demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/rag_eval_harness.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+25-Question Golden RAG Evaluation Harness.
+
+Measures Retriever and Generator errors SEPARATELY:
+  - Retriever: Recall@K, MRR, NDCG@K, Context Precision
+  - Generator: Claim-level Faithfulness, Answer Relevance
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass
+from typing import Dict, List, Sequence, Set, Tuple
+
+
+def _tokens(text: str) -&gt; Set[str]:
+    return set(re.findall(r&quot;[a-z0-9_]+&quot;, text.lower()))
+
+
+# ---------------------------------------------------------------------------
+# 1. Retriever Metrics
+# ---------------------------------------------------------------------------
+
+def recall_at_k(retrieved: Sequence[str], relevant: Set[str], k: int = 5) -&gt; float:
+    if not relevant:
+        return 1.0
+    hits = len(set(retrieved[:k]) &amp; relevant)
+    return hits / len(relevant)
+
+
+def context_precision(retrieved: Sequence[str], relevant: Set[str], k: int = 5) -&gt; float:
+    &quot;&quot;&quot;Precision_ctx = relevant_retrieved / total_retrieved.&quot;&quot;&quot;
+    top = retrieved[:k]
+    if not top:
+        return 0.0
+    hits = sum(1 for doc_id in top if doc_id in relevant)
+    return hits / len(top)
+
+
+def mrr_at_k(retrieved: Sequence[str], relevant: Set[str], k: int = 5) -&gt; float:
+    for idx, doc_id in enumerate(retrieved[:k]):
+        if doc_id in relevant:
+            return 1.0 / (idx + 1)
+    return 0.0
+
+
+def ndcg_at_k(retrieved: Sequence[str], relevant: Set[str], k: int = 5) -&gt; float:
+    top = retrieved[:k]
+    dcg = sum(
+        1.0 / math.log2(idx + 2)
+        for idx, doc_id in enumerate(top)
+        if doc_id in relevant
+    )
+    ideal_hits = min(len(relevant), k)
+    idcg = sum(1.0 / math.log2(idx + 2) for idx in range(ideal_hits))
+    return dcg / idcg if idcg &gt; 0.0 else 0.0
+
+
+# ---------------------------------------------------------------------------
+# 2. Generator Metrics (Claim-Level Faithfulness &amp; Answer Relevance)
+# ---------------------------------------------------------------------------
+
+def claim_faithfulness(
+    generated_claims: Sequence[str], context_texts: Sequence[str]
+) -&gt; float:
+    &quot;&quot;&quot;
+    Fraction of atomic claims in the generated answer that are supported by
+    the retrieved context (measured via content-token entailment &gt;= 0.65).
+    &quot;&quot;&quot;
+    if not generated_claims:
+        return 1.0
+    ctx_toks = set()
+    for txt in context_texts:
+        ctx_toks.update(_tokens(txt))
+
+    supported = 0
+    for claim in generated_claims:
+        c_toks = _tokens(claim)
+        if not c_toks:
+            continue
+        overlap = len(c_toks &amp; ctx_toks) / len(c_toks)
+        if overlap &gt;= 0.65:
+            supported += 1
+    return supported / len(generated_claims)
+
+
+def answer_relevance(query: str, answer: str) -&gt; float:
+    &quot;&quot;&quot;Measures whether the generated answer actually addresses the query&#x27;s terms.&quot;&quot;&quot;
+    q_toks = {t for t in _tokens(query) if len(t) &gt; 2}
+    a_toks = _tokens(answer)
+    if not q_toks:
+        return 1.0
+    return len(q_toks &amp; a_toks) / len(q_toks)
+
+
+# ---------------------------------------------------------------------------
+# 3. 25-Question Golden Dataset &amp; Evaluation Runner
+# ---------------------------------------------------------------------------
+
+@dataclass
+class GoldenCase:
+    qid: str
+    query: str
+    relevant_docs: Set[str]
+    baseline_retrieved: List[str]
+    reranked_retrieved: List[str]
+    baseline_claims: List[str]
+    reranked_claims: List[str]
+
+
+def build_25_golden_cases() -&gt; Tuple[Dict[str, str], List[GoldenCase]]:
+    docs: Dict[str, str] = {}
+    cases: List[GoldenCase] = []
+    for i in range(1, 26):
+        gold_id = f&quot;doc_{i:02d}&quot;
+        distractor_a = f&quot;dist_a_{i:02d}&quot;
+        distractor_b = f&quot;dist_b_{i:02d}&quot;
+        docs[gold_id] = f&quot;service_{i} uses port_{8000+i} and policy_v{i} for failover&quot;
+        docs[distractor_a] = f&quot;unrelated archive note {i} about legacy billing&quot;
+        docs[distractor_b] = f&quot;general overview document {i} without port numbers&quot;
+
+        # Baseline retriever sometimes puts gold at rank 4 or misses top-5 (every 5th query)
+        if i % 5 == 0:
+            base_ret = [distractor_a, distractor_b, &quot;noise_1&quot;, &quot;noise_2&quot;, &quot;noise_3&quot;]
+            base_claims = [f&quot;service_{i} uses port_9999&quot;]  # hallucinated when context missing!
+        else:
+            base_ret = [distractor_a, distractor_b, gold_id, &quot;noise_1&quot;, &quot;noise_2&quot;]
+            base_claims = [f&quot;service_{i} uses port_{8000+i}&quot;]
+
+        # Reranked retriever promotes gold_id to rank 1
+        rerank_ret = [gold_id, distractor_a, distractor_b, &quot;noise_1&quot;, &quot;noise_2&quot;]
+        rerank_claims = [
+            f&quot;service_{i} uses port_{8000+i}&quot;,
+            f&quot;service_{i} uses policy_v{i} for failover&quot;,
+        ]
+
+        cases.append(
+            GoldenCase(
+                qid=f&quot;q_{i:02d}&quot;,
+                query=f&quot;What port and policy does service_{i} use?&quot;,
+                relevant_docs={gold_id},
+                baseline_retrieved=base_ret,
+                reranked_retrieved=rerank_ret,
+                baseline_claims=base_claims,
+                reranked_claims=rerank_claims,
+            )
+        )
+    return docs, cases
+
+
+def evaluate_suite() -&gt; None:
+    docs, cases = build_25_golden_cases()
+    for label, use_rerank in [(&quot;Baseline Dense&quot;, False), (&quot;Hybrid + Reranker&quot;, True)]:
+        r5s, mrrs, ndcgs, precs, faiths, rels = [], [], [], [], [], []
+        for c in cases:
+            ret = c.reranked_retrieved if use_rerank else c.baseline_retrieved
+            claims = c.reranked_claims if use_rerank else c.baseline_claims
+            ctx = [docs.get(did, &quot;&quot;) for did in ret[:5]]
+
+            r5s.append(recall_at_k(ret, c.relevant_docs, k=5))
+            mrrs.append(mrr_at_k(ret, c.relevant_docs, k=5))
+            ndcgs.append(ndcg_at_k(ret, c.relevant_docs, k=5))
+            precs.append(context_precision(ret, c.relevant_docs, k=5))
+            faiths.append(claim_faithfulness(claims, ctx))
+            rels.append(answer_relevance(c.query, &quot; &quot;.join(claims)))
+
+        n = len(cases)
+        print(f&quot;=== {label} (N={n} golden queries) ===&quot;)
+        print(f&quot;  Recall@5          : {sum(r5s)/n:.3f}&quot;)
+        print(f&quot;  MRR@5             : {sum(mrrs)/n:.3f}&quot;)
+        print(f&quot;  NDCG@5            : {sum(ndcgs)/n:.3f}&quot;)
+        print(f&quot;  Context Precision : {sum(precs)/n:.3f}&quot;)
+        print(f&quot;  Claim Faithfulness: {sum(faiths)/n:.3f}&quot;)
+        print(f&quot;  Answer Relevance  : {sum(rels)/n:.3f}\n&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    evaluate_suite()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_11.04_0" data-ex="ex_11.04_0" data-idx="0"  /><label for="ex_11.04_0">Ex 11.4.1: Build a 25-question golden RAG eval suite measuring Recall@5 and claim-level Faithfulness before/after reranking.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1150,197 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 11.4.1: Build a 25-question golden RAG eval suite measuring Recall@5 and claim-level Faithfulness before/after reranking.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_eval_and_acl.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 11.4.1: ACL Pre-Filtering, Incremental Hash Sync &amp; 25-Question RAG Eval.
+
+Complete the 4 TODO functions below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from typing import Dict, List, Sequence, Set, Tuple
+
+
+def pre_filter_authorized_docs(
+    docs: Sequence[Tuple[str, Set[str], float]],
+    user_roles: Set[str],
+    top_k: int = 3,
+) -&gt; List[Tuple[str, float]]:
+    &quot;&quot;&quot;
+    TODO 1: Enforce RBAC/ACL pre-filtering BEFORE top-k selection.
+    Args:
+      docs: list of (doc_id, allowed_roles_set, relevance_score)
+      user_roles: set of roles held by the querying user
+      top_k: max results to return
+    Hint:
+      - Filter `docs` to ONLY those where `bool(allowed_roles &amp; user_roles)` is True.
+      - Sort authorized docs descending by `relevance_score`.
+      - Return [(doc_id, score), ...] truncated to `top_k`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement pre_filter_authorized_docs&quot;)
+
+
+def incremental_hash_diff(
+    existing_hashes: Dict[str, str],
+    incoming_docs: Sequence[Tuple[str, str]],
+) -&gt; Tuple[List[str], List[str], List[str], List[str]]:
+    &quot;&quot;&quot;
+    TODO 2: Compute incremental indexing plan using SHA-256 content hashes.
+    Args:
+      existing_hashes: {doc_id: sha256_hex} currently in the vector index
+      incoming_docs:   [(doc_id, text), ...] from the latest source snapshot
+    Return:
+      (to_insert, to_update, unchanged, to_delete) — each a sorted list of doc_ids.
+    Hint:
+      - Compute h = hashlib.sha256(text.encode(&quot;utf-8&quot;)).hexdigest().
+      - If doc_id not in existing_hashes -&gt; to_insert
+      - Elif existing_hashes[doc_id] != h -&gt; to_update
+      - Else -&gt; unchanged
+      - Any doc_id in existing_hashes not in incoming_ids -&gt; to_delete
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement incremental_hash_diff&quot;)
+
+
+def compute_context_precision(
+    retrieved_ids: Sequence[str], relevant_ids: Set[str], k: int = 5
+) -&gt; float:
+    &quot;&quot;&quot;
+    TODO 3: Compute Context Precision@K:
+        Precision_ctx = relevant_retrieved / total_retrieved
+    Return 0.0 if retrieved_ids[:k] is empty.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement compute_context_precision&quot;)
+
+
+def compute_claim_faithfulness(
+    claims: Sequence[str], context_texts: Sequence[str]
+) -&gt; float:
+    &quot;&quot;&quot;
+    TODO 4: Compute claim-level Faithfulness across generated claims.
+    A claim is supported if at least 65% of its lowercase alphanumeric tokens
+    (`[a-z0-9_]+`) appear in the combined `context_texts` tokens.
+    Return 1.0 if `claims` is empty.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement compute_claim_faithfulness&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification for Exercise 11.4.1 (ex_01_eval_and_acl.py).
+Run: python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import hashlib
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(
+    0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;, &quot;implementations&quot;))
+)
+
+import ex_01_eval_and_acl as ex  # noqa: E402
+from rag_eval_harness import build_25_golden_cases, recall_at_k  # noqa: E402
+
+
+def test_acl_pre_filter() -&gt; None:
+    docs = [
+        (&quot;exec_1&quot;, {&quot;exec&quot;}, 0.99),
+        (&quot;exec_2&quot;, {&quot;exec&quot;}, 0.95),
+        (&quot;exec_3&quot;, {&quot;exec&quot;}, 0.92),
+        (&quot;eng_1&quot;, {&quot;eng&quot;, &quot;exec&quot;}, 0.80),
+        (&quot;eng_2&quot;, {&quot;eng&quot;}, 0.70),
+    ]
+    res = ex.pre_filter_authorized_docs(docs, user_roles={&quot;eng&quot;}, top_k=2)
+    assert res == [(&quot;eng_1&quot;, 0.80), (&quot;eng_2&quot;, 0.70)], f&quot;Unexpected ACL result: {res}&quot;
+    print(&quot;[PASS] pre_filter_authorized_docs (zero leakage, no empty top-k)&quot;)
+
+
+def test_incremental_hash_diff() -&gt; None:
+    existing = {
+        &quot;d1&quot;: hashlib.sha256(b&quot;hello&quot;).hexdigest(),
+        &quot;d2&quot;: hashlib.sha256(b&quot;old_text&quot;).hexdigest(),
+        &quot;d3&quot;: hashlib.sha256(b&quot;to_remove&quot;).hexdigest(),
+    }
+    incoming = [
+        (&quot;d1&quot;, &quot;hello&quot;),      # unchanged
+        (&quot;d2&quot;, &quot;new_text&quot;),   # updated
+        (&quot;d4&quot;, &quot;brand_new&quot;),  # inserted
+    ]
+    ins, upd, unch, dele = ex.incremental_hash_diff(existing, incoming)
+    assert ins == [&quot;d4&quot;] and upd == [&quot;d2&quot;] and unch == [&quot;d1&quot;] and dele == [&quot;d3&quot;]
+    print(&quot;[PASS] incremental_hash_diff&quot;)
+
+
+def test_25_question_eval_suite() -&gt; None:
+    docs, cases = build_25_golden_cases()
+    assert len(cases) == 25
+
+    base_r5, rerank_r5 = [], []
+    base_faith, rerank_faith = [], []
+    base_prec, rerank_prec = [], []
+
+    for c in cases:
+        b_ctx = [docs.get(d, &quot;&quot;) for d in c.baseline_retrieved[:5]]
+        r_ctx = [docs.get(d, &quot;&quot;) for d in c.reranked_retrieved[:5]]
+
+        base_r5.append(recall_at_k(c.baseline_retrieved, c.relevant_docs, k=5))
+        rerank_r5.append(recall_at_k(c.reranked_retrieved, c.relevant_docs, k=5))
+
+        base_prec.append(ex.compute_context_precision(c.baseline_retrieved, c.relevant_docs, k=5))
+        rerank_prec.append(ex.compute_context_precision(c.reranked_retrieved, c.relevant_docs, k=5))
+
+        base_faith.append(ex.compute_claim_faithfulness(c.baseline_claims, b_ctx))
+        rerank_faith.append(ex.compute_claim_faithfulness(c.reranked_claims, r_ctx))
+
+    avg_b_r5 = sum(base_r5) / 25
+    avg_r_r5 = sum(rerank_r5) / 25
+    avg_b_f = sum(base_faith) / 25
+    avg_r_f = sum(rerank_faith) / 25
+    avg_b_p = sum(base_prec) / 25
+    avg_r_p = sum(rerank_prec) / 25
+
+    assert avg_r_r5 &gt; avg_b_r5
+    assert avg_r_f &gt; avg_b_f
+    assert math.isclose(avg_r_p, 0.2, abs_tol=1e-6)
+    assert avg_b_p &lt; avg_r_p
+    print(
+        f&quot;[PASS] 25-Q Eval: Recall@5 {avg_b_r5:.2f}-&gt;{avg_r_r5:.2f}, &quot;
+        f&quot;Faithfulness {avg_b_f:.2f}-&gt;{avg_r_f:.2f}, Precision {avg_b_p:.2f}-&gt;{avg_r_p:.2f}&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    test_acl_pre_filter()
+    test_incremental_hash_diff()
+    test_25_question_eval_suite()
+    print(&quot;\nAll 11.04 exercises passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1466,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

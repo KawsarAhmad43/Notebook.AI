@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>FP16 vs BF16, AMP, Gradient Checkpointing &amp; torch.compile</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\04_deep_learning_and_model_making\05_mixed_precision_and_compile]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,139 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>04.05 — FP16 vs BF16, AMP, Gradient Checkpointing &amp; torch.compile</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You scale your Transformer from 12 layers to 48 layers in FP32. Suddenly you hit <code>CUDA out of memory</code> before batch size 4 even finishes one forward pass, and Tensor Cores sit idle because they only run at peak speed on 16-bit inputs.</p>
+<p>You switch naively to FP16 (<code>model.half()</code>). Now VRAM drops in half — <strong>and your loss turns into <code>NaN</code> on step 3</strong>. Why? Because FP16 can only represent numbers up to <code>65,504</code> and small gradients below <code>6e-5</code> underflow to <code>0.0</code>!</p>
+<p>Modern training stacks solve both problems together:</p>
+<ol class="clean">
+<li><strong>BF16 Automatic Mixed Precision (AMP):</strong> Keeps FP32&#x27;s massive dynamic range while halving activation VRAM and unlocking 2x–4x Tensor Core throughput — without needing <code>GradScaler</code>.</li>
+<li><strong>Activation (Gradient) Checkpointing:</strong> Drops activation memory from $O(L)$ layers to $O(\sqrt{L})$ by trading ~33% extra forward compute during backward.</li>
+<li><strong><code>torch.compile</code>:</strong> Captures the PyTorch graph and fuses elementwise chains (like LayerNorm, GELU, residual adds) into single Triton GPU kernels, eliminating memory-bandwidth round-trips.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is why FP16 overflows/underflows while BF16 survives the exact same numbers:</p>
+<pre><code>import struct
+
+def fp16_max_and_min():
+    # FP16: 1 sign, 5 exponent (bias 15), 10 mantissa
+    # Max exponent = 30 -&gt; 2^(30-15) * (1 + 1023/1024) = 65504.0
+    # Min normal   = 2^(1-15) = 2^-14 ~= 6.10e-5
+    return 65504.0, 2.0 ** -14
+
+def bf16_max_and_min():
+    # BF16: 1 sign, 8 exponent (bias 127), 7 mantissa (same range as FP32!)
+    # Max normal ~= 3.39e38, Min normal = 2^-126 ~= 1.18e-38
+    return 3.38953139e38, 2.0 ** -126
+
+fp16_max, fp16_min = fp16_max_and_min()
+grad = 1e-6  # Typical small gradient in deep layers
+print(&quot;FP16 underflow:&quot;, 0.0 if grad &lt; fp16_min else grad)  # -&gt; 0.0 (gradient vanishes!)
+print(&quot;FP16 overflow :&quot;, float(&quot;inf&quot;) if 70000.0 &gt; fp16_max else 70000.0)  # -&gt; inf -&gt; NaN!
+print(&quot;BF16 survives :&quot;, grad, &quot;and&quot;, 70000.0)  # Both represented cleanly!</code></pre>
+<p><strong>Why it broke:</strong> FP16 only allocates <strong>5 bits</strong> to the exponent (<code>max = 65,504</code>, <code>min normal = 6.1e-5</code>). When you compute <code>exp(12)</code> inside a Softmax or sum a large dot product, it overflows to <code>inf</code>, and <code>inf / inf = NaN</code>. When a small gradient (<code>1e-6</code>) is stored in FP16, it flushes to <code>0.0</code>, stalling learning.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>IEEE-754 Bit Layouts: FP32 vs FP16 vs BF16</h3>
+<pre><code>FP32 (32 bits): [S | EEEEEEEE (8) | MMMMMMMMMMMMMMMMMMMMMMM (23)]  Range: ~1e-38 to 3.4e38
+FP16 (16 bits): [S | EEEEE (5)    | MMMMMMMMMM (10)]              Range: ~6e-5  to 65,504
+BF16 (16 bits): [S | EEEEEEEE (8) | MMMMMMM (7)]                  Range: ~1e-38 to 3.4e38</code></pre>
+<ul class="clean">
+<li><strong>BF16 (&quot;Brain Float 16&quot;)</strong> is literally FP32 with the bottom 16 mantissa bits chopped off!</li>
+<li><strong>Trade-off:</strong> BF16 has slightly coarser precision (7 mantissa bits $\approx 3$ decimal digits vs FP16&#x27;s 10 bits $\approx 3.3$ digits), but neural network training cares far more about <strong>dynamic range</strong> than 4th-decimal precision.</li>
+</ul>
+<h3>Automatic Mixed Precision (AMP) &amp; <code>GradScaler</code></h3>
+<p>AMP does <strong>not</strong> cast everything blindly to 16-bit. It maintains an <strong>allowlist/denylist</strong> per operator:</p>
+<ul class="clean">
+<li><strong>16-bit (BF16/FP16) on Tensor Cores:</strong> <code>Linear</code>, <code>MatMul</code>, <code>Conv2d</code>, <code>bmm</code> (compute-bound ops).</li>
+<li><strong>FP32 (full precision) for stability:</strong> <code>Softmax</code>, <code>CrossEntropyLoss</code>, <code>LayerNorm</code> / <code>RMSNorm</code> reductions, <code>exp</code>, <code>log</code>, and <strong>master weights + optimizer states</strong> (<code>m</code>, <code>v</code>).</li>
+</ul>
+<p>Why does <strong>FP16</strong> need <code>GradScaler</code> while <strong>BF16</strong> does not?</p>
+<ul class="clean">
+<li>In FP16, gradients $&lt; 6 \times 10^{-5}$ underflow to <code>0.0</code>. <code>GradScaler</code> multiplies the loss by a large factor (e.g. $2^{16} = 65,536$) before <code>.backward()</code> so gradients shift into FP16&#x27;s representable range, then unscales them back in FP32 before <code>optimizer.step()</code> (skipping the step if any <code>inf</code>/<code>NaN</code> occurred).</li>
+<li>In <strong>BF16</strong>, the exponent is 8 bits (identical to FP32), so gradients never underflow above $10^{-38}$ — <strong><code>GradScaler</code> is completely unnecessary</strong>.</li>
+</ul>
+<h3>Activation (Gradient) Checkpointing: $O(L) \to O(\sqrt{L})$ VRAM</h3>
+<p>During normal backprop through $L$ layers, you must cache every layer&#x27;s activations in VRAM: memory = $O(L)$.</p>
+<p>With <strong>Activation Checkpointing</strong> (splitting $L$ layers into $\sqrt{L}$ segments):</p>
+<ol class="clean">
+<li>During forward, save activations <strong>only at the $\sqrt{L}$ segment boundaries</strong>; discard intermediate activations inside each segment.</li>
+<li>During backward, when a segment is reached, re-run its forward pass on the fly to regenerate its intermediate activations, then immediately run its backward pass and free them.</li>
+</ol>
+<pre><code>Normal Backprop (L=16):
+  Save: [A1, A2, A3, ..., A16]  -&gt; 16 activations in VRAM -&gt; O(L)
+
+Checkpointed (sqrt(L)=4 segments of 4):
+  Forward saves only boundaries: [A1, A5, A9, A13] (4 activations)
+  Backward on Seg 4: recompute [A14, A15, A16], backprop, free!
+  Peak VRAM = 4 boundaries + 4 in-flight = O(sqrt(L)), Compute = +1 extra forward (~33% overhead)</code></pre>
+<h3><code>torch.compile</code>: Graph Capture &amp; Operator Fusion</h3>
+<p>Standard PyTorch (&quot;eager mode&quot;) launches one CUDA kernel per operation (<code>x * 2</code>, <code>+ b</code>, <code>relu</code>). Each tiny kernel reads from slow GPU HBM (global memory) and writes back to HBM.</p>
+<p><code>torch.compile(model)</code> uses:</p>
+<ol class="clean">
+<li><strong>TorchDynamo:</strong> Captures Python bytecode into an FX graph.</li>
+<li><strong>AOTAutograd:</strong> Traces both forward and backward graphs ahead of time.</li>
+<li><strong>TorchInductor:</strong> Generates fused <strong>Triton</strong> kernels that load <code>x</code> into fast GPU SRAM once, run <code>mul -&gt; add -&gt; relu</code> in registers, and write the result to HBM once — often giving 1.3x–2.0x speedups on memory-bound layers.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Inside <code>implementations/</code>, you have two files:</p>
+<ol class="clean">
+<li><strong><code>implementations/precision_and_checkpointing_sim.py</code></strong> (pure Python, zero external dependencies):</li>
+</ol>
+<ul class="clean">
+<li>Simulates BF16 truncation (<code>float32 -&gt; bf16</code> by masking the lower 16 bits of IEEE-754 binary32), compares FP16 vs BF16 underflow/overflow on real gradient &amp; softmax values, and models peak VRAM + FLOPs for Standard vs $O(\sqrt{L})$ Activation Checkpointing.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/amp_compile_trainer.py</code></strong> (production PyTorch Trainer):</li>
+</ol>
+<ul class="clean">
+<li>Modular training loop supporting <code>torch.amp.autocast(device_type, dtype=torch.bfloat16)</code>, <code>GradScaler</code> (automatically enabled only for <code>float16</code>), gradient accumulation, <code>torch.utils.checkpoint.checkpoint</code>, <code>torch.compile</code>, and VRAM / tokens-per-second benchmarking.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Casting Softmax / Cross-Entropy reductions directly to FP16:</strong> <code>exp(x)</code> overflows <code>65,504</code> at $x &gt; 11.09$, producing <code>NaN</code>. Always keep reductions and loss computation in FP32 (which <code>torch.amp.autocast</code> handles automatically).</li>
+<li><strong>Using <code>GradScaler</code> with BF16:</strong> Unnecessary overhead; <code>GradScaler</code> is strictly for FP16&#x27;s 5-bit exponent.</li>
+<li><strong>Expecting <code>torch.compile</code> to be faster on step 1:</strong> Step 1 incurs compilation overhead (graph capture + Triton autotuning). Always benchmark after warmup steps, and avoid data-dependent Python <code>if</code> branches inside <code>forward</code> that cause graph breaks.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 04_deep_learning_and_model_making/05_mixed_precision_and_compile/implementations/precision_and_checkpointing_sim.py
+python 04_deep_learning_and_model_making/05_mixed_precision_and_compile/exercises/verify_ex_01.py</code></pre>
+<p>In <code>exercises/ex_01_amp_and_checkpointing.py</code>, you will implement <code>float_to_bf16_round_trunc</code>, compute activation checkpointing memory/compute trade-offs, and run the FP32 vs BF16 AMP vs Checkpointing benchmark (both analytical simulator and live PyTorch benchmark if PyTorch is available).</p></div>
           </section>
           
 
@@ -579,13 +755,210 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/amp_compile_trainer.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Production PyTorch Trainer featuring:
+- BF16 / FP16 Automatic Mixed Precision (with GradScaler only for FP16)
+- Gradient Accumulation
+- Activation Checkpointing (torch.utils.checkpoint.checkpoint)
+- torch.compile graph capture &amp; benchmarking
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import time
+from typing import Dict
+
+try:
+    import torch
+    import torch.nn as nn
+    from torch.utils.checkpoint import checkpoint
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+
+
+if HAS_TORCH:
+
+    class DeepBlock(nn.Module):
+        def __init__(self, d_model: int) -&gt; None:
+            super().__init__()
+            self.net = nn.Sequential(
+                nn.LayerNorm(d_model),
+                nn.Linear(d_model, d_model * 4),
+                nn.GELU(),
+                nn.Linear(d_model * 4, d_model),
+            )
+
+        def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+            return x + self.net(x)
+
+    class CheckpointedTransformerMLP(nn.Module):
+        def __init__(self, d_model: int = 512, num_layers: int = 16, use_ckpt: bool = False) -&gt; None:
+            super().__init__()
+            self.blocks = nn.ModuleList([DeepBlock(d_model) for _ in range(num_layers)])
+            self.head = nn.Linear(d_model, 10)
+            self.use_ckpt = use_ckpt
+
+        def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+            for block in self.blocks:
+                if self.use_ckpt and self.training:
+                    x = checkpoint(block, x, use_reentrant=False)
+                else:
+                    x = block(x)
+            return self.head(x.mean(dim=1))
+
+    def benchmark_trainer(
+        precision: str = &quot;bf16&quot;,
+        use_ckpt: bool = False,
+        use_compile: bool = False,
+        steps: int = 10,
+    ) -&gt; Dict[str, float]:
+        device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+        model = CheckpointedTransformerMLP(d_model=256, num_layers=12, use_ckpt=use_ckpt).to(device)
+        if use_compile and hasattr(torch, &quot;compile&quot;):
+            model = torch.compile(model)  # type: ignore[assignment]
+
+        opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
+        amp_dtype = torch.bfloat16 if precision == &quot;bf16&quot; else torch.float16
+        use_amp = precision in (&quot;bf16&quot;, &quot;fp16&quot;) and (device == &quot;cuda&quot; or precision == &quot;bf16&quot;)
+        scaler = torch.amp.GradScaler(device, enabled=(precision == &quot;fp16&quot; and device == &quot;cuda&quot;))
+
+        x = torch.randn(16, 64, 256, device=device)
+        y = torch.randint(0, 10, (16,), device=device)
+
+        if device == &quot;cuda&quot;:
+            torch.cuda.reset_peak_memory_stats()
+
+        t0 = time.perf_counter()
+        for _ in range(steps):
+            opt.zero_grad(set_to_none=True)
+            with torch.amp.autocast(device_type=device, dtype=amp_dtype, enabled=use_amp):
+                logits = model(x)
+                loss = nn.functional.cross_entropy(logits, y)
+            scaler.scale(loss).backward()
+            scaler.step(opt)
+            scaler.update()
+        if device == &quot;cuda&quot;:
+            torch.cuda.synchronize()
+        elapsed = time.perf_counter() - t0
+        peak_mb = torch.cuda.max_memory_allocated() / (1024 ** 2) if device == &quot;cuda&quot; else 0.0
+        tokens_per_sec = (steps * 16 * 64) / max(elapsed, 1e-9)
+        return {&quot;tokens_per_sec&quot;: tokens_per_sec, &quot;peak_vram_mb&quot;: peak_mb}
+
+
+def main() -&gt; None:
+    if not HAS_TORCH:
+        print(&quot;PyTorch not installed; run precision_and_checkpointing_sim.py for the CPU simulator.&quot;)
+        return
+
+    for label, prec, ckpt in [
+        (&quot;FP32&quot;, &quot;fp32&quot;, False),
+        (&quot;BF16 AMP&quot;, &quot;bf16&quot;, False),
+        (&quot;BF16 AMP + Ckpt&quot;, &quot;bf16&quot;, True),
+    ]:
+        stats = benchmark_trainer(precision=prec, use_ckpt=ckpt, steps=5)
+        print(f&quot;{label:16s} | tok/s={stats[&#x27;tokens_per_sec&#x27;]:8.1f} | peak_vram_mb={stats[&#x27;peak_vram_mb&#x27;]:.1f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/precision_and_checkpointing_sim.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Pure-Python IEEE-754 FP16 vs BF16 bit-level simulator and
+Activation Checkpointing O(L) -&gt; O(sqrt(L)) VRAM/Compute analyzer.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+import struct
+from typing import Tuple
+
+
+def fp32_to_bf16_sim(val: float) -&gt; float:
+    &quot;&quot;&quot;Truncate a Python float (via binary32) to BF16 (8 exp, 7 mantissa bits).&quot;&quot;&quot;
+    packed = struct.pack(&quot;&gt;f&quot;, val)
+    bits = struct.unpack(&quot;&gt;I&quot;, packed)[0]
+    # Round-to-nearest-even (simplified: mask lower 16 mantissa bits)
+    bf16_bits = bits &amp; 0xFFFF0000
+    return struct.unpack(&quot;&gt;f&quot;, struct.pack(&quot;&gt;I&quot;, bf16_bits))[0]
+
+
+def fp16_clamp_sim(val: float) -&gt; float:
+    &quot;&quot;&quot;Simulate IEEE-754 FP16 dynamic range limits (5 exp, 10 mantissa).&quot;&quot;&quot;
+    fp16_max = 65504.0
+    fp16_min_normal = 2.0 ** -14  # ~6.1035e-5
+    if abs(val) &gt; fp16_max:
+        return math.copysign(float(&quot;inf&quot;), val)
+    if 0.0 &lt; abs(val) &lt; fp16_min_normal:
+        return 0.0
+    return val
+
+
+def checkpointing_cost_model(
+    num_layers: int, act_mb_per_layer: float, segment_size: int | None = None
+) -&gt; Tuple[float, float]:
+    &quot;&quot;&quot;
+    Returns (peak_activation_mb, compute_multiplier).
+    - No checkpointing: segment_size = 1? No, saving all L layers -&gt; L * act_mb, compute = 1.0x.
+    - Optimal checkpointing: segment_size = round(sqrt(L)) -&gt; ~2 * sqrt(L) * act_mb, compute ~ 1.33x.
+    &quot;&quot;&quot;
+    if segment_size is None:
+        segment_size = max(1, round(math.sqrt(num_layers)))
+    num_checkpoints = math.ceil(num_layers / segment_size)
+    # Peak VRAM = boundary checkpoints + in-flight activations of one segment
+    peak_mb = (num_checkpoints + segment_size) * act_mb_per_layer
+    # Backward recomputes one extra forward pass per segment (forward=1, backward=2 -&gt; +1 = 4/3 = 1.33x)
+    compute_mult = 1.0 + (1.0 / 3.0)
+    return peak_mb, compute_mult
+
+
+def main() -&gt; None:
+    print(&quot;=== IEEE-754 FP16 vs BF16 Range &amp; Precision ===&quot;)
+    test_vals = [3.14159265, 1e-6, 70000.0]
+    for v in test_vals:
+        print(f&quot;input={v:&lt;12g} | FP16={fp16_clamp_sim(v):&lt;12g} | BF16={fp32_to_bf16_sim(v):&lt;12g}&quot;)
+
+    print(&quot;\n=== Activation Checkpointing VRAM Savings (L=64 layers, 250 MB/layer) ===&quot;)
+    L, act_mb = 64, 250.0
+    standard_mb = L * act_mb
+    ckpt_mb, comp = checkpointing_cost_model(L, act_mb)
+    print(f&quot;Standard Backprop   : {standard_mb:8.1f} MB | Compute = 1.00x&quot;)
+    print(f&quot;Checkpointed (k=8)  : {ckpt_mb:8.1f} MB | Compute = {comp:.2f}x ({standard_mb/ckpt_mb:.1f}x VRAM reduction)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_04.05_0" data-ex="ex_04.05_0" data-idx="0"  /><label for="ex_04.05_0">Ex 04.5.1: Benchmark FP32 vs BF16 AMP vs Activation Checkpointing on VRAM and tokens/sec.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +971,126 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 04.5.1: Benchmark FP32 vs BF16 AMP vs Activation Checkpointing on VRAM and tokens/sec.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_amp_and_checkpointing.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 04.5.1 — FP16 vs BF16 Range, Activation Checkpointing &amp; AMP Config
+
+Your task:
+1. Complete `needs_grad_scaler(precision)` -&gt; True only for &#x27;fp16&#x27;, False for &#x27;bf16&#x27;/&#x27;fp32&#x27;.
+2. Complete `simulate_bf16_truncation(val)` -&gt; mask lower 16 bits of IEEE-754 float32.
+3. Complete `estimate_activation_vram_mb(num_layers, act_mb_per_layer, use_checkpointing, dtype_bytes)`
+   using O(L) for standard backprop and O(2 * sqrt(L)) for optimal checkpointing.
+
+Run verification with:
+    python 04_deep_learning_and_model_making/05_mixed_precision_and_compile/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+import struct
+
+
+def needs_grad_scaler(precision: str) -&gt; bool:
+    &quot;&quot;&quot;Return True if GradScaler is required (fp16), False for bf16 or fp32.&quot;&quot;&quot;
+    # TODO 1: Return True iff precision.lower() == &quot;fp16&quot;
+    raise NotImplementedError(&quot;Complete TODO 1 in needs_grad_scaler&quot;)
+
+
+def simulate_bf16_truncation(val: float) -&gt; float:
+    &quot;&quot;&quot;
+    Convert Python float -&gt; IEEE-754 binary32 uint32, zero out lower 16 mantissa bits
+    (bits &amp; 0xFFFF0000), and unpack back to float.
+    &quot;&quot;&quot;
+    # TODO 2: Implement binary32 -&gt; BF16 truncation using struct.pack/unpack
+    raise NotImplementedError(&quot;Complete TODO 2 in simulate_bf16_truncation&quot;)
+
+
+def estimate_activation_vram_mb(
+    num_layers: int,
+    act_mb_per_layer_fp32: float,
+    use_checkpointing: bool,
+    dtype: str = &quot;bf16&quot;,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Estimate peak activation VRAM (MB):
+    - Precision multiplier: 0.5 for &#x27;bf16&#x27;/&#x27;fp16&#x27;, 1.0 for &#x27;fp32&#x27;.
+    - Without checkpointing: num_layers * per_layer_mb
+    - With optimal sqrt(L) checkpointing:
+      seg = max(1, round(math.sqrt(num_layers)))
+      peak_layers = math.ceil(num_layers / seg) + seg
+      return peak_layers * per_layer_mb
+    &quot;&quot;&quot;
+    # TODO 3: Implement activation VRAM estimation
+    raise NotImplementedError(&quot;Complete TODO 3 in estimate_activation_vram_mb&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification tests for Exercise 04.5.1 (ex_01_amp_and_checkpointing.py).
+&quot;&quot;&quot;
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_amp_and_checkpointing import (
+    estimate_activation_vram_mb,
+    needs_grad_scaler,
+    simulate_bf16_truncation,
+)
+
+
+def test_grad_scaler_rule() -&gt; None:
+    assert needs_grad_scaler(&quot;fp16&quot;) is True
+    assert needs_grad_scaler(&quot;bf16&quot;) is False
+    assert needs_grad_scaler(&quot;fp32&quot;) is False
+    print(&quot;[PASS] GradScaler rule (FP16 only)&quot;)
+
+
+def test_bf16_truncation() -&gt; None:
+    small = 1e-6
+    large = 70000.0
+    bf_small = simulate_bf16_truncation(small)
+    bf_large = simulate_bf16_truncation(large)
+    assert 9e-7 &lt; bf_small &lt; 1.1e-6, f&quot;BF16 should preserve 1e-6 without underflow, got {bf_small}&quot;
+    assert 69000.0 &lt; bf_large &lt; 71000.0, f&quot;BF16 should preserve 70000 without overflow, got {bf_large}&quot;
+    print(&quot;[PASS] BF16 IEEE-754 truncation preserves FP32 dynamic range&quot;)
+
+
+def test_vram_scaling() -&gt; None:
+    v_fp32 = estimate_activation_vram_mb(64, 200.0, use_checkpointing=False, dtype=&quot;fp32&quot;)
+    v_bf16 = estimate_activation_vram_mb(64, 200.0, use_checkpointing=False, dtype=&quot;bf16&quot;)
+    v_ckpt = estimate_activation_vram_mb(64, 200.0, use_checkpointing=True, dtype=&quot;bf16&quot;)
+    print(f&quot;[INFO] 64-layer VRAM -&gt; FP32: {v_fp32:.0f} MB | BF16: {v_bf16:.0f} MB | BF16+Ckpt: {v_ckpt:.0f} MB&quot;)
+    assert abs(v_fp32 - 12800.0) &lt; 1e-6
+    assert abs(v_bf16 - 6400.0) &lt; 1e-6
+    assert abs(v_ckpt - 1600.0) &lt; 1e-6
+    print(&quot;[PASS] O(L) -&gt; O(sqrt(L)) VRAM reduction verified!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_grad_scaler_rule()
+    test_bf16_truncation()
+    test_vram_scaling()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1216,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

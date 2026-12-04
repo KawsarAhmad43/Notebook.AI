@@ -3,13 +3,13 @@
 - **Active Career Path:** `full_stack` — Full-Stack Principal AI/ML Engineer (Complete Sequence)
 - **Current Position:** Phase 00 (ML Engineering, Tensor Memory & GPU Architecture) -> 00.01 Reproducible Environments, Configs & Experiment Science
 - **Current Step:** `notes`
-- **Track Readiness:** 0/73 topics (0%)
-- **Overall Curriculum:** 0/73 topics
+- **Track Readiness:** 0/82 topics (0%)
+- **Overall Curriculum:** 0/82 topics
 
 ## Roadmap Checklist
 
 ### Phase 00: ML Engineering, Tensor Memory & GPU Architecture (0/4)
-- [~] **00.01** [Reproducible Environments, Configs & Experiment Science](./00_engineering_gpu_foundation/01_reproducible_setup/index.html) — `in_progress` | score 94%
+- [~] **00.01** [Reproducible Environments, Configs & Experiment Science](./00_engineering_gpu_foundation/01_reproducible_setup/index.html) — `in_progress`
 - [ ] **00.02** [NumPy Memory Layout, Strides, Broadcasting & einsum](./00_engineering_gpu_foundation/02_numpy_vectorization_strides/index.html) — `not_started`
 - [ ] **00.03** [PyTorch Storage Internals, Async CUDA & Profiling](./00_engineering_gpu_foundation/03_pytorch_internals_and_profiling/index.html) — `not_started`
 - [ ] **00.04** [GPU Hardware (HBM/SRAM, Roofline) & Custom Triton Kernels](./00_engineering_gpu_foundation/04_gpu_architecture_and_triton/index.html) — `not_started`
@@ -27,13 +27,17 @@
 - [ ] **02.04** [OOF Target Encoding, Point-in-Time ASOF Joins & Temporal Features](./02_data_engineering_and_datacentric_ai/04_feature_engineering_craft/index.html) — `not_started`
 - [ ] **02.05** [Web-Scale Curation, MinHash Dedup & Active Learning](./02_data_engineering_and_datacentric_ai/05_pretraining_data_and_active_learning/index.html) — `not_started`
 
-### Phase 03: Classical ML, Tabular Mastery & Causal Experimentation (0/6)
-- [ ] **03.01** [Linear/Logistic Regression (From Scratch), L1/L2 & SVMs](./03_classical_ml_and_experimentation/01_linear_models_and_svm/index.html) — `not_started`
-- [ ] **03.02** [CART Decision Trees (From Scratch) & Random Forests](./03_classical_ml_and_experimentation/02_trees_and_random_forests/index.html) — `not_started`
-- [ ] **03.03** [XGBoost (2nd-Order), LightGBM (GOSS/EFB) & CatBoost](./03_classical_ml_and_experimentation/03_gradient_boosting_gbdt/index.html) — `not_started`
-- [ ] **03.04** [CV Strategies, Metrics (ROC vs PR-AUC) & Calibration](./03_classical_ml_and_experimentation/04_validation_metrics_calibration/index.html) — `not_started`
-- [ ] **03.05** [K-Means++, DBSCAN/HDBSCAN, PCA, GMMs (EM) & UMAP](./03_classical_ml_and_experimentation/05_unsupervised_and_manifolds/index.html) — `not_started`
-- [ ] **03.06** [Online A/B Testing, Bandits & Causal Inference](./03_classical_ml_and_experimentation/06_ab_testing_bandits_causal/index.html) — `not_started`
+### Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) & Experimentation (0/10)
+- [ ] **03.01** [Linear, Polynomial, Ridge, Lasso & ElasticNet Regression (From Scratch)](./03_classical_ml_and_experimentation/01_linear_and_polynomial_regression/index.html) — `not_started`
+- [ ] **03.02** [Logistic & Multiclass Softmax Regression (From Scratch)](./03_classical_ml_and_experimentation/02_logistic_and_softmax_regression/index.html) — `not_started`
+- [ ] **03.03** [k-Nearest Neighbors (k-NN) & Naive Bayes (Gaussian/Multinomial) From Scratch](./03_classical_ml_and_experimentation/03_knn_and_naive_bayes/index.html) — `not_started`
+- [ ] **03.04** [Support Vector Machines: Primal Hinge & Dual Kernel SVM (From Scratch)](./03_classical_ml_and_experimentation/04_svm_and_kernel_trick/index.html) — `not_started`
+- [ ] **03.05** [CART Decision Trees, Random Forests & AdaBoost (From Scratch)](./03_classical_ml_and_experimentation/05_trees_rf_and_adaboost/index.html) — `not_started`
+- [ ] **03.06** [Gradient Boosting, XGBoost, LightGBM & CatBoost (From Scratch)](./03_classical_ml_and_experimentation/06_gradient_boosting_gbdt/index.html) — `not_started`
+- [ ] **03.07** [Clustering: K-Means++, Hierarchical, DBSCAN & GMM-EM (From Scratch)](./03_classical_ml_and_experimentation/07_clustering_kmeans_dbscan_hierarchical_gmm/index.html) — `not_started`
+- [ ] **03.08** [Dimensionality Reduction: PCA (SVD), LDA, t-SNE & UMAP (From Scratch)](./03_classical_ml_and_experimentation/08_dimensionality_reduction_pca_tsne_umap/index.html) — `not_started`
+- [ ] **03.09** [Hybrid & Semi-Supervised ML: Pseudo-Labeling, Label Propagation & Co-Training](./03_classical_ml_and_experimentation/09_semi_supervised_and_hybrid_ml/index.html) — `not_started`
+- [ ] **03.10** [CV Strategies, Metrics, Calibration, A/B Testing & Bandits](./03_classical_ml_and_experimentation/10_validation_calibration_and_experimentation/index.html) — `not_started`
 
 ### Phase 04: Deep Learning Core & Custom Model Making (0/5)
 - [ ] **04.01** [Computation Graphs & Reverse-Mode Autograd Engine](./04_deep_learning_and_model_making/01_autograd_from_scratch/index.html) — `not_started`
@@ -114,3 +118,10 @@
 - [ ] **16.01** [The 7-Step Principal ML System Design Framework & Scale Math](./16_system_design_and_interview_mastery/01_principal_system_design_framework/index.html) — `not_started`
 - [ ] **16.02** [Ten End-to-End Production System Design Blueprints](./16_system_design_and_interview_mastery/02_ten_production_blueprints/index.html) — `not_started`
 - [ ] **16.03** [Timed 45-Minute Coding Drills & Flagship Production Capstone](./16_system_design_and_interview_mastery/03_timed_coding_and_capstone/index.html) — `not_started`
+
+### Phase 17: Frontier AI, AutoML, Quantum ML & Staff Architect Mastery (0/5)
+- [ ] **17.01** [AutoML & Neural Architecture Search (Stacking, FLAML & DARTS)](./17_frontier_ai_and_staff_architect/01_automl_and_neural_architecture_search/index.html) — `not_started`
+- [ ] **17.02** [Quantum Machine Learning: Statevectors, VQCs & Quantum Kernels (From Scratch)](./17_frontier_ai_and_staff_architect/02_quantum_machine_learning/index.html) — `not_started`
+- [ ] **17.03** [Uncertainty Quantification & Conformal Prediction Guarantees](./17_frontier_ai_and_staff_architect/03_uncertainty_and_conformal_prediction/index.html) — `not_started`
+- [ ] **17.04** [Continual Learning (EWC), Federated Learning (FedAvg) & Differential Privacy](./17_frontier_ai_and_staff_architect/04_continual_federated_and_private_ml/index.html) — `not_started`
+- [ ] **17.05** [AI FinOps, Production Incident Forensics & Paper-to-Code Protocol](./17_frontier_ai_and_staff_architect/05_ai_finops_incidents_and_paper_to_code/index.html) — `not_started`

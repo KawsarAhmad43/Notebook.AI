@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Columnar Auditing &amp; Multi-GB Pipelines (Polars &amp; DuckDB)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\02_data_engineering_and_datacentric_ai\01_polars_duckdb_scale]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,149 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>02.01 — Columnar Auditing &amp; Multi-GB Pipelines (Polars &amp; DuckDB)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you are training a fraud model on a <strong>5-million-row</strong> (or 20 GB) transaction Parquet file with 40 columns (<code>transaction_id</code>, <code>user_id</code>, <code>merchant_id</code>, <code>amount</code>, <code>country</code>, <code>device_fp</code>, <code>is_fraud</code>, and 33 raw metadata strings). Your laptop has 16 GB of RAM, and for your current experiment you only need two columns (<code>amount</code> and <code>is_fraud</code>) for transactions where <code>country == &quot;US&quot;</code> and <code>amount &gt; 100</code>.</p>
+<p>If you reach for <code>pandas.read_parquet(&quot;txns.parquet&quot;)</code>, Pandas eagerly reads <strong>all 40 columns</strong> and <strong>all 5 million rows</strong> into memory first, allocates Python string objects for every text column, and then copies the DataFrame again when you filter it. On a 20 GB file, your Python process is killed by the OS before you compute a single mean.</p>
+<p>In this lesson, you will learn how <strong>columnar memory layouts</strong> (Apache Arrow), <strong>projection and predicate pushdown</strong>, and <strong>lazy query engines</strong> (Polars &amp; DuckDB) let a single workstation audit and aggregate 10 GB–100 GB datasets without blowing up RAM.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is the classic 6-line Pandas anti-pattern that crashes production EDA jobs:</p>
+<pre><code>import pandas as pd
+
+# 1. Eagerly loads ALL 40 columns and ALL 5M rows into RAM
+df = pd.read_parquet(&quot;transactions_5m.parquet&quot;)
+# 2. Allocates a second giant copy just to filter
+us_high = df[(df[&quot;country&quot;] == &quot;US&quot;) &amp; (df[&quot;amount&quot;] &gt; 100.0)]
+# 3. Only uses 2 columns at the very end!
+print(us_high.groupby(&quot;is_fraud&quot;)[&quot;amount&quot;].mean())</code></pre>
+<p><strong>Why it fails:</strong></p>
+<ol class="clean">
+<li><strong>No projection pushdown:</strong> Even though you only use <code>country</code>, <code>amount</code>, and <code>is_fraud</code>, Pandas deserializes all 37 unused columns (including heavy string columns).</li>
+<li><strong>No predicate pushdown:</strong> Parquet files are split into <strong>row groups</strong> with min/max statistics in the footer. Pandas ignores those stats and decompresses every row group.</li>
+<li><strong>Eager materialization + copies:</strong> Each <code>[...]</code> filter allocates new buffers. Peak RAM easily reaches <strong>3x–5x</strong> the uncompressed dataset size.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Row Storage vs. Columnar (Arrow) Storage</h3>
+<p>In row-oriented storage (like Python <code>list[dict]</code> or CSV), all fields of row 0 sit next to each other in memory, followed by row 1. To sum <code>amount</code>, the CPU has to jump over <code>user_id</code>, <code>country</code>, and <code>device_fp</code> on every single row—thrashing the CPU cache.</p>
+<p>In <strong>columnar storage</strong> (Apache Arrow), every column is stored as a contiguous typed buffer (<code>float64</code>, <code>int64</code>, <code>uint8</code> bitmask for nulls):</p>
+<pre><code>ROW STORAGE (list[dict] / CSV) — cache misses when scanning 1 column:
+  Row 0: [tx_id=1 | user=42 | country=&quot;US&quot; | amount=120.5 | is_fraud=0]
+  Row 1: [tx_id=2 | user=99 | country=&quot;UK&quot; | amount= 15.0 | is_fraud=0]
+  Row 2: [tx_id=3 | user=17 | country=&quot;US&quot; | amount=990.0 | is_fraud=1]
+
+COLUMNAR STORAGE (Apache Arrow) — SIMD-friendly contiguous buffers:
+  tx_id   : [  1,   2,   3]            (contiguous int64)
+  user    : [ 42,  99,  17]            (contiguous int64)
+  amount  : [120.5, 15.0, 990.0]       (contiguous float64)
+  validity: [1, 1, 1]                  (1 bit per value for NULLs)</code></pre>
+<h3>B. Projection Pushdown &amp; Predicate Pushdown</h3>
+<p>When you write a lazy query in Polars or SQL in DuckDB, the query optimizer rewrites your plan <strong>before</strong> reading a single byte from disk:</p>
+<ol class="clean">
+<li><strong>Projection Pushdown:</strong> Only the columns referenced anywhere in your query (<code>country</code>, <code>amount</code>, <code>is_fraud</code>) are decoded from the Parquet file. The other 37 columns are never touched.</li>
+<li><strong>Predicate Pushdown (Row-Group Pruning):</strong> A Parquet file is divided into Row Groups (say, 100,000 rows each). The Parquet footer stores <code>min(amount)</code> and <code>max(amount)</code> for every row group. If your filter is <code>amount &gt; 1000</code> and Row Group 3 has <code>max(amount) == 450</code>, the engine <strong>skips Row Group 3 completely</strong> without decompressing it.</li>
+</ol>
+<pre><code>Parquet File (5M rows = 50 Row Groups x 100k rows, 40 cols)
+  |
+  +--&gt; [Projection Pushdown] Read ONLY 3/40 cols (7.5% of columns)
+  |
+  +--&gt; [Predicate Pushdown]  Check Row Group min/max metadata:
+         RG 0: max(amount)= 80   --&gt; SKIP (0 bytes read)
+         RG 1: max(amount)=520   --&gt; READ &amp; filter
+         RG 2: max(amount)= 95   --&gt; SKIP (0 bytes read)
+         ...</code></pre>
+<h3>C. The Memory Budget Formula</h3>
+<p>You can estimate peak working memory before running any pipeline:</p>
+<p>$$\text{Memory} \approx \left(\sum_{c \in \text{used cols}} \text{bytes}(c)\right) \times \text{selectivity\_ratio}$$</p>
+<p><strong>Concrete numbers:</strong></p>
+<ul class="clean">
+<li><strong>Dataset:</strong> 5,000,000 rows, 40 columns (avg 8 bytes/col after encoding) = <strong>1,600 MB</strong> raw.</li>
+<li><strong>Naive Pandas:</strong> Loads 40 cols <em> 5M rows </em> 8B + string overhead + filter copy $\approx$ <strong>3,500–5,000 MB</strong>.</li>
+<li><strong>Lazy Polars / DuckDB:</strong> Reads 3 cols * 8B = 24B/row. With 10% row-group selectivity (<code>selectivity_ratio = 0.10</code>), active data is $5\text{M} \times 24\text{B} \times 0.10 \approx$ <strong>12 MB</strong>!</li>
+</ul>
+<h3>D. Systematic ML Data Auditing</h3>
+<p>Fast pipelines are useless if your data is silently broken. Every ML audit should check four things before modeling:</p>
+<ol class="clean">
+<li><strong>Duplicate entity IDs:</strong> Does <code>transaction_id</code> repeat? If yes, your row count is inflated and train/val splits may leak.</li>
+<li><strong>Heavy tails &amp; skew:</strong> Compare <code>p50</code> (median) vs <code>p99</code> and <code>max</code>. Transaction amounts often span 5 orders of magnitude; linear models and unscaled neural nets will explode without log/quantile transforms.</li>
+<li><strong>Null rates per column:</strong> A feature that is 98% null in production but 2% null in dev indicates an upstream logging bug.</li>
+<li><strong>Label noise / class balance:</strong> Check positive rate (<code>mean(is_fraud)</code>) per country or time bucket to catch missing labels.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>We provide two complementary scripts in <code>implementations/</code>:</p>
+<h3>1. <code>implementations/columnar_audit_scratch.py</code> (Pure Python, Zero Dependencies)</h3>
+<p>Demonstrates the exact mechanics under the hood using Python&#x27;s standard library (<code>array.array</code>, <code>tracemalloc</code>):</p>
+<ul class="clean">
+<li><code>RowGroup</code> stores columnar <code>array(&#x27;d&#x27;)</code> / <code>array(&#x27;q&#x27;)</code> buffers plus precomputed <code>min</code>/<code>max</code> statistics per column.</li>
+<li><code>ColumnarTable.query(columns, min_amount, country_filter)</code> implements <strong>projection pushdown</strong> (only touches requested column arrays) and <strong>predicate pushdown</strong> (skips entire <code>RowGroup</code>s whose <code>max_amount &lt; min_amount</code>).</li>
+<li><code>audit_columnar_table(...)</code> computes duplicate ID counts, null counts, and <code>p50</code>/<code>p95</code>/<code>p99</code> quantiles in a single pass, and benchmarks memory against a naive <code>list[dict]</code> row representation using <code>tracemalloc</code>.</li>
+</ul>
+<h3>2. <code>implementations/polars_duckdb_pipeline.py</code> (Production Pattern)</h3>
+<p>Demonstrates the industry stack (<code>polars</code> + <code>duckdb</code>):</p>
+<ul class="clean">
+<li>Generates a synthetic 5,000,000-row Parquet transaction dataset (configurable row count for quick local runs).</li>
+<li>Runs a <strong>Polars <code>LazyFrame</code></strong> audit using <code>.scan_parquet()</code>, <code>.filter()</code>, <code>.select()</code>, and <code>.collect(streaming=True)</code> so only required columns and matching row groups enter RAM.</li>
+<li>Runs a <strong>DuckDB</strong> SQL-on-Parquet audit with <code>PRAGMA memory_limit=&#x27;512MB&#x27;</code> computing exact duplicate counts, <code>APPROX_QUANTILE</code>, and fraud rates by country directly from disk.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Trade-offs</h3>
+<ul class="clean">
+<li><strong>Polars vs. DuckDB:</strong> Use <strong>Polars</strong> when building Pythonic feature engineering pipelines with complex expressions, window functions, and Arrow zero-copy handoff to PyTorch/XGBoost. Use <strong>DuckDB</strong> when you have complex multi-table SQL joins, ad-hoc BI/auditing queries, or want out-of-core disk spilling (<code>temp_directory</code>) on datasets larger than RAM.</li>
+<li><strong>When to move to Spark / Ray Data:</strong> Only when a single NVMe workstation (64–128 GB RAM) cannot finish the job in your SLA (typically &gt;200 GB–1 TB). Distributed overhead is huge; a single machine with DuckDB/Polars routinely beats a 10-node Spark cluster on &lt;50 GB data.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Calling <code>.collect()</code> or <code>.to_pandas()</code> too early:</strong> Doing <code>pl.scan_parquet(...).collect().filter(...)</code> destroys lazy optimization—you just forced Polars to materialize the entire table before filtering.</li>
+<li><strong>Row-group size misconfiguration:</strong> Writing Parquet with 1 giant row group disables predicate pushdown; writing 10,000 tiny row groups destroys compression and creates metadata overhead. Aim for <strong>100k–1M rows (64–128 MB) per row group</strong>.</li>
+<li>*<em>Confusing <code>COUNT(</em>)</code> with <code>COUNT(DISTINCT entity_id)</code>:** Always audit primary key uniqueness before joining tables; a 1-to-many join on duplicate keys silently multiplies your dataset size.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the from-scratch columnar engine and memory benchmark:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/01_polars_duckdb_scale/implementations/columnar_audit_scratch.py</code></pre>
+<ol class="clean">
+<li>(Optional, if <code>polars</code> and <code>duckdb</code> are installed) Run the production 5M-row pipeline:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/01_polars_duckdb_scale/implementations/polars_duckdb_pipeline.py</code></pre>
+<ol class="clean">
+<li>Complete the exercise in <code>exercises/ex_01_columnar_audit.py</code> and verify it:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/01_polars_duckdb_scale/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +765,341 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/columnar_audit_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch columnar storage engine &amp; data auditor (pure Python).
+
+Demonstrates:
+1. Row-oriented (list[dict]) vs Columnar (array.array) memory footprint.
+2. Projection pushdown (reading only requested columns).
+3. Predicate pushdown (skipping RowGroups via min/max metadata).
+4. Systematic ML data auditing: duplicate IDs, null counts, and tail quantiles.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from array import array
+import math
+import random
+import tracemalloc
+from typing import Any
+
+
+class ColumnarRowGroup:
+    &quot;&quot;&quot;A horizontal partition (row group) stored in columnar typed buffers.&quot;&quot;&quot;
+
+    def __init__(self, tx_ids: list[int], amounts: list[float], is_fraud: list[int]) -&gt; None:
+        self.num_rows = len(tx_ids)
+        # Contiguous typed C-arrays (similar to Arrow buffers without Python object overhead)
+        self.columns: dict[str, array] = {
+            &quot;tx_id&quot;: array(&quot;q&quot;, tx_ids),
+            &quot;amount&quot;: array(&quot;d&quot;, amounts),
+            &quot;is_fraud&quot;: array(&quot;b&quot;, is_fraud),
+        }
+        # Precomputed Parquet-style footer statistics for predicate pushdown
+        # Ignore NaN when computing min/max bounds
+        valid_amounts = [a for a in amounts if not math.isnan(a)]
+        self.stats: dict[str, tuple[float, float]] = {
+            &quot;amount&quot;: (min(valid_amounts), max(valid_amounts)) if valid_amounts else (float(&quot;inf&quot;), float(&quot;-inf&quot;)),
+        }
+
+
+class ColumnarTable:
+    &quot;&quot;&quot;Multi-row-group columnar table supporting projection &amp; predicate pushdown.&quot;&quot;&quot;
+
+    def __init__(self, row_groups: list[ColumnarRowGroup]) -&gt; None:
+        self.row_groups = row_groups
+
+    def query_high_value(
+        self,
+        projected_cols: list[str],
+        min_amount: float,
+    ) -&gt; tuple[dict[str, list[Any]], int, int]:
+        &quot;&quot;&quot;Scan table using projection + predicate pushdown.
+
+        Returns:
+            (result_columns, row_groups_scanned, row_groups_skipped)
+        &quot;&quot;&quot;
+        result: dict[str, list[Any]] = {col: [] for col in projected_cols}
+        rg_scanned = 0
+        rg_skipped = 0
+
+        for rg in self.row_groups:
+            _, rg_max_amount = rg.stats[&quot;amount&quot;]
+            # Predicate pushdown: skip entire row group if max(amount) &lt; min_amount
+            if rg_max_amount &lt; min_amount:
+                rg_skipped += 1
+                continue
+
+            rg_scanned += 1
+            amounts = rg.columns[&quot;amount&quot;]
+            # Projection pushdown: only touch columns requested by the caller
+            proj_buffers = {col: rg.columns[col] for col in projected_cols}
+
+            for i in range(rg.num_rows):
+                amt = amounts[i]
+                if not math.isnan(amt) and amt &gt;= min_amount:
+                    for col in projected_cols:
+                        result[col].append(proj_buffers[col][i])
+
+        return result, rg_scanned, rg_skipped
+
+
+def audit_columnar_table(table: ColumnarTable) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;Run a systematic ML data audit: duplicates, nulls, skew, and label rate.&quot;&quot;&quot;
+    seen_ids: set[int] = set()
+    duplicate_ids = 0
+    null_amounts = 0
+    valid_amounts: list[float] = []
+    total_rows = 0
+    fraud_count = 0
+
+    for rg in table.row_groups:
+        total_rows += rg.num_rows
+        tx_ids = rg.columns[&quot;tx_id&quot;]
+        amounts = rg.columns[&quot;amount&quot;]
+        frauds = rg.columns[&quot;is_fraud&quot;]
+
+        for i in range(rg.num_rows):
+            tid = tx_ids[i]
+            if tid in seen_ids:
+                duplicate_ids += 1
+            else:
+                seen_ids.add(tid)
+
+            amt = amounts[i]
+            if math.isnan(amt):
+                null_amounts += 1
+            else:
+                valid_amounts.append(amt)
+
+            fraud_count += frauds[i]
+
+    valid_amounts.sort()
+    n = len(valid_amounts)
+    p50 = valid_amounts[int(0.50 * (n - 1))] if n else 0.0
+    p95 = valid_amounts[int(0.95 * (n - 1))] if n else 0.0
+    p99 = valid_amounts[int(0.99 * (n - 1))] if n else 0.0
+
+    return {
+        &quot;total_rows&quot;: total_rows,
+        &quot;duplicate_tx_ids&quot;: duplicate_ids,
+        &quot;null_amounts&quot;: null_amounts,
+        &quot;fraud_rate&quot;: fraud_count / total_rows if total_rows else 0.0,
+        &quot;amount_p50&quot;: round(p50, 2),
+        &quot;amount_p95&quot;: round(p95, 2),
+        &quot;amount_p99&quot;: round(p99, 2),
+        &quot;amount_max&quot;: round(valid_amounts[-1], 2) if n else 0.0,
+    }
+
+
+def benchmark_row_vs_columnar(num_rows: int = 100_000, rg_size: int = 10_000) -&gt; None:
+    &quot;&quot;&quot;Compare memory footprint of list[dict] vs ColumnarTable.&quot;&quot;&quot;
+    rng = random.Random(42)
+
+    # 1. Measure Row-Oriented list[dict]
+    tracemalloc.start()
+    row_store = [
+        {
+            &quot;tx_id&quot;: i if i % 500 != 0 else 1,  # inject ~0.2% duplicate IDs
+            &quot;amount&quot;: float(&quot;nan&quot;) if i % 200 == 0 else round(rng.expovariate(1 / 40.0), 2),
+            &quot;is_fraud&quot;: 1 if rng.random() &lt; 0.015 else 0,
+        }
+        for i in range(num_rows)
+    ]
+    row_current, row_peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    del row_store
+
+    # 2. Measure ColumnarTable (with one high-value row group at the end)
+    tracemalloc.start()
+    row_groups: list[ColumnarRowGroup] = []
+    for start in range(0, num_rows, rg_size):
+        end = min(start + rg_size, num_rows)
+        is_last_rg = end == num_rows
+        tx_ids = [i if i % 500 != 0 else 1 for i in range(start, end)]
+        amounts = [
+            float(&quot;nan&quot;)
+            if i % 200 == 0
+            else (1500.0 + rng.random() * 500.0 if is_last_rg and i % 10 == 0 else round(rng.uniform(1.0, 120.0), 2))
+            for i in range(start, end)
+        ]
+        frauds = [1 if rng.random() &lt; 0.015 else 0 for _ in range(start, end)]
+        row_groups.append(ColumnarRowGroup(tx_ids, amounts, frauds))
+
+    table = ColumnarTable(row_groups)
+    col_current, col_peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    print(f&quot;Rows: {num_rows:,}&quot;)
+    print(f&quot;Row-oriented (list[dict]) peak RAM : {row_peak / (1024 * 1024):.2f} MB&quot;)
+    print(f&quot;Columnar (array buffers)  peak RAM : {col_peak / (1024 * 1024):.2f} MB&quot;)
+
+    # Query with predicate pushdown
+    res, scanned, skipped = table.query_high_value([&quot;tx_id&quot;, &quot;amount&quot;], min_amount=1000.0)
+    print(f&quot;Query (amount &gt;= 1000): matched={len(res[&#x27;tx_id&#x27;])}, RG scanned={scanned}, RG skipped={skipped}&quot;)
+
+    # Systematic audit
+    report = audit_columnar_table(table)
+    print(&quot;Audit Report:&quot;, report)
+
+
+if __name__ == &quot;__main__&quot;:
+    benchmark_row_vs_columnar()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/polars_duckdb_pipeline.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production-standard memory-bounded Polars + DuckDB Parquet audit pipeline.
+
+Requires:
+    pip install polars duckdb numpy pyarrow
+
+Usage:
+    python polars_duckdb_pipeline.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from pathlib import Path
+import time
+
+try:
+    import duckdb
+    import numpy as np
+    import polars as pl
+except ImportError as exc:
+    raise SystemExit(
+        &quot;Missing optional production dependencies. Install them with:\n&quot;
+        &quot;  pip install polars duckdb numpy pyarrow\n&quot;
+        f&quot;Original error: {exc}&quot;
+    ) from exc
+
+
+def generate_transactions_parquet(path: Path, num_rows: int = 5_000_000, chunk_size: int = 500_000) -&gt; None:
+    &quot;&quot;&quot;Generate a multi-million-row Parquet dataset in bounded-memory chunks.&quot;&quot;&quot;
+    if path.exists():
+        print(f&quot;[gen] Reusing existing Parquet file: {path}&quot;)
+        return
+
+    rng = np.random.default_rng(42)
+    countries = np.array([&quot;US&quot;, &quot;UK&quot;, &quot;DE&quot;, &quot;CA&quot;, &quot;BR&quot;])
+    frames: list[pl.DataFrame] = []
+
+    print(f&quot;[gen] Generating {num_rows:,} rows -&gt; {path} ...&quot;)
+    for start in range(0, num_rows, chunk_size):
+        n = min(chunk_size, num_rows - start)
+        tx_id = np.arange(start, start + n, dtype=np.int64)
+        # Inject ~0.1% duplicate transaction IDs to catch in the audit
+        dup_mask = rng.random(n) &lt; 0.001
+        tx_id[dup_mask] = 1
+
+        amount = rng.lognormal(mean=3.2, sigma=1.1, size=n).astype(np.float64)
+        country = countries[rng.integers(0, len(countries), size=n)]
+        is_fraud = (rng.random(n) &lt; 0.012).astype(np.int8)
+
+        frames.append(
+            pl.DataFrame(
+                {
+                    &quot;tx_id&quot;: tx_id,
+                    &quot;user_id&quot;: rng.integers(1, 200_000, size=n, dtype=np.int64),
+                    &quot;country&quot;: country,
+                    &quot;amount&quot;: amount,
+                    &quot;is_fraud&quot;: is_fraud,
+                    &quot;padding_notes&quot;: pl.Series([f&quot;merchant_meta_{i % 50}&quot; for i in range(n)]),
+                }
+            )
+        )
+
+    # Write with 100k row groups so predicate pushdown can prune efficiently
+    pl.concat(frames).write_parquet(path, row_group_size=100_000)
+    print(f&quot;[gen] Wrote {path.stat().st_size / (1024 * 1024):.1f} MB Parquet.&quot;)
+
+
+def run_polars_lazy_audit(path: Path) -&gt; None:
+    &quot;&quot;&quot;Audit using Polars LazyFrame with projection + predicate pushdown.&quot;&quot;&quot;
+    t0 = time.perf_counter()
+    lazy_plan = (
+        pl.scan_parquet(path)
+        .filter(pl.col(&quot;country&quot;) == &quot;US&quot;)
+        .select([&quot;tx_id&quot;, &quot;amount&quot;, &quot;is_fraud&quot;])
+        .group_by(&quot;is_fraud&quot;)
+        .agg(
+            [
+                pl.len().alias(&quot;row_count&quot;),
+                pl.col(&quot;tx_id&quot;).n_unique().alias(&quot;unique_tx_ids&quot;),
+                pl.col(&quot;amount&quot;).median().alias(&quot;p50_amount&quot;),
+                pl.col(&quot;amount&quot;).quantile(0.99).alias(&quot;p99_amount&quot;),
+                pl.col(&quot;amount&quot;).max().alias(&quot;max_amount&quot;),
+            ]
+        )
+    )
+    print(&quot;\n--- Polars Optimized Query Plan ---&quot;)
+    print(lazy_plan.explain())
+
+    result = lazy_plan.collect(streaming=True)
+    dt = time.perf_counter() - t0
+    print(f&quot;--- Polars Result ({dt:.2f}s) ---&quot;)
+    print(result)
+
+
+def run_duckdb_audit(path: Path) -&gt; None:
+    &quot;&quot;&quot;Audit directly on Parquet using DuckDB with a strict 512MB RAM cap.&quot;&quot;&quot;
+    t0 = time.perf_counter()
+    con = duckdb.connect()
+    con.execute(&quot;PRAGMA memory_limit=&#x27;512MB&#x27;;&quot;)
+    con.execute(&quot;PRAGMA threads=4;&quot;)
+
+    query = f&quot;&quot;&quot;
+    SELECT
+        country,
+        COUNT(*) AS total_rows,
+        COUNT(*) - COUNT(DISTINCT tx_id) AS duplicate_tx_ids,
+        ROUND(AVG(is_fraud) * 100, 3) AS fraud_pct,
+        ROUND(APPROX_QUANTILE(amount, 0.50), 2) AS p50_amount,
+        ROUND(APPROX_QUANTILE(amount, 0.99), 2) AS p99_amount
+    FROM read_parquet(&#x27;{path.as_posix()}&#x27;)
+    GROUP BY country
+    ORDER BY total_rows DESC;
+    &quot;&quot;&quot;
+    df = con.execute(query).fetchdf()
+    dt = time.perf_counter() - t0
+    print(f&quot;\n--- DuckDB SQL-on-Parquet Audit ({dt:.2f}s) ---&quot;)
+    print(df)
+
+
+if __name__ == &quot;__main__&quot;:
+    parquet_path = Path(__file__).parent / &quot;transactions_5m.parquet&quot;
+    generate_transactions_parquet(parquet_path, num_rows=5_000_000)
+    run_polars_lazy_audit(parquet_path)
+    run_duckdb_audit(parquet_path)
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_02.01_0" data-ex="ex_02.01_0" data-idx="0"  /><label for="ex_02.01_0">Ex 02.1.1: Audit and aggregate a 5M-row Parquet file under strict memory limits using DuckDB and Polars.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1112,154 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 02.1.1: Audit and aggregate a 5M-row Parquet file under strict memory limits using DuckDB and Polars.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_columnar_audit.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 02.1.1: Memory-Bounded Columnar Query &amp; Audit.
+
+Goal:
+    Implement projection pushdown, predicate pushdown (row-group pruning),
+    and a data-quality audit over a multi-row-group columnar dataset.
+
+Run verification:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from array import array
+import math
+from typing import Any
+
+
+class RowGroup:
+    &quot;&quot;&quot;Columnar partition with precomputed min/max stats for &#x27;amount&#x27;.&quot;&quot;&quot;
+
+    def __init__(self, tx_ids: list[int], countries: list[str], amounts: list[float], is_fraud: list[int]) -&gt; None:
+        self.num_rows = len(tx_ids)
+        self.columns: dict[str, Any] = {
+            &quot;tx_id&quot;: array(&quot;q&quot;, tx_ids),
+            &quot;country&quot;: countries,  # list of strings
+            &quot;amount&quot;: array(&quot;d&quot;, amounts),
+            &quot;is_fraud&quot;: array(&quot;b&quot;, is_fraud),
+        }
+        valid = [a for a in amounts if not math.isnan(a)]
+        self.min_amount = min(valid) if valid else float(&quot;inf&quot;)
+        self.max_amount = max(valid) if valid else float(&quot;-inf&quot;)
+
+
+def scan_with_pushdown(
+    row_groups: list[RowGroup],
+    projected_cols: list[str],
+    country_eq: str,
+    min_amount: float,
+) -&gt; tuple[dict[str, list[Any]], int]:
+    &quot;&quot;&quot;Scan row groups using predicate + projection pushdown.
+
+    TODO 1:
+        - Skip any RowGroup whose `rg.max_amount &lt; min_amount` (predicate pushdown).
+        - Count how many RowGroups were actually scanned (`scanned_count`).
+        - For each scanned RowGroup, only read `projected_cols` plus the filter
+          columns (`country`, `amount`) — do NOT copy unused columns.
+        - Keep rows where `country == country_eq` and `amount &gt;= min_amount`
+          (ignore NaN amounts).
+        - Return `(results_dict, scanned_count)`.
+
+    Hint:
+        Initialize `out = {c: [] for c in projected_cols}`.
+        Inside the row-group loop, check `if rg.max_amount &lt; min_amount: continue`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 1 in scan_with_pushdown&quot;)
+
+
+def audit_quality(row_groups: list[RowGroup]) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;Audit total rows, duplicate tx_ids, null amounts, and fraud rate.
+
+    TODO 2:
+        Iterate through all `row_groups` and return a dict with exact keys:
+        - &quot;total_rows&quot;: int
+        - &quot;duplicate_tx_ids&quot;: int (number of extra occurrences beyond the first)
+        - &quot;null_amounts&quot;: int (count of NaN in amount)
+        - &quot;fraud_rate&quot;: float (sum(is_fraud) / total_rows, or 0.0 if empty)
+
+    Hint:
+        Use a `seen: set[int] = set()` for `tx_id` and `math.isnan(amt)` for nulls.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 2 in audit_quality&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 02.1.1.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from ex_01_columnar_audit import RowGroup, audit_quality, scan_with_pushdown
+
+
+def test_pushdown_and_audit() -&gt; None:
+    rg1 = RowGroup(
+        tx_ids=[1, 2, 3],
+        countries=[&quot;US&quot;, &quot;UK&quot;, &quot;US&quot;],
+        amounts=[10.0, 20.0, 50.0],
+        is_fraud=[0, 0, 0],
+    )
+    rg2 = RowGroup(
+        tx_ids=[4, 2, 5],  # tx_id=2 is a duplicate!
+        countries=[&quot;US&quot;, &quot;US&quot;, &quot;DE&quot;],
+        amounts=[250.0, float(&quot;nan&quot;), 500.0],
+        is_fraud=[1, 0, 0],
+    )
+    rg3 = RowGroup(
+        tx_ids=[6, 7],
+        countries=[&quot;US&quot;, &quot;US&quot;],
+        amounts=[80.0, 95.0],
+        is_fraud=[0, 1],
+    )
+    rgs = [rg1, rg2, rg3]
+
+    # Only rg2 has max_amount &gt;= 100.0, so rg1 and rg3 MUST be skipped!
+    res, scanned = scan_with_pushdown(
+        rgs,
+        projected_cols=[&quot;tx_id&quot;, &quot;amount&quot;],
+        country_eq=&quot;US&quot;,
+        min_amount=100.0,
+    )
+    assert scanned == 1, f&quot;Expected 1 row group scanned (predicate pushdown), got {scanned}&quot;
+    assert set(res.keys()) == {&quot;tx_id&quot;, &quot;amount&quot;}, f&quot;Unexpected projected columns: {res.keys()}&quot;
+    assert res[&quot;tx_id&quot;] == [4], f&quot;Expected tx_id [4], got {res[&#x27;tx_id&#x27;]}&quot;
+    assert res[&quot;amount&quot;] == [250.0], f&quot;Expected amount [250.0], got {res[&#x27;amount&#x27;]}&quot;
+
+    audit = audit_quality(rgs)
+    assert audit[&quot;total_rows&quot;] == 8, f&quot;Expected 8 total_rows, got {audit[&#x27;total_rows&#x27;]}&quot;
+    assert audit[&quot;duplicate_tx_ids&quot;] == 1, f&quot;Expected 1 duplicate, got {audit[&#x27;duplicate_tx_ids&#x27;]}&quot;
+    assert audit[&quot;null_amounts&quot;] == 1, f&quot;Expected 1 null_amount, got {audit[&#x27;null_amounts&#x27;]}&quot;
+    assert abs(audit[&quot;fraud_rate&quot;] - 0.25) &lt; 1e-9, f&quot;Expected fraud_rate 0.25, got {audit[&#x27;fraud_rate&#x27;]}&quot;
+
+    print(&quot;PASS: All 02.01 columnar pushdown and audit checks passed!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_pushdown_and_audit()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1385,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

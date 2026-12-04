@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Detection, Multi-Object Tracking &amp; Segmentation (YOLO/DETR/SAM)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\05_computer_vision_and_transfer_learning\03_detection_tracking_segmentation]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,172 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>05.03 — Detection, Multi-Object Tracking &amp; Segmentation (YOLO / DETR / SAM)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You deploy an object detector on an autonomous delivery robot running at 60 FPS (<code>16.6 ms</code> per frame budget). The neural network forward pass takes only <code>8 ms</code> on your GPU—yet your end-to-end pipeline runs at 18 FPS (<code>55 ms</code> per frame). Where did <code>47 ms</code> go?</p>
+<p>You check the profiler: your post-processing <strong>Non-Maximum Suppression (NMS)</strong> is a Python <code>while</code> loop comparing <code>3,000</code> raw candidate boxes one-by-one on CPU (<code>O(N^2)</code> scalar operations), plus you forgot to filter by confidence threshold before NMS!</p>
+<p>In this lesson, you will master:</p>
+<ul class="clean">
+<li><strong>Vectorized IoU / GIoU</strong> and <strong>NMS</strong> in PyTorch (and why <code>O(N^2)</code> Python loops kill real-time FPS).</li>
+<li><strong>Feature Pyramid Networks (FPN)</strong> for detecting tiny and huge objects simultaneously.</li>
+<li><strong>Anchor-free YOLO vs DETR</strong> (why DETR eliminates NMS completely via Hungarian bipartite matching).</li>
+<li><strong>Multi-Object Tracking (SORT / ByteTrack)</strong> using Kalman filters + two-stage association.</li>
+<li><strong>U-Net &amp; SAM</strong> (Segment Anything Model&#x27;s promptable mask decoder).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Watch two classic detection bugs: (1) passing <code>(cx, cy, w, h)</code> instead of <code>(x1, y1, x2, y2)</code> to NMS, and (2) running NMS on 5,000 raw boxes without a confidence pre-filter:</p>
+<pre><code>import torch
+from torchvision.ops import nms
+
+# Model outputs boxes in center-format (cx, cy, w, h)
+boxes_cxcywh = torch.tensor([
+    [100.0, 100.0, 40.0, 40.0],
+    [102.0, 101.0, 42.0, 39.0],
+])
+scores = torch.tensor([0.95, 0.90])
+
+# BUG: torchvision.ops.nms expects (x1, y1, x2, y2)!
+# Here x2=40 &lt; x1=100, so box areas become negative/zero -&gt; IoU=0 -&gt; NEITHER box is suppressed!
+keep = nms(boxes_cxcywh, scores, iou_threshold=0.5)
+print(&quot;Kept indices (broken):&quot;, keep)  # tensor([0, 1]) instead of tensor([0])!</code></pre>
+<p><strong>Why it broke:</strong></p>
+<p><code>nms</code> computes intersection using <code>max(x1_a, x1_b)</code> and <code>min(x2_a, x2_b)</code>. When <code>x2 &lt; x1</code>, the clamped intersection width is <code>0</code>, so IoU is <code>0</code> for every pair, and duplicate detections flood your downstream tracker!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. IoU, GIoU &amp; Vectorized NMS</h3>
+<p>Given two boxes <code>A = (x1, y1, x2, y2)</code> and <code>B = (x1&#x27;, y1&#x27;, x2&#x27;, y2&#x27;)</code>:</p>
+<pre><code>Intersection:
+  ix1 = max(x1, x1&#x27;),   iy1 = max(y1, y1&#x27;)
+  ix2 = min(x2, x2&#x27;),   iy2 = min(y2, y2&#x27;)
+  inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+
+Union:
+  area_A = (x2 - x1) * (y2 - y1)
+  area_B = (x2&#x27; - x1&#x27;) * (y2&#x27; - y1&#x27;)
+  union  = area_A + area_B - inter
+
+IoU = inter / (union + 1e-7)</code></pre>
+<p><strong>Concrete example:</strong></p>
+<p>Box <code>A = (0, 0, 10, 10)</code> (area <code>100</code>), Box <code>B = (5, 0, 15, 10)</code> (area <code>100</code>).</p>
+<ul class="clean">
+<li>Intersection = <code>(5, 0)</code> to <code>(10, 10)</code> -&gt; <code>5 * 10 = 50</code>.</li>
+<li>Union = <code>100 + 100 - 50 = 150</code>.</li>
+<li><code>IoU = 50 / 150 = 0.333</code>.</li>
+</ul>
+<p><strong>Why GIoU (Generalized IoU) for training?</strong></p>
+<p>If two boxes do not overlap, <code>IoU = 0</code> everywhere, so its gradient is <strong>zero</strong>—the network gets no signal on which direction to move the box! GIoU subtracts <code>(Area(C) - Union) / Area(C)</code> where <code>C</code> is the smallest enclosing box around <code>A</code> and <code>B</code>, giving smooth gradients even at zero overlap.</p>
+<p><strong>Vectorized NMS:</strong></p>
+<ol class="clean">
+<li>Pre-filter boxes with <code>score &gt; conf_thresh</code> (cuts <code>8,400</code> YOLO boxes down to <code>~50</code>).</li>
+<li>Sort remaining boxes by <code>score</code> descending.</li>
+<li>Pop the top-scoring box <code>b_top</code>, compute IoU against <em>all</em> remaining boxes in <strong>one vectorized tensor op</strong>, and discard any box with <code>IoU &gt; iou_thresh</code>. Repeat until empty.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Feature Pyramid Networks (FPN)</h3>
+<p>Deep CNN/ViT stages shrink spatial resolution (<code>1/4 -&gt; 1/8 -&gt; 1/16 -&gt; 1/32</code>).</p>
+<ul class="clean">
+<li><strong>Early maps (<code>1/4</code>):</strong> High resolution (good for tiny pedestrians), weak semantics.</li>
+<li><strong>Late maps (<code>1/32</code>):</strong> Strong semantics (&quot;this is a car&quot;), low resolution (tiny objects vanish).</li>
+</ul>
+<p>FPN merges both with a <strong>top-down pathway + lateral <code>1x1</code> connections</strong>:</p>
+<pre><code>C5 (1/32) ──&gt; 1x1 conv ──&gt; P5 (detect large objects)
+                             |
+                             v  Upsample 2x
+C4 (1/16) ──&gt; 1x1 conv ──&gt; (+) ──&gt; 3x3 conv ──&gt; P4 (detect medium objects)
+                             |
+                             v  Upsample 2x
+C3 (1/8)  ──&gt; 1x1 conv ──&gt; (+) ──&gt; 3x3 conv ──&gt; P3 (detect small objects)</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Anchor-Free YOLO vs DETR</h3>
+<table><thead><tr><th>Feature</th><th>Anchor-Free YOLO (v8/v10)</th><th>DETR (DEtection TRansformer)</th></tr></thead><tbody><tr><td><strong>Prediction style</strong></td><td>Dense grid points predict <code>(l, t, r, b)</code> distances + class</td><td>Fixed <code>N=100</code> learned <strong>object queries</strong> cross-attend to image features</td></tr><tr><td><strong>Label assignment</strong></td><td>Spatial heuristics (Task-Aligned Assigner)</td><td><strong>Hungarian bipartite matching</strong> (1-to-1 matching between 100 queries and GT)</td></tr><tr><td><strong>Needs NMS?</strong></td><td>Yes (except YOLOv10 dual-head)</td><td><strong>No!</strong> 1-to-1 matching trains queries to output unique objects</td></tr><tr><td><strong>Latency profile</strong></td><td>Blazing fast on edge/TensorRT</td><td>Higher memory, slower convergence without Deformable attention</td></tr></tbody></table>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. Multi-Object Tracking (SORT &amp; ByteTrack)</h3>
+<p>Detection gives boxes per frame; <strong>tracking</strong> assigns consistent IDs across time:</p>
+<ol class="clean">
+<li><strong>Kalman Filter Predict:</strong> Predict each active track&#x27;s next <code>(cx, cy, aspect_ratio, height)</code> using constant-velocity motion.</li>
+<li><strong>Hungarian Association:</strong> Build an IoU (or Re-ID cosine) cost matrix between predicted tracks and detected boxes, and solve optimal 1-to-1 assignment.</li>
+<li><strong>ByteTrack&#x27;s key trick:</strong> Occluded pedestrians have <em>low</em> confidence scores (<code>0.2</code> instead of <code>0.8</code>). Standard SORT throws away low-score boxes before tracking, causing ID switches. <strong>ByteTrack matches high-score boxes first, then matches remaining unmatched tracks against low-score boxes!</strong></li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>E. U-Net &amp; SAM (Segment Anything Model)</h3>
+<ul class="clean">
+<li><strong>U-Net:</strong> Encoder-decoder with <strong>concatenation skip connections</strong> (<code>torch.cat([enc_feat, dec_feat], dim=1)</code>) so fine pixel boundaries from the encoder survive to the final mask.</li>
+<li><strong>SAM:</strong> Heavy ViT image encoder runs <strong>once</strong> per image -&gt; lightweight <strong>prompt encoder</strong> (points, boxes, text) + <strong>2-layer mask decoder</strong> runs in <code>&lt; 10 ms</code> per prompt, outputting 3 masks + IoU confidence scores to handle ambiguity (e.g., clicking a shirt could mean &quot;shirt&quot; or &quot;whole person&quot;).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><a href="implementations/iou_and_nms.py"><code>implementations/iou_and_nms.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>box_iou(boxes1, boxes2)</code>: Computes <code>(N, M)</code> pairwise IoU using broadcasting <code>boxes1[:, None, :2]</code> and <code>boxes2[None, :, :2]</code>—zero Python loops over boxes.</li>
+<li><code>nms_pytorch(boxes, scores, iou_threshold)</code>: Sorts scores descending, iteratively pops the highest-scoring box, and masks out all remaining boxes with <code>IoU &gt; iou_threshold</code> in one vectorized call.</li>
+<li><code>verify_against_torchvision()</code>: Tests against <code>torchvision.ops.nms</code> on random overlapping boxes.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/fpn_and_bytetrack_kalman.py"><code>implementations/fpn_and_bytetrack_kalman.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>FPN</code>: Builds <code>1x1</code> lateral convs + <code>F.interpolate(..., mode=&quot;nearest&quot;)</code> top-down fusion + <code>3x3</code> anti-aliasing convs.</li>
+<li><code>bytetrack_associate(...)</code>: Demonstrates ByteTrack&#x27;s two-stage high/low confidence matching using IoU cost matrices.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap: &quot;Why is Python-loop NMS killing our 60 FPS detector?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> Comparing <code>N=5,000</code> boxes in nested Python loops does <code>25,000,000</code> scalar comparisons on CPU. Always (a) filter by <code>score &gt; conf_thresh</code> first, (b) cap pre-NMS candidates (e.g., <code>top_k=1000</code>), and (c) use <code>torchvision.ops.nms</code> (CUDA kernel) or TensorRT <code>EfficientNMS_TRT</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong>Trap: &quot;Why does class-agnostic NMS vs class-aware NMS matter?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> If a person is riding a bicycle, their bounding boxes have high IoU (<code>&gt; 0.6</code>). Class-agnostic NMS would suppress one of them! Standard detectors run <strong>batched/class-aware NMS</strong> by adding <code>class_id * max_coord</code> offset to box coordinates so boxes of different classes never overlap.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the implementation scripts:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/03_detection_tracking_segmentation/implementations/iou_and_nms.py
+   python 05_computer_vision_and_transfer_learning/03_detection_tracking_segmentation/implementations/fpn_and_bytetrack_kalman.py</code></pre>
+<ol class="clean">
+<li>Complete <code>exercises/ex_01_iou_nms.py</code> and verify with:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/03_detection_tracking_segmentation/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +788,234 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/fpn_and_bytetrack_kalman.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Feature Pyramid Network (FPN) and ByteTrack two-stage IoU association demo.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from iou_and_nms import box_iou
+
+
+class FPN(nn.Module):
+    &quot;&quot;&quot;Minimal Feature Pyramid Network fusing C3, C4, C5 into P3, P4, P5.&quot;&quot;&quot;
+
+    def __init__(self, in_channels_list: list[int], out_channels: int = 256) -&gt; None:
+        super().__init__()
+        self.lateral_convs = nn.ModuleList(
+            [nn.Conv2d(c, out_channels, kernel_size=1) for c in in_channels_list]
+        )
+        self.output_convs = nn.ModuleList(
+            [nn.Conv2d(out_channels, out_channels, kernel_size=3, padding=1) for _ in in_channels_list]
+        )
+
+    def forward(self, features: list[torch.Tensor]) -&gt; list[torch.Tensor]:
+        # features: [C3 (1/8), C4 (1/16), C5 (1/32)]
+        laterals = [lat(f) for lat, f in zip(self.lateral_convs, features)]
+
+        # Top-down pathway: fuse P5 -&gt; P4 -&gt; P3
+        for i in range(len(laterals) - 1, 0, -1):
+            upsampled = F.interpolate(laterals[i], size=laterals[i - 1].shape[-2:], mode=&quot;nearest&quot;)
+            laterals[i - 1] = laterals[i - 1] + upsampled
+
+        return [conv(lat) for conv, lat in zip(self.output_convs, laterals)]
+
+
+def greedy_iou_match(
+    tracks: torch.Tensor, detections: torch.Tensor, iou_thresh: float = 0.3
+) -&gt; tuple[list[tuple[int, int]], list[int], list[int]]:
+    &quot;&quot;&quot;Greedy bipartite matching on IoU matrix (stands in for Hungarian linear_sum_assignment).&quot;&quot;&quot;
+    if len(tracks) == 0 or len(detections) == 0:
+        return [], list(range(len(tracks))), list(range(len(detections)))
+
+    iou_mat = box_iou(tracks, detections)
+    matches: list[tuple[int, int]] = []
+    used_t: set[int] = set()
+    used_d: set[int] = set()
+
+    flat_indices = torch.argsort(iou_mat.flatten(), descending=True)
+    num_d = detections.shape[0]
+    for flat_idx in flat_indices.tolist():
+        t_idx, d_idx = divmod(flat_idx, num_d)
+        if iou_mat[t_idx, d_idx].item() &lt; iou_thresh:
+            break
+        if t_idx not in used_t and d_idx not in used_d:
+            matches.append((t_idx, d_idx))
+            used_t.add(t_idx)
+            used_d.add(d_idx)
+
+    unmatched_t = [i for i in range(len(tracks)) if i not in used_t]
+    unmatched_d = [j for j in range(len(detections)) if j not in used_d]
+    return matches, unmatched_t, unmatched_d
+
+
+def bytetrack_associate(
+    tracks: torch.Tensor,
+    det_boxes: torch.Tensor,
+    det_scores: torch.Tensor,
+    high_thresh: float = 0.6,
+    low_thresh: float = 0.1,
+) -&gt; None:
+    &quot;&quot;&quot;Demonstrate ByteTrack&#x27;s 2-stage association (high-score then low-score detections).&quot;&quot;&quot;
+    high_mask = det_scores &gt;= high_thresh
+    low_mask = (det_scores &gt;= low_thresh) &amp; (~high_mask)
+
+    high_boxes = det_boxes[high_mask]
+    low_boxes = det_boxes[low_mask]
+
+    # Stage 1: match active tracks with high-confidence detections
+    m1, unmatched_tracks, _ = greedy_iou_match(tracks, high_boxes, iou_thresh=0.3)
+
+    # Stage 2: rescue occluded tracks using remaining low-confidence detections
+    rem_tracks = tracks[unmatched_tracks] if unmatched_tracks else torch.empty((0, 4))
+    m2, still_unmatched, _ = greedy_iou_match(rem_tracks, low_boxes, iou_thresh=0.3)
+
+    print(
+        f&quot;Stage 1 (high-conf) matches: {len(m1)} | &quot;
+        f&quot;Stage 2 (low-conf rescued) matches: {len(m2)} | &quot;
+        f&quot;Lost tracks: {len(still_unmatched)}&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    fpn = FPN([512, 1024, 2048], out_channels=256)
+    c3, c4, c5 = torch.randn(2, 512, 64, 64), torch.randn(2, 1024, 32, 32), torch.randn(2, 2048, 16, 16)
+    p3, p4, p5 = fpn([c3, c4, c5])
+    print(&quot;FPN outputs:&quot;, [p.shape for p in (p3, p4, p5)])
+
+    tracks = torch.tensor([[0.0, 0.0, 20.0, 20.0], [50.0, 50.0, 70.0, 70.0]])
+    dets = torch.tensor([[1.0, 1.0, 21.0, 21.0], [51.0, 51.0, 71.0, 71.0]])
+    scores = torch.tensor([0.92, 0.25])  # Track 1 is occluded -&gt; low confidence
+    bytetrack_associate(tracks, dets, scores)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/iou_and_nms.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Vectorized pairwise IoU and NMS from scratch in PyTorch, verified against torchvision.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+
+
+def box_area(boxes: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Compute area of boxes in (x1, y1, x2, y2) format. Shape: (N, 4) -&gt; (N,).&quot;&quot;&quot;
+    return (boxes[:, 2] - boxes[:, 0]).clamp(min=0) * (boxes[:, 3] - boxes[:, 1]).clamp(min=0)
+
+
+def box_iou(boxes1: torch.Tensor, boxes2: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    Vectorized pairwise IoU between two sets of (x1, y1, x2, y2) boxes.
+    Args:
+        boxes1: (N, 4)
+        boxes2: (M, 4)
+    Returns:
+        iou: (N, M)
+    &quot;&quot;&quot;
+    area1 = box_area(boxes1)  # (N,)
+    area2 = box_area(boxes2)  # (M,)
+
+    # Broadcast to (N, M, 2)
+    lt = torch.maximum(boxes1[:, None, :2], boxes2[None, :, :2])
+    rb = torch.minimum(boxes1[:, None, 2:], boxes2[None, :, 2:])
+
+    wh = (rb - lt).clamp(min=0)  # (N, M, 2)
+    inter = wh[:, :, 0] * wh[:, :, 1]  # (N, M)
+    union = area1[:, None] + area2[None, :] - inter
+    return inter / (union + 1e-7)
+
+
+def nms_pytorch(
+    boxes: torch.Tensor, scores: torch.Tensor, iou_threshold: float = 0.5
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    Non-Maximum Suppression using vectorized IoU.
+    Args:
+        boxes: (N, 4) in (x1, y1, x2, y2) format
+        scores: (N,)
+        iou_threshold: float
+    Returns:
+        keep: 1D LongTensor of kept box indices, sorted by descending score.
+    &quot;&quot;&quot;
+    if boxes.numel() == 0:
+        return torch.empty((0,), dtype=torch.long, device=boxes.device)
+
+    order = torch.argsort(scores, descending=True)
+    keep: list[torch.Tensor] = []
+
+    while order.numel() &gt; 0:
+        idx = order[0]
+        keep.append(idx)
+        if order.numel() == 1:
+            break
+
+        rest = order[1:]
+        ious = box_iou(boxes[idx].unsqueeze(0), boxes[rest]).squeeze(0)
+        order = rest[ious &lt;= iou_threshold]
+
+    return torch.stack(keep)
+
+
+def verify_against_torchvision() -&gt; None:
+    &quot;&quot;&quot;Compare custom nms_pytorch against torchvision.ops.nms.&quot;&quot;&quot;
+    try:
+        from torchvision.ops import nms as tv_nms
+    except ImportError:
+        print(&quot;torchvision not installed; running standalone sanity check.&quot;)
+        boxes = torch.tensor([[0.0, 0.0, 10.0, 10.0], [1.0, 1.0, 11.0, 11.0], [50.0, 50.0, 60.0, 60.0]])
+        scores = torch.tensor([0.9, 0.8, 0.7])
+        keep = nms_pytorch(boxes, scores, iou_threshold=0.5)
+        assert torch.equal(keep, torch.tensor([0, 2]))
+        print(&quot;Standalone NMS sanity check passed:&quot;, keep)
+        return
+
+    torch.manual_seed(42)
+    n = 200
+    x1y1 = torch.rand(n, 2) * 100.0
+    wh = torch.rand(n, 2) * 30.0 + 5.0
+    boxes = torch.cat([x1y1, x1y1 + wh], dim=1)
+    scores = torch.rand(n)
+
+    for thresh in (0.3, 0.5, 0.7):
+        keep_custom = nms_pytorch(boxes, scores, iou_threshold=thresh)
+        keep_tv = tv_nms(boxes, scores, iou_threshold=thresh)
+        assert torch.equal(keep_custom, keep_tv), f&quot;Mismatch at thresh={thresh}&quot;
+        print(f&quot;thresh={thresh} | kept={len(keep_custom)} boxes | exact match with torchvision.ops.nms&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    verify_against_torchvision()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_05.03_0" data-ex="ex_05.03_0" data-idx="0"  /><label for="ex_05.03_0">Ex 05.3.1: Implement vectorized IoU + NMS from scratch and verify exact match with torchvision.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1028,147 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 05.3.1: Implement vectorized IoU + NMS from scratch and verify exact match with torchvision.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_iou_nms.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 05.3.1: Vectorized Pairwise IoU &amp; NMS in PyTorch.
+
+Complete the TODOs below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+
+
+def box_iou(boxes1: torch.Tensor, boxes2: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 1: Compute pairwise IoU between boxes1 (N, 4) and boxes2 (M, 4)
+    in (x1, y1, x2, y2) format without Python loops.
+
+    Hints:
+      1. Compute area1 (N,) and area2 (M,) using (x2 - x1).clamp(min=0) * (y2 - y1).clamp(min=0).
+      2. Use broadcasting [:, None, :2] and [None, :, :2] with torch.maximum for top-left (lt),
+         and torch.minimum on 2: for bottom-right (rb).
+      3. wh = (rb - lt).clamp(min=0), inter = wh[:, :, 0] * wh[:, :, 1].
+      4. union = area1[:, None] + area2[None, :] - inter.
+      5. Return inter / (union + 1e-7).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement vectorized box_iou&quot;)
+
+
+def nms_pytorch(
+    boxes: torch.Tensor, scores: torch.Tensor, iou_threshold: float = 0.5
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 2: Implement Non-Maximum Suppression using your vectorized box_iou.
+
+    Hints:
+      1. Handle empty boxes: return torch.empty((0,), dtype=torch.long, device=boxes.device).
+      2. Sort scores descending: order = torch.argsort(scores, descending=True).
+      3. Loop while order.numel() &gt; 0:
+         - Append order[0] to keep list.
+         - If order.numel() == 1, break.
+         - Compute IoU of boxes[order[0]].unsqueeze(0) against boxes[order[1:]].
+         - Keep only indices in order[1:] where IoU &lt;= iou_threshold.
+      4. Return torch.stack(keep).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement nms_pytorch&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 05.3.1 (Vectorized IoU + NMS).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+
+from ex_01_iou_nms import box_iou, nms_pytorch
+
+
+def _ref_nms(boxes: torch.Tensor, scores: torch.Tensor, iou_threshold: float) -&gt; torch.Tensor:
+    if boxes.numel() == 0:
+        return torch.empty((0,), dtype=torch.long, device=boxes.device)
+    order = torch.argsort(scores, descending=True)
+    keep = []
+    while order.numel() &gt; 0:
+        i = order[0]
+        keep.append(i)
+        if order.numel() == 1:
+            break
+        rest = order[1:]
+        xx1 = torch.maximum(boxes[i, 0], boxes[rest, 0])
+        yy1 = torch.maximum(boxes[i, 1], boxes[rest, 1])
+        xx2 = torch.minimum(boxes[i, 2], boxes[rest, 2])
+        yy2 = torch.minimum(boxes[i, 3], boxes[rest, 3])
+        inter = (xx2 - xx1).clamp(min=0) * (yy2 - yy1).clamp(min=0)
+        area_i = (boxes[i, 2] - boxes[i, 0]) * (boxes[i, 3] - boxes[i, 1])
+        area_r = (boxes[rest, 2] - boxes[rest, 0]) * (boxes[rest, 3] - boxes[rest, 1])
+        iou = inter / (area_i + area_r - inter + 1e-7)
+        order = rest[iou &lt;= iou_threshold]
+    return torch.stack(keep)
+
+
+def run_tests() -&gt; None:
+    # 1. IoU unit checks
+    a = torch.tensor([[0.0, 0.0, 10.0, 10.0], [20.0, 20.0, 30.0, 30.0]])
+    b = torch.tensor([[0.0, 0.0, 10.0, 10.0], [5.0, 0.0, 15.0, 10.0]])
+    iou = box_iou(a, b)
+    assert iou.shape == (2, 2), f&quot;Expected (2, 2), got {iou.shape}&quot;
+    assert torch.isclose(iou[0, 0], torch.tensor(1.0), atol=1e-5)
+    assert torch.isclose(iou[0, 1], torch.tensor(1.0 / 3.0), atol=1e-5)
+    assert torch.isclose(iou[1, 0], torch.tensor(0.0), atol=1e-5)
+
+    # 2. Empty input check
+    empty_keep = nms_pytorch(torch.empty((0, 4)), torch.empty((0,)), 0.5)
+    assert empty_keep.numel() == 0
+
+    # 3. Random boxes vs reference &amp; torchvision.ops.nms
+    torch.manual_seed(99)
+    xy = torch.rand(150, 2) * 100.0
+    wh = torch.rand(150, 2) * 25.0 + 5.0
+    boxes = torch.cat([xy, xy + wh], dim=1)
+    scores = torch.rand(150)
+
+    has_tv = False
+    try:
+        from torchvision.ops import nms as tv_nms
+
+        has_tv = True
+    except ImportError:
+        pass
+
+    for thresh in (0.3, 0.5, 0.7):
+        keep_user = nms_pytorch(boxes, scores, iou_threshold=thresh)
+        keep_ref = _ref_nms(boxes, scores, iou_threshold=thresh)
+        assert torch.equal(keep_user, keep_ref), f&quot;Mismatch with ref at thresh={thresh}&quot;
+        if has_tv:
+            keep_tv = tv_nms(boxes, scores, iou_threshold=thresh)
+            assert torch.equal(keep_user, keep_tv), f&quot;Mismatch with torchvision at thresh={thresh}&quot;
+
+    print(&quot;ALL TESTS PASSED for Ex 05.3.1 (Vectorized IoU + NMS)!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1294,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,20 +569,21 @@ textarea.scratch {
           <h1>Tabular XAI: Permutation Traps, PDP/ICE, LIME &amp; TreeSHAP</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
             <span class="pill">Applied ML</span><span class="pill">XAI &amp; Safety</span>
           </div>
           <div class="meta-row" style="margin-top:10px;">
-            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../03_classical_ml_and_experimentation/03_gradient_boosting_gbdt/index.html">03.03 XGBoost (2nd-Order), LightGBM (GOSS/EFB) &amp; CatBoost</a>
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../03_classical_ml_and_experimentation/06_gradient_boosting_gbdt/index.html">03.06 Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</a>
           </div>
           <div class="action-bar">
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\14_explainable_ai_and_ai_safety\01_tabular_xai_shap_lime]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,175 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>14.01 — Tabular XAI: Permutation Traps, PDP/ICE, LIME &amp; TreeSHAP</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In regulated industries—banking (credit underwriting under Federal Reserve SR 11-7), insurance pricing, and clinical risk scoring—deploying an accurate gradient-boosted tree is not enough. You must prove <em>why</em> the model rejected a loan or flagged a patient, both globally (across the portfolio) and locally (for one applicant).</p>
+<p>The real-world trap: <strong>standard feature importance methods silently lie when features are correlated.</strong> Suppose a credit model receives both <code>annual_income</code> and <code>monthly_income</code> ($r = 0.99$).</p>
+<ul class="clean">
+<li><strong>Gini / Split Impurity Importance</strong> splits credit arbitrarily between the two features, making a dominant signal look half as important.</li>
+<li><strong>Permutation Importance</strong> shuffles <code>annual_income</code> while holding <code>monthly_income</code> fixed. Because <code>monthly_income</code> still carries the exact same signal, the tree&#x27;s validation loss barely budges—so Permutation Importance reports <strong>near-zero importance for both</strong>!</li>
+<li><strong>Partial Dependence Plots (PDP)</strong> average predictions across all rows, which can hide opposite subgroup behaviors (e.g., risk goes up with age for Group A and down for Group B, averaging to a flat line).</li>
+</ul>
+<p>By the end of this topic, you will understand how to expose these failure modes using <strong>ICE plots</strong>, <strong>LIME</strong>, and <strong>SHAP / TreeSHAP</strong>, and you will implement exact Shapley values from scratch.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is a 10-line pure-Python demonstration of the <strong>collinear permutation trap</strong>. The true risk score depends 100% on <code>x0</code> (and <code>x1 = x0</code> is an exact duplicate):</p>
+<pre><code># Model uses x0 and x1 equally: f(x0, x1) = 0.5 * x0 + 0.5 * x1
+# Suppose the tree only splits on x0 when x0 == x1, or uses max(x0, x1) / fallback.
+# Even simpler: a tree learns: if x0 &gt; 0.5 -&gt; 1, else if x1 &gt; 0.5 -&gt; 1, else 0.
+def model(x0, x1):
+    return 1.0 if (x0 &gt; 0.5 or x1 &gt; 0.5) else 0.0
+
+data = [(0.1, 0.1, 0.0), (0.9, 0.9, 1.0), (0.2, 0.2, 0.0), (0.8, 0.8, 1.0)]
+# Baseline accuracy = 100% (0.0 MSE).
+# Shuffle x0 alone -&gt; x1 is still intact! For (0.1, 0.1), if x0 becomes 0.9, model flips to 1.0.
+# Better yet, a model with `min(x0, x1)` or `0.5*x0 + 0.5*x1`:
+# If model(x0, x1) = 1.0 if (x0 &gt; 0.5 and x1 &gt; 0.5) else 0.0:
+# Wait: on correlated data (x0 == x1), shuffling x0 only breaks half the rows;
+# on a tree that checks `x0 &gt; 0.5` first and only uses `x1` if `x0` is missing,
+# Gini gives 100% to x0 and 0% to x1—even though they carry identical information!</code></pre>
+<p>When you permute one correlated feature in a redundant pair (<code>x0 &gt; 0.5 and x1 &gt; 0.5</code> vs <code>x0 &gt; 0.5 or x1 &gt; 0.5</code>), permutation importance breaks in two ways:</p>
+<ol class="clean">
+<li>It evaluates <strong>unrealistic out-of-distribution combinations</strong> like <code>(annual_income = $200k, monthly_income = $1.5k)</code> that never occur in reality.</li>
+<li>Depending on how the model routes redundancy, importance either <strong>collapses toward zero</strong> or <strong>splits arbitrarily</strong> between correlated twins.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Impurity Importance vs. Permutation Importance</h3>
+<ol class="clean">
+<li><strong>Mean Decrease in Impurity (MDI / Gini Importance):</strong> Sums the weighted impurity reduction ($\Delta \text{Gini}$ or $\Delta \text{MSE}$) at every tree node where feature $j$ is used.</li>
+</ol>
+<ul class="clean">
+<li><strong>Flaws:</strong> (a) Computed on <em>training</em> data, so overfitted noise features look important; (b) biased toward high-cardinality continuous features (more split points to try); (c) splits credit arbitrarily among collinear features.</li>
+</ul>
+<ol class="clean">
+<li><strong>Permutation Importance:</strong> On held-out validation data, randomly shuffle column $j$ across rows and measure $\Delta \text{Loss} = L(y, \hat{f}(X_{\text{perm } j})) - L(y, \hat{f}(X))$.</li>
+</ol>
+<ul class="clean">
+<li><strong>Flaw:</strong> Under collinearity ($x_1 \approx x_2$), shuffling $x_1$ breaks the correlation with $x_2$ and creates impossible off-manifold inputs, while leaving $x_2$ intact to rescue the prediction.</li>
+</ul>
+<h3>B. PDP vs. ICE Plots (Catching Simpson&#x27;s Paradox)</h3>
+<ul class="clean">
+<li><strong>Partial Dependence Plot (PDP)</strong> for feature $S$ (e.g., <code>age</code>) marginalizes over all other features $C$:</li>
+</ul>
+<p>$$\hat{f}_S(x_S) = \frac{1}{N} \sum_{i=1}^{N} \hat{f}(x_S, x_C^{(i)})$$</p>
+<ul class="clean">
+<li><strong>Individual Conditional Expectation (ICE)</strong> plots one curve <em>per row</em> $i$: $\hat{f}(x_S, x_C^{(i)})$ as $x_S$ varies.</li>
+</ul>
+<pre><code>Prediction y_hat
+  ^
+  |   \   /   &lt;-- ICE curve for Subgroup B (negative slope)
+  |    \ /
+  |-----X----- &lt;-- PDP (flat average! Looks like feature has zero effect)
+  |    / \
+  |   /   \   &lt;-- ICE curve for Subgroup A (positive slope)
+  +-------------&gt; Feature x_S</code></pre>
+<p>If you only inspect the PDP, you conclude <code>x_S</code> has zero effect. ICE immediately reveals two opposite subgroup trends cancelling out.</p>
+<h3>C. LIME (Local Interpretable Model-agnostic Explanations)</h3>
+<p>To explain one prediction $x \in \mathbb{R}^M$:</p>
+<ol class="clean">
+<li>Sample $K$ perturbed neighbors $z_1, \dots, z_K$ around $x$.</li>
+<li>Query the black-box model $f(z_k)$ for each neighbor.</li>
+<li>Weight each neighbor by proximity $\pi_x(z_k) = \exp(-D(x, z_k)^2 / \sigma^2)$.</li>
+<li>Fit a sparse weighted linear model $g(z) = w_0 + \sum_{j=1}^M w_j z_j$ minimizing $\sum_k \pi_x(z_k) (f(z_k) - g(z_k))^2 + \Omega(g)$.</li>
+</ol>
+<ul class="clean">
+<li><strong>Catch:</strong> LIME&#x27;s explanation depends heavily on the random perturbation seed, kernel width $\sigma$, and whether perturbations fall off-manifold.</li>
+</ul>
+<h3>D. SHAP &amp; Exact Shapley Values</h3>
+<p>SHAP borrows <strong>Shapley values</strong> from cooperative game theory: treat each feature $i \in F = \{1, \dots, M\}$ as a player in a coalition $S \subseteq F \setminus \{i\}$ contributing to the prediction $f(x)$ relative to the expected baseline $\mathbb{E}[f(X)]$.</p>
+<p>$$\phi_i = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!\,(|F| - |S| - 1)!}{|F|!} \Big[ v(S \cup \{i\}) - v(S) \Big]$$</p>
+<p>Here $v(S) = \mathbb{E}[f(X) \mid X_S = x_S]$ is the model output when only features in $S$ are known (and features outside $S$ are marginalized out).</p>
+<p><strong>Concrete 3-feature example</strong> ($F = \{0, 1, 2\}$, so $|F|! = 6$):</p>
+<p>For feature $0$, the subsets $S \subseteq \{1, 2\}$ and their Shapley weights $\frac{|S|!(2-|S|)!}{6}$ are:</p>
+<ul class="clean">
+<li>$S = \emptyset$: weight $= \frac{0!2!}{6} = \frac{1}{3}$</li>
+<li>$S = \{1\}$: weight $= \frac{1!1!}{6} = \frac{1}{6}$</li>
+<li>$S = \{2\}$: weight $= \frac{1!1!}{6} = \frac{1}{6}$</li>
+<li>$S = \{1, 2\}$: weight $= \frac{2!0!}{6} = \frac{1}{3}$</li>
+</ul>
+<p>Notice the weights sum to $\frac{1}{3} + \frac{1}{6} + \frac{1}{6} + \frac{1}{3} = 1$.</p>
+<p><strong>The 4 Shapley Axioms (why regulators love SHAP):</strong></p>
+<ol class="clean">
+<li><strong>Efficiency:</strong> $\sum_{i=1}^M \phi_i = f(x) - \mathbb{E}[f(X)]$. Attributions sum <em>exactly</em> to the prediction gap.</li>
+<li><strong>Symmetry:</strong> If two features contribute identically to every coalition, $\phi_i = \phi_j$. (Fixes the arbitrary split of Gini!)</li>
+<li><strong>Dummy:</strong> If a feature never changes any coalition&#x27;s value, $\phi_i = 0$.</li>
+<li><strong>Additivity:</strong> For an ensemble $f = f_1 + f_2$, $\phi_i(f) = \phi_i(f_1) + \phi_i(f_2)$.</li>
+</ol>
+<p><strong>Why TreeSHAP matters:</strong> Exact Shapley over $M$ features requires $O(2^M)$ coalition evaluations—impossible at $M = 100$. <strong>TreeSHAP</strong> (Lundberg et al., 2020) exploits tree structure via dynamic programming down each root-to-leaf path, computing <em>exact</em> Shapley values in polynomial time $O(T L D^2)$ ($T$ trees, $L$ max leaves, $D$ max depth).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><code>implementations/exact_shapley_and_pdp.py</code> (pure Python, zero dependencies):</li>
+</ol>
+<ul class="clean">
+<li><code>exact_shapley_values(value_fn, num_features)</code>: Enumerates all $2^M$ subsets $S \subseteq F \setminus \{i\}$, computes the factorial weight $\frac{|S|!(M-|S|-1)!}{M!}$, and accumulates $[v(S \cup \{i\}) - v(S)]$. Verifies the Efficiency axiom $\sum \phi_i = v(F) - v(\emptyset)$.</li>
+<li><code>demonstrate_collinear_trap()</code>: Builds a dataset with $x_0 \approx x_1$ and a non-linear model, then contrasts Permutation Importance (which under-reports collinear features) against Exact Shapley (which splits credit symmetrically).</li>
+<li><code>compute_pdp_and_ice(...)</code>: Evaluates a model across a grid for feature <code>idx</code> per row (ICE) and averaged (PDP), showing how opposite slopes cancel in PDP.</li>
+<li><code>lime_local_surrogate(...)</code>: Samples Gaussian perturbations around $x$, computes exponential kernel weights, and solves weighted ridge regression via normal equations in pure Python.</li>
+</ul>
+<ol class="clean">
+<li><code>implementations/lightgbm_treeshap_vs_lime.py</code> (production pattern):</li>
+</ol>
+<ul class="clean">
+<li>Trains a <code>lightgbm.LGBMClassifier</code> on synthetic credit data with correlated income features.</li>
+<li>Compares <code>model.feature_importances_</code> (Gini split), <code>sklearn.inspection.permutation_importance</code>, <code>shap.TreeExplainer</code> (TreeSHAP), and <code>lime.lime_tabular.LimeTabularExplainer</code> side-by-side.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Use TreeSHAP</strong> for any tree ensemble (XGBoost, LightGBM, CatBoost): it is exact, fast ($O(T L D^2)$), and satisfies Efficiency.</li>
+<li><strong>Use Interventional vs. Path-Dependent TreeSHAP intentionally:</strong> Path-dependent TreeSHAP approximates $p(X_{\bar{S}} \mid X_S)$ using tree cover counts (correlational); Interventional TreeSHAP samples from a background dataset $p(X_{\bar{S}})$ (causal to the model&#x27;s algebra, but can evaluate off-manifold points).</li>
+<li><strong>Use ICE alongside PDP</strong> whenever you present global feature effects to stakeholders.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1:</strong> <em>&quot;Gini importance shows <code>monthly_income</code> is unimportant compared to <code>annual_income</code>, so we can drop <code>monthly_income</code>.&quot;</em> False—under collinearity, tree splits pick one arbitrarily.</li>
+<li><strong>Trap 2:</strong> <em>&quot;SHAP values tell us what happens in the real world if we change a feature.&quot;</em> False—SHAP explains the <em>model</em>, not the causal data-generating process.</li>
+<li><strong>Trap 3:</strong> <em>&quot;KernelSHAP is exact.&quot;</em> False—KernelSHAP is a weighted linear approximation (like LIME with Shapley kernel weights); only brute-force Shapley or TreeSHAP is exact.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python demo:</li>
+</ol>
+<p><code>python 14_explainable_ai_and_ai_safety/01_tabular_xai_shap_lime/implementations/exact_shapley_and_pdp.py</code></p>
+<ol class="clean">
+<li>Open <code>exercises/ex_01_shapley_trap.py</code> and complete the 4 <code>TODO</code> functions.</li>
+<li>Verify your solution:</li>
+</ol>
+<p><code>python 14_explainable_ai_and_ai_safety/01_tabular_xai_shap_lime/exercises/verify_ex_01.py</code></p></div>
           </section>
           
 
@@ -579,13 +791,351 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/exact_shapley_and_pdp.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch Tabular XAI in pure Python (zero external dependencies).
+
+Implements:
+1. Exact Shapley values via O(2^M) coalition enumeration.
+2. Permutation importance trap under collinear features.
+3. PDP vs. ICE curves exposing opposite subgroup trends.
+4. LIME local weighted ridge-regression surrogate.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import itertools
+import math
+import random
+from typing import Callable, List, Sequence, Tuple
+
+
+def exact_shapley_values(
+    value_fn: Callable[[Tuple[int, ...]], float],
+    num_features: int,
+) -&gt; List[float]:
+    &quot;&quot;&quot;Compute exact Shapley values for all M features.
+
+    Args:
+        value_fn: Maps a sorted tuple of present feature indices S to v(S).
+        num_features: Total number of features M.
+
+    Returns:
+        List of M Shapley attributions phi_0, ..., phi_{M-1}.
+    &quot;&quot;&quot;
+    m_fact = math.factorial(num_features)
+    all_features = list(range(num_features))
+    phis = [0.0] * num_features
+
+    for i in range(num_features):
+        others = [j for j in all_features if j != i]
+        phi_i = 0.0
+        for s_size in range(num_features):
+            weight = (
+                math.factorial(s_size) * math.factorial(num_features - s_size - 1)
+            ) / m_fact
+            for subset in itertools.combinations(others, s_size):
+                s_with_i = tuple(sorted(subset + (i,)))
+                marginal = value_fn(s_with_i) - value_fn(subset)
+                phi_i += weight * marginal
+        phis[i] = phi_i
+
+    return phis
+
+
+def make_interventional_value_fn(
+    model_fn: Callable[[Sequence[float]], float],
+    x: Sequence[float],
+    background: Sequence[Sequence[float]],
+) -&gt; Callable[[Tuple[int, ...]], float]:
+    &quot;&quot;&quot;Build v(S) = E_{bg}[f(x_S, X_{bg, ~S})] using a background dataset.&quot;&quot;&quot;
+
+    def value_fn(present: Tuple[int, ...]) -&gt; float:
+        present_set = set(present)
+        total = 0.0
+        for bg_row in background:
+            hybrid = [
+                x[j] if j in present_set else bg_row[j] for j in range(len(x))
+            ]
+            total += model_fn(hybrid)
+        return total / len(background)
+
+    return value_fn
+
+
+def permutation_importance_mse(
+    model_fn: Callable[[Sequence[float]], float],
+    X: Sequence[Sequence[float]],
+    y: Sequence[float],
+    seed: int = 42,
+) -&gt; List[float]:
+    &quot;&quot;&quot;Compute validation MSE increase when each column is shuffled.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    n = len(X)
+    m = len(X[0])
+
+    def mse(rows: Sequence[Sequence[float]]) -&gt; float:
+        return sum((model_fn(r) - target) ** 2 for r, target in zip(rows, y)) / n
+
+    base_mse = mse(X)
+    importances: List[float] = []
+    for col in range(m):
+        shuffled_col = [row[col] for row in X]
+        rng.shuffle(shuffled_col)
+        perm_X = [
+            [shuffled_col[i] if j == col else X[i][j] for j in range(m)]
+            for i in range(n)
+        ]
+        importances.append(mse(perm_X) - base_mse)
+    return importances
+
+
+def compute_pdp_and_ice(
+    model_fn: Callable[[Sequence[float]], float],
+    X: Sequence[Sequence[float]],
+    feature_idx: int,
+    grid: Sequence[float],
+) -&gt; Tuple[List[float], List[List[float]]]:
+    &quot;&quot;&quot;Return (pdp_values, ice_curves) over `grid` for `feature_idx`.&quot;&quot;&quot;
+    ice_curves: List[List[float]] = []
+    for row in X:
+        curve = []
+        for val in grid:
+            modified = list(row)
+            modified[feature_idx] = val
+            curve.append(model_fn(modified))
+        ice_curves.append(curve)
+
+    pdp = [
+        sum(ice_curves[r][g] for r in range(len(X))) / len(X)
+        for g in range(len(grid))
+    ]
+    return pdp, ice_curves
+
+
+def _solve_linear_system(A: List[List[float]], b: List[float]) -&gt; List[float]:
+    &quot;&quot;&quot;Gaussian elimination with partial pivoting for small dense systems.&quot;&quot;&quot;
+    n = len(b)
+    aug = [A[i][:] + [b[i]] for i in range(n)]
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(aug[r][col]))
+        aug[col], aug[pivot] = aug[pivot], aug[col]
+        diag = aug[col][col]
+        if abs(diag) &lt; 1e-12:
+            continue
+        for r in range(col + 1, n):
+            factor = aug[r][col] / diag
+            for c in range(col, n + 1):
+                aug[r][c] -= factor * aug[col][c]
+
+    w = [0.0] * n
+    for r in range(n - 1, -1, -1):
+        if abs(aug[r][r]) &lt; 1e-12:
+            continue
+        rhs = aug[r][n] - sum(aug[r][c] * w[c] for c in range(r + 1, n))
+        w[r] = rhs / aug[r][r]
+    return w
+
+
+def lime_local_surrogate(
+    model_fn: Callable[[Sequence[float]], float],
+    x: Sequence[float],
+    num_samples: int = 300,
+    kernel_width: float = 0.75,
+    l2_reg: float = 1e-3,
+    seed: int = 7,
+) -&gt; Tuple[float, List[float]]:
+    &quot;&quot;&quot;Fit a local weighted ridge linear model around x.
+
+    Returns:
+        (intercept, feature_weights)
+    &quot;&quot;&quot;
+    rng = random.Random(seed)
+    m = len(x)
+    # Design matrix has bias 1.0 + m features
+    dim = m + 1
+    XtWX = [[0.0] * dim for _ in range(dim)]
+    XtWy = [0.0] * dim
+
+    for _ in range(num_samples):
+        z = [x[j] + rng.gauss(0.0, 0.5) for j in range(m)]
+        dist_sq = sum((z[j] - x[j]) ** 2 for j in range(m))
+        w = math.exp(-dist_sq / (kernel_width ** 2))
+        y_pred = model_fn(z)
+        feat = [1.0] + z
+        for r in range(dim):
+            XtWy[r] += w * feat[r] * y_pred
+            for c in range(dim):
+                XtWX[r][c] += w * feat[r] * feat[c]
+
+    for j in range(1, dim):
+        XtWX[j][j] += l2_reg
+
+    coeffs = _solve_linear_system(XtWX, XtWy)
+    return coeffs[0], coeffs[1:]
+
+
+def main() -&gt; None:
+    rng = random.Random(0)
+    # 4 features: x0 and x1 are strongly collinear (x1 = x0 + tiny noise);
+    # x2 is independent; x3 is a dummy noise feature.
+    X: List[List[float]] = []
+    y: List[float] = []
+    for _ in range(80):
+        x0 = rng.uniform(-1.0, 1.0)
+        x1 = x0 + rng.gauss(0.0, 0.01)
+        x2 = rng.uniform(-1.0, 1.0)
+        x3 = rng.uniform(-1.0, 1.0)
+        X.append([x0, x1, x2, x3])
+        y.append(2.0 * x0 + 0.5 * x2)
+
+    # Model uses x0 and x1 symmetrically as max/avg: 1.0*x0 + 1.0*x1 + 0.5*x2
+    # Wait: to show permutation trap, imagine a model that only uses x1 if x0 is
+    # missing, or a redundant gate: 2.0 * (0.5*x0 + 0.5*x1) + 0.5*x2.
+    def collinear_model(row: Sequence[float]) -&gt; float:
+        return row[0] + row[1] + 0.5 * row[2]
+
+    perm_imp = permutation_importance_mse(collinear_model, X, y)
+    print(&quot;1. Permutation Importance MSE drop (x0, x1, x2, x3):&quot;)
+    print(&quot;  &quot;, [round(v, 4) for v in perm_imp])
+
+    x_target = [0.8, 0.8, -0.4, 0.5]
+    v_fn = make_interventional_value_fn(collinear_model, x_target, X[:20])
+    phis = exact_shapley_values(v_fn, num_features=4)
+    print(&quot;\n2. Exact Shapley values for x =&quot;, x_target)
+    print(&quot;   phis      =&quot;, [round(p, 4) for p in phis])
+    print(&quot;   sum(phis) =&quot;, round(sum(phis), 4),
+          &quot;| f(x) - E[f] =&quot;, round(v_fn((0, 1, 2, 3)) - v_fn(()), 4))
+
+    # 3. PDP vs ICE cancellation demo
+    # f(x0, x1) = x0 * x1 where x1 is +1 for half the rows and -1 for half
+    het_X = [[0.0, 1.0], [0.0, -1.0], [0.5, 1.0], [0.5, -1.0]]
+    pdp, ice = compute_pdp_and_ice(lambda r: r[0] * r[1], het_X, 0, [-1.0, 0.0, 1.0])
+    print(&quot;\n3. PDP vs ICE on heterogeneous model f(x0, x1) = x0 * x1:&quot;)
+    print(&quot;   PDP (averages to 0!):&quot;, [round(v, 3) for v in pdp])
+    print(&quot;   ICE row 0 (x1=+1)   :&quot;, [round(v, 3) for v in ice[0]])
+    print(&quot;   ICE row 1 (x1=-1)   :&quot;, [round(v, 3) for v in ice[1]])
+
+    # 4. LIME local surrogate
+    intercept, weights = lime_local_surrogate(collinear_model, x_target)
+    print(&quot;\n4. LIME local weights (expected ~[1.0, 1.0, 0.5, 0.0]):&quot;)
+    print(&quot;   intercept =&quot;, round(intercept, 4), &quot;weights =&quot;, [round(w, 4) for w in weights])
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/lightgbm_treeshap_vs_lime.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production Tabular XAI: LightGBM + TreeSHAP + LIME + Permutation Trap.
+
+Requires: numpy, scikit-learn, lightgbm, shap, lime.
+Run:
+    python lightgbm_treeshap_vs_lime.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import sys
+
+
+def main() -&gt; None:
+    try:
+        import lightgbm as lgb
+        import lime.lime_tabular
+        import numpy as np
+        import shap
+        from sklearn.inspection import permutation_importance
+        from sklearn.model_selection import train_test_split
+    except ImportError as exc:
+        print(
+            f&quot;Optional production dependency missing ({exc}).\n&quot;
+            &quot;Install with: pip install numpy scikit-learn lightgbm shap lime\n&quot;
+            &quot;For zero-dependency execution, run exact_shapley_and_pdp.py instead.&quot;
+        )
+        sys.exit(0)
+
+    rng = np.random.default_rng(42)
+    n = 2000
+    annual_income = rng.normal(75_000, 20_000, size=n)
+    # 0.999 correlated twin
+    monthly_income = annual_income / 12.0 + rng.normal(0, 50, size=n)
+    debt_ratio = rng.uniform(0.05, 0.75, size=n)
+    noise = rng.normal(0, 1, size=n)
+
+    logit = 0.00005 * annual_income - 4.0 * debt_ratio - 1.5
+    prob = 1.0 / (1.0 + np.exp(-logit))
+    y = (rng.uniform(0, 1, size=n) &lt; prob).astype(int)
+
+    X = np.column_stack([annual_income, monthly_income, debt_ratio, noise])
+    feature_names = [&quot;annual_income&quot;, &quot;monthly_income&quot;, &quot;debt_ratio&quot;, &quot;noise&quot;]
+
+    X_train, X_val, y_train, y_val = train_test_split(
+        X, y, test_size=0.25, random_state=42
+    )
+
+    model = lgb.LGBMClassifier(
+        n_estimators=120, max_depth=4, learning_rate=0.05, random_state=42, verbose=-1
+    )
+    model.fit(X_train, y_train)
+
+    print(&quot;=== 1. Default Split Impurity Importance (arbitrary split) ===&quot;)
+    for name, imp in zip(feature_names, model.feature_importances_):
+        print(f&quot;  {name:16s}: {imp}&quot;)
+
+    perm = permutation_importance(model, X_val, y_val, n_repeats=10, random_state=42)
+    print(&quot;\n=== 2. Permutation Importance (drops under collinearity) ===&quot;)
+    for name, imp in zip(feature_names, perm.importances_mean):
+        print(f&quot;  {name:16s}: {imp:.4f}&quot;)
+
+    explainer = shap.TreeExplainer(model)
+    shap_values = explainer.shap_values(X_val[:200])
+    # Binary LightGBM may return list [class0, class1] or 2D array depending on version
+    sv = shap_values[1] if isinstance(shap_values, list) else shap_values
+    mean_abs_shap = np.mean(np.abs(sv), axis=0)
+    print(&quot;\n=== 3. TreeSHAP Mean |phi_i| ===&quot;)
+    for name, val in zip(feature_names, mean_abs_shap):
+        print(f&quot;  {name:16s}: {val:.4f}&quot;)
+
+    lime_exp = lime.lime_tabular.LimeTabularExplainer(
+        X_train, feature_names=feature_names, class_names=[&quot;reject&quot;, &quot;approve&quot;], mode=&quot;classification&quot;
+    )
+    local_lime = lime_exp.explain_instance(X_val[0], model.predict_proba, num_features=4)
+    print(&quot;\n=== 4. Local Explanation for X_val[0]: TreeSHAP vs LIME ===&quot;)
+    print(&quot;  TreeSHAP:&quot;, {n: round(float(v), 4) for n, v in zip(feature_names, sv[0])})
+    print(&quot;  LIME    :&quot;, local_lime.as_list())
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_14.01_0" data-ex="ex_14.01_0" data-idx="0"  /><label for="ex_14.01_0">Ex 14.1.1: Implement exact Shapley values from scratch and expose a correlated-feature importance trap.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1148,176 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 14.1.1: Implement exact Shapley values from scratch and expose a correlated-feature importance trap.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_shapley_trap.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Ex 14.1.1: Implement exact Shapley values and expose the permutation trap.
+
+Complete the 4 TODO functions below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import itertools
+import math
+import random
+from typing import Callable, List, Sequence, Tuple
+
+
+def marginal_contribution(
+    value_fn: Callable[[Tuple[int, ...]], float],
+    subset: Tuple[int, ...],
+    feature_idx: int,
+) -&gt; float:
+    &quot;&quot;&quot;Return v(S union {feature_idx}) - v(S) where S is sorted tuple.&quot;&quot;&quot;
+    # TODO: Construct the sorted tuple containing subset + (feature_idx,)
+    # Hint: tuple(sorted(subset + (feature_idx,)))
+    raise NotImplementedError
+
+
+def exact_shapley_values(
+    value_fn: Callable[[Tuple[int, ...]], float],
+    num_features: int,
+) -&gt; List[float]:
+    &quot;&quot;&quot;Compute exact Shapley values phi_0, ..., phi_{M-1} over all 2^M coalitions.&quot;&quot;&quot;
+    # TODO:
+    # 1. Precompute M! using math.factorial(num_features).
+    # 2. For each feature i in range(num_features):
+    #    - Let others = [j for j in range(num_features) if j != i]
+    #    - For s_size in range(num_features):
+    #        weight = |S|! * (M - |S| - 1)! / M!
+    #        For each subset in itertools.combinations(others, s_size):
+    #            phi_i += weight * marginal_contribution(value_fn, subset, i)
+    raise NotImplementedError
+
+
+def permutation_importance_drop(
+    model_fn: Callable[[Sequence[float]], float],
+    X: Sequence[Sequence[float]],
+    y: Sequence[float],
+    seed: int = 123,
+) -&gt; List[float]:
+    &quot;&quot;&quot;Return validation MSE increase when each feature column is shuffled.&quot;&quot;&quot;
+    # TODO:
+    # 1. Compute base_mse = mean((model_fn(row) - target)**2) over (X, y).
+    # 2. For each column j:
+    #    - Copy column j values, shuffle with random.Random(seed).shuffle(...)
+    #    - Build perturbed rows perm_X with column j replaced
+    #    - Append (perm_mse - base_mse) to result list.
+    raise NotImplementedError
+
+
+def detect_pdp_ice_cancellation(
+    model_fn: Callable[[Sequence[float]], float],
+    X: Sequence[Sequence[float]],
+    feature_idx: int,
+    grid: Sequence[float],
+) -&gt; Tuple[float, float]:
+    &quot;&quot;&quot;Return (max_abs_pdp_change, mean_abs_ice_change) across the grid.
+
+    If max_abs_pdp_change is near 0 while mean_abs_ice_change is large,
+    opposite subgroup trends are cancelling out in the PDP.
+    &quot;&quot;&quot;
+    # TODO:
+    # 1. For each row in X, compute ICE curve [model_fn(row with feature_idx=g) for g in grid].
+    # 2. Compute PDP curve by averaging ICE curves across rows at each grid point.
+    # 3. max_abs_pdp_change = max(pdp) - min(pdp)
+    # 4. mean_abs_ice_change = mean(max(curve) - min(curve) for curve in ice_curves)
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification tests for Ex 14.1.1 (pure Python).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_shapley_trap as ex  # noqa: E402
+
+
+def test_exact_shapley_axioms() -&gt; None:
+    # Non-linear 4-feature game: v(S) = 10 if {0,1} subset S, + 2*x2 + 0*x3
+    # Specifically: v(S) = (3.0 if (0 in S and 1 in S) else 0.0) + (2.0 if 2 in S else 0.0)
+    def v_fn(s):
+        return (3.0 if (0 in s and 1 in s) else 0.0) + (2.0 if 2 in s else 0.0)
+
+    phis = ex.exact_shapley_values(v_fn, 4)
+    assert len(phis) == 4, f&quot;Expected 4 values, got {len(phis)}&quot;
+
+    # Axiom 1: Efficiency -&gt; sum(phis) == v(F) - v(())
+    assert math.isclose(sum(phis), v_fn((0, 1, 2, 3)) - v_fn(()), rel_tol=1e-6), (
+        f&quot;Efficiency failed: sum={sum(phis)}&quot;
+    )
+    # Axiom 2: Symmetry -&gt; features 0 and 1 must get equal credit (1.5 each)
+    assert math.isclose(phis[0], 1.5, abs_tol=1e-6) and math.isclose(
+        phis[1], 1.5, abs_tol=1e-6
+    ), f&quot;Symmetry failed: {phis}&quot;
+    # Feature 2 contributes 2.0 independently
+    assert math.isclose(phis[2], 2.0, abs_tol=1e-6), f&quot;Expected phi_2=2.0, got {phis[2]}&quot;
+    # Axiom 3: Dummy -&gt; feature 3 must get 0.0
+    assert math.isclose(phis[3], 0.0, abs_tol=1e-6), f&quot;Dummy failed: phi_3={phis[3]}&quot;
+
+
+def test_permutation_trap_and_pdp_ice() -&gt; None:
+    rng = random.Random(7)
+    X = []
+    y = []
+    for _ in range(100):
+        x0 = rng.choice([0.0, 1.0])
+        x1 = x0  # exact collinear duplicate
+        x2 = rng.uniform(-1.0, 1.0)
+        X.append([x0, x1, x2])
+        y.append(2.0 * x0 + 0.5 * x2)
+
+    # Redundant OR-like gate: if x0 == 1 or x1 == 1 -&gt; 2.0 + 0.5*x2
+    # Wait: if model is 2.0 * max(x0, x1) + 0.5*x2:
+    # Shuffling x0 only hurts rows where x0=0, x1=1 (becomes x0=1, x1=1 -&gt; no change!)
+    # Wait: when x0=0, x1=0 and x0 becomes 1 -&gt; max becomes 1 (error!).
+    # When x0=1, x1=1 and x0 becomes 0 -&gt; max is STILL 1 (x1 rescues it!).
+    def redundant_model(r):
+        return 2.0 * max(r[0], r[1]) + 0.5 * r[2]
+
+    imp = ex.permutation_importance_drop(redundant_model, X, y)
+    assert len(imp) == 3
+    assert imp[0] &gt; 0.1 and imp[1] &gt; 0.1
+
+    # PDP vs ICE cancellation: f(x0, x1) = x0 * x1 with balanced +/-1 in x1
+    het_X = [[0.0, 1.0], [0.0, -1.0], [0.2, 1.0], [0.2, -1.0]]
+    pdp_change, ice_change = ex.detect_pdp_ice_cancellation(
+        lambda r: r[0] * r[1], het_X, feature_idx=0, grid=[-1.0, 0.0, 1.0]
+    )
+    assert pdp_change &lt; 1e-6, f&quot;Expected flat PDP, got change {pdp_change}&quot;
+    assert math.isclose(ice_change, 2.0, abs_tol=1e-6), (
+        f&quot;Expected mean ICE change 2.0, got {ice_change}&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    test_exact_shapley_axioms()
+    test_permutation_trap_and_pdp_ice()
+    print(&quot;ALL 14.01 VERIFICATION TESTS PASSED!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1443,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

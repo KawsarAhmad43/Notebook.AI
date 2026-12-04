@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>ResNets, ConvNeXt &amp; Vision Transformers (ViT)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\05_computer_vision_and_transfer_learning\02_resnet_convnext_vit]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,168 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>05.02 — ResNets, ConvNeXt &amp; Vision Transformers (ViT)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you build a 20-layer convolutional classifier for medical X-rays, expecting it to beat your 10-layer baseline. Instead, <strong>both training loss and validation accuracy get worse</strong>. It is not overfitting—the 20-layer network cannot even fit the training set as well as the 10-layer one!</p>
+<p>Why? Without skip connections, gradients and identity mappings decay through 20 nonlinear layers. ResNets solved this with a simple additive gradient highway (<code>y = x + F(x)</code>). Years later, Vision Transformers (ViTs) replaced local <code>3x3</code> convolutions with global patch self-attention, and ConvNeXt modernized CNNs using ViT design choices (<code>7x7</code> depthwise convs, LayerNorm, GELU, inverted bottlenecks).</p>
+<p>In this lesson, you will master:</p>
+<ul class="clean">
+<li>Why <strong>Pre-activation ResNets</strong> create an unimpeded gradient highway from loss to layer 1.</li>
+<li>How <strong>ConvNeXt</strong> bridges CNNs and Transformers (<code>7x7</code> depthwise + <code>1x1</code> inverted bottleneck).</li>
+<li>How <strong>ViT</strong> turns an image <code>(B, 3, 224, 224)</code> into a sequence of patch tokens <code>(B, N, D)</code> using a single strided <code>Conv2d</code>.</li>
+<li>Why pure ViTs fail on small datasets (<code>1,000</code> images) without pretraining, and when to choose ConvNeXt vs ViT.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Watch what happens to the gradient at layer 1 when you stack 20 plain <code>3x3</code> conv layers without skip connections:</p>
+<pre><code>import torch
+import torch.nn as nn
+
+# 20-layer PlainNet (no skip connections)
+layers = []
+for i in range(20):
+    layers.extend([nn.Conv2d(64, 64, 3, padding=1, bias=False), nn.BatchNorm2d(64), nn.ReLU()])
+plain_net = nn.Sequential(*layers)
+
+x = torch.randn(4, 64, 32, 32, requires_grad=True)
+loss = plain_net(x).pow(2).mean()
+loss.backward()
+
+# First-layer weight gradient collapses toward zero as depth grows
+print(&quot;Layer 0 grad norm:&quot;, plain_net[0].weight.grad.norm().item())
+# Typical output: ~1e-5 to 1e-7 (vanishing) vs ~1e-1 in a 20-layer ResNet</code></pre>
+<p><strong>Why it broke:</strong></p>
+<p>During backpropagation, the gradient passes through 20 ReLU masks (each zeroing ~50% of activations) and 20 Jacobian matrix multiplications. Even with BatchNorm stabilizing forward variance, the backward signal attenuates exponentially with depth, leaving early edge detectors starved of updates.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Pre-Activation ResNet Gradient Highway</h3>
+<p>In a standard residual block, <code>y = ReLU(x + F(x))</code> still puts a ReLU on the main skip path.</p>
+<p>In a <strong>Pre-Activation ResNet</strong> (He et al., 2016), normalization and activation move <em>inside</em> the residual branch:</p>
+<pre><code>x_l ──────────────────────────────────────────(+)──&gt; x_{l+1}
+     |                                         ^
+     └─&gt; BN -&gt; ReLU -&gt; Conv3x3 -&gt; BN -&gt; ReLU -&gt; Conv3x3 ─┘</code></pre>
+<p>Mathematically, across <code>L</code> blocks:</p>
+<pre><code>x_L = x_l + sum_{i=l}^{L-1} F(x_i, W_i)</code></pre>
+<p>Taking the gradient with respect to <code>x_l</code>:</p>
+<pre><code>dLoss / dx_l = (dLoss / dx_L) * (1 + d/dx_l sum F(x_i, W_i))</code></pre>
+<p>That <strong><code>1</code></strong> in <code>(1 + ...)</code> means the loss gradient travels straight back to <code>x_l</code> <strong>unattenuated</strong>, regardless of how small the weights in <code>F</code> are!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. ConvNeXt: Modernizing the CNN</h3>
+<p>ConvNeXt (2022) took a ResNet-50 and applied ViT&#x27;s macro and micro design choices:</p>
+<ol class="clean">
+<li><strong>Patchify stem:</strong> <code>4x4</code> conv with <code>stride=4</code> (instead of <code>7x7</code> stride 2 + maxpool).</li>
+<li><strong><code>7x7</code> Depthwise Conv:</strong> Wide spatial receptive field (<code>groups=C</code>) at low FLOPs.</li>
+<li><strong>LayerNorm + Channels-Last:</strong> Permute <code>(B, C, H, W)</code> -&gt; <code>(B, H, W, C)</code>, apply <code>LayerNorm(C)</code>, then run two <code>1x1</code> linear layers.</li>
+<li><strong>Inverted Bottleneck (<code>C -&gt; 4C -&gt; C</code>) + GELU:</strong> Mirrors a Transformer FFN block (<code>MLP ratio = 4</code>).</li>
+<li><strong>LayerScale (<code>gamma</code>):</strong> Learnable per-channel vector initialized to <code>1e-6</code> multiplying the residual branch for training stability at depth.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Vision Transformer (ViT) Patchification &amp; Tokens</h3>
+<p>A ViT treats an image like a sentence of <code>16x16</code> word patches.</p>
+<p>Instead of manually slicing the image with <code>unfold</code>, PyTorch implements patch embedding as a single <strong>strided convolution</strong>:</p>
+<pre><code>Image: (B, 3, 224, 224)
+   |
+   |  Conv2d(in=3, out=D=768, kernel_size=P=16, stride=P=16)
+   v
+Grid:  (B, 768, 14, 14)       &lt;-- 14 = 224 / 16
+   |
+   |  Flatten spatial dims (14*14 = 196) &amp; transpose
+   v
+Patch Tokens: (B, 196, 768)
+   |
+   |  Prepend learnable [CLS] token (1, 1, 768) -&gt; (B, 197, 768)
+   |  Add learnable Positional Embeddings (1, 197, 768)
+   v
+Transformer Encoder (L blocks of Multi-Head Self-Attention + MLP)</code></pre>
+<p><strong>Key formula:</strong></p>
+<pre><code>Number of patch tokens N = (H / P) * (W / P)</code></pre>
+<p>For <code>224x224</code> with patch size <code>P=16</code>: <code>N = (224/16) <em> (224/16) = 14 </em> 14 = 196</code> tokens.</p>
+<p><strong><code>[CLS]</code> vs Global Average Pooling (GAP):</strong></p>
+<p>Original ViT prepends a <code>[CLS]</code> token and classifies from its final hidden state. Modern ViTs (e.g., SigLIP, ConvNeXt-style heads) often drop <code>[CLS]</code> and use <strong>GAP</strong> (averaging all <code>196</code> patch tokens) or attention pooling, which is more translation-friendly.</p>
+<p><strong>Inductive Bias vs Data Scale:</strong></p>
+<ul class="clean">
+<li><strong>CNNs</strong> bake in <em>locality</em> and <em>translation equivariance</em> (<code>3x3</code> sliding weights). On small datasets (e.g., 1,000–10,000 images), CNNs generalize much better.</li>
+<li><strong>ViTs</strong> have almost <em>no spatial inductive bias</em>—every patch attends to every other patch from layer 1. They must <em>learn</em> 2D spatial structure from data, so they underperform ResNets on small datasets unless pretrained on massive corpora (ImageNet-21k, JFT, WebLI) or regularized heavily (DeiT: RandAugment, Mixup, CutMix).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><a href="implementations/plain_vs_resnet_grad_norm.py"><code>implementations/plain_vs_resnet_grad_norm.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>PlainBlock</code> vs <code>PreActResBlock</code>: Both have two <code>3x3</code> convs + BatchNorm + ReLU, but <code>PreActResBlock</code> adds the identity shortcut <code>x + out</code>.</li>
+<li><code>build_20_layer_net(use_residual=...)</code>: Builds a 3-stage CIFAR-10 style network (<code>3 -&gt; 16 -&gt; 32 -&gt; 64</code>, 3 blocks per stage = 18 convs + stem + head = 20 layers).</li>
+<li><code>measure_grad_norms()</code>: Runs one forward/backward pass and prints the L2 gradient norm of the very first <code>conv1</code> layer and the mean gradient norm across all layers.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/convnext_and_vit_patchifier.py"><code>implementations/convnext_and_vit_patchifier.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>ConvNeXtBlock</code>: Implements <code>7x7</code> depthwise conv -&gt; permute to <code>(B, H, W, C)</code> -&gt; <code>LayerNorm</code> -&gt; <code>Linear(C, 4C)</code> -&gt; <code>GELU</code> -&gt; <code>Linear(4C, C)</code> -&gt; <code>LayerScale</code> -&gt; permute back + residual add.</li>
+<li><code>ViTPatchEmbed</code>: Implements <code>Conv2d(3, embed_dim, kernel_size=patch_size, stride=patch_size)</code>, flattens <code>(H/P)*(W/P)</code>, prepends <code>[CLS]</code>, and adds positional embeddings.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap: &quot;Let&#x27;s fine-tune a ViT-Base from scratch on our 1,200-image defect dataset.&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> Without ImageNet/CLIP/DINOv2 pretraining, a ViT-Base (86M params, zero spatial inductive bias) will overfit or fail to converge on 1,200 images. Either use a <strong>pretrained ViT</strong> (SigLIP/DINOv2) or a <strong>ConvNeXt-Tiny / ResNet-34</strong> with strong augmentation.</li>
+</ul>
+<ol class="clean">
+<li><strong>Trap: &quot;What happens if you feed a <code>448x448</code> image into a ViT pretrained at <code>224x224</code>?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> The <code>Conv2d</code> patchifier works at any resolution divisible by <code>P=16</code>, producing <code>28 * 28 = 784</code> tokens instead of <code>196</code>. However, the <strong>positional embedding</strong> has shape <code>(1, 197, 768)</code> and will crash with a shape mismatch unless you <strong>bicubic-interpolate</strong> the <code>14x14</code> positional grid to <code>28x28</code>!</li>
+</ul>
+<ol class="clean">
+<li><strong>Trap: &quot;Why does ConvNeXt use <code>LayerNorm</code> instead of <code>BatchNorm</code>?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> BatchNorm depends on batch statistics (which break at small batch sizes like <code>B=2</code> in object detection or vary across GPUs). LayerNorm normalizes per-token across channels, making it batch-size independent and cleaner for distributed training.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the gradient norm experiment and ConvNeXt/ViT demos:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/02_resnet_convnext_vit/implementations/plain_vs_resnet_grad_norm.py
+   python 05_computer_vision_and_transfer_learning/02_resnet_convnext_vit/implementations/convnext_and_vit_patchifier.py</code></pre>
+<ol class="clean">
+<li>Complete <code>exercises/ex_01_resnet_vs_plainnet.py</code> and verify with:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/02_resnet_convnext_vit/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +784,232 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/convnext_and_vit_patchifier.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;ConvNeXt Block and Vision Transformer (ViT) Patchifier in PyTorch.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+
+
+class ConvNeXtBlock(nn.Module):
+    &quot;&quot;&quot;
+    ConvNeXt block:
+      7x7 Depthwise Conv -&gt; Permute to NHWC -&gt; LayerNorm -&gt;
+      1x1 Linear (4x expand) -&gt; GELU -&gt; 1x1 Linear -&gt; LayerScale -&gt; Permute to NCHW + Residual
+    &quot;&quot;&quot;
+
+    def __init__(self, dim: int, layer_scale_init: float = 1e-6) -&gt; None:
+        super().__init__()
+        self.dwconv = nn.Conv2d(dim, dim, kernel_size=7, padding=3, groups=dim)
+        self.norm = nn.LayerNorm(dim, eps=1e-6)
+        self.pwconv1 = nn.Linear(dim, 4 * dim)
+        self.act = nn.GELU()
+        self.pwconv2 = nn.Linear(4 * dim, dim)
+        self.gamma = (
+            nn.Parameter(layer_scale_init * torch.ones(dim))
+            if layer_scale_init &gt; 0
+            else None
+        )
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        shortcut = x
+        x = self.dwconv(x)
+        x = x.permute(0, 2, 3, 1)  # (B, C, H, W) -&gt; (B, H, W, C)
+        x = self.norm(x)
+        x = self.pwconv1(x)
+        x = self.act(x)
+        x = self.pwconv2(x)
+        if self.gamma is not None:
+            x = self.gamma * x
+        x = x.permute(0, 3, 1, 2)  # (B, H, W, C) -&gt; (B, C, H, W)
+        return shortcut + x
+
+
+class ViTPatchEmbed(nn.Module):
+    &quot;&quot;&quot;
+    Turns (B, C, H, W) images into (B, N + 1, D) patch tokens + [CLS] + 2D pos embeds.
+    &quot;&quot;&quot;
+
+    def __init__(
+        self,
+        img_size: int = 224,
+        patch_size: int = 16,
+        in_chans: int = 3,
+        embed_dim: int = 768,
+    ) -&gt; None:
+        super().__init__()
+        assert img_size % patch_size == 0, &quot;img_size must be divisible by patch_size&quot;
+        self.grid_size = img_size // patch_size
+        self.num_patches = self.grid_size * self.grid_size
+
+        self.proj = nn.Conv2d(
+            in_chans, embed_dim, kernel_size=patch_size, stride=patch_size
+        )
+        self.cls_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
+        self.pos_embed = nn.Parameter(
+            torch.randn(1, self.num_patches + 1, embed_dim) * 0.02
+        )
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        b = x.shape[0]
+        # (B, 3, 224, 224) -&gt; (B, 768, 14, 14) -&gt; (B, 768, 196) -&gt; (B, 196, 768)
+        tokens = self.proj(x).flatten(2).transpose(1, 2)
+        cls_tokens = self.cls_token.expand(b, -1, -1)
+        tokens = torch.cat([cls_tokens, tokens], dim=1)  # (B, 197, 768)
+        return tokens + self.pos_embed
+
+
+def demo() -&gt; None:
+    x_feat = torch.randn(2, 96, 56, 56)
+    cnx = ConvNeXtBlock(dim=96)
+    y_feat = cnx(x_feat)
+    print(f&quot;ConvNeXtBlock: {x_feat.shape} -&gt; {y_feat.shape}&quot;)
+
+    img = torch.randn(2, 3, 224, 224)
+    patcher = ViTPatchEmbed(img_size=224, patch_size=16, embed_dim=768)
+    tokens = patcher(img)
+    print(f&quot;ViTPatchEmbed: {img.shape} -&gt; {tokens.shape}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/plain_vs_resnet_grad_norm.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;20-layer PlainNet vs Pre-Activation ResNet gradient norm comparison.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class PlainBlock(nn.Module):
+    &quot;&quot;&quot;Two 3x3 convs with BN+ReLU and NO skip connection.&quot;&quot;&quot;
+
+    def __init__(self, in_c: int, out_c: int, stride: int = 1) -&gt; None:
+        super().__init__()
+        self.conv1 = nn.Conv2d(in_c, out_c, 3, stride=stride, padding=1, bias=False)
+        self.bn1 = nn.BatchNorm2d(out_c)
+        self.conv2 = nn.Conv2d(out_c, out_c, 3, stride=1, padding=1, bias=False)
+        self.bn2 = nn.BatchNorm2d(out_c)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        out = F.relu(self.bn1(self.conv1(x)))
+        out = F.relu(self.bn2(self.conv2(out)))
+        return out
+
+
+class PreActResBlock(nn.Module):
+    &quot;&quot;&quot;Pre-activation residual block: BN -&gt; ReLU -&gt; Conv -&gt; BN -&gt; ReLU -&gt; Conv + shortcut.&quot;&quot;&quot;
+
+    def __init__(self, in_c: int, out_c: int, stride: int = 1) -&gt; None:
+        super().__init__()
+        self.bn1 = nn.BatchNorm2d(in_c)
+        self.conv1 = nn.Conv2d(in_c, out_c, 3, stride=stride, padding=1, bias=False)
+        self.bn2 = nn.BatchNorm2d(out_c)
+        self.conv2 = nn.Conv2d(out_c, out_c, 3, stride=1, padding=1, bias=False)
+
+        self.shortcut: nn.Module = nn.Identity()
+        if stride != 1 or in_c != out_c:
+            self.shortcut = nn.Conv2d(in_c, out_c, 1, stride=stride, bias=False)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        out = self.conv1(F.relu(self.bn1(x)))
+        out = self.conv2(F.relu(self.bn2(out)))
+        return out + self.shortcut(x)
+
+
+class CIFAR20Net(nn.Module):
+    &quot;&quot;&quot;20-layer CIFAR-10 style architecture (stem + 3 stages x 3 blocks + head).&quot;&quot;&quot;
+
+    def __init__(self, use_residual: bool = True, num_classes: int = 10) -&gt; None:
+        super().__init__()
+        block_cls = PreActResBlock if use_residual else PlainBlock
+        self.stem = nn.Conv2d(3, 16, 3, stride=1, padding=1, bias=False)
+        self.stage1 = self._make_stage(block_cls, 16, 16, num_blocks=3, stride=1)
+        self.stage2 = self._make_stage(block_cls, 16, 32, num_blocks=3, stride=2)
+        self.stage3 = self._make_stage(block_cls, 32, 64, num_blocks=3, stride=2)
+        self.norm = nn.BatchNorm2d(64)
+        self.head = nn.Linear(64, num_classes)
+
+    @staticmethod
+    def _make_stage(
+        block_cls: type[nn.Module], in_c: int, out_c: int, num_blocks: int, stride: int
+    ) -&gt; nn.Sequential:
+        layers = [block_cls(in_c, out_c, stride=stride)]
+        for _ in range(1, num_blocks):
+            layers.append(block_cls(out_c, out_c, stride=1))
+        return nn.Sequential(*layers)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        x = self.stem(x)
+        x = self.stage1(x)
+        x = self.stage2(x)
+        x = self.stage3(x)
+        x = F.relu(self.norm(x))
+        x = x.mean(dim=(2, 3))  # Global Average Pooling
+        return self.head(x)
+
+
+def measure_grad_norms() -&gt; None:
+    &quot;&quot;&quot;Compare first-layer gradient norms between 20-layer PlainNet and ResNet.&quot;&quot;&quot;
+    torch.manual_seed(42)
+    x = torch.randn(16, 3, 32, 32)
+    y = torch.randint(0, 10, (16,))
+
+    for name, use_res in [(&quot;PlainNet-20&quot;, False), (&quot;PreActResNet-20&quot;, True)]:
+        torch.manual_seed(0)
+        model = CIFAR20Net(use_residual=use_res)
+        logits = model(x)
+        loss = F.cross_entropy(logits, y)
+        loss.backward()
+
+        stem_grad = model.stem.weight.grad.norm().item()
+        all_grads = [
+            p.grad.norm().item() for p in model.parameters() if p.grad is not None
+        ]
+        mean_grad = sum(all_grads) / len(all_grads)
+        print(
+            f&quot;{name:16s} | loss={loss.item():.4f} | &quot;
+            f&quot;stem_grad_norm={stem_grad:.6f} | mean_grad_norm={mean_grad:.6f}&quot;
+        )
+
+
+if __name__ == &quot;__main__&quot;:
+    measure_grad_norms()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_05.02_0" data-ex="ex_05.02_0" data-idx="0"  /><label for="ex_05.02_0">Ex 05.2.1: Compare first-layer gradient norms of 20-layer PlainNet vs ResNet on CIFAR-10.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1022,161 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 05.2.1: Compare first-layer gradient norms of 20-layer PlainNet vs ResNet on CIFAR-10.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_resnet_vs_plainnet.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 05.2.1: Pre-Activation ResNet vs PlainNet + ViT Patchifier.
+
+Complete the TODOs below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class PreActResBlock(nn.Module):
+    &quot;&quot;&quot;
+    TODO 1: Implement a Pre-Activation Residual Block:
+      BN(in_c) -&gt; ReLU -&gt; Conv3x3(in_c -&gt; out_c, stride) -&gt;
+      BN(out_c) -&gt; ReLU -&gt; Conv3x3(out_c -&gt; out_c, stride=1) + shortcut(x)
+
+    Hint:
+      If stride != 1 or in_c != out_c, shortcut must be a 1x1 Conv2d(in_c, out_c, 1, stride=stride, bias=False).
+      Otherwise shortcut is nn.Identity().
+    &quot;&quot;&quot;
+
+    def __init__(self, in_c: int, out_c: int, stride: int = 1) -&gt; None:
+        super().__init__()
+        raise NotImplementedError(&quot;Initialize PreActResBlock layers&quot;)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        raise NotImplementedError(&quot;Implement PreActResBlock forward&quot;)
+
+
+class ViTPatchEmbed(nn.Module):
+    &quot;&quot;&quot;
+    TODO 2: Convert (B, in_chans, img_size, img_size) into (B, N + 1, embed_dim)
+    where N = (img_size // patch_size) ** 2, with a prepended [CLS] token and
+    learnable positional embeddings.
+
+    Hints:
+      1. Use nn.Conv2d(in_chans, embed_dim, kernel_size=patch_size, stride=patch_size).
+      2. Flatten spatial dims (dim=2) and transpose(1, 2) -&gt; (B, N, embed_dim).
+      3. Expand self.cls_token to (B, 1, embed_dim) and torch.cat along dim=1.
+      4. Add self.pos_embed of shape (1, N + 1, embed_dim).
+    &quot;&quot;&quot;
+
+    def __init__(
+        self,
+        img_size: int = 224,
+        patch_size: int = 16,
+        in_chans: int = 3,
+        embed_dim: int = 192,
+    ) -&gt; None:
+        super().__init__()
+        raise NotImplementedError(&quot;Initialize ViTPatchEmbed layers&quot;)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        raise NotImplementedError(&quot;Implement ViTPatchEmbed forward&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 05.2.1 (ResNet &amp; ViT Patchifier).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from ex_01_resnet_vs_plainnet import PreActResBlock, ViTPatchEmbed
+
+
+def _make_20_layer_net(use_res: bool) -&gt; nn.Module:
+    class Plain(nn.Module):
+        def __init__(self, in_c: int, out_c: int, stride: int = 1) -&gt; None:
+            super().__init__()
+            self.c1 = nn.Conv2d(in_c, out_c, 3, stride=stride, padding=1, bias=False)
+            self.b1 = nn.BatchNorm2d(out_c)
+            self.c2 = nn.Conv2d(out_c, out_c, 3, padding=1, bias=False)
+            self.b2 = nn.BatchNorm2d(out_c)
+
+        def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+            return F.relu(self.b2(self.c2(F.relu(self.b1(self.c1(x))))))
+
+    blk = PreActResBlock if use_res else Plain
+    layers: list[nn.Module] = [nn.Conv2d(3, 16, 3, padding=1, bias=False)]
+    for c_in, c_out, s in [(16, 16, 1), (16, 32, 2), (32, 64, 2)]:
+        layers.append(blk(c_in, c_out, stride=s))
+        layers.append(blk(c_out, c_out, stride=1))
+        layers.append(blk(c_out, c_out, stride=1))
+    return nn.Sequential(*layers)
+
+
+def run_tests() -&gt; None:
+    # 1. PreActResBlock shape checks (identity &amp; downsampling)
+    b1 = PreActResBlock(16, 16, stride=1)
+    x1 = torch.randn(2, 16, 32, 32)
+    assert b1(x1).shape == (2, 16, 32, 32), &quot;Identity block shape mismatch&quot;
+
+    b2 = PreActResBlock(16, 32, stride=2)
+    assert b2(x1).shape == (2, 32, 16, 16), &quot;Downsampling block shape mismatch&quot;
+
+    # 2. Gradient norm comparison: ResNet-20 stem grad must exceed PlainNet-20
+    torch.manual_seed(7)
+    x = torch.randn(8, 3, 32, 32)
+    y = torch.randint(0, 10, (8,))
+
+    plain = _make_20_layer_net(use_res=False)
+    res = _make_20_layer_net(use_res=True)
+
+    for net in (plain, res):
+        feats = net(x).mean(dim=(2, 3))
+        loss = F.cross_entropy(feats[:, :10], y)
+        loss.backward()
+
+    plain_stem_grad = plain[0].weight.grad.norm().item()
+    res_stem_grad = res[0].weight.grad.norm().item()
+    assert res_stem_grad &gt; plain_stem_grad, (
+        f&quot;Expected ResNet stem grad ({res_stem_grad:.6f}) &gt; &quot;
+        f&quot;PlainNet stem grad ({plain_stem_grad:.6f})&quot;
+    )
+
+    # 3. ViTPatchEmbed shape check
+    patcher = ViTPatchEmbed(img_size=224, patch_size=16, in_chans=3, embed_dim=192)
+    img = torch.randn(2, 3, 224, 224)
+    tokens = patcher(img)
+    assert tokens.shape == (2, 197, 192), f&quot;Expected (2, 197, 192), got {tokens.shape}&quot;
+
+    print(
+        f&quot;ALL TESTS PASSED for Ex 05.2.1! &quot;
+        f&quot;(PlainNet stem grad={plain_stem_grad:.6f}, ResNet stem grad={res_stem_grad:.6f})&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1302,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

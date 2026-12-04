@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>KV-Cache VRAM Math, MHA/MQA/GQA/MLA &amp; FlashAttention</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\07_transformers_and_llm_architecture\02_kv_cache_gqa_flashattention]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,178 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>07.02 — KV-Cache VRAM Math, MHA/MQA/GQA/MLA &amp; FlashAttention</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you are deploying <strong>Llama-3-70B</strong> (<code>L=80</code> layers, <code>H_q=64</code> query heads, <code>d_h=128</code>) in <code>bf16</code> (2 bytes/element) on 2x H100 80 GB GPUs (160 GB total VRAM):</p>
+<ul class="clean">
+<li>Model weights take <code>70B * 2 bytes = 140 GB</code>. You have <strong>20 GB left</strong> for everything else.</li>
+<li>A single user sends a <code>32,768</code>-token prompt, and you want to serve a batch of <code>B=8</code> users concurrently.</li>
+<li>If the model used standard Multi-Head Attention (<code>H_kv = 64</code>), the KV-cache alone would require <strong>320 GB</strong> — instant Out-Of-Memory (OOM) crash.</li>
+<li>Even with 1 user, if you do <em>not</em> cache past Keys and Values during autoregressive generation, generating 1,000 tokens recomputes <code>Q @ K^T</code> over all previous tokens at every single step ($O(T^2)$ per step, $O(T^3)$ total).</li>
+</ul>
+<p>This topic covers the three innovations that make long-context, high-throughput LLM serving possible: <strong>KV-Caching</strong>, <strong>GQA / MQA / MLA</strong>, and <strong>FlashAttention</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code>import torch
+
+# Naive uncached autoregressive loop: recomputing K, V for all past tokens!
+# At step t, we run attention on (B, H, t, d_h) even though tokens 0..t-2
+# never changed!
+B, H, d_h = 1, 8, 128
+tokens = torch.randn(B, 1, H * d_h)
+for step in range(1, 1024):
+    # Simulating growing sequence recomputation: O(step^2) attention work per step
+    q = torch.randn(B, H, step, d_h)
+    k = torch.randn(B, H, step, d_h)
+    scores = q @ k.transpose(-2, -1)  # Allocates (B, H, step, step) EVERY step!
+    tokens = torch.cat([tokens, torch.randn(B, 1, H * d_h)], dim=1)
+# Total FLOPs across 1024 steps scales as O(T^3)!
+# Worse: at T = 16384, a single (1, 32, 16384, 16384) fp16 score matrix = 16 GB!</code></pre>
+<p>Two distinct bottlenecks hit us:</p>
+<ol class="clean">
+<li><strong>Uncached decoding</strong> wastes compute and HBM bandwidth recomputing <code>K</code> and <code>V</code> for old tokens.</li>
+<li><strong>Naive attention</strong> materializes the full <code>(B, H, T, T)</code> attention matrix in slow GPU HBM memory.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Prefill vs. Decode: Why Decoding is Memory-Bandwidth Bound</h3>
+<p>LLM inference has two phases:</p>
+<ol class="clean">
+<li><strong>Prefill (Prompt Processing):</strong> All <code>T_prompt</code> tokens are known at once. Matrix multiplications are large <code>(B * T_prompt, D) @ (D, D)</code>. The GPU&#x27;s Tensor Cores stay saturated — <strong>compute-bound</strong>.</li>
+<li><strong>Decode (Token-by-Token Generation):</strong> You generate <strong>1 token at a time</strong> (<code>T_new = 1</code>). Every layer must load <strong>all model weights</strong> and <strong>the entire KV-cache</strong> from slow HBM (e.g., 3.35 TB/s on H100) into SRAM just to multiply a single vector. Arithmetic intensity is ~1 FLOP/byte — <strong>HBM memory-bandwidth bound</strong>.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Exact KV-Cache VRAM Formula</h3>
+<p>Because causal attention only lets token <code>t</code> attend to <code>0..t</code>, past Keys and Values never change. We store them once and only compute <code>(q_t, k_t, v_t)</code> for the new token:</p>
+<p>$$\text{KV\_bytes} = 2 \times L \times H_{kv} \times d_h \times S \times B \times \text{sizeof(dtype)}$$</p>
+<p>Where:</p>
+<ul class="clean">
+<li><code>2</code>: one tensor for <strong>K</strong>, one tensor for <strong>V</strong></li>
+<li><code>L</code>: number of transformer layers</li>
+<li><code>H_kv</code>: number of <strong>Key/Value heads</strong> (NOT query heads $H_q$!)</li>
+<li><code>d_h</code>: head dimension (<code>d_model / H_q</code>)</li>
+<li><code>S</code>: sequence length (prompt + generated tokens)</li>
+<li><code>B</code>: batch size</li>
+<li><code>sizeof(dtype)</code>: <code>2</code> bytes for <code>fp16</code>/<code>bf16</code>, <code>1</code> byte for <code>fp8</code>/<code>int8</code></li>
+</ul>
+<p><strong>Worked Example — Llama-3-8B (<code>L=32, H_q=32, H_kv=8, d_h=128, bf16=2 bytes</code>):</strong></p>
+<ul class="clean">
+<li>Per token (across all 32 layers, <code>B=1</code>):</li>
+</ul>
+<p>$$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072 \text{ bytes} = 128 \text{ KiB/token}$$</p>
+<ul class="clean">
+<li>At <code>S = 8,192</code> tokens, <code>B = 1</code>: <code>8192 * 128 KiB = 1.0 GiB</code>.</li>
+<li>If Llama-3-8B had used MHA (<code>H_kv = 32</code>), it would take <code>4.0 GiB</code> per user — <strong>4x more VRAM</strong>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. MHA vs. MQA vs. GQA vs. DeepSeek MLA</h3>
+<pre><code>MHA (H_kv = H_q)         MQA (H_kv = 1)           GQA (H_kv = H_q / G)
+Q0 Q1 Q2 Q3              Q0 Q1 Q2 Q3              Q0 Q1   Q2 Q3
+│  │  │  │               └─┴──┼──┴─┘              └─┬─┘   └─┬─┘
+K0 K1 K2 K3                  K0                     K0      K1
+V0 V1 V2 V3                  V0                     V0      V1
+(Best quality,           (Smallest cache,         (Sweet spot: 4-8x
+ 1x KV-cache)             can hurt quality)        smaller cache, ~MHA quality)</code></pre>
+<p><strong>DeepSeek Multi-Head Latent Attention (MLA):</strong></p>
+<p>Instead of caching full <code>(H_kv, d_h)</code> Keys and Values, MLA projects the hidden state <code>x</code> down into a single <strong>low-rank compressed latent vector</strong> $c_{KV} \in \mathbb{R}^{d_c}$ (e.g., <code>d_c = 512</code>, compared to <code>H_q * d_h = 16,384</code>), and caches <strong>only $c_{KV}$</strong> (plus a tiny decoupled RoPE key). During attention, the up-projection weights can even be absorbed into $W_Q$ and $W_O$, cutting KV-cache by <strong>90%+</strong> while matching or beating MHA!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. FlashAttention: Tiling + Online Softmax in SRAM</h3>
+<p>A GPU has two memory tiers that matter here:</p>
+<ul class="clean">
+<li><strong>HBM (VRAM):</strong> Large (80 GB on H100), slow (~3.35 TB/s).</li>
+<li><strong>SRAM (On-chip shared memory):</strong> Tiny (~20 MB across SMs), ultra-fast (~30+ TB/s).</li>
+</ul>
+<p>Standard attention does 3 separate HBM round-trips:</p>
+<ol class="clean">
+<li>Read <code>Q, K</code> from HBM -&gt; compute <code>S = Q @ K^T</code> -&gt; <strong>write <code>(B, H, T, T)</code> to HBM</strong>.</li>
+<li>Read <code>S</code> from HBM -&gt; compute <code>P = softmax(S)</code> -&gt; <strong>write <code>(B, H, T, T)</code> to HBM</strong>.</li>
+<li>Read <code>P, V</code> from HBM -&gt; compute <code>O = P @ V</code> -&gt; write <code>O</code> to HBM.</li>
+</ol>
+<p><strong>FlashAttention</strong> keeps <code>(B, H, T, T)</code> <strong>out of HBM completely</strong>. It splits <code>Q</code> into row blocks and <code>K, V</code> into column blocks inside SRAM, and computes exact softmax incrementally using <strong>Online Softmax</strong>:</p>
+<p>For each new key/value block <code>j</code> with raw scores $S_j$:</p>
+<ol class="clean">
+<li>Local block max: $m_{\text{block}} = \max(S_j)$</li>
+<li>New running max: $m_{\text{new}} = \max(m_{\text{old}}, m_{\text{block}})$</li>
+<li>Rescale previous denominator and output by $e^{m_{\text{old}} - m_{\text{new}}}$:</li>
+</ol>
+<p>$$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + \sum e^{S_j - m_{\text{new}}}$$</p>
+<p>$$O_{\text{new}} = O_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + e^{S_j - m_{\text{new}}} V_j$$</p>
+<ol class="clean">
+<li>After all <code>K, V</code> blocks finish, divide once: $O = O_{\text{final}} / l_{\text{final}}$.</li>
+</ol>
+<p><strong>Concrete 2-Tile Check:</strong></p>
+<p>Suppose <code>S = [2.0, 4.0]</code> split into Tile 1 (<code>[2.0]</code>) and Tile 2 (<code>[4.0]</code>):</p>
+<ul class="clean">
+<li>After Tile 1: <code>m = 2.0</code>, <code>l = e^(2-2) = 1.0</code>.</li>
+<li>Tile 2 arrives (<code>m_block = 4.0</code>): <code>m_new = max(2.0, 4.0) = 4.0</code>.</li>
+<li>Rescale Tile 1: <code>l_new = 1.0 * e^(2-4) + e^(4-4) = e^-2 + 1</code>.</li>
+<li>Exact same denominator <code>e^2 + e^4</code> (scaled by <code>e^-4</code>) as global softmax!</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><a href="implementations/vram_calculator.py">vram_calculator.py</a>:</strong></li>
+</ol>
+<ul class="clean">
+<li><code>kv_cache_bytes(...)</code> implements <code>2 <em> L </em> H_kv <em> d_h </em> S <em> B </em> dtype_bytes</code>.</li>
+<li><code>mla_cache_bytes(...)</code> computes <code>L <em> (d_c + d_rope) </em> S <em> B </em> dtype_bytes</code> to show DeepSeek-style compression.</li>
+<li><code>max_batch_size(...)</code> computes how many concurrent users fit in a remaining VRAM budget.</li>
+</ul>
+<ol class="clean">
+<li><strong><a href="implementations/kv_cache_gqa.py">kv_cache_gqa.py</a>:</strong></li>
+</ol>
+<ul class="clean">
+<li><code>repeat_kv(x, n_rep)</code> broadcasts <code>(B, H_kv, T, d_h)</code> to <code>(B, H_q, T, d_h)</code> via <code>expand</code> + <code>reshape</code>.</li>
+<li><code>GroupedQueryAttention.forward(x, past_kv=None, use_cache=False)</code> handles both full-sequence prefill and 1-token cached decode (<code>torch.cat([past_k, k], dim=2)</code>).</li>
+<li><code>tiled_online_softmax_attention(q, k, v, block_size)</code> demonstrates FlashAttention&#x27;s exact tiled online softmax math in pure PyTorch.</li>
+<li><code>benchmark_decode()</code> measures tokens/sec with and without KV-cache.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Confusing <code>H_q</code> with <code>H_kv</code>:</strong> In GQA (e.g., Llama-3-70B has <code>H_q=64, H_kv=8</code>), KV-cache scales with <code>H_kv = 8</code>, <strong>not</strong> <code>64</code>!</li>
+<li><strong>Forgetting the factor of <code>2</code>:</strong> Always multiply by <code>2</code> for Keys <strong>and</strong> Values (unless using MLA, where <code>K</code> and <code>V</code> share one compressed latent).</li>
+<li><strong>Static allocation vs. PagedAttention:</strong> Pre-allocating <code>(B, H_kv, max_seq_len, d_h)</code> wastes 60–80% of VRAM due to internal fragmentation. Production engines (vLLM, SGLang) use <strong>PagedAttention</strong> to allocate KV-cache in small fixed-size blocks (e.g., 16 tokens/block) on demand.</li>
+<li><strong>FlashAttention does NOT reduce FLOPs:</strong> It still performs $O(T^2 d)$ FLOPs, but eliminates $O(T^2)$ HBM reads/writes, making attention 2–4x faster and enabling 128K+ contexts.</li>
+</ol>
+<h3>Practice Plan</h3>
+<p>Run the VRAM calculator and GQA KV-cache benchmark:</p>
+<pre><code>python 07_transformers_and_llm_architecture/02_kv_cache_gqa_flashattention/implementations/vram_calculator.py
+python 07_transformers_and_llm_architecture/02_kv_cache_gqa_flashattention/implementations/kv_cache_gqa.py</code></pre>
+<p>Complete <code>exercises/ex_01_gqa_kv_cache.py</code> and run verification:</p>
+<pre><code>python 07_transformers_and_llm_architecture/02_kv_cache_gqa_flashattention/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +794,328 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/kv_cache_gqa.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+07.02 — Grouped-Query Attention (GQA) with KV-Cache + Tiled Online Softmax Demo.
+
+Run directly to verify correctness and benchmark cached vs uncached decode:
+    python kv_cache_gqa.py
+&quot;&quot;&quot;
+
+import math
+import time
+from typing import Optional, Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def repeat_kv(x: torch.Tensor, n_rep: int) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Expand (B, H_kv, T, d_h) -&gt; (B, H_kv * n_rep, T, d_h) for GQA.&quot;&quot;&quot;
+    if n_rep == 1:
+        return x
+    B, H_kv, T, d_h = x.shape
+    return x[:, :, None, :, :].expand(B, H_kv, n_rep, T, d_h).reshape(B, H_kv * n_rep, T, d_h)
+
+
+class GroupedQueryAttention(nn.Module):
+    &quot;&quot;&quot;Grouped-Query Attention supporting both prefill and incremental KV-cache decode.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, n_q_heads: int, n_kv_heads: int) -&gt; None:
+        super().__init__()
+        if n_q_heads % n_kv_heads != 0:
+            raise ValueError(&quot;n_q_heads must be divisible by n_kv_heads&quot;)
+        if d_model % n_q_heads != 0:
+            raise ValueError(&quot;d_model must be divisible by n_q_heads&quot;)
+
+        self.n_q_heads = n_q_heads
+        self.n_kv_heads = n_kv_heads
+        self.n_rep = n_q_heads // n_kv_heads
+        self.head_dim = d_model // n_q_heads
+
+        self.wq = nn.Linear(d_model, n_q_heads * self.head_dim, bias=False)
+        self.wk = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
+        self.wv = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
+        self.wo = nn.Linear(n_q_heads * self.head_dim, d_model, bias=False)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        past_kv: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
+        use_cache: bool = False,
+    ) -&gt; Tuple[torch.Tensor, Optional[Tuple[torch.Tensor, torch.Tensor]]]:
+        B, T_new, _ = x.shape
+
+        q = self.wq(x).view(B, T_new, self.n_q_heads, self.head_dim).transpose(1, 2)
+        k = self.wk(x).view(B, T_new, self.n_kv_heads, self.head_dim).transpose(1, 2)
+        v = self.wv(x).view(B, T_new, self.n_kv_heads, self.head_dim).transpose(1, 2)
+
+        if past_kv is not None:
+            past_k, past_v = past_kv
+            k = torch.cat([past_k, k], dim=2)
+            v = torch.cat([past_v, v], dim=2)
+
+        new_cache = (k, v) if use_cache else None
+
+        # Expand KV heads to match Q heads
+        k_rep = repeat_kv(k, self.n_rep)
+        v_rep = repeat_kv(v, self.n_rep)
+
+        T_total = k_rep.shape[2]
+        scores = (q @ k_rep.transpose(-2, -1)) / math.sqrt(self.head_dim)
+
+        # Causal mask only needed when T_new &gt; 1 (prefill / full-sequence pass)
+        if T_new &gt; 1:
+            past_len = T_total - T_new
+            # Query row i (at global pos past_len + i) can attend up to col past_len + i
+            q_pos = torch.arange(past_len, T_total, device=x.device)[:, None]
+            k_pos = torch.arange(T_total, device=x.device)[None, :]
+            mask = torch.where(k_pos &lt;= q_pos, 0.0, float(&quot;-inf&quot;)).to(scores.dtype)
+            scores = scores + mask[None, None, :, :]
+
+        attn = F.softmax(scores, dim=-1)
+        out = (attn @ v_rep).transpose(1, 2).contiguous().view(B, T_new, -1)
+        return self.wo(out), new_cache
+
+
+def tiled_online_softmax_attention(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    block_size: int = 32,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Educational FlashAttention-style tiled online softmax (no O(T^2) matrix).
+
+    Args:
+        q, k, v: (B, H, T, d_h)
+    &quot;&quot;&quot;
+    B, H, T, d_h = q.shape
+    scale = 1.0 / math.sqrt(d_h)
+    out = torch.zeros_like(q)
+
+    for q_start in range(0, T, block_size):
+        q_end = min(q_start + block_size, T)
+        q_blk = q[:, :, q_start:q_end, :]  # (B, H, Bq, d_h)
+        bq = q_end - q_start
+
+        m_i = torch.full((B, H, bq, 1), float(&quot;-inf&quot;), device=q.device, dtype=q.dtype)
+        l_i = torch.zeros((B, H, bq, 1), device=q.device, dtype=q.dtype)
+        o_i = torch.zeros((B, H, bq, d_h), device=q.device, dtype=q.dtype)
+
+        for kv_start in range(0, T, block_size):
+            kv_end = min(kv_start + block_size, T)
+            k_blk = k[:, :, kv_start:kv_end, :]
+            v_blk = v[:, :, kv_start:kv_end, :]
+
+            scores = (q_blk @ k_blk.transpose(-2, -1)) * scale
+            m_blk = scores.max(dim=-1, keepdim=True).values
+            m_new = torch.maximum(m_i, m_blk)
+
+            alpha = torch.exp(m_i - m_new)
+            p_blk = torch.exp(scores - m_new)
+
+            l_i = l_i * alpha + p_blk.sum(dim=-1, keepdim=True)
+            o_i = o_i * alpha + (p_blk @ v_blk)
+            m_i = m_new
+
+        out[:, :, q_start:q_end, :] = o_i / l_i
+
+    return out
+
+
+@torch.no_grad()
+def benchmark_decode(seq_len: int = 512, d_model: int = 256) -&gt; None:
+    torch.manual_seed(0)
+    attn = GroupedQueryAttention(d_model=d_model, n_q_heads=8, n_kv_heads=2).eval()
+    tokens = torch.randn(1, seq_len, d_model)
+
+    # Verify equivalence between full forward and cached step-by-step forward
+    full_out, _ = attn(tokens, use_cache=False)
+
+    cache = None
+    cached_outs = []
+    for t in range(seq_len):
+        step_out, cache = attn(tokens[:, t : t + 1, :], past_kv=cache, use_cache=True)
+        cached_outs.append(step_out)
+    cached_cat = torch.cat(cached_outs, dim=1)
+    assert torch.allclose(full_out, cached_cat, atol=1e-5), &quot;Cached decode mismatch!&quot;
+
+    # Verify tiled online softmax matches standard attention
+    q = torch.randn(2, 4, 70, 32)
+    k = torch.randn(2, 4, 70, 32)
+    v = torch.randn(2, 4, 70, 32)
+    ref_attn = F.softmax((q @ k.transpose(-2, -1)) / math.sqrt(32), dim=-1) @ v
+    tiled_attn = tiled_online_softmax_attention(q, k, v, block_size=16)
+    assert torch.allclose(ref_attn, tiled_attn, atol=1e-5), &quot;Tiled online softmax mismatch!&quot;
+
+    # Timing comparison: uncached vs cached autoregressive loop
+    t0 = time.perf_counter()
+    for t in range(1, seq_len + 1):
+        _ = attn(tokens[:, :t, :], use_cache=False)
+    uncached_s = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    cache = None
+    for t in range(seq_len):
+        _, cache = attn(tokens[:, t : t + 1, :], past_kv=cache, use_cache=True)
+    cached_s = time.perf_counter() - t0
+
+    print(
+        f&quot;Seq={seq_len} | Uncached: {uncached_s:.3f}s ({seq_len / uncached_s:.1f} tok/s) | &quot;
+        f&quot;Cached: {cached_s:.3f}s ({seq_len / cached_s:.1f} tok/s) | &quot;
+        f&quot;Speedup: {uncached_s / cached_s:.2f}x&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    benchmark_decode(seq_len=512)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/vram_calculator.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+07.02 — KV-Cache VRAM Calculator for MHA, GQA, MQA, and DeepSeek MLA.
+
+Run directly:
+    python vram_calculator.py
+&quot;&quot;&quot;
+
+from dataclasses import dataclass
+
+
+DTYPE_BYTES = {
+    &quot;fp32&quot;: 4,
+    &quot;fp16&quot;: 2,
+    &quot;bf16&quot;: 2,
+    &quot;fp8&quot;: 1,
+    &quot;int8&quot;: 1,
+}
+
+
+@dataclass(frozen=True)
+class ModelAttentionSpec:
+    name: str
+    n_layers: int
+    n_q_heads: int
+    n_kv_heads: int
+    head_dim: int
+    mla_latent_dim: int = 0
+    mla_rope_dim: int = 0
+
+
+def kv_cache_bytes(
+    n_layers: int,
+    n_kv_heads: int,
+    head_dim: int,
+    seq_len: int,
+    batch_size: int = 1,
+    dtype: str = &quot;bf16&quot;,
+) -&gt; int:
+    &quot;&quot;&quot;Exact KV-cache memory in bytes: 2 * L * H_kv * d_h * S * B * sizeof(dtype).&quot;&quot;&quot;
+    if dtype not in DTYPE_BYTES:
+        raise ValueError(f&quot;Unsupported dtype {dtype!r}; choose from {list(DTYPE_BYTES)}&quot;)
+    return 2 * n_layers * n_kv_heads * head_dim * seq_len * batch_size * DTYPE_BYTES[dtype]
+
+
+def mla_cache_bytes(
+    n_layers: int,
+    latent_dim: int,
+    rope_dim: int,
+    seq_len: int,
+    batch_size: int = 1,
+    dtype: str = &quot;bf16&quot;,
+) -&gt; int:
+    &quot;&quot;&quot;DeepSeek MLA caches only compressed KV latent (d_c) + decoupled RoPE key (d_r).&quot;&quot;&quot;
+    if dtype not in DTYPE_BYTES:
+        raise ValueError(f&quot;Unsupported dtype {dtype!r}&quot;)
+    return n_layers * (latent_dim + rope_dim) * seq_len * batch_size * DTYPE_BYTES[dtype]
+
+
+def bytes_to_gib(num_bytes: int) -&gt; float:
+    return num_bytes / (1024 ** 3)
+
+
+def max_batch_size(
+    free_vram_gib: float,
+    spec: ModelAttentionSpec,
+    seq_len: int,
+    dtype: str = &quot;bf16&quot;,
+) -&gt; int:
+    &quot;&quot;&quot;Compute max concurrent sequences fitting inside `free_vram_gib`.&quot;&quot;&quot;
+    per_seq_bytes = kv_cache_bytes(
+        spec.n_layers, spec.n_kv_heads, spec.head_dim, seq_len, batch_size=1, dtype=dtype
+    )
+    return int((free_vram_gib * (1024 ** 3)) // per_seq_bytes)
+
+
+def main() -&gt; None:
+    specs = [
+        ModelAttentionSpec(&quot;Llama-3-8B (GQA-8)&quot;, n_layers=32, n_q_heads=32, n_kv_heads=8, head_dim=128),
+        ModelAttentionSpec(&quot;Llama-3-8B (if MHA-32)&quot;, n_layers=32, n_q_heads=32, n_kv_heads=32, head_dim=128),
+        ModelAttentionSpec(&quot;Llama-3-70B (GQA-8)&quot;, n_layers=80, n_q_heads=64, n_kv_heads=8, head_dim=128),
+        ModelAttentionSpec(&quot;Llama-3-70B (if MQA-1)&quot;, n_layers=80, n_q_heads=64, n_kv_heads=1, head_dim=128),
+    ]
+
+    seq_len = 8192
+    batch_size = 8
+    dtype = &quot;bf16&quot;
+
+    print(f&quot;KV-Cache VRAM Comparison (S={seq_len}, B={batch_size}, dtype={dtype})&quot;)
+    print(&quot;-&quot; * 72)
+    for s in specs:
+        total_bytes = kv_cache_bytes(s.n_layers, s.n_kv_heads, s.head_dim, seq_len, batch_size, dtype)
+        per_tok_kib = kv_cache_bytes(s.n_layers, s.n_kv_heads, s.head_dim, 1, 1, dtype) / 1024
+        print(
+            f&quot;{s.name:&lt;26} | {per_tok_kib:6.1f} KiB/tok | &quot;
+            f&quot;Total: {bytes_to_gib(total_bytes):6.2f} GiB&quot;
+        )
+
+    # Compare MLA vs MHA for a 60-layer model
+    mla_bytes = mla_cache_bytes(
+        n_layers=60, latent_dim=512, rope_dim=64, seq_len=seq_len, batch_size=batch_size, dtype=dtype
+    )
+    mha_equiv = kv_cache_bytes(
+        n_layers=60, n_kv_heads=128, head_dim=128, seq_len=seq_len, batch_size=batch_size, dtype=dtype
+    )
+    print(&quot;-&quot; * 72)
+    print(
+        f&quot;60-layer MLA (d_c=512, d_r=64): {bytes_to_gib(mla_bytes):.2f} GiB &quot;
+        f&quot;vs MHA (128 heads): {bytes_to_gib(mha_equiv):.2f} GiB &quot;
+        f&quot;({mha_equiv / mla_bytes:.1f}x reduction)&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_07.02_0" data-ex="ex_07.02_0" data-idx="0"  /><label for="ex_07.02_0">Ex 07.2.1: Implement KV-caching in GQA attention and benchmark tok/sec speedup at sequence length 1024.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1128,176 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 07.2.1: Implement KV-caching in GQA attention and benchmark tok/sec speedup at sequence length 1024.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_gqa_kv_cache.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 07.2.1 — Implement KV-Cache VRAM math, repeat_kv, and GQA KV-cache decoding.
+
+Complete all TODOs, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+from typing import Optional, Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def compute_kv_cache_bytes(
+    n_layers: int,
+    n_kv_heads: int,
+    head_dim: int,
+    seq_len: int,
+    batch_size: int,
+    bytes_per_elem: int = 2,
+) -&gt; int:
+    &quot;&quot;&quot;Return total KV-cache memory in bytes.
+
+    Formula:
+        2 * L * H_kv * d_h * S * B * bytes_per_elem
+    &quot;&quot;&quot;
+    # TODO: Implement exact KV-cache byte formula
+    raise NotImplementedError(&quot;Implement compute_kv_cache_bytes&quot;)
+
+
+def repeat_kv(x: torch.Tensor, n_rep: int) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Repeat KV heads `n_rep` times along the head dimension.
+
+    Args:
+        x: (B, H_kv, T, d_h)
+        n_rep: H_q // H_kv
+
+    Returns:
+        Tensor of shape (B, H_kv * n_rep, T, d_h)
+
+    Hints:
+        If n_rep == 1, return x directly.
+        Otherwise unsqueeze dim=2, call .expand(B, H_kv, n_rep, T, d_h),
+        and .reshape(B, H_kv * n_rep, T, d_h).
+    &quot;&quot;&quot;
+    # TODO: Implement repeat_kv
+    raise NotImplementedError(&quot;Implement repeat_kv&quot;)
+
+
+class GQAAttentionExercise(nn.Module):
+    &quot;&quot;&quot;Grouped-Query Attention with incremental KV-caching.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, n_q_heads: int, n_kv_heads: int) -&gt; None:
+        super().__init__()
+        self.n_q_heads = n_q_heads
+        self.n_kv_heads = n_kv_heads
+        self.n_rep = n_q_heads // n_kv_heads
+        self.head_dim = d_model // n_q_heads
+
+        self.wq = nn.Linear(d_model, n_q_heads * self.head_dim, bias=False)
+        self.wk = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
+        self.wv = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
+        self.wo = nn.Linear(n_q_heads * self.head_dim, d_model, bias=False)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        past_kv: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
+        use_cache: bool = False,
+    ) -&gt; Tuple[torch.Tensor, Optional[Tuple[torch.Tensor, torch.Tensor]]]:
+        &quot;&quot;&quot;Forward pass with optional KV-cache.
+
+        Hints:
+            1. Project x -&gt; q (B, H_q, T_new, d_h), k (B, H_kv, T_new, d_h), v (B, H_kv, T_new, d_h).
+            2. If past_kv is not None, concatenate past_k and k along dim=2 (same for v).
+            3. Save new_cache = (k, v) if use_cache else None (BEFORE repeat_kv!).
+            4. Expand k and v using repeat_kv(..., self.n_rep).
+            5. Compute causal scaled dot-product attention when T_new &gt; 1, then project with self.wo.
+        &quot;&quot;&quot;
+        # TODO: Implement GQA forward with KV-cache
+        raise NotImplementedError(&quot;Implement GQAAttentionExercise.forward&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 07.2.1 (ex_01_gqa_kv_cache.py).
+
+Run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+import time
+import torch
+
+from ex_01_gqa_kv_cache import GQAAttentionExercise, compute_kv_cache_bytes, repeat_kv
+
+
+def test_kv_cache_bytes() -&gt; None:
+    # Llama-3-8B: L=32, H_kv=8, d_h=128, S=8192, B=1, bf16 (2 bytes) -&gt; 1.0 GiB
+    b = compute_kv_cache_bytes(
+        n_layers=32, n_kv_heads=8, head_dim=128, seq_len=8192, batch_size=1, bytes_per_elem=2
+    )
+    assert b == 1024 ** 3, f&quot;Expected 1 GiB ({1024**3}), got {b}&quot;
+    print(&quot;[PASS] test_kv_cache_bytes&quot;)
+
+
+def test_repeat_kv() -&gt; None:
+    x = torch.arange(2 * 2 * 3 * 4, dtype=torch.float32).reshape(2, 2, 3, 4)
+    y = repeat_kv(x, n_rep=3)
+    assert y.shape == (2, 6, 3, 4), f&quot;Unexpected shape {y.shape}&quot;
+    assert torch.equal(y[:, 0], x[:, 0]) and torch.equal(y[:, 2], x[:, 0])
+    assert torch.equal(y[:, 3], x[:, 1]) and torch.equal(y[:, 5], x[:, 1])
+    print(&quot;[PASS] test_repeat_kv&quot;)
+
+
+@torch.no_grad()
+def test_gqa_cached_vs_uncached_and_benchmark() -&gt; None:
+    torch.manual_seed(42)
+    seq_len = 1024
+    d_model = 256
+    attn = GQAAttentionExercise(d_model=d_model, n_q_heads=8, n_kv_heads=2).eval()
+    tokens = torch.randn(1, seq_len, d_model)
+
+    # Full-sequence reference (first 128 tokens for fast exact check)
+    full_out, _ = attn(tokens[:, :128, :], use_cache=False)
+    cache = None
+    step_outs = []
+    for t in range(128):
+        out_t, cache = attn(tokens[:, t : t + 1, :], past_kv=cache, use_cache=True)
+        step_outs.append(out_t)
+    cached_out = torch.cat(step_outs, dim=1)
+    assert torch.allclose(full_out, cached_out, atol=1e-5), &quot;Cached GQA output mismatch!&quot;
+    assert cache[0].shape == (1, 2, 128, 32), &quot;Cache must store H_kv heads, not H_q!&quot;
+
+    # Benchmark at seq_len=1024
+    t0 = time.perf_counter()
+    cache = None
+    for t in range(seq_len):
+        _, cache = attn(tokens[:, t : t + 1, :], past_kv=cache, use_cache=True)
+    cached_s = time.perf_counter() - t0
+
+    print(f&quot;[PASS] test_gqa_cached_vs_uncached (1024-token cached decode: {seq_len / cached_s:.1f} tok/s)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_kv_cache_bytes()
+    test_repeat_kv()
+    test_gqa_cached_vs_uncached_and_benchmark()
+    print(&quot;All Exercise 07.2.1 tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1423,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

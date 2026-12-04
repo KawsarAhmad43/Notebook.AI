@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Speech/Audio AI (Whisper, Codecs, Streaming TTS) &amp; Video DiT</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\08_generative_ai_diffusion_speech_video\04_speech_audio_and_video_genai]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,168 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>08.04 — Speech/Audio AI (Whisper, Codecs, Streaming TTS) &amp; Video DiT</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Two hard problems separate text/image AI from <strong>voice and video AI</strong>:</p>
+<ol class="clean">
+<li><strong>Real-Time Voice Latency (&lt; 500 ms):</strong> Suppose you build a voice assistant by chaining Whisper (ASR) -&gt; LLM -&gt; TTS. If you wait for the user to finish, wait for the LLM to generate a 40-word paragraph (1.8 seconds), and then run blocking full-sentence TTS (1.2 seconds), the user stares at silence for <strong>3+ seconds</strong> before hearing a single word. Humans interrupt or hang up after ~700 ms.</li>
+<li><strong>Temporal Continuity in Audio &amp; Video:</strong> Running a 2D image VAE frame-by-frame on a 24 fps video creates distracting &quot;boiling&quot; flicker because each frame is quantized independently without temporal context. Similarly, raw 24 kHz audio is <code>24,000</code> samples per second — far too long for an autoregressive Transformer unless compressed into discrete acoustic tokens.</li>
+</ol>
+<p>This lesson covers the full stack of modern speech, audio, and video generative systems: Log-Mel spectrograms, CTC alignment, Neural Audio Codecs (RVQ), Full-Duplex Voice Agent latency budgets, and 3D Causal VAE + Video DiT architectures.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here are two classic bugs in Speech/Audio engineering: blocking TTS on the full LLM response, and stripping CTC blanks <em>before</em> collapsing repeats.</p>
+<pre><code># BROKEN 1: Blocking full-sentence TTS destroys voice agent latency
+# llm_text = llm.generate_full_response(prompt)  # waits 1,800 ms!
+# audio = tts.synthesize_full(llm_text)          # waits 1,200 ms! -&gt; 3,000 ms TTFA!
+
+# BROKEN 2: Stripping CTC blank (0) BEFORE collapsing repeats merges double letters!
+raw_ids = [1, 1, 0, 1, 2, 2]  # Intended: &quot;h e l l o&quot; -&gt; e.g. [l, l, &lt;b&gt;, l, o, o] -&gt; [l, l, o]
+wrong = [x for x in raw_ids if x != 0]  # [1, 1, 1, 2, 2] -&gt; collapses to [1, 2] (&quot;lo&quot; instead of &quot;llo&quot;!)
+print(&quot;Wrong CTC decode:&quot;, wrong)</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<p>In CTC, the blank token <code>&lt;b&gt;</code> (<code>0</code>) is specifically what separates two identical consecutive characters (like <code>&quot;ll&quot;</code> in <code>&quot;hello&quot;</code>). If you remove <code>0</code> <em>before</em> deduplicating adjacent repeats, <code>&quot;l l &lt;b&gt; l&quot;</code> collapses into a single <code>&quot;l&quot;</code>. You must <strong>collapse consecutive duplicates first, then remove blanks</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Log-Mel Spectrograms &amp; Whisper / Conformer ASR</h3>
+<p>Raw audio is a 1D waveform <code>x</code> of shape <code>[B, T_samples]</code> (at <code>16,000 Hz</code>, 3 seconds = <code>48,000</code> floats). Feeding 48,000 raw samples into attention is <code>O(T^2)</code> and ignores human hearing physics.</p>
+<p>Instead, we convert waveforms to <strong>Log-Mel Spectrograms</strong>:</p>
+<ol class="clean">
+<li><strong>Windowed STFT:</strong> Slice audio with a <code>25 ms</code> Hann window (<code>n_fft = 400</code> at 16 kHz) sliding every <code>10 ms</code> (<code>hop_length = 160</code>). Result: complex spectrum <code>[B, 201, T_frames]</code> where <code>1</code> second = <code>100</code> frames.</li>
+<li><strong>Power Spectrum:</strong> <code>P = |STFT|^2</code> -&gt; <code>[B, 201, T_frames]</code>.</li>
+<li><strong>Mel Filterbank:</strong> Multiply by <code>80</code> (or <code>128</code>) triangular filters spaced on the <strong>Mel scale</strong> (logarithmic in frequency, matching human ear pitch sensitivity): <code>[B, 80, T_frames]</code>.</li>
+<li><strong>Log Compression:</strong> <code>log(clamp(mel, min=1e-10))</code> -&gt; <code>[B, 80, T_frames]</code>.</li>
+</ol>
+<p>Whisper&#x27;s encoder runs two <code>stride=1, stride=2</code> 1D convolutions over the <code>100 Hz</code> Mel spectrogram (downsampling to <code>50 Hz</code>, i.e., 20 ms per token) followed by Transformer encoder blocks, and a cross-attention decoder predicts text tokens.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. CTC Alignment Loss &amp; Decoding</h3>
+<p>In streaming ASR, an encoder outputs one frame every 20–40 ms (<code>T_frames</code> ~ 50–150), which is much longer than the spoken text (<code>L_text</code> ~ 10 tokens). <strong>CTC (Connectionist Temporal Classification)</strong> aligns them without frame-level labels by adding a special <code>&lt;blank&gt;</code> token <code>0</code> and summing probabilities over all valid monotonic paths.</p>
+<p><strong>Exact CTC Greedy Decoding Rule (2 steps in strict order):</strong></p>
+<pre><code>Input frame argmax:   [ 1,  1,  0,  1,  2,  2,  0,  3 ]
+Step 1 (Collapse):    [ 1,      0,  1,  2,      0,  3 ]
+Step 2 (Drop blank):  [ 1,          1,  2,          3 ]   (keeps separated repeat &quot;1, 1&quot;!)</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Neural Audio Codecs (RVQ / EnCodec) &amp; Streaming TTS</h3>
+<p>To generate speech with a Transformer or Flow model, we compress <code>24 kHz</code> waveforms into discrete tokens using <strong>Residual Vector Quantization (RVQ)</strong>:</p>
+<pre><code>Waveform [B, 1, 24000] (1 sec)
+   |
+[Strided Conv Encoder] (320x downsample -&gt; 75 Hz latent frames)
+   v
+Continuous Latent z_e [B, 75, D]
+   |
+   +--&gt; VQ_1(z_e)       = q_1   (coarse semantics / pitch)   --&gt; residual r_1 = z_e - q_1
+   +--&gt; VQ_2(r_1)       = q_2   (timbre / prosody)           --&gt; residual r_2 = r_1 - q_2
+   ...
+   +--&gt; VQ_8(r_7)       = q_8   (fine high-freq acoustics)
+   |
+   v
+Quantized z_q = q_1 + q_2 + ... + q_8   ---&gt; [Conv Decoder] ---&gt; Reconstructed Waveform</code></pre>
+<ul class="clean">
+<li><strong>Why RVQ instead of 1 giant codebook?</strong> To get <code>2^80</code> combinations with 1 codebook is impossible; stacking <code>Q = 8</code> codebooks of size <code>1024</code> each gives <code>(1024)^8</code> expressive capacity at <code>75 * 8 = 600</code> tokens/sec (<code>~6 kbps</code>).</li>
+<li><strong>Straight-Through Estimator (STE):</strong> <code>argmin</code> has zero gradient, so during backprop we pass gradients straight through: <code>z_q_ste = z_e + (z_q - z_e).detach()</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. Full-Duplex Voice Agent Latency Budget (&lt; 500 ms TTFA)</h3>
+<p>Users judge responsiveness by <strong>Time-To-First-Audio (TTFA)</strong> — the gap between when the user stops speaking and when the agent&#x27;s first audio chunk plays:</p>
+<pre><code>User stops speaking
+  |-- [VAD: 40ms] --&gt; [Streaming ASR: 100ms] --&gt; [LLM 1st clause: 180ms] --&gt; [Streaming TTS 1st chunk: 120ms] --&gt; Audio plays!
+  |&lt;---------------------------------------- Total TTFA = 440 ms (&lt; 500 ms!) --------------------------------------&gt;|</code></pre>
+<pre><code>TTFA_voice = T_VAD + T_ASR + T_LLM_first_clause + T_TTS_first_chunk</code></pre>
+<p>How top voice agents hit <code>&lt; 500 ms</code>:</p>
+<ul class="clean">
+<li><strong>Streaming ASR</strong> (transcribes continuously as audio arrives, not after silence).</li>
+<li><strong>Clause-level LLM -&gt; TTS pipelining:</strong> As soon as the LLM emits the first clause (<code>&quot;Sure, let me check...&quot;</code> ending in <code>,</code> or <code>.</code>), send it immediately to TTS while the LLM streams the rest.</li>
+<li><strong>Chunked TTS + Barge-in:</strong> TTS yields 20–40 ms PCM chunks immediately; if VAD detects user speech mid-reply, flush the audio buffer instantly (full-duplex barge-in).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>E. Video Generation: 3D Causal VAE + Video DiT</h3>
+<p>Extending image diffusion to video <code>[B, 3, T, H, W]</code> faces two challenges: temporal flicker and <code>O((T <em> H </em> W)^2)</code> attention cost.</p>
+<ol class="clean">
+<li><strong>3D Causal VAE:</strong> Compresses both space and time:</li>
+</ol>
+<pre><code>   Video:  [B, 3, 49, 512, 512]
+     |  (4x temporal causal conv + 8x spatial conv)
+     v
+   Latent: [B, 16, 13, 64, 64]    (note: frame 0 is kept independent so images = 1-frame videos!)</code></pre>
+<p>Why <strong>causal</strong> temporal convolutions? Frame <code>t</code> only depends on frames <code>&lt;= t</code>, never future frames, allowing unified image + video training and autoregressive chunked decoding.</p>
+<ol class="clean">
+<li><strong>Video DiT (Sora, Veo, Wan, CogVideoX):</strong></li>
+</ol>
+<p>Patchifies the 3D latent into spacetime tokens (<code>[B, (T&#x27; <em> H&#x27; </em> W&#x27;) / p^3, D]</code>), applies <strong>3D RoPE</strong> (splitting head dimensions across <code>(t, y, x)</code> coordinates), and runs either:</p>
+<ul class="clean">
+<li><strong>Full 3D Spatio-Temporal Attention:</strong> Every patch attends to every patch across all frames (<code>O((T&#x27; H&#x27; W&#x27;)^2)</code> — highest quality, heavy VRAM).</li>
+<li><strong>Factorized Attention:</strong> Alternates Spatial Attention (<code>T&#x27;</code> batches of <code>H&#x27;<em>W&#x27;</code> tokens) and Temporal Attention (<code>H&#x27;</em>W&#x27;</code> batches of <code>T&#x27;</code> tokens) (<code>O(T&#x27; (H&#x27;W&#x27;)^2 + H&#x27;W&#x27; T&#x27;^2)</code> — much cheaper, slightly weaker fast motion).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/mel_and_ctc.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>hz_to_mel</code> / <code>mel_to_hz</code> / <code>build_mel_filterbank</code>: Builds a <code>[n_mels, n_fft // 2 + 1]</code> triangular filterbank matrix from scratch.</li>
+<li><code>compute_log_mel</code>: Applies Hann-windowed <code>torch.fft.rfft</code> over framed audio, computes power <code>|X|^2</code>, projects through the Mel filterbank, and takes <code>torch.log(clamp(mel, min=1e-10))</code>.</li>
+<li><code>ctc_greedy_decode</code>: Implements the exact collapse-then-strip-blank rule (<code>[1, 1, 0, 1, 2, 2]</code> -&gt; <code>[1, 1, 2]</code>).</li>
+<li><code>ctc_prefix_beam_search</code>: Maintains <code>(p_blank, p_non_blank)</code> log-probabilities per prefix for higher accuracy than greedy decoding.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/rvq_and_video_dit.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>VectorQuantizer</code> &amp; <code>ResidualVQ</code>: Implements <code>Q</code>-stage residual quantization with straight-through gradient estimation (<code>z_e + (z_q - z_e).detach()</code>) and demonstrates reconstruction MSE dropping at each codebook stage.</li>
+<li><code>VideoDiTBlock</code>: Patchifies a 3D video latent <code>[B, C, T, H, W]</code> into spacetime tokens and compares token counts and FLOP scaling between factorized vs. full 3D attention.</li>
+<li><code>simulate_voice_ttfa</code>: Computes <code>TTFA_voice</code> for blocking vs. streaming clause-pipelined voice agents.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs at a Glance</h3>
+<table><thead><tr><th>Component</th><th>Option A</th><th>Option B</th><th>Production Winner</th></tr></thead><tbody><tr><td><strong>Streaming ASR</strong></td><td>Whisper (AED, 30s chunks)</td><td>Conformer-CTC / RNN-T</td><td><strong>RNN-T / Streaming CTC</strong> for <code>&lt;150ms</code> live voice; Whisper for offline batch</td></tr><tr><td><strong>Audio Codec</strong></td><td>Single VQ (large codebook)</td><td>RVQ (<code>Q=8</code> small codebooks)</td><td><strong>RVQ</strong> (EnCodec / Mimi / DAC)</td></tr><tr><td><strong>Video Attention</strong></td><td>Factorized Spatial + Temporal</td><td>Full 3D Attention + FlashAttn</td><td><strong>Full 3D Attention</strong> (Sora/Wan/Veo) with Sequence Parallelism</td></tr></tbody></table>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Running full-sentence TTS blocking:</strong> Destroys TTFA (<code>&gt;2.5s</code>). Always stream LLM tokens into a clause splitter and stream TTS audio chunks as they synthesize.</li>
+<li><strong>Stripping CTC blanks before collapsing repeats:</strong> Turns <code>&quot;hello&quot;</code> (<code>h e l l &lt;b&gt; l o</code>) into <code>&quot;helo&quot;</code>. Always collapse consecutive duplicates first, then drop blanks.</li>
+<li><strong>Forgetting Straight-Through Estimator (STE) in VQ/RVQ:</strong> <code>argmin</code> is piecewise constant (<code>grad = 0</code>). Without <code>z_e + (z_q - z_e).detach()</code>, the audio/image encoder never learns.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference implementations:</li>
+</ol>
+<pre><code>   python 08_generative_ai_diffusion_speech_video/04_speech_audio_and_video_genai/implementations/mel_and_ctc.py
+   python 08_generative_ai_diffusion_speech_video/04_speech_audio_and_video_genai/implementations/rvq_and_video_dit.py</code></pre>
+<ol class="clean">
+<li>Complete the TODOs in <code>exercises/ex_01_mel_ctc_and_rvq.py</code> and verify with:</li>
+</ol>
+<pre><code>   python 08_generative_ai_diffusion_speech_video/04_speech_audio_and_video_genai/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +784,347 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/mel_and_ctc.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-scratch Log-Mel Spectrogram Extractor &amp; CTC Greedy / Beam Decoder in PyTorch.
+
+Demonstrates:
+1. Hann-windowed STFT -&gt; Power Spectrum -&gt; Triangular Mel Filterbank -&gt; Log-Mel.
+2. Exact CTC greedy decoding (collapse consecutive repeats FIRST, then drop blank=0).
+3. CTC prefix beam search over log-probability matrices.
+&quot;&quot;&quot;
+
+import math
+import torch
+import torch.nn.functional as F
+
+
+def hz_to_mel(hz: torch.Tensor) -&gt; torch.Tensor:
+    return 2595.0 * torch.log10(1.0 + hz / 700.0)
+
+
+def mel_to_hz(mel: torch.Tensor) -&gt; torch.Tensor:
+    return 700.0 * (10.0 ** (mel / 2595.0) - 1.0)
+
+
+def build_mel_filterbank(
+    sample_rate: int = 16000, n_fft: int = 400, n_mels: int = 80
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Build triangular Mel filterbank matrix of shape [n_mels, n_fft // 2 + 1].&quot;&quot;&quot;
+    n_freqs = n_fft // 2 + 1
+    fft_freqs = torch.linspace(0.0, sample_rate / 2.0, n_freqs)
+
+    mel_min = hz_to_mel(torch.tensor(0.0))
+    mel_max = hz_to_mel(torch.tensor(sample_rate / 2.0))
+    mel_pts = torch.linspace(mel_min, mel_max, n_mels + 2)
+    hz_pts = mel_to_hz(mel_pts)
+
+    fb = torch.zeros(n_mels, n_freqs)
+    for m in range(n_mels):
+        f_left, f_center, f_right = hz_pts[m], hz_pts[m + 1], hz_pts[m + 2]
+        up = (fft_freqs - f_left) / (f_center - f_left + 1e-8)
+        down = (f_right - fft_freqs) / (f_right - f_center + 1e-8)
+        fb[m] = torch.clamp(torch.minimum(up, down), min=0.0)
+    return fb
+
+
+def compute_log_mel(
+    waveform: torch.Tensor,
+    sample_rate: int = 16000,
+    n_fft: int = 400,
+    hop_length: int = 160,
+    n_mels: int = 80,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    Convert waveform [B, T_samples] into log-mel spectrogram [B, n_mels, T_frames].
+    &quot;&quot;&quot;
+    if waveform.dim() == 1:
+        waveform = waveform.unsqueeze(0)
+
+    # Frame signal: [B, T_frames, n_fft]
+    frames = waveform.unfold(dimension=1, size=n_fft, step=hop_length)
+    window = torch.hann_window(n_fft, device=waveform.device).view(1, 1, n_fft)
+    windowed = frames * window
+
+    # Real FFT -&gt; power spectrum [B, T_frames, n_fft // 2 + 1]
+    spec = torch.fft.rfft(windowed, n=n_fft, dim=-1)
+    power = spec.real.pow(2) + spec.imag.pow(2)
+
+    fb = build_mel_filterbank(sample_rate, n_fft, n_mels).to(waveform.device)
+    mel = torch.matmul(power, fb.T)  # [B, T_frames, n_mels]
+    log_mel = torch.log(torch.clamp(mel, min=1e-10))
+    return log_mel.transpose(1, 2)  # [B, n_mels, T_frames]
+
+
+def ctc_greedy_decode(token_ids: list[int], blank_id: int = 0) -&gt; list[int]:
+    &quot;&quot;&quot;
+    Exact CTC greedy decode:
+      1. Collapse consecutive identical tokens.
+      2. Remove blank_id tokens.
+    &quot;&quot;&quot;
+    collapsed: list[int] = []
+    prev = None
+    for tok in token_ids:
+        if tok != prev:
+            collapsed.append(tok)
+            prev = tok
+    return [tok for tok in collapsed if tok != blank_id]
+
+
+def _log_sum_exp(a: float, b: float) -&gt; float:
+    if a == float(&quot;-inf&quot;):
+        return b
+    if b == float(&quot;-inf&quot;):
+        return a
+    m = max(a, b)
+    return m + math.log(math.exp(a - m) + math.exp(b - m))
+
+
+def ctc_prefix_beam_search(
+    log_probs: torch.Tensor, beam_width: int = 4, blank_id: int = 0
+) -&gt; list[int]:
+    &quot;&quot;&quot;
+    CTC prefix beam search on log_probs of shape [T, V].
+    Tracks (p_blank, p_non_blank) in log-space for each prefix.
+    &quot;&quot;&quot;
+    T, V = log_probs.shape
+    beam: dict[tuple[int, ...], tuple[float, float]] = {(): (0.0, float(&quot;-inf&quot;))}
+
+    for t in range(T):
+        next_beam: dict[tuple[int, ...], tuple[float, float]] = {}
+
+        def update(prefix: tuple[int, ...], pb_add: float, pnb_add: float) -&gt; None:
+            pb_cur, pnb_cur = next_beam.get(prefix, (float(&quot;-inf&quot;), float(&quot;-inf&quot;)))
+            next_beam[prefix] = (
+                _log_sum_exp(pb_cur, pb_add),
+                _log_sum_exp(pnb_cur, pnb_add),
+            )
+
+        for prefix, (pb, pnb) in beam.items():
+            p_total = _log_sum_exp(pb, pnb)
+            # Extend with blank
+            p_b_t = float(log_probs[t, blank_id])
+            update(prefix, p_total + p_b_t, float(&quot;-inf&quot;))
+
+            # Extend with non-blank tokens
+            for c in range(V):
+                if c == blank_id:
+                    continue
+                p_c_t = float(log_probs[t, c])
+                if len(prefix) &gt; 0 and prefix[-1] == c:
+                    # Repeat same token only allowed after blank; staying on same token extends pnb
+                    update(prefix, float(&quot;-inf&quot;), pnb + p_c_t)
+                    update(prefix + (c,), float(&quot;-inf&quot;), pb + p_c_t)
+                else:
+                    update(prefix + (c,), float(&quot;-inf&quot;), p_total + p_c_t)
+
+        # Prune to top beam_width
+        ranked = sorted(
+            next_beam.items(),
+            key=lambda kv: _log_sum_exp(kv[1][0], kv[1][1]),
+            reverse=True,
+        )
+        beam = dict(ranked[:beam_width])
+
+    best_prefix = max(
+        beam.items(), key=lambda kv: _log_sum_exp(kv[1][0], kv[1][1])
+    )[0]
+    return list(best_prefix)
+
+
+def main() -&gt; None:
+    torch.manual_seed(0)
+    # 1. Log-Mel demo on 1.0 second of 440 Hz sine wave at 16 kHz
+    sr = 16000
+    t = torch.linspace(0, 1.0, sr)
+    wave = torch.sin(2.0 * math.pi * 440.0 * t).unsqueeze(0)  # [1, 16000]
+    log_mel = compute_log_mel(wave, sample_rate=sr, n_fft=400, hop_length=160, n_mels=80)
+    print(f&quot;Waveform {tuple(wave.shape)} -&gt; Log-Mel {tuple(log_mel.shape)}&quot;)
+
+    # 2. CTC Greedy vs Prefix Beam Search demo
+    # Vocab: 0=&lt;b&gt;, 1=&#x27;l&#x27;, 2=&#x27;o&#x27; -&gt; target &quot;llo&quot; = [1, 1, 2]
+    raw_greedy = [1, 1, 0, 1, 2, 2]
+    print(f&quot;CTC greedy decode {raw_greedy} -&gt; {ctc_greedy_decode(raw_greedy)} (expected [1, 1, 2])&quot;)
+
+    logits = torch.tensor([
+        [0.1, 3.0, 0.1],
+        [0.1, 3.0, 0.1],
+        [3.0, 0.1, 0.1],  # blank separates double &#x27;l&#x27;
+        [0.1, 3.0, 0.1],
+        [0.1, 0.1, 3.0],
+        [0.1, 0.1, 3.0],
+    ])
+    log_probs = F.log_softmax(logits, dim=-1)
+    print(f&quot;CTC beam decode -&gt; {ctc_prefix_beam_search(log_probs, beam_width=4)}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/rvq_and_video_dit.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Residual Vector Quantization (RVQ), Video DiT Spatio-Temporal Block,
+and Full-Duplex Voice Agent TTFA Latency Simulation.
+
+Demonstrates:
+1. Multi-stage ResidualVQ with Straight-Through Estimator (STE).
+2. 3D Video Latent Patchify + Factorized vs Full 3D Attention token scaling.
+3. Streaming vs Blocking voice agent Time-To-First-Audio (TTFA) budget.
+&quot;&quot;&quot;
+
+import torch
+import torch.nn as nn
+
+
+class VectorQuantizer(nn.Module):
+    &quot;&quot;&quot;Single-stage VQ codebook with Straight-Through Estimator (STE).&quot;&quot;&quot;
+
+    def __init__(self, codebook_size: int = 128, dim: int = 32) -&gt; None:
+        super().__init__()
+        self.codebook = nn.Embedding(codebook_size, dim)
+        nn.init.uniform_(self.codebook.weight, -1.0 / codebook_size, 1.0 / codebook_size)
+
+    def forward(self, z_e: torch.Tensor) -&gt; tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        # z_e: [B, T, D]
+        flat = z_e.reshape(-1, z_e.size(-1))
+        # Squared L2 distance: ||z||^2 + ||e||^2 - 2 z.e
+        dists = (
+            flat.pow(2).sum(dim=1, keepdim=True)
+            + self.codebook.weight.pow(2).sum(dim=1)
+            - 2.0 * flat @ self.codebook.weight.T
+        )
+        indices = dists.argmin(dim=1).view(z_e.shape[:-1])
+        z_q = self.codebook(indices)
+
+        # Commitment + codebook loss
+        vq_loss = (z_q.detach() - z_e).pow(2).mean() + 0.25 * (z_q - z_e.detach()).pow(2).mean()
+        # Straight-Through Estimator: copy gradients from z_q_ste directly to z_e
+        z_q_ste = z_e + (z_q - z_e).detach()
+        return z_q_ste, indices, vq_loss
+
+
+class ResidualVQ(nn.Module):
+    &quot;&quot;&quot;Q-stage Residual Vector Quantizer (EnCodec / Mimi style).&quot;&quot;&quot;
+
+    def __init__(self, num_quantizers: int = 4, codebook_size: int = 128, dim: int = 32) -&gt; None:
+        super().__init__()
+        self.quantizers = nn.ModuleList(
+            [VectorQuantizer(codebook_size=codebook_size, dim=dim) for _ in range(num_quantizers)]
+        )
+
+    def forward(
+        self, z_e: torch.Tensor
+    ) -&gt; tuple[torch.Tensor, list[torch.Tensor], torch.Tensor, list[float]]:
+        residual = z_e
+        z_q_sum = torch.zeros_like(z_e)
+        all_indices: list[torch.Tensor] = []
+        total_loss = torch.tensor(0.0, device=z_e.device)
+        stage_mses: list[float] = []
+
+        for vq in self.quantizers:
+            z_q_i, idx_i, loss_i = vq(residual)
+            z_q_sum = z_q_sum + z_q_i
+            residual = residual - z_q_i.detach()
+            all_indices.append(idx_i)
+            total_loss = total_loss + loss_i
+            stage_mses.append(float((z_e - z_q_sum).pow(2).mean().item()))
+
+        return z_q_sum, all_indices, total_loss, stage_mses
+
+
+class FactorizedVideoDiTBlock(nn.Module):
+    &quot;&quot;&quot;
+    Minimal Video DiT block applying Spatial Attention across (H*W)
+    followed by Temporal Attention across (T).
+    &quot;&quot;&quot;
+
+    def __init__(self, dim: int = 64, num_heads: int = 4) -&gt; None:
+        super().__init__()
+        self.spatial_norm = nn.LayerNorm(dim)
+        self.spatial_attn = nn.MultiheadAttention(dim, num_heads, batch_first=True)
+        self.temporal_norm = nn.LayerNorm(dim)
+        self.temporal_attn = nn.MultiheadAttention(dim, num_heads, batch_first=True)
+
+    def forward(self, x: torch.Tensor, T: int, H: int, W: int) -&gt; torch.Tensor:
+        # x: [B, T * H * W, D]
+        B, _, D = x.shape
+        # 1. Spatial attention: [B * T, H * W, D]
+        xs = self.spatial_norm(x).view(B * T, H * W, D)
+        xs, _ = self.spatial_attn(xs, xs, xs, need_weights=False)
+        x = x + xs.view(B, T * H * W, D)
+
+        # 2. Temporal attention: [B * H * W, T, D]
+        xt = self.temporal_norm(x).view(B, T, H * W, D).permute(0, 2, 1, 3).reshape(B * H * W, T, D)
+        xt, _ = self.temporal_attn(xt, xt, xt, need_weights=False)
+        xt = xt.view(B, H * W, T, D).permute(0, 2, 1, 3).reshape(B, T * H * W, D)
+        return x + xt
+
+
+def simulate_voice_ttfa() -&gt; None:
+    &quot;&quot;&quot;Compare blocking vs streaming full-duplex voice agent TTFA.&quot;&quot;&quot;
+    t_vad = 40
+    t_asr_blocking, t_asr_streaming = 350, 100
+    t_llm_full, t_llm_first_clause = 1400, 180
+    t_tts_full, t_tts_first_chunk = 900, 120
+
+    ttfa_blocking = t_vad + t_asr_blocking + t_llm_full + t_tts_full
+    ttfa_streaming = t_vad + t_asr_streaming + t_llm_first_clause + t_tts_first_chunk
+    print(f&quot;Blocking Voice TTFA  : {ttfa_blocking} ms (unusable in conversation)&quot;)
+    print(f&quot;Streaming Voice TTFA : {ttfa_streaming} ms (&lt; 500 ms target!)&quot;)
+
+
+def main() -&gt; None:
+    torch.manual_seed(0)
+    # 1. RVQ demo
+    z_e = torch.randn(2, 75, 32) * 0.25
+    rvq = ResidualVQ(num_quantizers=4, codebook_size=128, dim=32)
+    z_q, indices, vq_loss, stage_mses = rvq(z_e)
+    print(f&quot;RVQ input {tuple(z_e.shape)} -&gt; output {tuple(z_q.shape)}, codebooks={len(indices)}&quot;)
+    print(&quot;RVQ reconstruction MSE per stage:&quot;, [round(m, 5) for m in stage_mses])
+
+    # 2. Video DiT block demo
+    B, T, H, W, D = 1, 8, 12, 12, 64
+    tokens = torch.randn(B, T * H * W, D)
+    block = FactorizedVideoDiTBlock(dim=D, num_heads=4)
+    out = block(tokens, T=T, H=H, W=W)
+    print(f&quot;Video DiT block output: {tuple(out.shape)} (full 3D attn pairs={(T*H*W)**2:,}, factorized={T*(H*W)**2 + H*W*(T**2):,})&quot;)
+
+    # 3. Voice TTFA simulation
+    simulate_voice_ttfa()
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_08.04_0" data-ex="ex_08.04_0" data-idx="0"  /><label for="ex_08.04_0">Ex 08.4.1: Compute log-mel spectrograms and implement CTC greedy/beam decoding in Python/PyTorch.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1137,136 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 08.4.1: Compute log-mel spectrograms and implement CTC greedy/beam decoding in Python/PyTorch.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_mel_ctc_and_rvq.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 08.4.1: Log-Mel Spectrograms, CTC Greedy Decoding &amp; Residual VQ
+
+Complete the 3 TODOs below, then run:
+    python 08_generative_ai_diffusion_speech_video/04_speech_audio_and_video_genai/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import torch
+
+
+def compute_log_mel(
+    waveform: torch.Tensor,
+    mel_filterbank: torch.Tensor,
+    n_fft: int = 400,
+    hop_length: int = 160,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 1: Convert waveform [B, T_samples] into log-mel [B, n_mels, T_frames]
+    using the provided mel_filterbank of shape [n_mels, n_fft // 2 + 1].
+    Hint:
+      1. Frame waveform with waveform.unfold(dimension=1, size=n_fft, step=hop_length)
+      2. Multiply by torch.hann_window(n_fft, device=waveform.device).view(1, 1, n_fft)
+      3. spec = torch.fft.rfft(windowed, n=n_fft, dim=-1)
+      4. power = spec.real.pow(2) + spec.imag.pow(2)
+      5. mel = torch.matmul(power, mel_filterbank.T)
+      6. Return torch.log(torch.clamp(mel, min=1e-10)).transpose(1, 2)
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 1: implement compute_log_mel&quot;)
+
+
+def ctc_greedy_decode(token_ids: list[int], blank_id: int = 0) -&gt; list[int]:
+    &quot;&quot;&quot;
+    TODO 2: Implement exact CTC greedy decoding:
+      Step 1: Collapse consecutive identical tokens.
+      Step 2: Remove all blank_id tokens.
+    Example: [1, 1, 0, 1, 2, 2] with blank_id=0 -&gt; [1, 1, 2].
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 2: implement ctc_greedy_decode&quot;)
+
+
+def rvq_ste_quantize(
+    z_e: torch.Tensor, codebooks: list[torch.Tensor]
+) -&gt; tuple[torch.Tensor, list[torch.Tensor]]:
+    &quot;&quot;&quot;
+    TODO 3: Multi-stage Residual Vector Quantization with Straight-Through Estimator.
+    - z_e has shape [B, T, D].
+    - codebooks is a list of Q tensors, each of shape [K, D].
+    Return (z_q_sum, indices_list) where z_q_sum has shape [B, T, D] and preserves
+    gradients to z_e via STE: z_q_i_ste = residual + (z_q_i - residual).detach().
+    Hint:
+      For each codebook cb in codebooks:
+        1. Find nearest codebook entry for `residual` using squared L2 distance.
+        2. Gather z_q_i = cb[idx].view_as(residual).
+        3. Apply STE: z_q_sum = z_q_sum + (residual + (z_q_i - residual).detach()).
+        4. Update residual = residual - z_q_i.detach().
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 3: implement rvq_ste_quantize&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Automated verification for Exercise 08.4.1 (Log-Mel, CTC &amp; RVQ).&quot;&quot;&quot;
+
+import torch
+from ex_01_mel_ctc_and_rvq import (
+    compute_log_mel,
+    ctc_greedy_decode,
+    rvq_ste_quantize,
+)
+
+
+def test_log_mel_shape_and_finiteness() -&gt; None:
+    wave = torch.randn(2, 16000)
+    fb = torch.rand(80, 201)
+    mel = compute_log_mel(wave, fb, n_fft=400, hop_length=160)
+    expected_frames = (16000 - 400) // 160 + 1  # 98
+    assert mel.shape == (2, 80, expected_frames), f&quot;Expected (2,80,{expected_frames}), got {mel.shape}&quot;
+    assert torch.isfinite(mel).all(), &quot;Log-mel contains NaN or Inf!&quot;
+    print(&quot;[PASS] test_log_mel_shape_and_finiteness&quot;)
+
+
+def test_ctc_greedy_decode() -&gt; None:
+    assert ctc_greedy_decode([1, 1, 0, 1, 2, 2], blank_id=0) == [1, 1, 2]
+    assert ctc_greedy_decode([0, 0, 0], blank_id=0) == []
+    assert ctc_greedy_decode([3, 3, 3, 2, 0, 0, 2, 1], blank_id=0) == [3, 2, 2, 1]
+    print(&quot;[PASS] test_ctc_greedy_decode&quot;)
+
+
+def test_rvq_ste_and_error_reduction() -&gt; None:
+    torch.manual_seed(0)
+    z_e = torch.randn(2, 16, 8, requires_grad=True)
+    codebooks = [torch.randn(32, 8) * (0.5 ** i) for i in range(4)]
+
+    z_q1, idx1 = rvq_ste_quantize(z_e, codebooks[:1])
+    z_q4, idx4 = rvq_ste_quantize(z_e, codebooks)
+    assert z_q4.shape == z_e.shape
+    assert len(idx4) == 4
+
+    mse1 = (z_e - z_q1).pow(2).mean().item()
+    mse4 = (z_e - z_q4).pow(2).mean().item()
+    assert mse4 &lt;= mse1 + 1e-6, f&quot;Expected 4-stage RVQ MSE ({mse4:.4f}) &lt;= 1-stage ({mse1:.4f})&quot;
+
+    z_q4.sum().backward()
+    assert z_e.grad is not None, &quot;STE must pass gradients to z_e!&quot;
+    print(&quot;[PASS] test_rvq_ste_and_error_reduction&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_log_mel_shape_and_finiteness()
+    test_ctc_greedy_decode()
+    test_rvq_ste_and_error_reduction()
+    print(&quot;All Ex 08.4.1 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1392,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

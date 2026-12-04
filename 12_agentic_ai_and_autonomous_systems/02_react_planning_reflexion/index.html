@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>ReAct, Plan-and-Execute, Reflexion &amp; Workflows vs Agents</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\12_agentic_ai_and_autonomous_systems\02_react_planning_reflexion]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,126 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>12.02 — ReAct, Plan-and-Execute, Reflexion &amp; Workflows vs Agents</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>A team gets a ticket: <em>&quot;Build an AI pipeline that reads an invoice PDF, extracts line items, converts currency, and writes a row to Postgres.&quot;</em> They immediately wrap an LLM in an open-ended autonomous agent framework. Suddenly:</p>
+<ul class="clean">
+<li>A deterministic 3-step task takes <strong>14 LLM calls</strong> and <strong>22 seconds</strong> because the agent second-guesses itself.</li>
+<li>When an API returns empty results, the agent calls the exact same tool 12 times in a row until it hits a $50/hour billing spike.</li>
+</ul>
+<p>In this topic, you will learn <strong>when to use a deterministic workflow vs an autonomous loop</strong>, how to write a clean <strong>ReAct loop</strong> with loop detection and budgets, and how <strong>Plan-and-Execute</strong> and <strong>Reflexion</strong> improve reliability without framework bloat.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is a naive agent loop with no step budget and no loop detection:</p>
+<pre><code>while True:
+    action = llm_decide(history)
+    if action[&quot;name&quot;] == &quot;finish&quot;:
+        break
+    obs = run_tool(action[&quot;name&quot;], action[&quot;args&quot;])  # Suppose search(&quot;foo&quot;) returns &quot;No results&quot;
+    history.append((action, obs))
+    # Without loop detection or max_steps, the LLM often retries search(&quot;foo&quot;) forever!</code></pre>
+<p>What breaks:</p>
+<ol class="clean">
+<li><strong>Compound error rate:</strong> If each step has success probability $p = 0.95$, a 10-step trajectory only succeeds with probability:</li>
+</ol>
+<p>$$P_{\text{trajectory\_ok}} = \prod_{t=1}^{T} p_{\text{step}_t} = 0.95^{10} \approx 0.5987 \text{ (59.9\%!)}$$</p>
+<ol class="clean">
+<li><strong>Unbounded cost &amp; latency:</strong> Without <code>max_steps</code>, <code>max_cost_usd</code>, and duplicate-call detection, one confused tool response turns into an infinite loop.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Deterministic Workflows vs Autonomous Agents</h3>
+<table><thead><tr><th>Dimension</th><th>Deterministic Workflow (DAG)</th><th>Autonomous Agent (ReAct Loop)</th></tr></thead><tbody><tr><td><strong>Control flow</strong></td><td>Hardcoded Python (<code>step1 -&gt; step2 -&gt; step3</code>)</td><td>LLM decides next tool at runtime</td></tr><tr><td><strong>Predictability</strong></td><td>High; fixed latency &amp; cost</td><td>Variable; depends on observations</td></tr><tr><td><strong>Best for</strong></td><td>Invoice extraction, ETL, fixed RAG</td><td>Open-ended debugging, research, dynamic SQL</td></tr></tbody></table>
+<p><strong>Rule of thumb:</strong> Use a deterministic workflow whenever you can draw the flowchart on a whiteboard before seeing the user input. Only use an autonomous loop when the <em>number and order of steps</em> cannot be known in advance.</p>
+<h3>B. ReAct (Reason -&gt; Act -&gt; Observe)</h3>
+<p>ReAct interleaves natural-language reasoning (<code>Thought</code>) with tool execution (<code>Action</code>) and environment feedback (<code>Observation</code>):</p>
+<pre><code>  [User Task]
+       │
+       ▼
+  ┌─► Thought: &quot;I need AMER revenue before applying the discount.&quot;
+  │   Action:  sql_query(&quot;SELECT revenue FROM sales WHERE region=&#x27;amer&#x27;&quot;)
+  │      │
+  │      ▼
+  │   Guardrails: [Budget OK?] ─► [Loop Detected?] ─► [Execute Tool]
+  │                                                        │
+  └────────────────── Observation: &quot;[[180000]]&quot; ◄──────────┘
+       │
+       ▼ (when action == &quot;finish&quot;)
+  [Final Answer]</code></pre>
+<p>Two essential guardrails:</p>
+<ol class="clean">
+<li><strong>Consecutive &amp; Oscillating Loop Detection:</strong> Track <code>(action, action_input)</code>. Halt or inject a warning if <code>history[-1] == history[-2]</code> (stuck on same call) or <code>history[-1] == history[-3]</code> and <code>history[-2] == history[-4]</code> (A-B-A-B ping-pong).</li>
+<li><strong>Hard Budgets:</strong> Enforce both <code>max_steps</code> and <code>max_cost_usd</code> before every LLM call.</li>
+</ol>
+<h3>C. Plan-and-Execute, Reflexion &amp; Tree-of-Thoughts</h3>
+<ul class="clean">
+<li><strong>Plan-and-Execute:</strong> A strong planner model writes a multi-step checklist upfront (<code>[1. Fetch schema, 2. Query sales, 3. Compute tax]</code>), and a cheaper/faster executor runs each step. Reduces thrashing on long tasks.</li>
+<li><strong>Reflexion (Episodic Self-Critique):</strong> An <em>outer loop</em> around ReAct. When a trajectory fails an evaluator (e.g., unit test fails or wrong total), the agent writes a 1-sentence lesson (<code>&quot;Trial 1 failed: forgot to check pricing.md for enterprise discount&quot;</code>). On Trial 2, that lesson is injected into the prompt so it doesn&#x27;t repeat the same mistake.</li>
+<li><strong>Tree-of-Thoughts (ToT):</strong> Branches $b$ candidate thoughts at each step and scores them with a value function (beam search / BFS), useful for puzzles or synthesis where backtracking is cheap.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Open <code>implementations/react_and_reflexion.py</code>:</p>
+<ul class="clean">
+<li><strong><code>safe_math_eval</code> (lines 28–42):</strong> Parses arithmetic with <code>ast.parse(..., mode=&quot;eval&quot;)</code> and allows <em>only</em> <code>ast.Constant</code> and whitelisted binary operators (<code>+</code>, <code>-</code>, <code><em></code>, <code>/</code>, <code></em>*</code>). Never use raw <code>eval()</code> in an agent tool!</li>
+<li><strong><code>run_sql_readonly</code> (lines 55–63):</strong> Blocks non-<code>SELECT</code> statements before touching SQLite.</li>
+<li><strong><code>ReActAgent.detect_loop</code> (lines 103–109):</strong> Catches both immediate repeats (<code>A -&gt; A</code>) and 2-step oscillations (<code>A -&gt; B -&gt; A -&gt; B</code>).</li>
+<li><strong><code>ReActAgent.run</code> (lines 111–145):</strong> Checks <code>max_cost_usd</code>, calls <code>llm_fn</code>, checks <code>finish</code>, checks <code>detect_loop</code>, executes the tool, and appends the <code>Observation</code> to <code>messages</code>.</li>
+<li><strong><code>run_with_reflexion</code> (lines 152–173):</strong> Runs up to <code>max_trials</code> of <code>ReActAgent</code>. When <code>evaluator(answer)</code> returns <code>False</code>, it appends the failure feedback to <code>reflections</code> and retries.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs &amp; Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Build the loop yourself first:</strong> Top agent teams write their 40-line ReAct loop directly in Python before adopting heavy orchestration frameworks. You get full visibility into token counts, retries, and exact prompt formatting.</li>
+<li><strong>Compound reliability math:</strong> If your workflow needs 99% reliability and each step is 95% accurate, an 8-step open loop (<code>0.95^8 = 66%</code>) will fail in production. Shrink the step count using deterministic pre/post-processing or coarser tools.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap:</strong> Putting an open-ended ReAct agent on a deterministic 3-step pipeline (classify -&gt; extract -&gt; format). It inflates p95 latency 5x and adds stochastic failure modes.</li>
+<li><strong>Trap:</strong> Using Python <code>eval()</code> for a calculator tool. An adversarial prompt or hallucinated string can execute arbitrary OS commands (<code>__import__(&#x27;os&#x27;).system(...)</code>). Always use an AST whitelist or sandboxed container.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference implementation:</li>
+</ol>
+<pre><code>   cd 12_agentic_ai_and_autonomous_systems/02_react_planning_reflexion
+   python implementations/react_and_reflexion.py</code></pre>
+<ol class="clean">
+<li>Complete all 3 TODOs in <code>exercises/ex_01_react_agent.py</code> and verify:</li>
+</ol>
+<pre><code>   python exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +742,290 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/react_and_reflexion.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+12.02 Implementation: Framework-Free ReAct + Reflexion Agent
+Pure Python (zero external dependencies; uses stdlib sqlite3 &amp; ast).
+
+Demonstrates:
+1. 4 real tools: SQLite query, AST-safe math evaluator, file search, finish.
+2. ReAct control loop (Reason -&gt; Act -&gt; Observe) with step &amp; cost budgets.
+3. Loop detection (identical repeat &amp; A-B-A-B cycle detection).
+4. Reflexion outer loop (episodic self-critique on failed attempts).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import ast
+import json
+import operator
+import sqlite3
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+
+# ---------------------------------------------------------------------------
+# Safe Tools (SQLite, AST Math, File Search)
+# ---------------------------------------------------------------------------
+
+_SAFE_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+    ast.USub: operator.neg,
+}
+
+
+def _eval_ast_node(node: ast.AST) -&gt; float:
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return float(node.value)
+    if isinstance(node, ast.BinOp) and type(node.op) in _SAFE_OPS:
+        return _SAFE_OPS[type(node.op)](_eval_ast_node(node.left), _eval_ast_node(node.right))
+    if isinstance(node, ast.UnaryOp) and type(node.op) in _SAFE_OPS:
+        return _SAFE_OPS[type(node.op)](_eval_ast_node(node.operand))
+    raise ValueError(f&quot;Disallowed expression node: {type(node).__name__}&quot;)
+
+
+def safe_math_eval(expression: str) -&gt; str:
+    &quot;&quot;&quot;Evaluate basic arithmetic safely using Python&#x27;s AST (no raw eval).&quot;&quot;&quot;
+    tree = ast.parse(expression.strip(), mode=&quot;eval&quot;)
+    result = _eval_ast_node(tree.body)
+    return str(round(result, 6))
+
+
+def build_sample_db() -&gt; sqlite3.Connection:
+    conn = sqlite3.connect(&quot;:memory:&quot;)
+    conn.execute(&quot;CREATE TABLE sales (region TEXT, revenue INTEGER, units INTEGER)&quot;)
+    conn.executemany(
+        &quot;INSERT INTO sales VALUES (?, ?, ?)&quot;,
+        [(&quot;apac&quot;, 120000, 400), (&quot;emea&quot;, 95000, 310), (&quot;amer&quot;, 180000, 520)],
+    )
+    conn.commit()
+    return conn
+
+
+def run_sql_readonly(conn: sqlite3.Connection, query: str) -&gt; str:
+    q = query.strip()
+    if not q.upper().startswith(&quot;SELECT&quot;):
+        return &quot;Error: Only read-only SELECT queries are permitted.&quot;
+    try:
+        rows = conn.execute(q).fetchall()
+        return json.dumps(rows)
+    except sqlite3.Error as exc:
+        return f&quot;SQLite error: {exc}&quot;
+
+
+SAMPLE_FILES = {
+    &quot;pricing.md&quot;: &quot;Standard discount for AMER enterprise tier is 15% over 500 units.&quot;,
+    &quot;policy.md&quot;: &quot;Refunds require VP approval if revenue &gt; 100000.&quot;,
+}
+
+
+def file_search(keyword: str) -&gt; str:
+    matches = []
+    for fname, content in SAMPLE_FILES.items():
+        if keyword.lower() in content.lower():
+            matches.append(f&quot;{fname}: {content}&quot;)
+    return &quot;\n&quot;.join(matches) if matches else f&quot;No files matched {keyword!r}.&quot;
+
+
+# ---------------------------------------------------------------------------
+# ReAct Agent with Budgets &amp; Loop Detection
+# ---------------------------------------------------------------------------
+
+@dataclass
+class StepTrace:
+    step: int
+    thought: str
+    action: str
+    action_input: str
+    observation: str
+
+
+@dataclass
+class AgentResult:
+    answer: Optional[str]
+    status: str  # &quot;completed&quot;, &quot;loop_detected&quot;, &quot;budget_exceeded&quot;
+    steps_used: int
+    cost_usd: float
+    traces: List[StepTrace] = field(default_factory=list)
+
+
+class ReActAgent:
+    def __init__(
+        self,
+        llm_fn: Callable[[List[Dict[str, str]]], Dict[str, str]],
+        tools: Dict[str, Callable[[str], str]],
+        max_steps: int = 8,
+        max_cost_usd: float = 0.05,
+        cost_per_step_usd: float = 0.005,
+    ) -&gt; None:
+        self.llm_fn = llm_fn
+        self.tools = tools
+        self.max_steps = max_steps
+        self.max_cost_usd = max_cost_usd
+        self.cost_per_step_usd = cost_per_step_usd
+
+    @staticmethod
+    def detect_loop(history: List[Tuple[str, str]]) -&gt; Optional[str]:
+        &quot;&quot;&quot;Detect identical consecutive calls or 2-step A-B-A-B oscillations.&quot;&quot;&quot;
+        if len(history) &gt;= 2 and history[-1] == history[-2]:
+            return f&quot;Repeated identical action {history[-1][0]}({history[-1][1]!r}) twice.&quot;
+        if len(history) &gt;= 4 and history[-1] == history[-3] and history[-2] == history[-4]:
+            return f&quot;Oscillating A-B-A-B loop detected between {history[-2][0]} and {history[-1][0]}.&quot;
+        return None
+
+    def run(self, task: str, reflections: Optional[List[str]] = None) -&gt; AgentResult:
+        messages: List[Dict[str, str]] = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: task}]
+        if reflections:
+            messages.append({
+                &quot;role&quot;: &quot;system&quot;,
+                &quot;content&quot;: &quot;Past failure lessons (do NOT repeat): &quot; + &quot; | &quot;.join(reflections),
+            })
+
+        traces: List[StepTrace] = []
+        action_history: List[Tuple[str, str]] = []
+        total_cost = 0.0
+
+        for step in range(1, self.max_steps + 1):
+            if total_cost + self.cost_per_step_usd &gt; self.max_cost_usd:
+                return AgentResult(None, &quot;budget_exceeded&quot;, step - 1, round(total_cost, 4), traces)
+
+            total_cost += self.cost_per_step_usd
+            decision = self.llm_fn(messages)
+            thought = decision.get(&quot;thought&quot;, &quot;&quot;)
+            action = decision.get(&quot;action&quot;, &quot;&quot;)
+            action_input = decision.get(&quot;action_input&quot;, &quot;&quot;)
+
+            if action == &quot;finish&quot;:
+                traces.append(StepTrace(step, thought, action, action_input, &quot;DONE&quot;))
+                return AgentResult(action_input, &quot;completed&quot;, step, round(total_cost, 4), traces)
+
+            action_history.append((action, action_input))
+            loop_reason = self.detect_loop(action_history)
+            if loop_reason:
+                traces.append(StepTrace(step, thought, action, action_input, loop_reason))
+                return AgentResult(None, &quot;loop_detected&quot;, step, round(total_cost, 4), traces)
+
+            if action not in self.tools:
+                obs = f&quot;Unknown tool {action!r}. Available: {sorted(self.tools.keys()) + [&#x27;finish&#x27;]}&quot;
+            else:
+                obs = self.tools[action](action_input)
+
+            traces.append(StepTrace(step, thought, action, action_input, obs))
+            messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: f&quot;Thought: {thought}\nAction: {action}({action_input})&quot;})
+            messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Observation: {obs}&quot;})
+
+        return AgentResult(None, &quot;budget_exceeded&quot;, self.max_steps, round(total_cost, 4), traces)
+
+
+# ---------------------------------------------------------------------------
+# Reflexion Outer Loop (Episodic Self-Critique)
+# ---------------------------------------------------------------------------
+
+def run_with_reflexion(
+    task: str,
+    make_agent: Callable[[], ReActAgent],
+    evaluator: Callable[[Optional[str]], Tuple[bool, str]],
+    max_trials: int = 3,
+) -&gt; Tuple[AgentResult, List[str]]:
+    &quot;&quot;&quot;
+    If the inner ReAct trajectory fails the evaluator, record an episodic
+    critique and retry with that lesson injected into the next trial.
+    &quot;&quot;&quot;
+    reflections: List[str] = []
+    last_result: Optional[AgentResult] = None
+
+    for trial in range(1, max_trials + 1):
+        agent = make_agent()
+        result = agent.run(task, reflections=reflections)
+        last_result = result
+        passed, feedback = evaluator(result.answer)
+        print(f&quot;[Reflexion Trial {trial}] status={result.status}, answer={result.answer!r}, passed={passed}&quot;)
+        if passed:
+            return result, reflections
+        critique = f&quot;Trial {trial} failed ({result.status}): {feedback}&quot;
+        reflections.append(critique)
+
+    assert last_result is not None
+    return last_result, reflections
+
+
+def main() -&gt; None:
+    conn = build_sample_db()
+    tools = {
+        &quot;sql_query&quot;: lambda q: run_sql_readonly(conn, q),
+        &quot;safe_math&quot;: safe_math_eval,
+        &quot;file_search&quot;: file_search,
+    }
+
+    # Simulated policy: on trial 1 (no reflections), it forgets the 15% discount;
+    # on trial 2 (with reflection), it checks pricing.md and computes 180000 * 0.85.
+    def scripted_llm(messages: List[Dict[str, str]]) -&gt; Dict[str, str]:
+        full_text = &quot;\n&quot;.join(m[&quot;content&quot;] for m in messages)
+        has_reflection = &quot;Past failure lessons&quot; in full_text
+
+        if not has_reflection:
+            if &quot;Observation:&quot; not in full_text:
+                return {&quot;thought&quot;: &quot;Query AMER revenue.&quot;, &quot;action&quot;: &quot;sql_query&quot;, &quot;action_input&quot;: &quot;SELECT revenue FROM sales WHERE region=&#x27;amer&#x27;&quot;}
+            return {&quot;thought&quot;: &quot;Return raw revenue.&quot;, &quot;action&quot;: &quot;finish&quot;, &quot;action_input&quot;: &quot;180000&quot;}
+
+        # Trial 2 with reflection
+        if &quot;SELECT revenue&quot; not in full_text:
+            return {&quot;thought&quot;: &quot;Query AMER revenue.&quot;, &quot;action&quot;: &quot;sql_query&quot;, &quot;action_input&quot;: &quot;SELECT revenue FROM sales WHERE region=&#x27;amer&#x27;&quot;}
+        if &quot;pricing.md&quot; not in full_text:
+            return {&quot;thought&quot;: &quot;Check discount policy.&quot;, &quot;action&quot;: &quot;file_search&quot;, &quot;action_input&quot;: &quot;AMER&quot;}
+        if &quot;153000&quot; not in full_text:
+            return {&quot;thought&quot;: &quot;Apply 15% discount.&quot;, &quot;action&quot;: &quot;safe_math&quot;, &quot;action_input&quot;: &quot;180000 * 0.85&quot;}
+        return {&quot;thought&quot;: &quot;Return discounted AMER revenue.&quot;, &quot;action&quot;: &quot;finish&quot;, &quot;action_input&quot;: &quot;153000.0&quot;}
+
+    def eval_fn(answer: Optional[str]) -&gt; Tuple[bool, str]:
+        if answer is None:
+            return False, &quot;No answer produced.&quot;
+        if abs(float(answer) - 153000.0) &lt; 1e-3:
+            return True, &quot;Exact match.&quot;
+        return False, f&quot;Expected discounted revenue 153000.0, got {answer}. Did you check pricing.md?&quot;
+
+    res, lessons = run_with_reflexion(
+        &quot;Compute net AMER revenue after enterprise discount.&quot;,
+        lambda: ReActAgent(scripted_llm, tools, max_steps=6),
+        eval_fn,
+    )
+    print(f&quot;Final answer: {res.answer}, steps={res.steps_used}, lessons={lessons}&quot;)
+
+    # Loop detection demo
+    stuck_llm = lambda msgs: {&quot;thought&quot;: &quot;retry&quot;, &quot;action&quot;: &quot;file_search&quot;, &quot;action_input&quot;: &quot;AMER&quot;}
+    stuck_res = ReActAgent(stuck_llm, tools, max_steps=6).run(&quot;Find AMER&quot;)
+    print(f&quot;Loop guardrail test -&gt; status={stuck_res.status}, steps={stuck_res.steps_used}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_12.02_0" data-ex="ex_12.02_0" data-idx="0"  /><label for="ex_12.02_0">Ex 12.2.1: Build a pure-Python ReAct agent with SQLite, sandboxed Python eval, file search, and loop guardrails.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1038,174 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 12.2.1: Build a pure-Python ReAct agent with SQLite, sandboxed Python eval, file search, and loop guardrails.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_react_agent.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 12.2.1: Build a Pure-Python ReAct Agent with SQLite, Safe Math,
+File Search, and Loop Guardrails.
+
+Complete the 3 TODOs below and run `python exercises/verify_ex_01.py`.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import ast
+import operator
+import sqlite3
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+
+_SAFE_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
+
+
+def safe_math(expr: str) -&gt; str:
+    &quot;&quot;&quot;
+    TODO 1:
+    Parse `expr` using `ast.parse(expr.strip(), mode=&quot;eval&quot;)` and evaluate ONLY
+    numbers (`ast.Constant`) and binary ops in `_SAFE_OPS` (+, -, *, /).
+    Raise ValueError for anything else (function calls, imports, attribute access).
+
+    Hint:
+    - Write a small recursive helper `_eval(node)` inside or above `safe_math`.
+    - Return `str(result)`.
+    &quot;&quot;&quot;
+    # TODO: replace with your implementation
+    raise NotImplementedError(&quot;Implement safe_math&quot;)
+
+
+def detect_loop(history: List[Tuple[str, str]]) -&gt; bool:
+    &quot;&quot;&quot;
+    TODO 2:
+    Return True if `history` (list of (tool_name, tool_input) tuples) shows:
+      1. Two identical consecutive calls: history[-1] == history[-2], OR
+      2. A 2-step oscillation (A, B, A, B): len &gt;= 4 and history[-1] == history[-3] and history[-2] == history[-4].
+    Otherwise return False.
+    &quot;&quot;&quot;
+    # TODO: replace with your implementation
+    raise NotImplementedError(&quot;Implement detect_loop&quot;)
+
+
+@dataclass
+class LoopGuardReAct:
+    llm_fn: Callable[[List[Dict[str, str]]], Dict[str, str]]
+    tools: Dict[str, Callable[[str], str]]
+    max_steps: int = 6
+
+    def run(self, task: str) -&gt; Dict[str, Any]:
+        &quot;&quot;&quot;
+        TODO 3:
+        Implement the ReAct loop:
+        - Start messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: task}]
+        - For step in range(1, self.max_steps + 1):
+            1. Call self.llm_fn(messages) -&gt; {&quot;thought&quot;: ..., &quot;action&quot;: ..., &quot;action_input&quot;: ...}
+            2. If action == &quot;finish&quot;, return {&quot;status&quot;: &quot;completed&quot;, &quot;answer&quot;: action_input, &quot;steps&quot;: step}
+            3. Append (action, action_input) to history and check detect_loop(history).
+               If True, return {&quot;status&quot;: &quot;loop_detected&quot;, &quot;answer&quot;: None, &quot;steps&quot;: step}
+            4. Execute tool (or return helpful &quot;Unknown tool ...&quot; message if missing).
+            5. Append assistant action and user observation to messages.
+        - If loop finishes max_steps without &quot;finish&quot;, return
+          {&quot;status&quot;: &quot;budget_exceeded&quot;, &quot;answer&quot;: None, &quot;steps&quot;: self.max_steps}.
+        &quot;&quot;&quot;
+        # TODO: replace with your implementation
+        raise NotImplementedError(&quot;Implement LoopGuardReAct.run&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 12.2.1.&quot;&quot;&quot;
+
+import sqlite3
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_react_agent import LoopGuardReAct, detect_loop, safe_math
+
+
+def test_safe_math() -&gt; None:
+    assert float(safe_math(&quot;10 + 5 * 2&quot;)) == 20.0
+    assert float(safe_math(&quot;(100 - 20) / 4&quot;)) == 20.0
+    try:
+        safe_math(&quot;__import__(&#x27;os&#x27;).system(&#x27;echo hi&#x27;)&quot;)
+        raise AssertionError(&quot;Unsafe expression should have raised ValueError&quot;)
+    except ValueError:
+        pass
+    print(&quot;[PASS] safe_math&quot;)
+
+
+def test_detect_loop() -&gt; None:
+    assert detect_loop([(&quot;sql&quot;, &quot;q1&quot;)]) is False
+    assert detect_loop([(&quot;sql&quot;, &quot;q1&quot;), (&quot;sql&quot;, &quot;q1&quot;)]) is True
+    assert detect_loop([(&quot;a&quot;, &quot;1&quot;), (&quot;b&quot;, &quot;2&quot;), (&quot;a&quot;, &quot;1&quot;), (&quot;b&quot;, &quot;2&quot;)]) is True
+    assert detect_loop([(&quot;a&quot;, &quot;1&quot;), (&quot;b&quot;, &quot;2&quot;), (&quot;a&quot;, &quot;2&quot;), (&quot;b&quot;, &quot;2&quot;)]) is False
+    print(&quot;[PASS] detect_loop&quot;)
+
+
+def test_react_agent() -&gt; None:
+    conn = sqlite3.connect(&quot;:memory:&quot;)
+    conn.execute(&quot;CREATE TABLE items (name TEXT, price INTEGER)&quot;)
+    conn.execute(&quot;INSERT INTO items VALUES (&#x27;gpu&#x27;, 2000)&quot;)
+
+    tools = {
+        &quot;sql&quot;: lambda q: str(conn.execute(q).fetchall()),
+        &quot;math&quot;: safe_math,
+    }
+
+    def smart_llm(msgs: list) -&gt; dict:
+        text = &quot;\n&quot;.join(m[&quot;content&quot;] for m in msgs)
+        if &quot;2000&quot; not in text:
+            return {&quot;thought&quot;: &quot;Get gpu price&quot;, &quot;action&quot;: &quot;sql&quot;, &quot;action_input&quot;: &quot;SELECT price FROM items WHERE name=&#x27;gpu&#x27;&quot;}
+        if &quot;2200&quot; not in text:
+            return {&quot;thought&quot;: &quot;Add 10% tax&quot;, &quot;action&quot;: &quot;math&quot;, &quot;action_input&quot;: &quot;2000 * 1.1&quot;}
+        return {&quot;thought&quot;: &quot;Done&quot;, &quot;action&quot;: &quot;finish&quot;, &quot;action_input&quot;: &quot;2200.0&quot;}
+
+    res = LoopGuardReAct(smart_llm, tools, max_steps=5).run(&quot;GPU price with 10% tax?&quot;)
+    assert res[&quot;status&quot;] == &quot;completed&quot; and float(res[&quot;answer&quot;]) == 2200.0 and res[&quot;steps&quot;] == 3
+
+    # Test loop guardrail
+    stuck = LoopGuardReAct(lambda m: {&quot;thought&quot;: &quot;t&quot;, &quot;action&quot;: &quot;sql&quot;, &quot;action_input&quot;: &quot;SELECT 1&quot;}, tools, max_steps=5)
+    res_stuck = stuck.run(&quot;loop&quot;)
+    assert res_stuck[&quot;status&quot;] == &quot;loop_detected&quot; and res_stuck[&quot;steps&quot;] == 2
+
+    # Test budget exceeded
+    step_idx = 0
+    def drift_llm(m: list) -&gt; dict:
+        nonlocal step_idx
+        step_idx += 1
+        return {&quot;thought&quot;: &quot;t&quot;, &quot;action&quot;: &quot;math&quot;, &quot;action_input&quot;: f&quot;{step_idx} + 1&quot;}
+
+    res_budget = LoopGuardReAct(drift_llm, tools, max_steps=3).run(&quot;drift&quot;)
+    assert res_budget[&quot;status&quot;] == &quot;budget_exceeded&quot; and res_budget[&quot;steps&quot;] == 3
+    print(&quot;[PASS] LoopGuardReAct&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_safe_math()
+    test_detect_loop()
+    test_react_agent()
+    print(&quot;\nAll Exercise 12.2.1 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1331,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

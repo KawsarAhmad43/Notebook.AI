@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>17.02 Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels (From Scratch)</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=17">Phase 17: Frontier AI, AutoML, Quantum ML &amp; Staff Architect Mastery</a> <span>/</span> <span>17.02</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 17 Topics</h3>
+        <a class="side-link" href="../01_automl_and_neural_architecture_search/index.html"><span class="mono-id">○ 17.01</span><span>AutoML &amp; Neural Architecture Search (Stacking, FLAML &amp; DARTS)</span></a><a class="side-link current" href="../02_quantum_machine_learning/index.html"><span class="mono-id">○ 17.02</span><span>Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels (From Scratch)</span></a><a class="side-link" href="../03_uncertainty_and_conformal_prediction/index.html"><span class="mono-id">○ 17.03</span><span>Uncertainty Quantification &amp; Conformal Prediction Guarantees</span></a><a class="side-link" href="../04_continual_federated_and_private_ml/index.html"><span class="mono-id">○ 17.04</span><span>Continual Learning (EWC), Federated Learning (FedAvg) &amp; Differential Privacy</span></a><a class="side-link" href="../05_ai_finops_incidents_and_paper_to_code/index.html"><span class="mono-id">○ 17.05</span><span>AI FinOps, Production Incident Forensics &amp; Paper-to-Code Protocol</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=17">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 17 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 17 / Topic 17.02 &middot; 17_frontier_ai_and_staff_architect/02_quantum_machine_learning</div>
+          <h1>Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels (From Scratch)</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Frontier Research</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../01_applied_math_and_statistical_ml/03_matrix_calculus_and_svd/index.html">01.03 Jacobians, Hessians, Conditioning &amp; SVD</a><a class="pill warn" href="../../03_classical_ml_and_experimentation/04_svm_and_kernel_trick/index.html">03.04 Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>17.02 — Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Classical computers represent <code>n</code> bits as one definite string (e.g., <code>01</code>). A quantum register of <code>n</code> <strong>qubits</strong> exists in a complex linear combination (superposition) of all <code>2^n</code> basis states simultaneously. <strong>Quantum Machine Learning (QML)</strong> encodes classical feature vectors into quantum states, applies trainable rotation gates (a <strong>Variational Quantum Circuit</strong>, or VQC), and measures expectation values to classify or compute <strong>Quantum Kernels</strong> in exponentially large Hilbert spaces.</p>
+<blockquote><strong>Industry Reality Check:</strong> Standard AI/ML engineering interviews at Google DeepMind, OpenAI, Meta, or startups rarely test QML. QML is a specialized frontier research area (Google Quantum AI, IBM Quantum, Xanadu/PennyLane) — useful to understand from first principles without confusing it with everyday production ML.</blockquote>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Finite-Difference Gradient Noise)</h2>
+<p>On real quantum hardware (or shot-based simulators), measuring an expectation <code>&lt;Z&gt;</code> returns noisy estimates with variance ~ <code>1 / N_shots</code>.</p>
+<pre><code># BROKEN on quantum hardware: tiny finite difference eps = 1e-6
+grad = (noisy_measure(theta + 1e-6) - noisy_measure(theta - 1e-6)) / (2e-6)
+# Dividing shot noise (~0.01) by 2e-6 gives garbage gradients ~ 5,000!</code></pre>
+<p><strong>The Fix — Parameter-Shift Rule:</strong> Because quantum rotation gates have eigenvalues <code>±1/2</code>, the <strong>exact</strong> derivative uses a macroscopic shift of <code>pi / 2</code>:</p>
+<p><code>df/dtheta = 0.5 * (f(theta + pi/2) - f(theta - pi/2))</code></p>
+<p>Zero step-size bias, and dividing by <code>2</code> instead of <code>2e-6</code> keeps shot noise bounded!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Qubits &amp; Tensor Products</h3>
+<ul class="clean">
+<li>Single qubit: <code>|psi&gt; = [alpha, beta]^T</code> where <code>alpha, beta</code> are complex numbers and <code>|alpha|^2 + |beta|^2 = 1</code>.</li>
+<li>Two qubits (<code>n=2</code>): <code>2^2 = 4</code> complex amplitudes <code>[c_00, c_01, c_10, c_11]^T</code>.</li>
+<li><strong>Hadamard Gate <code>H</code>:</strong> Turns <code>|0&gt;</code> into equal superposition <code>(|0&gt; + |1&gt;) / sqrt(2)</code>.</li>
+<li><strong>Rotation Gates <code>RX(theta)</code>, <code>RY(theta)</code>, <code>RZ(theta)</code>:</strong> Rotate the qubit smoothly by angle <code>theta</code> (our trainable &quot;weights&quot;).</li>
+<li><strong>CNOT Gate:</strong> Flips target qubit if control qubit is <code>|1&gt;</code>, creating <strong>entanglement</strong> (Bell state <code>(|00&gt; + |11&gt;) / sqrt(2)</code>).</li>
+</ul>
+<h3>B. Variational Quantum Circuit (VQC) Pipeline</h3>
+<pre><code>x = [x0, x1]
+   │
+   ▼  Angle Encoding: RY(x0) on q0, RY(x1) on q1
+[ |psi(x)&gt; ]
+   │
+   ▼  Trainable Ansatz: RY(theta0), RY(theta1) + CNOT(0-&gt;1) + RY(theta2), RY(theta3)
+[ |psi(x, theta)&gt; ]
+   │
+   ▼  Measure &lt;Z_0&gt; = P(q0=0) - P(q0=1) in [-1, +1]</code></pre>
+<h3>C. Quantum Kernel Estimation</h3>
+<p>Instead of training a VQC, map <code>x -&gt; |phi(x)&gt;</code> and compute overlap similarity:</p>
+<p><code>K(x, z) = |&lt;phi(x) | phi(z)&gt;|^2</code></p>
+<p>Plug <code>K</code> directly into a classical <strong>Dual Kernel SVM</strong> (from Topic <code>03.04</code>)!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ul class="clean">
+<li><code>quantum_ml_scratch.py</code>: Pure-Python <code>complex</code> statevector simulator (<code>H</code>, <code>RX</code>, <code>RY</code>, <code>RZ</code>, <code>CNOT</code>, <code>expectation_z0</code>), exact Parameter-Shift gradient verification, a 2-qubit VQC trained on non-linear XOR, and Quantum Kernel similarity.</li>
+<li><code>pennylane_qml_pattern.py</code>: Standard PennyLane <code>qml.qnode</code> + <code>AngleEmbedding</code> + <code>StronglyEntanglingLayers</code> pattern.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs &amp; Interview Traps</h2>
+<ul class="clean">
+<li><strong>Barren Plateaus:</strong> Deep random quantum circuits suffer exponentially vanishing gradients (<code>Var(grad) ~ 2^-n</code>), making random deep VQCs untrainable.</li>
+<li><strong>Practice:</strong> Run <code>implementations/quantum_ml_scratch.py</code>, then complete <code>exercises/ex_01_quantum_vqc.py</code> and run <code>exercises/verify_ex_01.py</code>.</li>
+</ul></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> Quantum ML maps data into exponentially large Hilbert spaces via qubits and entanglement, optimizing Parameterized Quantum Circuits with exact Parameter-Shift gradients.</p>
+            <ul class="clean"><li>Qubits, superposition |psi&gt; = alpha|0&gt; + beta|1&gt;, Bloch sphere, and tensor-product multi-qubit statevectors (2^n).</li><li>Quantum Gates: Hadamard (H), Pauli (X/Y/Z), Rotation gates (RX, RY, RZ), and CNOT entanglement.</li><li>Variational Quantum Circuits (VQCs) + Parameter-Shift Rule for exact hardware-compatible gradients.</li><li>Quantum Kernel Estimation K(x, z) = |&lt;phi(x)|phi(z)&gt;|^2 and Barren Plateaus.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">df/dtheta = 0.5 * (f(theta + pi/2) - f(theta - pi/2))</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Niche frontier research at Google Quantum AI, IBM Quantum, and Xanadu (PennyLane); rarely asked in standard ML interviews.</p>
+            <ul class="clean"><li>Using standard finite differences with tiny eps on noisy quantum hardware instead of the exact pi/2 Parameter-Shift Rule.</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch complex-number Statevector Simulator, VQC classifier with Parameter-Shift, and Quantum Kernel.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 17.02 Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels (From Scratch)</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch complex-number Statevector Simulator, VQC classifier with Parameter-Shift, and Quantum Kernel.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pennylane_qml_pattern.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Production PennyLane QML Pattern (optional pennylane dependency).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+
+def run_pennylane_demo():
+    try:
+        import pennylane as qml
+        from pennylane import numpy as pnp
+    except ImportError:
+        print(&quot;pennylane not installed. Install with `pip install pennylane` to run hardware/QNode backend.&quot;)
+        return
+
+    dev = qml.device(&quot;default.qubit&quot;, wires=2)
+
+    @qml.qnode(dev, diff_method=&quot;parameter-shift&quot;)
+    def circuit(x, weights):
+        qml.AngleEmbedding(x, wires=[0, 1], rotation=&quot;Y&quot;)
+        qml.StronglyEntanglingLayers(weights, wires=[0, 1])
+        return qml.expval(qml.PauliZ(0))
+
+    weights = pnp.array([[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]], requires_grad=True)
+    x = pnp.array([0.5, 1.2], requires_grad=False)
+    print(&quot;PennyLane QNode &lt;Z_0&gt;:&quot;, float(circuit(x, weights)))
+
+
+if __name__ == &quot;__main__&quot;:
+    run_pennylane_demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/quantum_ml_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;From-scratch 2-qubit Quantum Statevector Simulator, Parameter-Shift VQC, and Quantum Kernel.
+
+Uses pure Python `complex` and `math` (zero external quantum libraries).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import cmath
+import math
+from typing import Sequence
+
+SQRT1_2 = 1.0 / math.sqrt(2.0)
+
+
+def rx_gate(theta: float) -&gt; list[list[complex]]:
+    c = math.cos(theta / 2.0)
+    s = math.sin(theta / 2.0)
+    return [[complex(c, 0), complex(0, -s)], [complex(0, -s), complex(c, 0)]]
+
+
+def ry_gate(theta: float) -&gt; list[list[complex]]:
+    c = math.cos(theta / 2.0)
+    s = math.sin(theta / 2.0)
+    return [[complex(c, 0), complex(-s, 0)], [complex(s, 0), complex(c, 0)]]
+
+
+def h_gate() -&gt; list[list[complex]]:
+    return [[complex(SQRT1_2, 0), complex(SQRT1_2, 0)], [complex(SQRT1_2, 0), complex(-SQRT1_2, 0)]]
+
+
+def apply_single_qubit_2q(state: list[complex], gate: list[list[complex]], target: int) -&gt; list[complex]:
+    &quot;&quot;&quot;Apply a 2x2 unitary gate to qubit 0 (MSB) or qubit 1 (LSB) of a 4-dim statevector.&quot;&quot;&quot;
+    out = [0j] * 4
+    bit = 1 if target == 0 else 0
+    for i in range(4):
+        if ((i &gt;&gt; bit) &amp; 1) == 0:
+            j = i | (1 &lt;&lt; bit)
+            a, b = state[i], state[j]
+            out[i] = gate[0][0] * a + gate[0][1] * b
+            out[j] = gate[1][0] * a + gate[1][1] * b
+    return out
+
+
+def apply_cnot_0_to_1(state: list[complex]) -&gt; list[complex]:
+    &quot;&quot;&quot;CNOT with control=qubit 0, target=qubit 1: swaps |10&gt; (idx 2) and |11&gt; (idx 3).&quot;&quot;&quot;
+    return [state[0], state[1], state[3], state[2]]
+
+
+def expectation_z0(state: list[complex]) -&gt; float:
+    &quot;&quot;&quot;Measure &lt;Z_0&gt; = P(q0=0) - P(q0=1) in [-1, +1].&quot;&quot;&quot;
+    p0 = abs(state[0]) ** 2 + abs(state[1]) ** 2
+    p1 = abs(state[2]) ** 2 + abs(state[3]) ** 2
+    return p0 - p1
+
+
+def vqc_forward(x: Sequence[float], params: Sequence[float]) -&gt; float:
+    &quot;&quot;&quot;2-qubit VQC: Angle encoding -&gt; parameterized RY layers + CNOT entanglement -&gt; &lt;Z_0&gt;.&quot;&quot;&quot;
+    state = [1.0 + 0j, 0j, 0j, 0j]  # |00&gt;
+    # Feature encoding
+    state = apply_single_qubit_2q(state, ry_gate(x[0]), 0)
+    state = apply_single_qubit_2q(state, ry_gate(x[1]), 1)
+    # Variational layer 1
+    state = apply_single_qubit_2q(state, ry_gate(params[0]), 0)
+    state = apply_single_qubit_2q(state, ry_gate(params[1]), 1)
+    state = apply_cnot_0_to_1(state)
+    # Variational layer 2
+    state = apply_single_qubit_2q(state, ry_gate(params[2]), 0)
+    state = apply_single_qubit_2q(state, ry_gate(params[3]), 1)
+    state = apply_cnot_0_to_1(state)
+    return expectation_z0(state)
+
+
+def parameter_shift_grad(x: Sequence[float], params: list[float]) -&gt; list[float]:
+    &quot;&quot;&quot;Exact quantum gradient via Parameter-Shift Rule: 0.5 * (f(t + pi/2) - f(t - pi/2)).&quot;&quot;&quot;
+    grads = []
+    shift = math.pi / 2.0
+    for k in range(len(params)):
+        p_plus = list(params)
+        p_minus = list(params)
+        p_plus[k] += shift
+        p_minus[k] -= shift
+        grads.append(0.5 * (vqc_forward(x, p_plus) - vqc_forward(x, p_minus)))
+    return grads
+
+
+def quantum_feature_map(x: Sequence[float]) -&gt; list[complex]:
+    state = [1.0 + 0j, 0j, 0j, 0j]
+    state = apply_single_qubit_2q(state, h_gate(), 0)
+    state = apply_single_qubit_2q(state, h_gate(), 1)
+    state = apply_single_qubit_2q(state, rx_gate(x[0]), 0)
+    state = apply_single_qubit_2q(state, rx_gate(x[1]), 1)
+    state = apply_cnot_0_to_1(state)
+    return state
+
+
+def quantum_kernel(x: Sequence[float], z: Sequence[float]) -&gt; float:
+    &quot;&quot;&quot;K(x, z) = |&lt;phi(x) | phi(z)&gt;|^2.&quot;&quot;&quot;
+    sx = quantum_feature_map(x)
+    sz = quantum_feature_map(z)
+    inner = sum(a.conjugate() * b for a, b in zip(sx, sz))
+    return abs(inner) ** 2
+
+
+if __name__ == &quot;__main__&quot;:
+    # 1. Verify Bell state entanglement: H(q0) -&gt; CNOT(0-&gt;1) gives (|00&gt; + |11&gt;)/sqrt(2)
+    bell = apply_cnot_0_to_1(apply_single_qubit_2q([1 + 0j, 0j, 0j, 0j], h_gate(), 0))
+    assert abs(abs(bell[0]) ** 2 - 0.5) &lt; 1e-9 and abs(abs(bell[3]) ** 2 - 0.5) &lt; 1e-9
+    print(&quot;Bell state probs:&quot;, [round(abs(a) ** 2, 3) for a in bell])
+
+    # 2. Verify Parameter-Shift matches tiny finite diff
+    test_p = [0.4, -0.7, 1.1, 0.2]
+    g_shift = parameter_shift_grad([1.0, 2.0], test_p)
+    eps = 1e-6
+    g_fd = []
+    for k in range(4):
+        p1, p2 = list(test_p), list(test_p)
+        p1[k] += eps
+        p2[k] -= eps
+        g_fd.append((vqc_forward([1.0, 2.0], p1) - vqc_forward([1.0, 2.0], p2)) / (2 * eps))
+    max_err = max(abs(a - b) for a, b in zip(g_shift, g_fd))
+    assert max_err &lt; 1e-7
+    print(f&quot;Parameter-Shift vs Finite-Diff max error: {max_err:.2e}&quot;)
+
+    # 3. Train VQC on XOR-like quadrant problem (y in {-1, +1})
+    data = [
+        ([0.2, 0.2], 1.0),
+        ([2.8, 2.8], 1.0),
+        ([0.2, 2.8], -1.0),
+        ([2.8, 0.2], -1.0),
+    ]
+    params = [0.3, -0.4, 0.5, -0.2]
+    lr = 0.25
+    for step in range(80):
+        total_loss = 0.0
+        acc_g = [0.0] * 4
+        for x, y in data:
+            pred = vqc_forward(x, params)
+            err = pred - y
+            total_loss += 0.5 * err * err
+            g = parameter_shift_grad(x, params)
+            for k in range(4):
+                acc_g[k] += err * g[k] / len(data)
+        for k in range(4):
+            params[k] -= lr * acc_g[k]
+    correct = sum(1 for x, y in data if (1.0 if vqc_forward(x, params) &gt;= 0 else -1.0) == y)
+    print(f&quot;XOR VQC trained: accuracy={correct}/4, final loss={total_loss/4:.4f}&quot;)
+    print(&quot;Quantum Kernel K(x,x):&quot;, round(quantum_kernel([1.0, 0.5], [1.0, 0.5]), 4))
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_17.02_0" data-ex="ex_17.02_0" data-idx="0"  /><label for="ex_17.02_0">Ex 17.02.1: Build a 2-qubit statevector simulator, CNOT entangler, and Parameter-Shift VQC trainer from scratch.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 17.02 Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels (From Scratch)</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 17.02.1: Build a 2-qubit statevector simulator, CNOT entangler, and Parameter-Shift VQC trainer from scratch.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_quantum_vqc.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 17.02 — Quantum Statevector, Bell State &amp; Parameter-Shift Gradient.
+
+Complete the three functions below, then run:
+  python 17_frontier_ai_and_staff_architect/02_quantum_machine_learning/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from typing import Callable
+
+
+def ry_matrix(theta: float) -&gt; list[list[complex]]:
+    &quot;&quot;&quot;Return 2x2 RY(theta) unitary matrix:
+    [[cos(t/2), -sin(t/2)],
+     [sin(t/2),  cos(t/2)]]
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement ry_matrix&quot;)
+
+
+def measure_z0(state: list[complex]) -&gt; float:
+    &quot;&quot;&quot;Return &lt;Z_0&gt; = (|state[0]|^2 + |state[1]|^2) - (|state[2]|^2 + |state[3]|^2).&quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement measure_z0&quot;)
+
+
+def parameter_shift_single(fn: Callable[[float], float], theta: float) -&gt; float:
+    &quot;&quot;&quot;Compute exact derivative df/dtheta using the pi/2 Parameter-Shift Rule.&quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement parameter_shift_single&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 17.02.&quot;&quot;&quot;
+
+import math
+from ex_01_quantum_vqc import measure_z0, parameter_shift_single, ry_matrix
+
+
+def main():
+    m = ry_matrix(math.pi)
+    assert abs(m[0][0].real) &lt; 1e-9 and abs(m[1][0].real - 1.0) &lt; 1e-9
+
+    # |10&gt; state -&gt; q0=1 -&gt; &lt;Z_0&gt; = -1.0
+    assert abs(measure_z0([0j, 0j, 1 + 0j, 0j]) - (-1.0)) &lt; 1e-9
+    # Equal Bell state (|00&gt; + |11&gt;)/sqrt(2) -&gt; &lt;Z_0&gt; = 0.0
+    s = 1.0 / math.sqrt(2.0)
+    assert abs(measure_z0([complex(s, 0), 0j, 0j, complex(s, 0)])) &lt; 1e-9
+
+    # f(theta) = cos(theta) -&gt; df/dtheta = -sin(theta)
+    grad = parameter_shift_single(math.cos, 0.7)
+    assert abs(grad - (-math.sin(0.7))) &lt; 1e-9
+
+    print(&quot;ALL CHECKS PASSED for Exercise 17.02!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../17_frontier_ai_and_staff_architect/01_automl_and_neural_architecture_search/index.html">&larr; 17.01 AutoML &amp; Neural Architecture Search (Stacking, FLAML &amp; DARTS)</a>
+          <a class="nav-btn" href="../../17_frontier_ai_and_staff_architect/03_uncertainty_and_conformal_prediction/index.html">17.03 Uncertainty Quantification &amp; Conformal Prediction Guarantees &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "17.02";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

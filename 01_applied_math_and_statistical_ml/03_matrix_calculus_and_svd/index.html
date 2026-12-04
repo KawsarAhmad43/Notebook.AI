@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Jacobians, Hessians, Conditioning &amp; SVD</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\01_applied_math_and_statistical_ml\03_matrix_calculus_and_svd]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,107 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>01.03 — Jacobians, Hessians, Conditioning &amp; SVD</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Deep networks transform vectors through long chains of Jacobians, and weight matrices live on low-rank subspaces. Singular values govern:</p>
+<ul class="clean">
+<li>Whether gradients explode or vanish.</li>
+<li>Why <strong>LoRA</strong> can fine-tune a 70B LLM using <code>&lt; 1%</code> of the parameters.</li>
+<li>Why ill-conditioned regression layers blow up on tiny floating-point noise.</li>
+</ul>
+<p><strong>Real ML Problem:</strong> Suppose you try to solve a linear layer <code>A x = b</code> where two input features are nearly collinear (<code>kappa(A) = 40,000</code>), or you try to compute the full Jacobian of a 1B-parameter network during backprop. Naive inversion amplifies <code>0.001</code> label noise into a <code>10.0</code> weight swing, and a full Jacobian would require exabytes of VRAM.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code># Ill-conditioned 2x2 system: columns are nearly identical (kappa ~ 40,000)
+A = [[1.0, 1.0],
+     [1.0, 1.0001]]
+b_clean = [2.0, 2.0001]  # true solution: x = [1.0, 1.0]
+b_noisy = [2.0, 2.0011]  # tiny +0.001 measurement noise
+
+det = A[0][0]*A[1][1] - A[0][1]*A[1][0]  # 0.0001!
+x_noisy = [
+    (A[1][1]*b_noisy[0] - A[0][1]*b_noisy[1]) / det,
+    (-A[1][0]*b_noisy[0] + A[0][0]*b_noisy[1]) / det,
+]
+# x_noisy = [-9.0, 11.0] !! A 0.05% change in b caused a 1000% swing in x!</code></pre>
+<p><strong>Why it broke:</strong> Dividing by <code>det = 0.0001</code> (equivalently, dividing by a tiny singular value <code>sigma_min</code>) multiplies measurement noise by <code>1 / sigma_min</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Jacobians, VJP &amp; JVP</h3>
+<p>For a function <code>f: R^n -&gt; R^m</code>, the <strong>Jacobian</strong> <code>J</code> has shape <code>[m, n]</code> where <code>J[i, j] = df_i / dx_j</code>.</p>
+<ul class="clean">
+<li><strong>Reverse-Mode Autodiff (VJP):</strong> Given an upstream gradient <code>v</code> of shape <code>[m]</code> (for a scalar loss <code>L</code>, <code>m = 1</code>), backprop computes <code>v^T J</code> (shape <code>[n]</code>) <strong>directly</strong> without ever allocating the <code>[m, n]</code> matrix <code>J</code>.</li>
+<li><strong>Forward-Mode Autodiff (JVP):</strong> Given a tangent <code>u</code> of shape <code>[n]</code>, computes <code>J u</code> (shape <code>[m]</code>). Wins when <code>n &lt;&lt; m</code> (few inputs, many outputs); VJP wins when <code>m &lt;&lt; n</code> (1 scalar loss, millions of parameters).</li>
+</ul>
+<h3>B. Hessians &amp; Condition Number <code>kappa</code></h3>
+<p>The <strong>Hessian</strong> <code>H</code> (<code>[n, n]</code>) is the matrix of second derivatives <code>d^2 L / (dx_i dx_j)</code>. Its eigenvalues <code>lambda_i</code> measure curvature along each principal axis.</p>
+<ul class="clean">
+<li><strong>Condition Number:</strong> <code>kappa(A) = sigma_max / sigma_min</code>.</li>
+<li>Geometrically, <code>kappa = 1</code> is a perfect sphere (gradient points straight at the minimum). <code>kappa = 10,000</code> is a razor-thin canyon (gradient bounces violently across the narrow walls and crawls along the floor).</li>
+</ul>
+<pre><code>  kappa ~ 1 (well-conditioned)       kappa &gt;&gt; 1 (ill-conditioned ravine)
+         . - .                       _____________________________________
+       /   *   \                    (_____*_______________________________)
+       \       /                     GD zig-zags vertically, barely moves!
+         &#x27; - &#x27;</code></pre>
+<h3>C. SVD (<code>A = U Sigma V^T</code>), Eckart-Young &amp; LoRA</h3>
+<p>Any <code>[m, n]</code> matrix <code>A</code> factors into:</p>
+<pre><code>  A       =    U     @   Sigma   @    V^T
+[m, n]       [m, m]     [m, n]       [n, n]</code></pre>
+<p>where <code>U</code> and <code>V</code> have orthonormal columns (rotations) and <code>Sigma</code> is diagonal with singular values <code>sigma_1 &gt;= sigma_2 &gt;= ... &gt;= 0</code> (stretches).</p>
+<ul class="clean">
+<li><strong>Eckart-Young Theorem:</strong> Keeping only the top <code>k</code> singular triplets gives <code>A_k = sum_{i=1}^k sigma_i u_i v_i^T</code>, which is provably the <strong>best possible rank-k approximation</strong> in Frobenius and spectral norm.</li>
+<li><strong>LoRA Connection:</strong> Weight updates <code>Delta W</code> during LLM fine-tuning have fast-decaying singular values, so LoRA parameterizes <code>Delta W = B A</code> (<code>[d, r] @ [r, d]</code>) directly in rank <code>r</code>.</li>
+<li><strong>Pseudoinverse:</strong> <code>A^+ = V Sigma^+ U^T</code>, where tiny singular values (<code>sigma_i &lt; rcond * sigma_max</code>) are zeroed out instead of inverted—preventing the noise explosion shown in Section 2.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/svd_and_conditioning.py</code>)</h2>
+<ol class="clean">
+<li><code>demo_vjp_vs_full_jacobian()</code>: Shows <code>v^T W</code> produces the exact <code>[n]</code> gradient without materializing a transpose/full Jacobian.</li>
+<li><code>top_singular_triplet()</code> &amp; <code>truncated_svd()</code>: Runs power iteration on <code>A^T A</code> to extract <code>(u_1, sigma_1, v_1)</code>, then subtracts <code>sigma_1 u_1 v_1^T</code> (deflation) to find the next singular triplet.</li>
+<li><code>demo_low_rank_compression()</code>: Compresses a noisy rank-2 <code>[12, 10]</code> matrix and shows <code>k = 2</code> captures <code>&gt; 98%</code> of the signal with only <code>44/120</code> parameters.</li>
+<li><code>svd_pseudoinverse_solve()</code>: Drops singular values below <code>rcond * sigma_max</code> and recovers a stable minimum-norm solution <code>[1.000, 1.000]</code> even on the noisy ill-conditioned system.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<ul class="clean">
+<li><strong>Interview Trap (Full Jacobian):</strong> Never call <code>torch.autograd.functional.jacobian</code> on a high-dimensional model when you only need a scalar loss gradient or Hessian-vector product—use <code>VJP</code> (<code>loss.backward()</code>) or <code>HVP</code>.</li>
+<li><strong>Numerical Stability Trap:</strong> Solving normal equations <code>X^T X w = X^T y</code> <strong>squares</strong> the condition number: <code>kappa(X^T X) = kappa(X)^2</code>. Production solvers (<code>np.linalg.lstsq</code>, <code>scipy.linalg.lstsq</code>) use <strong>SVD or QR</strong> directly on <code>X</code> to avoid squaring <code>kappa</code>.</li>
+</ul>
+<p><strong>Run &amp; Verify:</strong></p>
+<pre><code>python 01_applied_math_and_statistical_ml/03_matrix_calculus_and_svd/implementations/svd_and_conditioning.py
+python 01_applied_math_and_statistical_ml/03_matrix_calculus_and_svd/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +723,264 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/svd_and_conditioning.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+01.03 — Jacobians, Hessians, Conditioning &amp; SVD (Pure Python)
+
+Demonstrates:
+1. Vector-Jacobian Product (VJP) vs explicit full Jacobian memory/compute.
+2. Truncated SVD via power iteration + deflation: A_k = sum_{i=1}^k sigma_i u_i v_i^T.
+3. Condition number kappa(A) = sigma_max / sigma_min and why ill-conditioned systems
+   explode under naive inversion while truncated-SVD pseudoinverse stays stable.
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+# ---------------------------------------------------------------------------
+# 1. Pure-Python Matrix/Vector Primitives
+# ---------------------------------------------------------------------------
+
+def dot(a: list[float], b: list[float]) -&gt; float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def norm2(v: list[float]) -&gt; float:
+    return math.sqrt(sum(x * x for x in v))
+
+
+def normalize(v: list[float]) -&gt; list[float]:
+    n = norm2(v)
+    if n &lt; 1e-15:
+        return v[:]
+    return [x / n for x in v]
+
+
+def mat_transpose(A: list[list[float]]) -&gt; list[list[float]]:
+    m, n = len(A), len(A[0])
+    return [[A[i][j] for i in range(m)] for j in range(n)]
+
+
+def mat_vec(A: list[list[float]], x: list[float]) -&gt; list[float]:
+    return [dot(row, x) for row in A]
+
+
+def mat_mul(A: list[list[float]], B: list[list[float]]) -&gt; list[list[float]]:
+    m, k_dim = len(A), len(A[0])
+    n = len(B[0])
+    out = [[0.0] * n for _ in range(m)]
+    for i in range(m):
+        for k in range(k_dim):
+            aik = A[i][k]
+            for j in range(n):
+                out[i][j] += aik * B[k][j]
+    return out
+
+
+def frobenius_norm(A: list[list[float]]) -&gt; float:
+    return math.sqrt(sum(val * val for row in A for val in row))
+
+
+# ---------------------------------------------------------------------------
+# 2. VJP vs Explicit Full Jacobian
+# ---------------------------------------------------------------------------
+
+def demo_vjp_vs_full_jacobian() -&gt; None:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART A: VJP (v^T J) vs Explicit Full Jacobian&quot;)
+    print(&quot;=&quot; * 65)
+    # Consider linear layer y = W x, where W has shape [m=4, n=6]
+    # For scalar loss L = sum_i v_i * y_i, dL/dx = v^T W (a VJP).
+    rng = random.Random(7)
+    m, n = 4, 6
+    W = [[rng.gauss(0.0, 1.0) for _ in range(n)] for _ in range(m)]
+    v = [rng.gauss(0.0, 1.0) for _ in range(m)]  # upstream gradient dL/dy
+
+    # Explicit Jacobian J = W has m*n = 24 entries; VJP computes v^T W directly in O(m*n)
+    # without allocating an [m, n] intermediate in deeper graphs.
+    vjp_direct = [sum(v[i] * W[i][j] for i in range(m)) for j in range(n)]
+
+    # Check against explicit W^T @ v
+    Wt = mat_transpose(W)
+    vjp_explicit = mat_vec(Wt, v)
+    max_diff = max(abs(a - b) for a, b in zip(vjp_direct, vjp_explicit))
+    print(f&quot;VJP shape: [{n}], max diff vs explicit J^T v: {max_diff:.2e}&quot;)
+    print(&quot;In a 1B-param network, full Jacobian would be [1B, 1B] = 4 exabytes; VJP is [1B]!\n&quot;)
+
+
+# ---------------------------------------------------------------------------
+# 3. Truncated SVD via Power Iteration + Deflation
+# ---------------------------------------------------------------------------
+
+def top_singular_triplet(
+    A: list[list[float]], n_iters: int = 200, seed: int = 0
+) -&gt; tuple[list[float], float, list[float]]:
+    &quot;&quot;&quot;Find top (u, sigma, v) of A using power iteration on A^T A.&quot;&quot;&quot;
+    m, n = len(A), len(A[0])
+    At = mat_transpose(A)
+    rng = random.Random(seed)
+    v = normalize([rng.gauss(0.0, 1.0) for _ in range(n)])
+
+    for _ in range(n_iters):
+        Av = mat_vec(A, v)
+        v_next = mat_vec(At, Av)
+        nrm = norm2(v_next)
+        if nrm &lt; 1e-15:
+            break
+        v = [x / nrm for x in v_next]
+
+    Av = mat_vec(A, v)
+    sigma = norm2(Av)
+    u = [x / sigma for x in Av] if sigma &gt; 1e-15 else [1.0 if i == 0 else 0.0 for i in range(m)]
+    return u, sigma, v
+
+
+def truncated_svd(
+    A: list[list[float]], k: int, n_iters: int = 250
+) -&gt; tuple[list[list[float]], list[float], list[list[float]]]:
+    &quot;&quot;&quot;Return U_k [m, k], S_k [k], Vt_k [k, n] via iterative deflation.&quot;&quot;&quot;
+    m, n = len(A), len(A[0])
+    residual = [row[:] for row in A]
+    U_cols: list[list[float]] = []
+    S: list[float] = []
+    Vt_rows: list[list[float]] = []
+
+    for idx in range(k):
+        u, sigma, v = top_singular_triplet(residual, n_iters=n_iters, seed=idx + 11)
+        U_cols.append(u)
+        S.append(sigma)
+        Vt_rows.append(v)
+        # Deflate: residual -= sigma * u v^T
+        for i in range(m):
+            su_i = sigma * u[i]
+            for j in range(n):
+                residual[i][j] -= su_i * v[j]
+
+    U_k = [[U_cols[col][row] for col in range(k)] for row in range(m)]
+    return U_k, S, Vt_rows
+
+
+def reconstruct_from_svd(
+    U_k: list[list[float]], S_k: list[float], Vt_k: list[list[float]]
+) -&gt; list[list[float]]:
+    m = len(U_k)
+    k = len(S_k)
+    n = len(Vt_k[0])
+    out = [[0.0] * n for _ in range(m)]
+    for r in range(k):
+        sr = S_k[r]
+        for i in range(m):
+            u_ir = U_k[i][r] * sr
+            for j in range(n):
+                out[i][j] += u_ir * Vt_k[r][j]
+    return out
+
+
+def demo_low_rank_compression() -&gt; None:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART B: Low-Rank SVD Compression (Eckart-Young / LoRA Intuition)&quot;)
+    print(&quot;=&quot; * 65)
+    rng = random.Random(99)
+    m, n, true_rank = 12, 10, 2
+    B_true = [[rng.gauss(0.0, 1.0) for _ in range(true_rank)] for _ in range(m)]
+    A_true = [[rng.gauss(0.0, 1.0) for _ in range(n)] for _ in range(true_rank)]
+    W_clean = mat_mul(B_true, A_true)
+    # Add small Gaussian noise
+    W = [[W_clean[i][j] + rng.gauss(0.0, 0.03) for j in range(n)] for i in range(m)]
+
+    full_norm = frobenius_norm(W)
+    for k in [1, 2, 4, 8]:
+        U_k, S_k, Vt_k = truncated_svd(W, k=k)
+        W_k = reconstruct_from_svd(U_k, S_k, Vt_k)
+        diff = [[W[i][j] - W_k[i][j] for j in range(n)] for i in range(m)]
+        rel_err = frobenius_norm(diff) / full_norm
+        params_full = m * n
+        params_lora = k * (m + n)
+        print(
+            f&quot;rank k={k}: rel_error = {rel_err:.4f}, &quot;
+            f&quot;params = {params_lora}/{params_full} ({100*params_lora/params_full:.0f}%)&quot;
+        )
+    print()
+
+
+# ---------------------------------------------------------------------------
+# 4. Conditioning &amp; Pseudoinverse Stability
+# ---------------------------------------------------------------------------
+
+def svd_pseudoinverse_solve(
+    A: list[list[float]], b: list[float], rcond: float = 1e-3
+) -&gt; tuple[list[float], float]:
+    &quot;&quot;&quot;Solve A x = b via truncated SVD pseudoinverse, dropping singular values &lt; rcond * sigma_max.&quot;&quot;&quot;
+    rank_max = min(len(A), len(A[0]))
+    U, S, Vt = truncated_svd(A, k=rank_max, n_iters=350)
+    sigma_max = S[0]
+    sigma_min = S[-1]
+    kappa = sigma_max / max(sigma_min, 1e-15)
+
+    n = len(A[0])
+    x = [0.0] * n
+    cutoff = rcond * sigma_max
+    for r, sigma in enumerate(S):
+        if sigma &lt;= cutoff:
+            continue
+        u_col = [U[i][r] for i in range(len(A))]
+        coeff = dot(u_col, b) / sigma
+        for j in range(n):
+            x[j] += coeff * Vt[r][j]
+    return x, kappa
+
+
+def demo_ill_conditioning() -&gt; None:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART C: Ill-Conditioned System (kappa) &amp; Truncated Pseudoinverse&quot;)
+    print(&quot;=&quot; * 65)
+    A = [
+        [1.0, 1.0],
+        [1.0, 1.0001],
+    ]
+    b_clean = [2.0, 2.0001]     # true x = [1.0, 1.0]
+    b_noisy = [2.0, 2.0011]     # tiny +0.001 perturbation in b[1]
+
+    # Exact 2x2 inverse amplification
+    det = A[0][0] * A[1][1] - A[0][1] * A[1][0]
+    x_exact_noisy = [
+        (A[1][1] * b_noisy[0] - A[0][1] * b_noisy[1]) / det,
+        (-A[1][0] * b_noisy[0] + A[0][0] * b_noisy[1]) / det,
+    ]
+    x_svd_safe, kappa = svd_pseudoinverse_solve(A, b_noisy, rcond=1e-3)
+
+    print(f&quot;Condition number kappa(A) = {kappa:.1f}&quot;)
+    print(f&quot;True x (clean b):              [1.000, 1.000]&quot;)
+    print(f&quot;Naive inverse (0.001 noise):   [{x_exact_noisy[0]:.3f}, {x_exact_noisy[1]:.3f}]  &lt;- explodes!&quot;)
+    print(f&quot;Truncated SVD pinv (rcond=1e-3): [{x_svd_safe[0]:.3f}, {x_svd_safe[1]:.3f}]  &lt;- minimum-norm stable!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo_vjp_vs_full_jacobian()
+    demo_low_rank_compression()
+    demo_ill_conditioning()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_01.03_0" data-ex="ex_01.03_0" data-idx="0"  /><label for="ex_01.03_0">Ex 01.3.1: Compress a weight matrix via truncated SVD and measure rank vs reconstruction error and downstream accuracy.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +993,147 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 01.3.1: Compress a weight matrix via truncated SVD and measure rank vs reconstruction error and downstream accuracy.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_svd_lora.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 01.3.1 — VJP, Truncated SVD Compression &amp; Pseudoinverse
+
+Fill in the 4 functions marked with TODO.
+Run verification with:
+    python 01_applied_math_and_statistical_ml/03_matrix_calculus_and_svd/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def vjp_linear(W: list[list[float]], v: list[float]) -&gt; list[float]:
+    &quot;&quot;&quot;
+    Compute the Vector-Jacobian Product v^T W for y = W x, where:
+        W has shape [m, n]
+        v has shape [m] (upstream gradient dL/dy)
+    Returns:
+        dL/dx of shape [n], computed directly without materializing W^T.
+    &quot;&quot;&quot;
+    # TODO: Implement vjp_linear
+    raise NotImplementedError
+
+
+def truncated_svd(
+    A: list[list[float]], k: int, n_iters: int = 250
+) -&gt; tuple[list[list[float]], list[float], list[list[float]]]:
+    &quot;&quot;&quot;
+    Compute top-k SVD A_k = U_k diag(S_k) Vt_k using power iteration + deflation.
+
+    Returns:
+        U_k:  shape [m, k] (orthonormal columns)
+        S_k:  shape [k]    (descending singular values &gt;= 0)
+        Vt_k: shape [k, n] (orthonormal rows)
+
+    Hint:
+        For each component r in 0..k-1:
+        1. Start with a random unit vector v of length n.
+        2. Repeat n_iters times: v = normalize(A_res^T @ (A_res @ v)).
+        3. sigma = norm2(A_res @ v); u = (A_res @ v) / sigma (if sigma &gt; 1e-15).
+        4. Deflate: A_res[i][j] -= sigma * u[i] * v[j].
+    &quot;&quot;&quot;
+    # TODO: Implement truncated_svd
+    raise NotImplementedError
+
+
+def reconstruct_low_rank(
+    U_k: list[list[float]], S_k: list[float], Vt_k: list[list[float]]
+) -&gt; list[list[float]]:
+    &quot;&quot;&quot;
+    Reconstruct A_k = sum_{r=0}^{k-1} S_k[r] * U_k[:, r] * Vt_k[r, :].
+    &quot;&quot;&quot;
+    # TODO: Implement reconstruct_low_rank
+    raise NotImplementedError
+
+
+def relative_frobenius_error(A: list[list[float]], A_k: list[list[float]]) -&gt; float:
+    &quot;&quot;&quot;
+    Return ||A - A_k||_F / ||A||_F.
+    &quot;&quot;&quot;
+    # TODO: Implement relative_frobenius_error
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 01.3.1 (ex_01_svd_lora.py).
+Run:
+    python 01_applied_math_and_statistical_ml/03_matrix_calculus_and_svd/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_svd_lora as ex  # noqa: E402
+
+
+def test_vjp_linear() -&gt; None:
+    W = [[1.0, 2.0, -1.0], [0.5, -3.0, 4.0]]
+    v = [2.0, -1.0]
+    got = ex.vjp_linear(W, v)
+    expected = [1.5, 7.0, -6.0]
+    for a, b in zip(got, expected):
+        assert abs(a - b) &lt; 1e-9, f&quot;Expected {expected}, got {got}&quot;
+
+
+def test_truncated_svd_and_eckart_young() -&gt; None:
+    rng = random.Random(42)
+    m, n = 10, 8
+    B = [[rng.gauss(0.0, 1.0) for _ in range(2)] for _ in range(m)]
+    A_fac = [[rng.gauss(0.0, 1.0) for _ in range(n)] for _ in range(2)]
+    W = [[sum(B[i][r] * A_fac[r][j] for r in range(2)) for j in range(n)] for i in range(m)]
+
+    U1, S1, Vt1 = ex.truncated_svd(W, k=1)
+    U2, S2, Vt2 = ex.truncated_svd(W, k=2)
+
+    assert S2[0] &gt;= S2[1] &gt;= 0.0, f&quot;Singular values must be descending: {S2}&quot;
+
+    # Check orthonormality of Vt2 rows
+    row_dot = sum(Vt2[0][j] * Vt2[1][j] for j in range(n))
+    assert abs(row_dot) &lt; 1e-3, f&quot;Right singular vectors must be orthogonal, dot={row_dot}&quot;
+
+    W1 = ex.reconstruct_low_rank(U1, S1, Vt1)
+    W2 = ex.reconstruct_low_rank(U2, S2, Vt2)
+    err1 = ex.relative_frobenius_error(W, W1)
+    err2 = ex.relative_frobenius_error(W, W2)
+
+    assert err2 &lt; err1, f&quot;Rank-2 error ({err2}) must be &lt; Rank-1 error ({err1})&quot;
+    assert err2 &lt; 1e-3, f&quot;Exact rank-2 matrix should reconstruct with &lt;1e-3 error, got {err2}&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    tests = [
+        (&quot;VJP Linear Layer&quot;, test_vjp_linear),
+        (&quot;Truncated SVD &amp; Eckart-Young Error&quot;, test_truncated_svd_and_eckart_young),
+    ]
+    for name, fn in tests:
+        fn()
+        print(f&quot;[PASS] {name}&quot;)
+    print(&quot;\nAll 01.03 verification checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1259,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

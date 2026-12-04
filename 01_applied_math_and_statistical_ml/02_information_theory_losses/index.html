@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Entropy, Cross-Entropy, KL/JSD &amp; Mutual Information</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\01_applied_math_and_statistical_ml\02_information_theory_losses]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,119 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>01.02 — Entropy, Cross-Entropy, KL/JSD &amp; Mutual Information</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Every classifier, VAE, GAN, knowledge distillation pipeline, and RLHF alignment loop is optimizing an information-theoretic divergence.</p>
+<p><strong>Real ML Problem:</strong> Suppose you distill a 70B teacher LLM <code>P</code> into a small 1B student <code>Q</code>, or train an RLHF policy <code>pi_theta</code> regularized toward a base model <code>pi_ref</code>.</p>
+<ul class="clean">
+<li>If you pick <strong>Forward KL</strong> (<code>KL(P || Q)</code>), the student stretches its probability mass to cover every possible answer the teacher might give, often putting probability mass in the empty valley between two valid answers (blurry/hedged outputs).</li>
+<li>If you pick <strong>Reverse KL</strong> (<code>KL(Q || P)</code>), the student locks onto one safe mode and ignores the rest (mode collapse / repetitive answers).</li>
+</ul>
+<p>Picking the wrong direction of <code>KL</code> silently breaks generative quality.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code>import math
+
+P = [0.5, 0.5]   # true data has two equally likely modes
+Q = [1.0, 0.0]   # model puts zero probability on mode 2
+
+# Forward KL(P || Q) = sum P(x) * log(P(x) / Q(x))
+kl_fwd = 0.5 * math.log(0.5 / 1.0) + 0.5 * math.log(0.5 / 0.0)
+# -&gt; ZeroDivisionError! (infinite penalty when Q misses a mode where P &gt; 0)</code></pre>
+<p><strong>Why it broke:</strong> Because <code>P(x) &gt; 0</code> where <code>Q(x) = 0</code>, <code>P(x) / Q(x) = +inf</code>. Forward KL <em>forbids</em> <code>Q</code> from assigning zero probability anywhere <code>P</code> has mass.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Shannon Entropy <code>H(P)</code> &amp; Cross-Entropy <code>H(P, Q)</code></h3>
+<ul class="clean">
+<li><strong>Entropy</strong> <code>H(P) = -sum_x P(x) log P(x)</code> measures the irreducible uncertainty of <code>P</code> (minimum average message length in nats or bits). A deterministic coin <code>[1.0, 0.0]</code> has <code>H = 0</code>; a fair coin <code>[0.5, 0.5]</code> has <code>H = ln(2) = 0.693 nats</code> (<code>1 bit</code>).</li>
+<li><strong>Cross-Entropy</strong> <code>H(P, Q) = -sum_x P(x) log Q(x)</code> is the expected message length if reality follows <code>P</code> but you encode using model <code>Q</code>.</li>
+<li><strong>The Fundamental Identity:</strong></li>
+</ul>
+<pre><code>  H(P, Q) = H(P) + KL(P || Q)</code></pre>
+<p>Since <code>H(P)</code> is constant with respect to model parameters <code>theta</code>, <strong>minimizing Cross-Entropy loss in classification is mathematically identical to minimizing <code>KL(P || Q)</code></strong>.</p>
+<h3>B. Forward KL vs Reverse KL (The Core Geometry)</h3>
+<p>Suppose <code>P</code> is a bimodal distribution with peaks at <code>-3</code> and <code>+3</code>, and <code>Q = N(mu, sigma^2)</code> is a single Gaussian.</p>
+<pre><code>Target P (bimodal):     /\                  /\
+                       /  \                /  \
+                 _____/    \______________/    \_____
+                     -3        0         +3
+
+Forward KL(P || Q):     ____________________________
+(mean-seeking /        /                            \
+ mode-covering)   ____/       mu = 0, sigma ~ 3.1    \____   &lt;-- covers both peaks,
+                                                                 puts mass in dead valley!
+
+Reverse KL(Q || P):                        /\
+(mode-seeking /                           /  \
+ zero-forcing)    _______________________/    \_____         &lt;-- locks onto +3 peak,
+                                        mu=+3, sigma~0.7         ignores -3 completely!</code></pre>
+<ol class="clean">
+<li><strong>Forward KL</strong> <code>KL(P || Q) = sum P(x) log(P(x) / Q(x))</code>:</li>
+</ol>
+<ul class="clean">
+<li>Sampled under <code>P</code>. Wherever <code>P(x) &gt; 0</code>, <code>Q(x)</code> <em>must</em> be <code>&gt; 0</code> to avoid <code>+inf</code>.</li>
+<li>Result: <code>Q</code> covers all modes (<code>mu = 0, sigma = 3.08</code>), explaining why VAEs and MLE-trained models can look blurry.</li>
+</ul>
+<ol class="clean">
+<li><strong>Reverse KL</strong> <code>KL(Q || P) = sum Q(x) log(Q(x) / P(x))</code>:</li>
+</ol>
+<ul class="clean">
+<li>Sampled under <code>Q</code>. Wherever <code>P(x) ~ 0</code>, <code>Q(x)</code> <em>must</em> be <code>~ 0</code> to avoid <code>+inf</code>.</li>
+<li>Result: <code>Q</code> forces itself to zero in the valley and collapses onto a single mode (<code>mu = +3.0, sigma = 0.70</code>). This is used in RLHF (<code>KL(pi_theta || pi_ref)</code>) so the policy never wanders into gibberish tokens where <code>pi_ref ~ 0</code>.</li>
+</ul>
+<h3>C. Jensen-Shannon Divergence (JSD) &amp; Mutual Information (MI)</h3>
+<ul class="clean">
+<li><strong>JSD:</strong> <code>JSD(P || Q) = 0.5 <em> KL(P || M) + 0.5 </em> KL(Q || M)</code> where <code>M = 0.5 * (P + Q)</code>. It is <strong>symmetric</strong> (<code>JSD(P||Q) = JSD(Q||P)</code>) and bounded in <code>[0, ln 2]</code>.</li>
+<li><strong>Mutual Information:</strong> <code>I(X; Y) = KL(P(X, Y) || P(X) P(Y))</code>. Measures how much knowing <code>X</code> reduces uncertainty about <code>Y</code>. If <code>X</code> and <code>Y</code> are independent, <code>P(X,Y) = P(X)P(Y)</code> so <code>I(X; Y) = 0</code>. In contrastive learning (CLIP, SimCLR), the <strong>InfoNCE</strong> loss is a tractable lower bound on <code>I(X; Y)</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/kl_forward_vs_reverse.py</code>)</h2>
+<ol class="clean">
+<li><code>entropy()</code>, <code>cross_entropy()</code>, <code>kl_divergence()</code>, <code>js_divergence()</code>: Pure Python implementations with <code>EPS = 1e-12</code> guarding <code>log(0)</code>.</li>
+<li><code>mutual_information(joint)</code>: Computes marginal distributions <code>px</code>, <code>py</code> from a 2D joint table and sums <code>P(x,y) log(P(x,y) / (P(x)P(y)))</code>.</li>
+<li><code>fit_gaussian_kl()</code>: Evaluates a bimodal mixture <code>P</code> on a 201-point grid <code>[-7, 7]</code> and optimizes <code>(mu, log_sigma)</code> of <code>Q</code> using central finite differences.</li>
+<li><code>ascii_density_plot()</code>: Prints side-by-side density bars showing <code>Q_fwd</code> spanning the middle valley while <code>Q_rev</code> hugs the right peak.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<ul class="clean">
+<li><strong>Interview Trap:</strong> &quot;Is <code>KL(P || Q)</code> a distance metric?&quot; <strong>No!</strong> It is asymmetric (<code>KL(P||Q) != KL(Q||P)</code>) and violates the triangle inequality. Use <code>JSD</code> or Wasserstein distance when symmetry is required.</li>
+<li><strong>RLHF Trap:</strong> In PPO/GRPO for LLMs, the penalty is <code>beta * KL(pi_theta || pi_ref)</code> (Reverse KL), evaluated on samples generated by <code>pi_theta</code>. Using Forward KL would require sampling from <code>pi_ref</code> and would prevent the model from sharpening onto high-reward responses.</li>
+</ul>
+<p><strong>Run &amp; Verify:</strong></p>
+<pre><code>python 01_applied_math_and_statistical_ml/02_information_theory_losses/implementations/kl_forward_vs_reverse.py
+python 01_applied_math_and_statistical_ml/02_information_theory_losses/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +735,185 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/kl_forward_vs_reverse.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+01.02 — Entropy, Cross-Entropy, KL/JSD &amp; Mutual Information (Pure Python)
+
+Demonstrates:
+1. Discrete Entropy H(P), Cross-Entropy H(P, Q), KL(P||Q), KL(Q||P), and JSD(P||Q).
+2. Mutual Information I(X; Y) between correlated vs independent variables.
+3. Fitting a unimodal Gaussian Q = N(mu, sigma^2) to a bimodal mixture P:
+   - Forward KL: KL(P || Q) -&gt; mode-covering (mean-seeking, wide sigma)
+   - Reverse KL: KL(Q || P) -&gt; mode-seeking (zero-forcing, locks onto one peak)
+&quot;&quot;&quot;
+
+import math
+
+
+EPS = 1e-12
+
+
+def entropy(p: list[float], base: float = math.e) -&gt; float:
+    return -sum(pi * math.log(pi, base) for pi in p if pi &gt; 0.0)
+
+
+def cross_entropy(p: list[float], q: list[float], base: float = math.e) -&gt; float:
+    total = 0.0
+    for pi, qi in zip(p, q):
+        if pi &gt; 0.0:
+            total -= pi * math.log(max(qi, EPS), base)
+    return total
+
+
+def kl_divergence(p: list[float], q: list[float], base: float = math.e) -&gt; float:
+    total = 0.0
+    for pi, qi in zip(p, q):
+        if pi &gt; 0.0:
+            total += pi * math.log(pi / max(qi, EPS), base)
+    return total
+
+
+def js_divergence(p: list[float], q: list[float], base: float = math.e) -&gt; float:
+    m = [0.5 * (pi + qi) for pi, qi in zip(p, q)]
+    return 0.5 * kl_divergence(p, m, base) + 0.5 * kl_divergence(q, m, base)
+
+
+def mutual_information(joint: list[list[float]]) -&gt; float:
+    &quot;&quot;&quot;Compute I(X; Y) = sum_{x,y} P(x,y) log( P(x,y) / (P(x) P(y)) ).&quot;&quot;&quot;
+    rows, cols = len(joint), len(joint[0])
+    px = [sum(joint[r][c] for c in range(cols)) for r in range(rows)]
+    py = [sum(joint[r][c] for r in range(rows)) for c in range(cols)]
+    mi = 0.0
+    for r in range(rows):
+        for c in range(cols):
+            pxy = joint[r][c]
+            if pxy &gt; 0.0:
+                mi += pxy * math.log(pxy / max(px[r] * py[c], EPS))
+    return mi
+
+
+def gaussian_pdf(x: float, mu: float, sigma: float) -&gt; float:
+    z = (x - mu) / sigma
+    return math.exp(-0.5 * z * z) / (sigma * math.sqrt(2.0 * math.pi))
+
+
+def bimodal_target(grid_x: list[float]) -&gt; list[float]:
+    raw = [0.5 * gaussian_pdf(x, -3.0, 0.7) + 0.5 * gaussian_pdf(x, 3.0, 0.7) for x in grid_x]
+    total = sum(raw)
+    return [v / total for v in raw]
+
+
+def q_distribution(grid_x: list[float], mu: float, log_sigma: float) -&gt; list[float]:
+    sigma = math.exp(log_sigma)
+    raw = [gaussian_pdf(x, mu, sigma) for x in grid_x]
+    total = sum(raw)
+    return [v / max(total, EPS) for v in raw]
+
+
+def fit_gaussian_kl(
+    grid_x: list[float],
+    p_vals: list[float],
+    mode: str,
+    init_mu: float = 1.0,
+    init_log_sigma: float = 0.0,
+    lr: float = 0.1,
+    steps: int = 350,
+) -&gt; tuple[float, float, float]:
+    &quot;&quot;&quot;Optimize Q = N(mu, sigma^2) to minimize Forward KL(P||Q) or Reverse KL(Q||P).&quot;&quot;&quot;
+    mu = init_mu
+    log_sigma = init_log_sigma
+    h = 1e-4
+
+    def loss_fn(m: float, ls: float) -&gt; float:
+        q_vals = q_distribution(grid_x, m, ls)
+        if mode == &quot;forward&quot;:
+            return kl_divergence(p_vals, q_vals)
+        if mode == &quot;reverse&quot;:
+            return kl_divergence(q_vals, p_vals)
+        raise ValueError(f&quot;Unknown mode: {mode}&quot;)
+
+    for _ in range(steps):
+        grad_mu = (loss_fn(mu + h, log_sigma) - loss_fn(mu - h, log_sigma)) / (2.0 * h)
+        grad_ls = (loss_fn(mu, log_sigma + h) - loss_fn(mu, log_sigma - h)) / (2.0 * h)
+        mu -= lr * grad_mu
+        log_sigma -= lr * grad_ls
+
+    return mu, math.exp(log_sigma), loss_fn(mu, log_sigma)
+
+
+def ascii_density_plot(grid_x: list[float], p: list[float], q_fwd: list[float], q_rev: list[float]) -&gt; None:
+    print(&quot;ASCII Density Slice (x from -6 to +6):&quot;)
+    print(&quot;  x     | P(x) target | Q_fwd (covers) | Q_rev (seeks mode)&quot;)
+    print(&quot;  ------+-------------+----------------+-------------------&quot;)
+    for idx in range(0, len(grid_x), 15):
+        x = grid_x[idx]
+        bar_p = &quot;#&quot; * int(round(p[idx] * 250))
+        bar_f = &quot;*&quot; * int(round(q_fwd[idx] * 250))
+        bar_r = &quot;+&quot; * int(round(q_rev[idx] * 250))
+        print(f&quot;  {x:5.2f} | {bar_p:&lt;11s} | {bar_f:&lt;14s} | {bar_r}&quot;)
+
+
+def main() -&gt; None:
+    p = [0.9, 0.1]
+    q = [0.5, 0.5]
+    print(&quot;=&quot; * 65)
+    print(&quot;PART A: Entropy, Cross-Entropy, KL Asymmetry &amp; JSD (nats)&quot;)
+    print(&quot;=&quot; * 65)
+    print(f&quot;H(P)       = {entropy(p):.4f}&quot;)
+    print(f&quot;H(P, Q)    = {cross_entropy(p, q):.4f}&quot;)
+    print(f&quot;KL(P || Q) = {kl_divergence(p, q):.4f}  (check: H(P)+KL(P||Q) = {entropy(p)+kl_divergence(p,q):.4f})&quot;)
+    print(f&quot;KL(Q || P) = {kl_divergence(q, p):.4f}  &lt;- Notice asymmetry!&quot;)
+    print(f&quot;JSD(P, Q)  = {js_divergence(p, q):.4f}  (symmetric, bounded by ln(2)={math.log(2):.4f})\n&quot;)
+
+    print(&quot;=&quot; * 65)
+    print(&quot;PART B: Mutual Information I(X; Y)&quot;)
+    print(&quot;=&quot; * 65)
+    joint_indep = [[0.25, 0.25], [0.25, 0.25]]
+    joint_corr = [[0.49, 0.01], [0.01, 0.49]]
+    print(f&quot;I(X; Y) independent = {mutual_information(joint_indep):.4f} nats&quot;)
+    print(f&quot;I(X; Y) correlated  = {mutual_information(joint_corr):.4f} nats\n&quot;)
+
+    print(&quot;=&quot; * 65)
+    print(&quot;PART C: Forward KL vs Reverse KL on Bimodal Target P&quot;)
+    print(&quot;=&quot; * 65)
+    n_pts = 201
+    grid_x = [-7.0 + 14.0 * i / (n_pts - 1) for i in range(n_pts)]
+    p_vals = bimodal_target(grid_x)
+
+    mu_f, sig_f, loss_f = fit_gaussian_kl(grid_x, p_vals, mode=&quot;forward&quot;, init_mu=1.0, init_log_sigma=0.0)
+    mu_r, sig_r, loss_r = fit_gaussian_kl(grid_x, p_vals, mode=&quot;reverse&quot;, init_mu=1.0, init_log_sigma=0.0)
+
+    print(f&quot;Forward KL(P||Q): mu = {mu_f:6.3f}, sigma = {sig_f:5.3f}, KL = {loss_f:.4f} (mode-covering)&quot;)
+    print(f&quot;Reverse KL(Q||P): mu = {mu_r:6.3f}, sigma = {sig_r:5.3f}, KL = {loss_r:.4f} (mode-seeking)\n&quot;)
+
+    q_fwd = q_distribution(grid_x, mu_f, math.log(sig_f))
+    q_rev = q_distribution(grid_x, mu_r, math.log(sig_r))
+    ascii_density_plot(grid_x, p_vals, q_fwd, q_rev)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_01.02_0" data-ex="ex_01.02_0" data-idx="0"  /><label for="ex_01.02_0">Ex 01.2.1: Optimize Q=N(mu, sigma) to fit a bimodal mixture P under Forward KL vs Reverse KL and plot both fits.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +926,164 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 01.2.1: Optimize Q=N(mu, sigma) to fit a bimodal mixture P under Forward KL vs Reverse KL and plot both fits.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_kl_fit.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 01.2.1 — Information Theory Losses &amp; Forward vs Reverse KL
+
+Fill in the 4 functions marked with TODO.
+Run verification with:
+    python 01_applied_math_and_statistical_ml/02_information_theory_losses/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+
+EPS = 1e-12
+
+
+def entropy(p: list[float]) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Shannon entropy in nats: H(P) = -sum_i p_i * log(p_i).
+    Hint: skip terms where p_i &lt;= 0 (since 0 * log(0) = 0).
+    &quot;&quot;&quot;
+    # TODO: Implement Shannon entropy
+    raise NotImplementedError
+
+
+def cross_entropy(p: list[float], q: list[float]) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Cross-Entropy in nats: H(P, Q) = -sum_i p_i * log(max(q_i, EPS)).
+    &quot;&quot;&quot;
+    # TODO: Implement Cross-Entropy
+    raise NotImplementedError
+
+
+def kl_divergence(p: list[float], q: list[float]) -&gt; float:
+    &quot;&quot;&quot;
+    Compute KL(P || Q) = sum_i p_i * log(p_i / max(q_i, EPS)) for p_i &gt; 0.
+    &quot;&quot;&quot;
+    # TODO: Implement KL divergence
+    raise NotImplementedError
+
+
+def js_divergence(p: list[float], q: list[float]) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Jensen-Shannon Divergence:
+        M = 0.5 * (P + Q)
+        JSD(P || Q) = 0.5 * KL(P || M) + 0.5 * KL(Q || M)
+    &quot;&quot;&quot;
+    # TODO: Implement Jensen-Shannon divergence
+    raise NotImplementedError
+
+
+def fit_gaussian_kl(
+    grid_x: list[float],
+    p_vals: list[float],
+    mode: str,
+    init_mu: float = 1.0,
+    init_log_sigma: float = 0.0,
+    lr: float = 0.1,
+    steps: int = 350,
+) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;
+    Fit a unimodal Gaussian Q = N(mu, exp(log_sigma)^2) to discrete target p_vals
+    on grid_x under either &#x27;forward&#x27; (KL(P||Q)) or &#x27;reverse&#x27; (KL(Q||P)).
+
+    Returns:
+        (mu, sigma) after optimization.
+
+    Hint:
+        1. Normalize Q on grid_x:
+           q_raw[i] = exp(-0.5 * ((x - mu) / sigma)^2) / (sigma * sqrt(2*pi))
+           q_vals = [v / max(sum(q_raw), EPS) for v in q_raw]
+        2. Define loss(mu, log_sigma) calling kl_divergence(p_vals, q_vals) for &#x27;forward&#x27;
+           and kl_divergence(q_vals, p_vals) for &#x27;reverse&#x27;.
+        3. Use central finite differences (h = 1e-4) to update mu and log_sigma via GD.
+    &quot;&quot;&quot;
+    # TODO: Implement Forward/Reverse KL Gaussian fitting
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 01.2.1 (ex_01_kl_fit.py).
+Run:
+    python 01_applied_math_and_statistical_ml/02_information_theory_losses/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_kl_fit as ex  # noqa: E402
+
+
+def test_identities() -&gt; None:
+    p = [0.8, 0.2]
+    q = [0.4, 0.6]
+    h_p = ex.entropy(p)
+    h_pq = ex.cross_entropy(p, q)
+    kl_pq = ex.kl_divergence(p, q)
+    kl_qp = ex.kl_divergence(q, p)
+
+    assert abs(h_pq - (h_p + kl_pq)) &lt; 1e-9, &quot;H(P, Q) must equal H(P) + KL(P||Q)&quot;
+    assert abs(kl_pq - kl_qp) &gt; 0.02, &quot;KL must be asymmetric for P != Q&quot;
+
+    jsd_pq = ex.js_divergence(p, q)
+    jsd_qp = ex.js_divergence(q, p)
+    assert abs(jsd_pq - jsd_qp) &lt; 1e-9, &quot;JSD must be symmetric&quot;
+    assert 0.0 &lt;= jsd_pq &lt;= math.log(2.0) + 1e-9, &quot;JSD must be bounded by ln(2)&quot;
+
+
+def test_forward_vs_reverse_kl_fit() -&gt; None:
+    n_pts = 201
+    grid_x = [-7.0 + 14.0 * i / (n_pts - 1) for i in range(n_pts)]
+
+    def gpdf(x: float, m: float, s: float) -&gt; float:
+        return math.exp(-0.5 * ((x - m) / s) ** 2) / (s * math.sqrt(2.0 * math.pi))
+
+    raw = [0.5 * gpdf(x, -3.0, 0.7) + 0.5 * gpdf(x, 3.0, 0.7) for x in grid_x]
+    total = sum(raw)
+    p_vals = [v / total for v in raw]
+
+    mu_f, sig_f = ex.fit_gaussian_kl(grid_x, p_vals, mode=&quot;forward&quot;, init_mu=1.0, init_log_sigma=0.0)
+    mu_r, sig_r = ex.fit_gaussian_kl(grid_x, p_vals, mode=&quot;reverse&quot;, init_mu=1.0, init_log_sigma=0.0)
+
+    assert abs(mu_f) &lt; 0.3 and sig_f &gt; 2.5, (
+        f&quot;Forward KL should cover both modes (mu~0, sigma&gt;2.5), got mu={mu_f:.3f}, sigma={sig_f:.3f}&quot;
+    )
+    assert abs(mu_r - 3.0) &lt; 0.3 and sig_r &lt; 1.1, (
+        f&quot;Reverse KL should lock onto right mode (mu~3, sigma&lt;1.1), got mu={mu_r:.3f}, sigma={sig_r:.3f}&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    tests = [
+        (&quot;Entropy / Cross-Entropy / KL / JSD Identities&quot;, test_identities),
+        (&quot;Forward KL vs Reverse KL Bimodal Fit&quot;, test_forward_vs_reverse_kl_fit),
+    ]
+    for name, fn in tests:
+        fn()
+        print(f&quot;[PASS] {name}&quot;)
+    print(&quot;\nAll 01.02 verification checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1209,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

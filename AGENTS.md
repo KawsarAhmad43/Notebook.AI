@@ -27,7 +27,7 @@ Whenever the learner selects any topic ID (e.g., `00.01`) or topic folder (e.g.,
 3. Run `python .agents/skills/curriculum-mentor/scripts/render_html.py` so the topic's `index.html` embeds the full `notes.md`, all files in `implementations/`, and all files in `exercises/`.
 
 ## Smart Learning Path Brain Protocol
-- **Single Source of Truth:** `.agents/tracker/curriculum.json` (17 Phases, 73 Topics, Prerequisite DAG, 8 Career Paths) and `.agents/tracker/progress.json` (status, step, mastery scores, review dates).
+- **Single Source of Truth:** `.agents/tracker/curriculum.json` (18 Phases, 82 Topics, Prerequisite DAG, 8 Career Paths) and `.agents/tracker/progress.json` (status, step, mastery scores, review dates).
 - **Session Initialization (Mandatory):** Always check `tracker.py brief` at the start of any learning, resume, next, gap, or career request.
 - **Visual UI Sync:** The local Pencilic UI (`studio.py` on port `8765`, or static `index.html`) reads and updates `progress.json` directly so visual completions in the browser and CLI progress stay unified.
 - **Skill Reference:** Follow `.agents/skills/curriculum-mentor/SKILL.md` for full execution commands.

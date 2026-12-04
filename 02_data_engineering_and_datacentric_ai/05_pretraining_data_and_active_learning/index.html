@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Web-Scale Curation, MinHash Dedup &amp; Active Learning</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\02_data_engineering_and_datacentric_ai\05_pretraining_data_and_active_learning]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,144 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>02.05 — Web-Scale Curation, MinHash Dedup &amp; Active Learning</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Modern LLM breakthroughs (FineWeb, Llama-3, Dolma) came heavily from <strong>data curation</strong>, not architecture tweaks. Raw web scrapes like CommonCrawl are full of SEO spam, boilerplate cookie banners, personally identifiable information (PII), and millions of near-duplicate pages (e.g., the same article scraped with different sidebar timestamps).</p>
+<p>Training on duplicated text causes <strong>memorization</strong>, wastes compute, and silently inflates benchmark scores if test prompts appear in train. Yet:</p>
+<ul class="clean">
+<li><strong>Exact hashing</strong> (<code>sha256(doc)</code>) misses a duplicate where a single word or date changed.</li>
+<li><strong>Pairwise Jaccard similarity</strong> across $N = 10\text{M}$ documents requires $N(N-1)/2 \approx 5 \times 10^{13}$ comparisons—which would take months.</li>
+</ul>
+<p>Meanwhile, for supervised fine-tuning or classification with a tight labeling budget (say, 500 human labels out of 100k examples), random sampling wastes most of your budget on easy examples the model already gets right.</p>
+<p>In this lesson, you will learn <strong>heuristic quality &amp; PII filtering</strong>, <strong>$O(N)$ MinHash + LSH near-duplicate removal</strong>, and <strong>Active Learning (uncertainty + diversity sampling)</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is why naive deduplication fails on real web text:</p>
+<pre><code>docs = [
+    &quot;Breaking news: AI model achieves 95% accuracy on benchmark. Copyright 2025.&quot;,
+    &quot;Breaking news: AI model achieves 95% accuracy on benchmark. Copyright 2026.&quot;,
+]
+
+# BUG: Exact hash treats these 95%-identical documents as completely unique!
+unique_docs = list({hash(d): d for d in docs}.values())
+print(len(unique_docs))  # -&gt; 2 (failed to deduplicate!)
+
+# And fixing it with pairwise Jaccard(d_i, d_j) is O(N^2):
+# At N = 1,000,000 docs, that is 500 BILLION comparisons.</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Heuristic Quality Filtering &amp; PII Scrubbing</h3>
+<p>Before expensive deduplication, cheap linear-time rules remove obvious garbage:</p>
+<ol class="clean">
+<li><strong>Length &amp; word-count filters:</strong> Drop documents with <code>&lt; 30</code> words or average word length <code>&gt; 20</code> (minified JS/base64 blobs).</li>
+<li><strong>Repetition / boilerplate ratio:</strong> If the same 3-gram repeats excessively or &gt;30% of lines end in <code>...</code>, drop it.</li>
+<li><strong>PII Scrubbing:</strong> Replace emails, phone numbers, and IP addresses with <code>&lt;EMAIL&gt;</code>, <code>&lt;PHONE&gt;</code>, <code>&lt;IP&gt;</code> tokens so models don&#x27;t memorize private user data.</li>
+</ol>
+<h3>B. MinHash + Locality-Sensitive Hashing (LSH) in $O(N)$</h3>
+<pre><code>Document A ──&gt; 3-word Shingles ──&gt; MinHash (K=128 ints) ──&gt; Split into b=16 bands (r=8 rows)
+                                                                |
+   Band 0: [h0..h7]   ──hash──&gt; Bucket &quot;B0_9a3f&quot;  &lt;── collision = Candidate Pair!
+   Band 1: [h8..h15]  ──hash──&gt; Bucket &quot;B1_12c0&quot;
+   ...
+   Band 15:[h120..127]──hash──&gt; Bucket &quot;B15_7e11&quot;</code></pre>
+<ol class="clean">
+<li><strong>Shingling:</strong> Convert a document into a set of overlapping $k$-word n-grams (e.g., $k=3$ or $k=5$).</li>
+<li><strong>MinHash Theorem:</strong> For a random hash function $h$, the probability that two sets $A$ and $B$ have the exact same minimum hash value equals their Jaccard similarity:</li>
+</ol>
+<p>$$\Pr\big[\min_{x \in A} h(x) = \min_{y \in B} h(y)\big] = \frac{|A \cap B|}{|A \cup B|} = \text{Jaccard}(A, B)$$</p>
+<p>Using $K = 128$ independent hash functions compresses any document into a fixed <strong>128-integer signature</strong>.</p>
+<ol class="clean">
+<li><strong>LSH Banding ($b$ bands $\times$ $r$ rows):</strong> Split the 128 integers into $b = 16$ bands of $r = 8$ integers each. Hash each band into a bucket. Two documents become a <strong>candidate pair</strong> if they collide in <strong>at least 1 band</strong>.</li>
+<li><strong>The S-Curve Guarantee:</strong> The probability of becoming a candidate pair at Jaccard similarity $s$ is:</li>
+</ol>
+<p>$$P(\text{candidate} \mid s) = 1 - (1 - s^r)^b$$</p>
+<p><strong>Concrete numbers</strong> ($b = 16, r = 8$):</p>
+<ul class="clean">
+<li>Near-duplicate ($s = 0.85$): $1 - (1 - 0.85^8)^{16} \approx \mathbf{99.1\%}$ caught!</li>
+<li>Unrelated ($s = 0.20$): $1 - (1 - 0.20^8)^{16} \approx \mathbf{0.004\%}$ false candidates!</li>
+</ul>
+<ol class="clean">
+<li><strong>Exact Verification:</strong> Only check exact Jaccard similarity on the tiny set of candidate pairs, then drop duplicates via connected components / Union-Find.</li>
+</ol>
+<h3>C. Active Learning (Data Flywheel)</h3>
+<p>When you have a small labeling budget $B$, score every unlabeled example with your current model and pick the most informative ones:</p>
+<ul class="clean">
+<li><strong>Binary Uncertainty / Entropy Sampling:</strong></li>
+</ul>
+<p>$$H(p) = -\big(p \log_2 p + (1 - p) \log_2 (1 - p)\big)$$</p>
+<p>Maximum entropy ($H = 1.0$) occurs at $p = 0.50$ (maximum confusion); confident predictions ($p = 0.99$ or $0.01$) have $H \approx 0.08$.</p>
+<ul class="clean">
+<li><strong>Diversity / Core-Set Guard:</strong> Pure uncertainty sampling can pick 500 near-identical borderline examples. Always deduplicate or cluster first, then pick high-entropy examples across distinct clusters.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<h3>1. <code>implementations/minhash_lsh_active_learning.py</code> (Pure Python, Zero Dependencies)</h3>
+<ul class="clean">
+<li><code>quality_filter_and_scrub_pii()</code>: Filters short/spammy documents and scrubs email/IP PII with regexes.</li>
+<li><code>word_shingles()</code> &amp; <code>compute_minhash_signature()</code>: Builds 3-word shingles and computes a $K$-hash signature using fast 64-bit modular hashing (<code>(a * h + b) % PRIME</code>).</li>
+<li><code>lsh_deduplicate()</code>: Groups documents into LSH bands ($b=16, r=8$), verifies exact Jaccard $\ge 0.85$ only on candidate pairs, and removes duplicates in near-linear time.</li>
+<li><code>active_learning_select()</code>: Ranks unlabeled candidates by Shannon entropy $H(p)$ to select the highest-value examples for human labeling.</li>
+</ul>
+<h3>2. <code>implementations/dedup_benchmark_scale.py</code> (Scale Benchmark)</h3>
+<ul class="clean">
+<li>Generates <strong>10,000 noisy text documents</strong> (with injected near-duplicates at &gt;85% Jaccard similarity) and runs the MinHash LSH deduplicator, reporting runtime, candidate pairs checked vs $O(N^2)$ total pairs, and duplicate removal rate.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Trade-offs</h3>
+<ul class="clean">
+<li><strong>Choosing $(b, r)$:</strong> Increasing $b$ (more bands, fewer rows per band) lowers the similarity threshold—catching looser paraphrases at the cost of more candidate pairs to verify. Increasing $r$ raises the threshold (stricter near-duplicates, faster runtime).</li>
+<li><strong>Exact Dedup vs. MinHash LSH vs. Semantic Dedup:</strong> Run <strong>exact URL/hash dedup</strong> first (cheapest), then <strong>MinHash LSH</strong> (catches template/boilerplate clones at billion-doc scale), and optionally <strong>embedding-based clustering</strong> (SemDeDup) on high-value subsets.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Skipping deduplication before train/eval split:</strong> If a document appears 10 times in CommonCrawl and lands in both train and validation, your perplexity/benchmark score is artificially inflated by memorization.</li>
+<li><strong>Pure uncertainty sampling without diversity:</strong> Selecting the top-$B$ highest-entropy points often selects $B$ copies of the same noisy outlier. Pair uncertainty with deduplication or k-means diversity.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the MinHash LSH + PII + Active Learning walkthrough:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/05_pretraining_data_and_active_learning/implementations/minhash_lsh_active_learning.py</code></pre>
+<ol class="clean">
+<li>Run the 10,000-document scale benchmark:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/05_pretraining_data_and_active_learning/implementations/dedup_benchmark_scale.py</code></pre>
+<ol class="clean">
+<li>Complete the exercise in <code>exercises/ex_01_minhash_lsh.py</code> and verify it:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/05_pretraining_data_and_active_learning/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +760,255 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/dedup_benchmark_scale.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Scale Benchmark: MinHash LSH Deduplication over 10,000 Noisy Documents.
+
+Demonstrates O(N) scaling vs O(N^2) = 50,000,000 pairwise comparisons.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import random
+import time
+
+from minhash_lsh_active_learning import lsh_deduplicate
+
+
+def generate_noisy_corpus(num_unique: int = 7500, num_near_dups: int = 2500, seed: int = 42) -&gt; list[str]:
+    &quot;&quot;&quot;Create 10,000 documents where 2,500 are &gt;85% Jaccard near-duplicates.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    vocab = [f&quot;tok{i}&quot; for i in range(600)]
+    docs: list[str] = []
+
+    for _ in range(num_unique):
+        words = [rng.choice(vocab) for _ in range(45)]
+        docs.append(&quot; &quot;.join(words))
+
+    # Create near-duplicates by mutating only 1 word out of 45 (&gt;90% Jaccard!)
+    for idx in range(num_near_dups):
+        base_words = docs[idx].split()
+        base_words[-1] = &quot;edited_footer_token&quot;
+        docs.append(&quot; &quot;.join(base_words))
+
+    rng.shuffle(docs)
+    return docs
+
+
+def main() -&gt; None:
+    docs = generate_noisy_corpus()
+    n = len(docs)
+    total_pairs = n * (n - 1) // 2
+
+    t0 = time.perf_counter()
+    kept, candidates_checked = lsh_deduplicate(
+        docs,
+        num_bands=16,
+        rows_per_band=8,
+        jaccard_threshold=0.85,
+        shingle_k=3,
+    )
+    dt = time.perf_counter() - t0
+
+    removed = n - len(kept)
+    print(f&quot;Corpus size          : {n:,} docs&quot;)
+    print(f&quot;O(N^2) total pairs   : {total_pairs:,}&quot;)
+    print(f&quot;LSH candidate pairs  : {candidates_checked:,} ({candidates_checked / total_pairs:.4%} of O(N^2))&quot;)
+    print(f&quot;Near-dups removed    : {removed:,} (kept {len(kept):,} unique docs)&quot;)
+    print(f&quot;Runtime (pure Python): {dt:.2f}s&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/minhash_lsh_active_learning.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;From-scratch Pretraining Data Curation, MinHash LSH &amp; Active Learning (pure Python).
+
+Implements:
+1. Heuristic quality filtering &amp; regex PII scrubbing.
+2. Shingling + MinHash signatures + LSH Banding (O(N) near-duplicate detection).
+3. Active Learning uncertainty sampling via Shannon entropy.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import hashlib
+import math
+import random
+import re
+
+# Large Mersenne prime for universal hashing: (a * x + b) % PRIME
+_PRIME = (1 &lt;&lt; 61) - 1
+_EMAIL_RE = re.compile(r&quot;\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b&quot;)
+_IP_RE = re.compile(r&quot;\b(?:\d{1,3}\.){3}\d{1,3}\b&quot;)
+
+
+def quality_filter_and_scrub_pii(text: str, min_words: int = 8) -&gt; str | None:
+    &quot;&quot;&quot;Drop low-quality text and scrub email/IP PII.&quot;&quot;&quot;
+    words = text.split()
+    if len(words) &lt; min_words:
+        return None
+    avg_len = sum(len(w) for w in words) / len(words)
+    if avg_len &gt; 20.0:  # likely minified code / base64 blob
+        return None
+    cleaned = _EMAIL_RE.sub(&quot;&lt;EMAIL&gt;&quot;, text)
+    cleaned = _IP_RE.sub(&quot;&lt;IP&gt;&quot;, cleaned)
+    return cleaned
+
+
+def word_shingles(text: str, k: int = 3) -&gt; set[int]:
+    &quot;&quot;&quot;Convert text into a set of hashed k-word shingles.&quot;&quot;&quot;
+    tokens = re.findall(r&quot;\w+&quot;, text.lower())
+    if len(tokens) &lt; k:
+        return {int.from_bytes(hashlib.blake2b(&quot; &quot;.join(tokens).encode(), digest_size=8).digest(), &quot;little&quot;)}
+    shingles: set[int] = set()
+    for i in range(len(tokens) - k + 1):
+        gram = &quot; &quot;.join(tokens[i : i + k])
+        h = int.from_bytes(hashlib.blake2b(gram.encode(), digest_size=8).digest(), &quot;little&quot;) &amp; ((1 &lt;&lt; 60) - 1)
+        shingles.add(h)
+    return shingles
+
+
+def make_hash_coeffs(num_perm: int, seed: int = 42) -&gt; list[tuple[int, int]]:
+    rng = random.Random(seed)
+    return [(rng.randrange(1, _PRIME), rng.randrange(0, _PRIME)) for _ in range(num_perm)]
+
+
+def compute_minhash_signature(shingles: set[int], coeffs: list[tuple[int, int]]) -&gt; list[int]:
+    &quot;&quot;&quot;Compute K-element MinHash signature for a shingle set.&quot;&quot;&quot;
+    sig: list[int] = []
+    for a, b in coeffs:
+        min_h = _PRIME
+        for x in shingles:
+            hx = (a * x + b) % _PRIME
+            if hx &lt; min_h:
+                min_h = hx
+        sig.append(min_h)
+    return sig
+
+
+def jaccard_similarity(a: set[int], b: set[int]) -&gt; float:
+    if not a and not b:
+        return 1.0
+    union = len(a | b)
+    return len(a &amp; b) / union if union else 0.0
+
+
+def lsh_deduplicate(
+    docs: list[str],
+    num_bands: int = 16,
+    rows_per_band: int = 8,
+    jaccard_threshold: float = 0.85,
+    shingle_k: int = 3,
+) -&gt; tuple[list[int], int]:
+    &quot;&quot;&quot;Deduplicate documents via MinHash + LSH banding.
+
+    Returns:
+        (kept_doc_indices, num_candidate_pairs_checked)
+    &quot;&quot;&quot;
+    num_perm = num_bands * rows_per_band
+    coeffs = make_hash_coeffs(num_perm)
+
+    shingle_sets = [word_shingles(d, k=shingle_k) for d in docs]
+    signatures = [compute_minhash_signature(s, coeffs) for s in shingle_sets]
+
+    # LSH Bucketing
+    buckets: dict[tuple[int, tuple[int, ...]], list[int]] = {}
+    for doc_id, sig in enumerate(signatures):
+        for b in range(num_bands):
+            start = b * rows_per_band
+            band_key = (b, tuple(sig[start : start + rows_per_band]))
+            buckets.setdefault(band_key, []).append(doc_id)
+
+    # Collect unique candidate pairs (i &lt; j)
+    candidates: set[tuple[int, int]] = set()
+    for doc_ids in buckets.values():
+        if len(doc_ids) &gt; 1:
+            for i_pos in range(len(doc_ids)):
+                for j_pos in range(i_pos + 1, len(doc_ids)):
+                    i, j = doc_ids[i_pos], doc_ids[j_pos]
+                    if i &gt; j:
+                        i, j = j, i
+                    candidates.add((i, j))
+
+    # Verify exact Jaccard on candidates and mark higher-index duplicate for removal
+    dropped: set[int] = set()
+    for i, j in sorted(candidates):
+        if i in dropped or j in dropped:
+            continue
+        if jaccard_similarity(shingle_sets[i], shingle_sets[j]) &gt;= jaccard_threshold:
+            dropped.add(j)
+
+    kept = [idx for idx in range(len(docs)) if idx not in dropped]
+    return kept, len(candidates)
+
+
+def binary_entropy(p: float) -&gt; float:
+    &quot;&quot;&quot;Shannon entropy H(p) in bits for Active Learning uncertainty sampling.&quot;&quot;&quot;
+    p = max(1e-12, min(1.0 - 1e-12, p))
+    return -(p * math.log2(p) + (1.0 - p) * math.log2(1.0 - p))
+
+
+def active_learning_select(unlabeled_probs: list[float], budget: int) -&gt; list[int]:
+    &quot;&quot;&quot;Select top-`budget` indices with highest prediction entropy.&quot;&quot;&quot;
+    scored = sorted(
+        ((binary_entropy(p), idx) for idx, p in enumerate(unlabeled_probs)),
+        reverse=True,
+    )
+    return [idx for _, idx in scored[:budget]]
+
+
+def main() -&gt; None:
+    raw_docs = [
+        &quot;Breaking news: AI systems learn faster with clean deduplicated web text. Contact admin@example.com for info.&quot;,
+        &quot;Breaking news: AI systems learn faster with clean deduplicated web text. Contact admin@example.com for details.&quot;,
+        &quot;Buy cheap watches now!&quot;,  # too short -&gt; filtered
+        &quot;Server logs from 192.168.1.42 show stable GPU throughput during distributed pretraining runs across eight nodes.&quot;,
+    ]
+    clean_docs = [c for d in raw_docs if (c := quality_filter_and_scrub_pii(d)) is not None]
+    print(f&quot;After quality+PII filter: {len(clean_docs)}/{len(raw_docs)} kept&quot;)
+    print(&quot;Scrubbed sample:&quot;, clean_docs[0])
+
+    kept, cands = lsh_deduplicate(clean_docs, jaccard_threshold=0.75)
+    print(f&quot;After MinHash LSH dedup: {len(kept)}/{len(clean_docs)} unique docs (checked {cands} candidate pair(s))&quot;)
+
+    # Active learning demo
+    probs = [0.99, 0.51, 0.02, 0.48, 0.85]
+    top2 = active_learning_select(probs, budget=2)
+    print(f&quot;Active Learning top-2 uncertain indices for probs={probs}: {top2}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_02.05_0" data-ex="ex_02.05_0" data-idx="0"  /><label for="ex_02.05_0">Ex 02.5.1: Build a MinHash LSH deduplicator over 10k noisy text documents and remove &gt;85% Jaccard duplicates.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -600,6 +1023,138 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_minhash_lsh.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 02.5.1: MinHash LSH Near-Duplicate Detector &amp; Entropy Sampler.
+
+Run verification:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import hashlib
+import math
+import random
+import re
+
+
+_PRIME = (1 &lt;&lt; 61) - 1
+
+
+def word_shingles(text: str, k: int = 3) -&gt; set[int]:
+    &quot;&quot;&quot;Convert lowercase alphanumeric tokens into a set of hashed k-word shingles.
+
+    TODO 1:
+        - Extract lowercase words via `re.findall(r&quot;\\w+&quot;, text.lower())`.
+        - Build overlapping `k`-word phrases (`&quot; &quot;.join(tokens[i:i+k])`).
+        - Hash each phrase into a 60-bit integer (e.g., `blake2b` digest -&gt; `int`).
+        - If `len(tokens) &lt; k`, hash the whole joined string as a single shingle.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 1 in word_shingles&quot;)
+
+
+def compute_minhash(shingles: set[int], coeffs: list[tuple[int, int]]) -&gt; list[int]:
+    &quot;&quot;&quot;Compute a MinHash signature given universal hash coefficients (a, b).
+
+    TODO 2:
+        For each `(a, b)` in `coeffs`, compute `min((a * x + b) % _PRIME for x in shingles)`.
+        Return the list of minimum hash values.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 2 in compute_minhash&quot;)
+
+
+def lsh_dedup_indices(
+    docs: list[str],
+    num_bands: int = 16,
+    rows_per_band: int = 8,
+    jaccard_threshold: float = 0.85,
+) -&gt; list[int]:
+    &quot;&quot;&quot;Return sorted indices of unique documents after MinHash LSH deduplication.
+
+    TODO 3:
+        1. Generate `num_bands * rows_per_band` deterministic `(a, b)` coefficients.
+        2. Shingle and MinHash every document.
+        3. Bucket documents by `(band_id, tuple(sig_slice))`.
+        4. For each candidate pair `(i, j)` with `i &lt; j` that collides in &gt;= 1 band,
+           compute exact `len(s_i &amp; s_j) / len(s_i | s_j)`. If `&gt;= jaccard_threshold`,
+           mark `j` as dropped.
+        5. Return `[i for i in range(len(docs)) if i not in dropped]`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 3 in lsh_dedup_indices&quot;)
+
+
+def entropy_uncertainty(p: float) -&gt; float:
+    &quot;&quot;&quot;Compute binary Shannon entropy H(p) = -(p*log2(p) + (1-p)*log2(1-p)).
+
+    TODO 4:
+        Clamp `p` to `[1e-12, 1 - 1e-12]` to avoid `log2(0)` and return H(p).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 4 in entropy_uncertainty&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 02.5.1.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from ex_01_minhash_lsh import compute_minhash, entropy_uncertainty, lsh_dedup_indices, word_shingles
+
+
+def test_minhash_lsh_and_entropy() -&gt; None:
+    s1 = word_shingles(&quot;the quick brown fox jumps over the lazy dog today&quot;, k=3)
+    s2 = word_shingles(&quot;the quick brown fox jumps over the lazy dog tomorrow&quot;, k=3)
+    s3 = word_shingles(&quot;quantum mechanics describes subatomic particle behavior in physics&quot;, k=3)
+    assert len(s1) == 8
+    assert len(s1 &amp; s2) / len(s1 | s2) &gt;= 0.70
+    assert len(s1 &amp; s3) == 0
+
+    sig1 = compute_minhash(s1, [(3, 7), (11, 19)])
+    assert len(sig1) == 2
+
+    # Build 200 docs: 150 unique + 50 near-duplicates (&gt;88% Jaccard)
+    rng = random.Random(7)
+    vocab = [f&quot;w{i}&quot; for i in range(400)]
+    docs = [&quot; &quot;.join(rng.choice(vocab) for _ in range(40)) for _ in range(150)]
+    for i in range(50):
+        words = docs[i].split()
+        words[-1] = &quot;clone_marker&quot;
+        docs.append(&quot; &quot;.join(words))
+
+    kept = lsh_dedup_indices(docs, num_bands=16, rows_per_band=8, jaccard_threshold=0.85)
+    assert len(kept) &lt;= 155, f&quot;Expected near-duplicates removed (~150 kept), got {len(kept)}&quot;
+    assert len(kept) &gt;= 145, f&quot;Too many unique docs removed! Got {len(kept)}&quot;
+
+    assert abs(entropy_uncertainty(0.5) - 1.0) &lt; 1e-9
+    assert entropy_uncertainty(0.99) &lt; 0.1
+
+    print(&quot;PASS: All 02.05 MinHash LSH and Active Learning checks passed!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_minhash_lsh_and_entropy()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-pad" class="tab-panel">
@@ -612,7 +1167,7 @@ textarea.scratch {
 
         <div class="nav-footer">
           <a class="nav-btn" href="../../02_data_engineering_and_datacentric_ai/04_feature_engineering_craft/index.html">&larr; 02.04 OOF Target Encoding, Point-in-Time ASOF Joins &amp; Temporal Features</a>
-          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/01_linear_models_and_svm/index.html">03.01 Linear/Logistic Regression (From Scratch), L1/L2 &amp; SVMs &rarr;</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/01_linear_and_polynomial_regression/index.html">03.01 Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch) &rarr;</a>
         </div>
       </div>
     </div>
@@ -723,6 +1278,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

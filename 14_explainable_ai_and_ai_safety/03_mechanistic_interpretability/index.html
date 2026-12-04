@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Mechanistic Interpretability (Superposition, SAEs &amp; Logit Lens)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\14_explainable_ai_and_ai_safety\03_mechanistic_interpretability]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,139 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>14.03 — Mechanistic Interpretability (Superposition, SAEs &amp; Logit Lens)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose an LLM unexpectedly hallucinates a medical dosage or refuses a benign coding question. You open the MLP weights hoping to find &quot;the sycophancy neuron&quot; or &quot;the Python bracket neuron.&quot; Instead, you find that <strong>individual neurons are polysemantic</strong>: Neuron #412 fires on Python <code>for</code> loops, French articles, <em>and</em> DNA base pairs.</p>
+<p>Why? Because a neural network has far more concepts to represent ($N \approx 10^6+$) than it has dimensions ($d_{\text{model}} \approx 4096$). To pack $N \gg d_{\text{model}}$ concepts into a small vector space, models use <strong>superposition</strong>—storing features as <em>almost-orthogonal directions</em> rather than aligned with single coordinate axes.</p>
+<p>Mechanistic interpretability gives you tools to reverse-engineer these circuits:</p>
+<ol class="clean">
+<li><strong>Sparse Autoencoders (SAEs)</strong> to disentangle polysemantic activations into monosemantic dictionary features.</li>
+<li><strong>Logit Lens</strong> to watch the model&#x27;s next-token prediction evolve layer by layer.</li>
+<li><strong>Activation Patching (Causal Tracing)</strong> to prove <em>which</em> layer or attention head causally drives a specific output.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>How can 5 distinct concepts live inside a 2-dimensional vector $(h_0, h_1)$? When concepts are <strong>sparse</strong> (rarely active at the same time), a model packs them as 5 evenly spaced unit vectors at $72^\circ$ intervals (a regular pentagon) in $\mathbb{R}^2$:</p>
+<pre><code>import math
+
+# 5 features packed into d_model = 2 dimensions (72 degrees apart)
+dirs = [(math.cos(2 * math.pi * k / 5), math.sin(2 * math.pi * k / 5)) for k in range(5)]
+
+# Suppose Feature 0 is active (strength 1.0): h = dirs[0] = (1.0, 0.0)
+# Suppose Feature 1 is active (strength 1.0): h = dirs[1] = (0.309, 0.951)
+# Suppose Feature 4 is active (strength 1.0): h = dirs[4] = (0.309, -0.951)
+# Look at coordinate neuron h[0]: it fires for Feature 0 (1.0), Feature 1 (0.31), AND Feature 4 (0.31)!
+# Look at coordinate neuron h[1]: it fires positively for Feature 1 (+0.95) and negatively for Feature 4 (-0.95)!
+# NEITHER coordinate axis (h[0] or h[1]) corresponds to a single concept!</code></pre>
+<p>Reading raw neurons <code>h[0]</code> and <code>h[1]</code> fails completely because concepts are non-orthogonal directions in superposition.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Linear Representation Hypothesis &amp; Superposition</h3>
+<ul class="clean">
+<li><strong>Linear Representation Hypothesis:</strong> High-level concepts (e.g., &quot;is French&quot;, &quot;is JSON key&quot;, &quot;refusal&quot;) correspond to linear <em>directions</em> $d_i \in \mathbb{R}^{d_{\text{model}}}$ in the residual stream.</li>
+<li><strong>Superposition:</strong> In $d$ dimensions, you can only fit $d$ strictly orthogonal vectors. However, by the Johnson-Lindenstrauss lemma, you can fit <strong>exponentially many</strong> $\epsilon$-orthogonal vectors ($|d_i^\top d_j| \le \epsilon$). As long as features are <strong>sparse</strong> (only $k \ll N$ active per token), interference $\epsilon$ is tiny and easily suppressed by a ReLU threshold.</li>
+</ul>
+<h3>B. Sparse Autoencoders (SAEs): Unpacking Superposition</h3>
+<p>An SAE takes a residual stream vector $x \in \mathbb{R}^{d_{\text{model}}}$ and maps it to a <strong>much wider</strong> hidden dictionary $f \in \mathbb{R}^{d_{\text{dict}}}$ (e.g., $4\times$ to $64\times$ wider), forcing $f$ to be sparse so each dictionary slot recovers one monosemantic feature:</p>
+<pre><code>Residual x [d_model]
+   |
+   v  Center &amp; Encode: f = ReLU( W_enc @ (x - b_dec) + b_enc )
+Sparse Latents f [d_dict]   (e.g. d_dict = 8 * d_model; most entries == 0!)
+   |
+   v  Decode (unit-norm columns in W_dec): x_hat = W_dec @ f + b_dec
+Reconstruction x_hat [d_model]</code></pre>
+<p><strong>SAE Training Loss:</strong></p>
+<p>$$\mathcal{L}_{\text{SAE}}(x) = \underbrace{\|x - \hat{x}\|_2^2}_{\text{Reconstruction fidelity}} + \lambda \underbrace{\|f\|_1}_{\text{Sparsity penalty}}$$</p>
+<ul class="clean">
+<li><strong>Why constrain columns of $W_{\text{dec}}$ to unit norm ($\|W_{\text{dec}, :, j}\|_2 = 1$)?</strong> Without this constraint, the SAE can cheat the L1 penalty by shrinking $f_j \to f_j / 100$ and multiplying $W_{\text{dec}, :, j} \to 100\,W_{\text{dec}, :, j}$, leaving $\hat{x}$ unchanged while driving $\|f\|_1 \to 0$!</li>
+<li><strong>Dead features:</strong> If a dictionary neuron&#x27;s bias or weights drift so it never fires ($f_j = 0$ on all inputs), it gets zero gradient. Production SAEs track dead-neuron rates and re-initialize dead slots toward high-loss residual vectors.</li>
+</ul>
+<h3>C. Logit Lens</h3>
+<p>In a Transformer, every layer updates the <strong>residual stream</strong> $h_l \in \mathbb{R}^{B \times T \times d_{\text{model}}}$ by adding attention and MLP outputs: $h_l = h_{l-1} + \text{Attn}_l + \text{MLP}_l$. Because the final layer simply applies <code>LayerNorm</code> and multiplies by the unembedding matrix $W_U \in \mathbb{R}^{d_{\text{model}} \times V}$, we can apply <code>LayerNorm</code> $+ W_U$ to <em>any intermediate layer</em> $h_l$:</p>
+<p>$$\text{Logits}_l = \text{LayerNorm}(h_l)\, W_U \in \mathbb{R}^{B \times T \times V}$$</p>
+<p>This reveals <em>when</em> the model forms its answer: early layers often predict generic syntax, middle layers surface broad topics, and late layers sharpen onto the exact target token.</p>
+<h3>D. Activation Patching (Causal Tracing)</h3>
+<p>Logit Lens is correlational; <strong>Activation Patching</strong> proves causality:</p>
+<ol class="clean">
+<li>Run a <strong>clean prompt</strong> (e.g., <code>&quot;The Eiffel Tower is in&quot;</code> $\to$ <code>&quot;Paris&quot;</code>) and cache residual states $h_l^{\text{clean}}$.</li>
+<li>Run a <strong>corrupted prompt</strong> (e.g., <code>&quot;The Colosseum is in&quot;</code> $\to$ <code>&quot;Rome&quot;</code>), recording baseline logit difference $\Delta_{\text{corrupt}} = \text{logit}(\text{&quot;Paris&quot;}) - \text{logit}(\text{&quot;Rome&quot;})$.</li>
+<li>Re-run the corrupted prompt, but <strong>overwrite (patch)</strong> layer $l$&#x27;s activation at token position $t$ with $h_{l,t}^{\text{clean}}$.</li>
+<li>Measure how much of the clean logit difference is restored. If patching layer $l$ jumps recovery from $0\%$ to $85\%$, layer $l$ is causally responsible for routing that fact.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><code>implementations/pure_python_sae_and_logit_lens.py</code> (zero dependencies):</li>
+</ol>
+<ul class="clean">
+<li>Generates sparse synthetic data from $N = 5$ ground-truth features packed into $d_{\text{model}} = 2$ dimensions.</li>
+<li><code>SparseAutoencoderPure</code>: Implements encoder <code>ReLU(W_enc (x - b_dec) + b_enc)</code>, decoder <code>W_dec f + b_dec</code>, exact L2 + L1 loss gradients via backprop, and unit-norm column projection on <code>W_dec</code>.</li>
+<li><code>logit_lens_trace(...)</code>: Projects intermediate 3-layer residual vectors through a unembedding matrix $W_U$ + softmax to print top-token probabilities at layers 0, 1, 2.</li>
+<li><code>activation_patch_trace(...)</code>: Runs clean, corrupted, and layer-patched forward passes to pinpoint which layer causally flips the output logit.</li>
+</ul>
+<ol class="clean">
+<li><code>implementations/pytorch_minigpt_mechinterp.py</code> (production PyTorch):</li>
+</ol>
+<ul class="clean">
+<li><code>SparseAutoencoder(nn.Module)</code>: Clean PyTorch SAE with <code>normalize_decoder_()</code>, dead-feature fraction tracking, and L1 sparsity coefficient.</li>
+<li><code>LogitLens</code>: Forward-hook collector that attaches to Transformer blocks of a Mini-GPT style model and computes <code>softmax(ln_f(h_l) @ lm_head.T)</code> per layer.</li>
+<li><code>activation_patch(...)</code>: Hook-based causal patching across layers.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>SAE expansion factor:</strong> Start with $4\times$ to $16\times$ <code>d_model</code> and tune $\lambda$ to target an L0 sparsity (average active features per token) of $15$–$50$ while keeping explained variance $&gt; 85\%$.</li>
+<li><strong>Always normalize $W_{\text{dec}}$ columns</strong> after every optimizer step (or project gradients orthogonal to $W_{\text{dec}}$ columns).</li>
+<li><strong>Use Tuned Lens</strong> when standard Logit Lens fails on early layers due to rotation/scaling differences between intermediate layers and the final layer.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1:</strong> <em>&quot;Each MLP neuron represents one human-interpretable concept.&quot;</em> False—superposition makes individual neurons polysemantic.</li>
+<li><strong>Trap 2:</strong> <em>&quot;We can train an SAE with L1 penalty without normalizing decoder weights.&quot;</em> False—the model will collapse $f \to 0$ and blow up $W_{\text{dec}} \to \infty$ to zero out L1 without changing reconstruction.</li>
+<li><strong>Trap 3:</strong> <em>&quot;Logit Lens proves layer 3 computed the answer.&quot;</em> False—Logit Lens only shows what is <em>linearly readable</em> at layer 3; Activation Patching is required to prove causal necessity.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python SAE, Logit Lens, and Activation Patching demo:</li>
+</ol>
+<p><code>python 14_explainable_ai_and_ai_safety/03_mechanistic_interpretability/implementations/pure_python_sae_and_logit_lens.py</code></p>
+<ol class="clean">
+<li>Complete the 4 <code>TODO</code> functions in <code>exercises/ex_01_logit_lens_and_sae.py</code>.</li>
+<li>Verify your solution:</li>
+</ol>
+<p><code>python 14_explainable_ai_and_ai_safety/03_mechanistic_interpretability/exercises/verify_ex_01.py</code></p></div>
           </section>
           
 
@@ -579,13 +755,383 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pure_python_sae_and_logit_lens.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch Mechanistic Interpretability in pure Python (zero dependencies).
+
+Implements:
+1. Toy Superposition generator (N=5 sparse features in d_model=2).
+2. Overcomplete Sparse Autoencoder (SAE) trained with SGD + L1 + unit-norm decoder.
+3. Logit Lens across a 3-layer residual network.
+4. Activation Patching (Causal Tracing) to locate the causal layer.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import random
+from typing import Callable, List, Sequence, Tuple
+
+
+def softmax(logits: Sequence[float]) -&gt; List[float]:
+    m = max(logits)
+    exps = [math.exp(v - m) for v in logits]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+
+def make_superposition_data(
+    num_samples: int = 400,
+    n_features: int = 5,
+    active_prob: float = 0.2,
+    seed: int = 42,
+) -&gt; Tuple[List[List[float]], List[List[float]]]:
+    &quot;&quot;&quot;Generate 2D vectors from 5 evenly-spaced sparse features.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    dirs = [
+        (math.cos(2.0 * math.pi * k / n_features), math.sin(2.0 * math.pi * k / n_features))
+        for k in range(n_features)
+    ]
+    xs: List[List[float]] = []
+    zs: List[List[float]] = []
+    for _ in range(num_samples):
+        z = [
+            rng.uniform(0.5, 1.5) if rng.random() &lt; active_prob else 0.0
+            for _ in range(n_features)
+        ]
+        if sum(z) == 0.0:
+            z[rng.randrange(n_features)] = rng.uniform(0.5, 1.5)
+        x = [
+            sum(z[k] * dirs[k][0] for k in range(n_features)),
+            sum(z[k] * dirs[k][1] for k in range(n_features)),
+        ]
+        xs.append(x)
+        zs.append(z)
+    return xs, zs
+
+
+class SparseAutoencoderPure:
+    &quot;&quot;&quot;Overcomplete SAE: f = ReLU(W_enc(x - b_dec) + b_enc), x_hat = W_dec f + b_dec.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, d_dict: int, l1_coef: float = 0.05, seed: int = 0) -&gt; None:
+        rng = random.Random(seed)
+        self.d_model = d_model
+        self.d_dict = d_dict
+        self.l1_coef = l1_coef
+
+        self.w_enc = [
+            [rng.gauss(0.0, 0.2) for _ in range(d_model)] for _ in range(d_dict)
+        ]
+        self.b_enc = [0.0] * d_dict
+        self.w_dec = [
+            [rng.gauss(0.0, 0.2) for _ in range(d_dict)] for _ in range(d_model)
+        ]
+        self.b_dec = [0.0] * d_model
+        self.normalize_decoder()
+
+    def normalize_decoder(self) -&gt; None:
+        &quot;&quot;&quot;Enforce unit L2 norm on every column of W_dec.&quot;&quot;&quot;
+        for j in range(self.d_dict):
+            norm = math.sqrt(sum(self.w_dec[i][j] ** 2 for i in range(self.d_model)))
+            if norm &gt; 1e-12:
+                for i in range(self.d_model):
+                    self.w_dec[i][j] /= norm
+
+    def forward(self, x: Sequence[float]) -&gt; Tuple[List[float], List[float], float]:
+        x_centered = [x[i] - self.b_dec[i] for i in range(self.d_model)]
+        f = []
+        for j in range(self.d_dict):
+            pre = self.b_enc[j] + sum(
+                self.w_enc[j][i] * x_centered[i] for i in range(self.d_model)
+            )
+            f.append(max(0.0, pre))
+
+        x_hat = [
+            self.b_dec[i] + sum(self.w_dec[i][j] * f[j] for j in range(self.d_dict))
+            for i in range(self.d_model)
+        ]
+        recon_loss = sum((x_hat[i] - x[i]) ** 2 for i in range(self.d_model))
+        l1_loss = self.l1_coef * sum(abs(v) for v in f)
+        return x_hat, f, recon_loss + l1_loss
+
+    def train_step(self, x: Sequence[float], lr: float = 0.02) -&gt; float:
+        x_centered = [x[i] - self.b_dec[i] for i in range(self.d_model)]
+        x_hat, f, loss = self.forward(x)
+
+        # dL/dx_hat = 2 * (x_hat - x)
+        dx_hat = [2.0 * (x_hat[i] - x[i]) for i in range(self.d_model)]
+
+        # Decoder gradients
+        df = [0.0] * self.d_dict
+        for j in range(self.d_dict):
+            grad_fj = self.l1_coef if f[j] &gt; 0.0 else 0.0
+            for i in range(self.d_model):
+                grad_fj += dx_hat[i] * self.w_dec[i][j]
+                self.w_dec[i][j] -= lr * dx_hat[i] * f[j]
+            df[j] = grad_fj if f[j] &gt; 0.0 else 0.0
+
+        # b_dec gradient (from x_hat and -W_enc @ b_dec)
+        for i in range(self.d_model):
+            db_i = dx_hat[i] - sum(df[j] * self.w_enc[j][i] for j in range(self.d_dict))
+            self.b_dec[i] -= lr * db_i
+
+        # Encoder gradients
+        for j in range(self.d_dict):
+            if df[j] == 0.0:
+                continue
+            self.b_enc[j] -= lr * df[j]
+            for i in range(self.d_model):
+                self.w_enc[j][i] -= lr * df[j] * x_centered[i]
+
+        self.normalize_decoder()
+        return loss
+
+
+def logit_lens_trace(
+    residual_states: Sequence[Sequence[float]],
+    unembed_matrix: Sequence[Sequence[float]],
+) -&gt; List[List[float]]:
+    &quot;&quot;&quot;Project each layer&#x27;s residual vector [d_model] -&gt; softmax probs [V].&quot;&quot;&quot;
+    probs_per_layer: List[List[float]] = []
+    v_size = len(unembed_matrix[0])
+    d_model = len(unembed_matrix)
+    for h in residual_states:
+        logits = [
+            sum(h[i] * unembed_matrix[i][v] for i in range(d_model))
+            for v in range(v_size)
+        ]
+        probs_per_layer.append(softmax(logits))
+    return probs_per_layer
+
+
+def activation_patch_trace(
+    layer_fns: Sequence[Callable[[Sequence[float]], List[float]]],
+    x_clean: Sequence[float],
+    x_corrupt: Sequence[float],
+    unembed_fn: Callable[[Sequence[float]], List[float]],
+    target_idx: int,
+    foil_idx: int,
+) -&gt; List[float]:
+    &quot;&quot;&quot;Patch each layer&#x27;s clean residual into the corrupted run; return recovery fraction.&quot;&quot;&quot;
+    # 1. Clean run cache
+    clean_states: List[List[float]] = []
+    h = list(x_clean)
+    for fn in layer_fns:
+        h = fn(h)
+        clean_states.append(h)
+    clean_logits = unembed_fn(h)
+    clean_diff = clean_logits[target_idx] - clean_logits[foil_idx]
+
+    # 2. Corrupt baseline
+    h_c = list(x_corrupt)
+    for fn in layer_fns:
+        h_c = fn(h_c)
+    corrupt_logits = unembed_fn(h_c)
+    corrupt_diff = corrupt_logits[target_idx] - corrupt_logits[foil_idx]
+
+    denom = clean_diff - corrupt_diff
+    recoveries: List[float] = []
+    for patch_layer in range(len(layer_fns)):
+        h_p = list(x_corrupt)
+        for idx, fn in enumerate(layer_fns):
+            h_p = clean_states[idx][:] if idx == patch_layer else fn(h_p)
+        patched_logits = unembed_fn(h_p)
+        patched_diff = patched_logits[target_idx] - patched_logits[foil_idx]
+        recoveries.append((patched_diff - corrupt_diff) / denom if abs(denom) &gt; 1e-9 else 0.0)
+    return recoveries
+
+
+def main() -&gt; None:
+    xs, _ = make_superposition_data(num_samples=300)
+    sae = SparseAutoencoderPure(d_model=2, d_dict=8, l1_coef=0.04, seed=1)
+
+    init_loss = sum(sae.forward(x)[2] for x in xs[:50]) / 50
+    for _epoch in range(25):
+        for x in xs:
+            sae.train_step(x, lr=0.015)
+    final_loss = sum(sae.forward(x)[2] for x in xs[:50]) / 50
+    avg_active = sum(
+        sum(1 for v in sae.forward(x)[1] if v &gt; 1e-4) for x in xs[:50]
+    ) / 50
+    print(f&quot;SAE Loss: {init_loss:.4f} -&gt; {final_loss:.4f} | Avg active latents (L0): {avg_active:.2f}/8&quot;)
+
+    # Logit Lens + Activation Patching on a 3-layer residual model (d_model=2, vocab=2)
+    # Layer 1 writes the factual direction into residual stream!
+    l0 = lambda h: [h[0] * 0.5, h[1] * 0.5]
+    l1_clean_gate = lambda h: [h[0] + (1.5 if h[0] &gt; 0.3 else -1.5), h[1]]
+    l2 = lambda h: [h[0] * 1.1, h[1] * 0.9]
+    layers = [l0, l1_clean_gate, l2]
+
+    # Collect clean residual states
+    h = [1.0, 0.2]
+    states = []
+    for fn in layers:
+        h = fn(h)
+        states.append(h)
+
+    w_u = [[1.5, -1.5], [0.2, 0.2]]  # vocab 0 = target, vocab 1 = foil
+    lens = logit_lens_trace(states, w_u)
+    print(&quot;\nLogit Lens P(target) by layer:&quot;, [round(p[0], 4) for p in lens])
+
+    recoveries = activation_patch_trace(
+        layers,
+        x_clean=[1.0, 0.2],
+        x_corrupt=[-1.0, 0.2],
+        unembed_fn=lambda vec: [
+            sum(vec[i] * w_u[i][v] for i in range(2)) for v in range(2)
+        ],
+        target_idx=0,
+        foil_idx=1,
+    )
+    print(&quot;Activation Patching recovery by layer:&quot;, [round(r, 4) for r in recoveries])
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pytorch_minigpt_mechinterp.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production PyTorch Mechanistic Interpretability: SAE + Logit Lens + Activation Patching.
+
+Requires: torch
+Run:
+    python pytorch_minigpt_mechinterp.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import sys
+
+
+def main() -&gt; None:
+    try:
+        import torch
+        import torch.nn as nn
+        import torch.nn.functional as F
+    except ImportError as exc:
+        print(
+            f&quot;PyTorch not installed ({exc}).\n&quot;
+            &quot;Install with: pip install torch\n&quot;
+            &quot;For zero-dependency execution, run pure_python_sae_and_logit_lens.py instead.&quot;
+        )
+        sys.exit(0)
+
+    class SparseAutoencoder(nn.Module):
+        &quot;&quot;&quot;Standard Anthropic-style ReLU Sparse Autoencoder with unit-norm decoder.&quot;&quot;&quot;
+
+        def __init__(self, d_model: int, d_dict: int, l1_coef: float = 1e-2) -&gt; None:
+            super().__init__()
+            self.l1_coef = l1_coef
+            self.W_enc = nn.Linear(d_model, d_dict)
+            self.W_dec = nn.Linear(d_dict, d_model, bias=False)
+            self.b_dec = nn.Parameter(torch.zeros(d_model))
+            self.normalize_decoder_()
+
+        @torch.no_grad()
+        def normalize_decoder_(self) -&gt; None:
+            # W_dec.weight has shape [d_model, d_dict]; columns are dictionary vectors
+            norms = self.W_dec.weight.norm(dim=0, keepdim=True).clamp(min=1e-8)
+            self.W_dec.weight.div_(norms)
+
+        def forward(self, x: torch.Tensor) -&gt; tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+            x_centered = x - self.b_dec
+            f = F.relu(self.W_enc(x_centered))
+            x_hat = self.W_dec(f) + self.b_dec
+            recon_loss = F.mse_loss(x_hat, x)
+            l1_loss = self.l1_coef * f.abs().sum(dim=-1).mean()
+            return x_hat, f, recon_loss + l1_loss
+
+    class TinyResidualLM(nn.Module):
+        &quot;&quot;&quot;Minimal Mini-GPT-like residual stack for Logit Lens &amp; Activation Patching.&quot;&quot;&quot;
+
+        def __init__(self, vocab: int = 32, d_model: int = 16, n_layers: int = 4) -&gt; None:
+            super().__init__()
+            self.emb = nn.Embedding(vocab, d_model)
+            self.blocks = nn.ModuleList(
+                [
+                    nn.Sequential(
+                        nn.LayerNorm(d_model),
+                        nn.Linear(d_model, d_model * 2),
+                        nn.GELU(),
+                        nn.Linear(d_model * 2, d_model),
+                    )
+                    for _ in range(n_layers)
+                ]
+            )
+            self.ln_f = nn.LayerNorm(d_model)
+            self.lm_head = nn.Linear(d_model, vocab, bias=False)
+
+        def forward_with_cache(
+            self, idx: torch.Tensor, patch: tuple[int, torch.Tensor] | None = None
+        ) -&gt; tuple[torch.Tensor, list[torch.Tensor]]:
+            h = self.emb(idx)
+            cache: list[torch.Tensor] = []
+            for layer_idx, block in enumerate(self.blocks):
+                h = h + block(h)
+                if patch is not None and patch[0] == layer_idx:
+                    h = patch[1].clone()
+                cache.append(h)
+            logits = self.lm_head(self.ln_f(h))
+            return logits, cache
+
+    model = TinyResidualLM()
+    tokens_clean = torch.tensor([[1, 5, 9]])
+    tokens_corrupt = torch.tensor([[2, 6, 9]])
+
+    with torch.no_grad():
+        logits_clean, cache_clean = model.forward_with_cache(tokens_clean)
+        # Logit Lens: project every layer&#x27;s last-token residual through ln_f + lm_head
+        print(&quot;=== Logit Lens Top-1 Token per Layer ===&quot;)
+        for i, h_l in enumerate(cache_clean):
+            probs = F.softmax(model.lm_head(model.ln_f(h_l[:, -1, :])), dim=-1)
+            top_p, top_tok = probs.max(dim=-1)
+            print(f&quot;  Layer {i}: token={top_tok.item():2d}, p={top_p.item():.4f}&quot;)
+
+    # Train SAE on stacked residual activations
+    sae = SparseAutoencoder(d_model=16, d_dict=64, l1_coef=5e-3)
+    opt = torch.optim.Adam(sae.parameters(), lr=1e-2)
+    acts = torch.cat([h.detach().reshape(-1, 16) for h in cache_clean], dim=0)
+    for _ in range(50):
+        opt.zero_grad()
+        _, f, loss = sae(acts)
+        loss.backward()
+        opt.step()
+        sae.normalize_decoder_()
+
+    dead_frac = (f.sum(dim=0) == 0).float().mean().item()
+    print(f&quot;\nSAE final loss: {loss.item():.4f} | Dead feature frac: {dead_frac:.2%}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_14.03_0" data-ex="ex_14.03_0" data-idx="0"  /><label for="ex_14.03_0">Ex 14.3.1: Attach a Logit Lens to Mini-GPT and train a sparse autoencoder on intermediate residual states.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1144,169 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 14.3.1: Attach a Logit Lens to Mini-GPT and train a sparse autoencoder on intermediate residual states.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_logit_lens_and_sae.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Ex 14.3.1: Logit Lens, Sparse Autoencoder, and Activation Patching.
+
+Complete the 4 TODO functions below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from typing import Callable, List, Sequence, Tuple
+
+
+def _softmax(logits: Sequence[float]) -&gt; List[float]:
+    m = max(logits)
+    exps = [math.exp(v - m) for v in logits]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+
+def logit_lens_probs(
+    residual_states: Sequence[Sequence[float]],
+    unembed_matrix: Sequence[Sequence[float]],
+) -&gt; List[List[float]]:
+    &quot;&quot;&quot;Project each layer&#x27;s residual vector [d_model] through W_U [d_model, V] -&gt; softmax.&quot;&quot;&quot;
+    # TODO:
+    # For each layer vector h in residual_states:
+    #   1. Compute logits[v] = sum_i h[i] * unembed_matrix[i][v] for v in range(V).
+    #   2. Apply _softmax(logits) and append to output list.
+    raise NotImplementedError
+
+
+def sae_forward_and_loss(
+    x: Sequence[float],
+    w_enc: Sequence[Sequence[float]],
+    b_enc: Sequence[float],
+    w_dec: Sequence[Sequence[float]],
+    b_dec: Sequence[float],
+    l1_coef: float,
+) -&gt; Tuple[List[float], List[float], float]:
+    &quot;&quot;&quot;Compute SAE reconstruction x_hat, sparse latents f, and L2 + L1 loss.
+
+    Shapes:
+      x: [d_model]
+      w_enc: [d_dict][d_model], b_enc: [d_dict]
+      w_dec: [d_model][d_dict], b_dec: [d_model]
+    &quot;&quot;&quot;
+    # TODO:
+    # 1. x_centered[i] = x[i] - b_dec[i]
+    # 2. f[j] = max(0.0, b_enc[j] + sum_i w_enc[j][i] * x_centered[i])
+    # 3. x_hat[i] = b_dec[i] + sum_j w_dec[i][j] * f[j]
+    # 4. loss = sum_i (x_hat[i] - x[i])**2 + l1_coef * sum_j abs(f[j])
+    # 5. Return (x_hat, f, loss)
+    raise NotImplementedError
+
+
+def normalize_decoder_columns(w_dec: List[List[float]]) -&gt; None:
+    &quot;&quot;&quot;In-place unit L2 normalization of each column j of w_dec [d_model][d_dict].&quot;&quot;&quot;
+    # TODO:
+    # For each column j in range(len(w_dec[0])):
+    #   compute norm = sqrt(sum_i w_dec[i][j]**2)
+    #   if norm &gt; 1e-12: divide each w_dec[i][j] by norm
+    raise NotImplementedError
+
+
+def causal_patch_effect(
+    layer_fns: Sequence[Callable[[Sequence[float]], List[float]]],
+    x_clean: Sequence[float],
+    x_corrupt: Sequence[float],
+    unembed_fn: Callable[[Sequence[float]], List[float]],
+    target_idx: int,
+    foil_idx: int,
+) -&gt; List[float]:
+    &quot;&quot;&quot;Return normalized logit-difference recovery when patching each layer from clean.&quot;&quot;&quot;
+    # TODO:
+    # 1. Run x_clean through layer_fns, caching clean_states[l] after each layer l.
+    #    Compute clean_diff = logits[target_idx] - logits[foil_idx].
+    # 2. Run x_corrupt through layer_fns to get corrupt_diff.
+    # 3. For each patch_layer in range(len(layer_fns)):
+    #    Run x_corrupt, but at idx == patch_layer replace h with clean_states[idx][:].
+    #    Compute patched_diff and recovery = (patched_diff - corrupt_diff) / (clean_diff - corrupt_diff).
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification tests for Ex 14.3.1 (pure Python).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_logit_lens_and_sae as ex  # noqa: E402
+
+
+def test_logit_lens_sae_and_patching() -&gt; None:
+    # 1. Logit Lens test
+    states = [[0.0, 0.0], [2.0, 0.0], [4.0, 0.0]]
+    w_u = [[1.0, -1.0], [0.0, 0.0]]
+    probs = ex.logit_lens_probs(states, w_u)
+    assert len(probs) == 3
+    assert math.isclose(probs[0][0], 0.5, abs_tol=1e-6)
+    assert probs[2][0] &gt; probs[1][0] &gt; probs[0][0] &gt; 0.5
+
+    # 2. SAE forward &amp; loss + decoder normalization
+    w_enc = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]]
+    b_enc = [0.0, 0.0, 0.0]
+    w_dec = [[3.0, 0.0, -4.0], [0.0, 5.0, 0.0]]
+    b_dec = [0.0, 0.0]
+    ex.normalize_decoder_columns(w_dec)
+    for j in range(3):
+        col_norm = math.sqrt(sum(w_dec[i][j] ** 2 for i in range(2)))
+        assert math.isclose(col_norm, 1.0, abs_tol=1e-6), f&quot;Col {j} norm={col_norm}&quot;
+
+    x_hat, f, loss = ex.sae_forward_and_loss(
+        [1.5, 0.0], w_enc, b_enc, w_dec, b_dec, l1_coef=0.1
+    )
+    assert math.isclose(f[0], 1.5, abs_tol=1e-6)
+    assert math.isclose(f[2], 0.0, abs_tol=1e-6)  # ReLU clipped
+    assert math.isclose(x_hat[0], 1.5, abs_tol=1e-6)
+    assert math.isclose(loss, 0.15, abs_tol=1e-6)
+
+    # 3. Activation Patching: layer 1 is the sole causal gate
+    layers = [
+        lambda h: [h[0] * 0.5, h[1]],
+        lambda h: [2.0 if h[0] &gt; 0.0 else -2.0, h[1]],
+        lambda h: [h[0] * 1.0, h[1]],
+    ]
+    rec = ex.causal_patch_effect(
+        layers,
+        x_clean=[1.0, 0.0],
+        x_corrupt=[-1.0, 0.0],
+        unembed_fn=lambda v: [v[0], -v[0]],
+        target_idx=0,
+        foil_idx=1,
+    )
+    assert math.isclose(rec[1], 1.0, abs_tol=1e-6), f&quot;Layer 1 should recover 1.0, got {rec}&quot;
+    assert abs(rec[0]) &lt; 1e-6, f&quot;Layer 0 patched before gate should recover 0.0, got {rec[0]}&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    test_logit_lens_sae_and_patching()
+    print(&quot;ALL 14.03 VERIFICATION TESTS PASSED!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1432,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

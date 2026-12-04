@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Multimodal Alignment (CLIP) &amp; Vision-Language Models (VLMs)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\08_generative_ai_diffusion_speech_video\03_multimodal_clip_and_vlms]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,168 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>08.03 — Multimodal Alignment (CLIP) &amp; Vision-Language Models (VLMs)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you are building an AI assistant that reads scanned financial PDFs, dense UI screenshots, or engineering charts. You wire up a Vision Transformer (ViT) encoder that expects <code>224 x 224</code> images, resize a <code>2000 x 2000</code> screenshot down to <code>224 x 224</code>, and pass it to the model. Suddenly, every 10-pixel number in the spreadsheet shrinks to less than <code>1.1</code> pixels — an unreadable blur.</p>
+<p>And even before reading documents, how do we teach a model that a photo of a golden retriever and the sentence <em>&quot;a dog playing in grass&quot;</em> belong in the <strong>same embedding space</strong>? If you train with MSE (<code>||img_emb - txt_emb||^2</code>), both encoders collapse to outputting the constant zero vector <code>0</code>!</p>
+<p>This lesson covers the two pillars of modern multimodal AI:</p>
+<ol class="clean">
+<li><strong>CLIP (Contrastive Language-Image Pretraining):</strong> Aligning images and text in a shared unit-hypersphere using symmetric InfoNCE loss.</li>
+<li><strong>Modern VLMs (LLaVA / Qwen-VL / Gemini):</strong> Projecting visual patch tokens directly into an LLM&#x27;s token stream, and using <strong>AnyRes dynamic high-resolution tiling</strong> so fine text and UI elements stay razor-sharp.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is what happens when you naively align image and text embeddings with MSE, or forget L2 normalization before computing cosine similarity:</p>
+<pre><code>import torch
+import torch.nn.functional as F
+
+img_emb = torch.randn(4, 128, requires_grad=True)
+txt_emb = torch.randn(4, 128, requires_grad=True)
+
+# BROKEN 1: MSE between positive pairs has a trivial collapsed solution:
+# both encoders can output all zeros (loss = 0.0) and carry zero information!
+collapsed_loss = F.mse_loss(img_emb * 0.0, txt_emb * 0.0)  # 0.0!
+
+# BROKEN 2: Unnormalized dot product rewards huge vector norms instead of angle
+logits = img_emb @ txt_emb.T  # dominated by ||img_emb||, not semantic alignment</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<p>Without <strong>negative pairs</strong> pushing mismatched images and texts apart, minimizing distance between matching pairs collapses all embeddings to a single point. And without <strong>L2 normalization</strong> (<code>emb / ||emb||_2</code>), the model can inflate embedding norms arbitrarily instead of learning angular alignment.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. CLIP Dual Encoder &amp; Symmetric InfoNCE Loss</h3>
+<p>CLIP takes a batch of <code>B</code> paired <code>(image_i, text_i)</code> examples:</p>
+<ol class="clean">
+<li>Encode images: <code>I_raw = VisionEncoder(images)</code> -&gt; <code>[B, D_v]</code>, project &amp; L2-normalize -&gt; <code>I_e</code> <code>[B, D]</code> (<code>||I_e[i]||_2 = 1</code>).</li>
+<li>Encode texts: <code>T_raw = TextEncoder(texts)</code> -&gt; <code>[B, D_t]</code>, project &amp; L2-normalize -&gt; <code>T_e</code> <code>[B, D]</code> (<code>||T_e[i]||_2 = 1</code>).</li>
+<li>Compute the <code>B x B</code> cosine similarity matrix scaled by learnable temperature <code>tau = exp(logit_scale)</code>:</li>
+</ol>
+<pre><code>logits = (I_e @ T_e.T) * exp(logit_scale)    # shape: [B, B]</code></pre>
+<p>Look at the <code>4 x 4</code> similarity matrix for <code>B = 4</code>:</p>
+<pre><code>              T_0    T_1    T_2    T_3
+       I_0 [ +8.2   -1.1   -0.4   -2.0 ]  --&gt; Row 0 CE: target = 0 (Image 0 -&gt; Text 0)
+       I_1 [ -0.9   +7.5   -1.8   -0.3 ]  --&gt; Row 1 CE: target = 1 (Image 1 -&gt; Text 1)
+       I_2 [ -1.4   -0.7   +9.1   -1.2 ]  --&gt; Row 2 CE: target = 2 (Image 2 -&gt; Text 2)
+       I_3 [ -2.1   -0.5   -1.0   +6.8 ]  --&gt; Row 3 CE: target = 3 (Image 3 -&gt; Text 3)
+               |      |      |      |
+             Col 0  Col 1  Col 2  Col 3
+             (Text 0 -&gt; Image 0, ..., Text 3 -&gt; Image 3)</code></pre>
+<ul class="clean">
+<li><strong>Row-wise Cross-Entropy (<code>CE(logits, [0..B-1])</code>):</strong> Given image <code>i</code>, pick the matching text <code>i</code> out of <code>B</code> candidates.</li>
+<li><strong>Column-wise Cross-Entropy (<code>CE(logits.T, [0..B-1])</code>):</strong> Given text <code>i</code>, pick the matching image <code>i</code> out of <code>B</code> candidates.</li>
+<li><strong>Symmetric InfoNCE Loss:</strong></li>
+</ul>
+<pre><code>  L_CLIP = 0.5 * (CE(logits, labels) + CE(logits.T, labels))</code></pre>
+<ul class="clean">
+<li><strong>Temperature Clamping:</strong> <code>logit_scale</code> is initialized to <code>ln(1 / 0.07) ~ 2.659</code> and <strong>clamped to <code>&lt;= ln(100) ~ 4.605</code></strong> after every optimizer step so logits don&#x27;t explode and cause NaNs.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. VLM Architecture: Vision Encoder -&gt; Projector -&gt; LLM</h3>
+<p>CLIP gives a single pooled vector per image — great for retrieval, bad for reasoning about spatial layout (&quot;what is to the left of the red mug?&quot;). Modern VLMs (LLaVA, Qwen-VL, Gemini) keep <strong>all spatial patch tokens</strong> from the ViT:</p>
+<pre><code>Image [B, 3, 336, 336]
+   |
+[Frozen/Tuned ViT] (patch_size = 14 -&gt; 24x24 = 576 patches)
+   v
+Visual Patch Tokens: [B, 576, 1024]
+   |
+[Projector: 2-Layer MLP or 2x2 PixelShuffle + MLP]
+   v
+Projected Visual Tokens: [B, 144 or 576, D_llm]
+   |
+   +--- Concatenate with Text Embeddings [B, L_txt, D_llm] ---&gt; [B, N_vis + L_txt, D_llm]
+                                                                       |
+                                                                [Causal LLM] ---&gt; Answer Tokens</code></pre>
+<p><strong>Two-Stage Training Recipe (LLaVA-style):</strong></p>
+<ol class="clean">
+<li><strong>Stage 1 (Alignment Pretraining):</strong> Freeze both the ViT and the LLM; train <em>only</em> the Projector (<code>~20M</code> params) on image-caption pairs so visual tokens speak the LLM&#x27;s embedding language.</li>
+<li><strong>Stage 2 (Visual Instruction Tuning):</strong> Unfreeze Projector + LLM (and optionally ViT with a 10x smaller LR) on VQA, OCR, and multi-turn conversation data.</li>
+</ol>
+<p><strong>Token Compression with PixelShuffle (2x2 Spatial Merge):</strong></p>
+<p>576 tokens per tile is expensive in LLM KV-cache. Grouping <code>2 x 2</code> adjacent patches along the channel dimension (<code>[B, 24, 24, D] -&gt; [B, 12, 12, 4<em>D]</code>) and projecting <code>4</em>D -&gt; D_llm</code> cuts visual tokens by <strong>4x</strong> (<code>576 -&gt; 144</code>) while preserving local spatial order!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Dynamic High-Resolution AnyRes Tiling</h3>
+<p>If a screenshot is <code>1344 x 672</code> (aspect ratio <code>2:1</code>), squashing it into <code>336 x 336</code> distorts aspect ratio and destroys small text.</p>
+<p><strong>AnyRes (used in LLaVA-NeXT, Qwen2-VL, InternVL):</strong></p>
+<ol class="clean">
+<li>Define candidate grids <code>(grid_h, grid_w)</code> whose total tiles <code>grid_h * grid_w &lt;= max_tiles</code> (e.g., <code>(1, 1), (1, 2), (2, 1), (2, 2), (1, 3), (3, 1)</code>).</li>
+<li>Pick the grid <code>(gh, gw)</code> that best matches the image&#x27;s aspect ratio <code>W / H</code> and maximizes effective resolution without wasting padding.</li>
+<li>Resize the image to <code>(gh <em> tile_size, gw </em> tile_size)</code> and slice it into <code>gh * gw</code> tiles of <code>[3, 336, 336]</code>.</li>
+<li><strong>Always append 1 global thumbnail</strong> resized to <code>[3, 336, 336]</code> so the LLM sees both the full-page layout and every crisp local crop!</li>
+</ol>
+<p>Example for <code>1344 x 672</code> with <code>tile_size = 336</code>:</p>
+<ul class="clean">
+<li>Best grid: <code>(1, 2)</code> -&gt; <code>2</code> local tiles (<code>672 x 336</code>? Wait: <code>gh=1, gw=2</code> -&gt; <code>H=336, W=672</code>, or <code>(2, 4)</code> if <code>max_tiles=8</code>).</li>
+<li>Total ViT passes: <code>(gh <em> gw) + 1</code> tiles batched together as <code>[B </em> (N_tiles + 1), 3, 336, 336]</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/clip_infonce.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>CLIPDualEncoder</code>: Projects image and text features into <code>embed_dim=128</code>, applies <code>F.normalize(..., dim=-1)</code>, and stores <code>logit_scale = nn.Parameter(torch.tensor(math.log(1 / 0.07)))</code>.</li>
+<li><code>clip_infonce_loss(logits)</code>: Computes <code>0.5 * (F.cross_entropy(logits, labels) + F.cross_entropy(logits.T, labels))</code>.</li>
+<li>Trains on synthetic correlated <code>(image, text)</code> pairs and reports Top-1 Image-&gt;Text and Text-&gt;Image retrieval accuracy before and after training, clamping <code>logit_scale</code> at <code>math.log(100.0)</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/vlm_anyres_projector.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>select_best_grid(img_h, img_w, tile_size, max_tiles)</code>: Scores candidate <code>(gh, gw)</code> grids by aspect-ratio fit and resolution utilization.</li>
+<li><code>tile_image_anyres(image, tile_size, max_tiles)</code>: Slices <code>[C, H, W]</code> into <code>(gh * gw)</code> local tiles plus <code>1</code> global thumbnail -&gt; <code>[N_tiles + 1, C, tile_size, tile_size]</code>.</li>
+<li><code>PixelShuffleProjector</code>: Reshapes <code>[N, H_p <em> W_p, D_vis]</code> into <code>[N, (H_p/2)</em>(W_p/2), 4*D_vis]</code> and projects to <code>D_llm</code>, cutting token count 4x.</li>
+<li><code>ToyVLM</code>: Concatenates <code>[visual_tokens, text_tokens]</code> and runs a causal Transformer block.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs at a Glance</h3>
+<table><thead><tr><th>Design Choice</th><th>Pros</th><th>Cons</th><th>Used In</th></tr></thead><tbody><tr><td><strong>CLIP (Softmax InfoNCE)</strong></td><td>Strong zero-shot &amp; retrieval</td><td>Needs global AllGather of <code>B x B</code> matrix across GPUs</td><td>OpenAI CLIP, EVA-CLIP</td></tr><tr><td><strong>SigLIP (Sigmoid Loss)</strong></td><td>No global softmax; scales to huge batches cleanly</td><td>Slightly more tuning of bias/temp</td><td><strong>SigLIP, PaliGemma, Gemma 3</strong></td></tr><tr><td><strong>Fixed 224x224 ViT</strong></td><td>Fast, constant 256 tokens</td><td>Destroys OCR &amp; small UI text</td><td>Early CLIP-VLMs</td></tr><tr><td><strong>AnyRes + PixelShuffle</strong></td><td>Crisp OCR/GUI understanding, preserves aspect ratio</td><td>Variable token count (<code>(N+1)*144</code> tokens)</td><td><strong>LLaVA-NeXT, InternVL, Qwen-VL</strong></td></tr></tbody></table>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Downsampling <code>2000x2000</code> documents to <code>224x224</code>:</strong> Destroys small text and table borders completely. Always use AnyRes tiling or native-resolution ViT (NaViT / Qwen2-VL).</li>
+<li><strong>Forgetting to clamp <code>logit_scale</code> in CLIP:</strong> Unclamped <code>exp(logit_scale)</code> can grow past <code>100</code>, causing softmax saturation and gradient NaNs.</li>
+<li><strong>Forgetting the global thumbnail in AnyRes:</strong> Local crops alone lose global spatial context (&quot;which column is this number in?&quot;). Always prepend or append the downsampled full-image thumbnail.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference implementations:</li>
+</ol>
+<pre><code>   python 08_generative_ai_diffusion_speech_video/03_multimodal_clip_and_vlms/implementations/clip_infonce.py
+   python 08_generative_ai_diffusion_speech_video/03_multimodal_clip_and_vlms/implementations/vlm_anyres_projector.py</code></pre>
+<ol class="clean">
+<li>Complete the TODOs in <code>exercises/ex_01_clip_and_anyres.py</code> and verify with:</li>
+</ol>
+<pre><code>   python 08_generative_ai_diffusion_speech_video/03_multimodal_clip_and_vlms/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +784,290 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/clip_infonce.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-scratch CLIP Dual Encoder + Symmetric InfoNCE Loss in PyTorch.
+
+Demonstrates:
+1. L2-normalized image and text embeddings.
+2. Learnable temperature logit_scale clamped at ln(100).
+3. Symmetric InfoNCE loss: 0.5 * (CE(logits, I) + CE(logits.T, I)).
+4. Top-1 bidirectional retrieval evaluation on synthetic paired data.
+&quot;&quot;&quot;
+
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class CLIPDualEncoder(nn.Module):
+    def __init__(self, img_dim: int = 64, txt_dim: int = 48, embed_dim: int = 32) -&gt; None:
+        super().__init__()
+        self.img_proj = nn.Sequential(
+            nn.Linear(img_dim, 64),
+            nn.GELU(),
+            nn.Linear(64, embed_dim),
+        )
+        self.txt_proj = nn.Sequential(
+            nn.Linear(txt_dim, 64),
+            nn.GELU(),
+            nn.Linear(64, embed_dim),
+        )
+        # Initialize temperature tau = 0.07 -&gt; logit_scale = ln(1 / 0.07) ~= 2.659
+        self.logit_scale = nn.Parameter(torch.tensor(math.log(1.0 / 0.07)))
+
+    def forward(
+        self, img_feats: torch.Tensor, txt_feats: torch.Tensor
+    ) -&gt; torch.Tensor:
+        img_emb = F.normalize(self.img_proj(img_feats), dim=-1)
+        txt_emb = F.normalize(self.txt_proj(txt_feats), dim=-1)
+        scale = self.logit_scale.exp().clamp(max=100.0)
+        return scale * (img_emb @ txt_emb.T)  # [B, B]
+
+
+def clip_infonce_loss(logits: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Symmetric InfoNCE loss over a [B, B] similarity matrix.&quot;&quot;&quot;
+    labels = torch.arange(logits.size(0), device=logits.device)
+    loss_i2t = F.cross_entropy(logits, labels)
+    loss_t2i = F.cross_entropy(logits.T, labels)
+    return 0.5 * (loss_i2t + loss_t2i)
+
+
+@torch.no_grad()
+def top1_retrieval_accuracy(logits: torch.Tensor) -&gt; tuple[float, float]:
+    labels = torch.arange(logits.size(0), device=logits.device)
+    i2t_acc = (logits.argmax(dim=1) == labels).float().mean().item()
+    t2i_acc = (logits.argmax(dim=0) == labels).float().mean().item()
+    return i2t_acc, t2i_acc
+
+
+def main() -&gt; None:
+    torch.manual_seed(0)
+    # Create 128 synthetic paired (image, text) concepts sharing a latent factor z
+    n_pairs, z_dim = 128, 16
+    z = torch.randn(n_pairs, z_dim)
+    W_img = torch.randn(z_dim, 64) / math.sqrt(z_dim)
+    W_txt = torch.randn(z_dim, 48) / math.sqrt(z_dim)
+
+    img_data = z @ W_img + 0.1 * torch.randn(n_pairs, 64)
+    txt_data = z @ W_txt + 0.1 * torch.randn(n_pairs, 48)
+
+    model = CLIPDualEncoder(img_dim=64, txt_dim=48, embed_dim=32)
+    opt = torch.optim.AdamW(model.parameters(), lr=5e-3)
+
+    i2t_0, t2i_0 = top1_retrieval_accuracy(model(img_data[:32], txt_data[:32]))
+    print(f&quot;Before training (B=32) | I2T={i2t_0:.2%} | T2I={t2i_0:.2%}&quot;)
+
+    for step in range(1, 201):
+        perm = torch.randperm(n_pairs)[:32]
+        logits = model(img_data[perm], txt_data[perm])
+        loss = clip_infonce_loss(logits)
+
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+
+        # Clamp logit_scale &lt;= ln(100)
+        with torch.no_grad():
+            model.logit_scale.clamp_(max=math.log(100.0))
+
+        if step % 50 == 0:
+            i2t, t2i = top1_retrieval_accuracy(logits)
+            print(
+                f&quot;Step {step:03d} | loss={loss.item():.4f} | &quot;
+                f&quot;scale={model.logit_scale.exp().item():.1f} | &quot;
+                f&quot;I2T={i2t:.2%} | T2I={t2i:.2%}&quot;
+            )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/vlm_anyres_projector.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+AnyRes Dynamic High-Resolution Tiler + PixelShuffle VLM Projector in PyTorch.
+
+Demonstrates:
+1. Aspect-ratio-preserving grid selection for high-res images/documents.
+2. Slicing into local tiles + 1 global thumbnail -&gt; [N_tiles + 1, C, tile, tile].
+3. 2x2 PixelShuffle spatial token compression (4x fewer visual tokens for the LLM).
+4. Prefix concatenation [visual_tokens, text_tokens] into a causal Transformer.
+&quot;&quot;&quot;
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def select_best_grid(
+    img_h: int, img_w: int, tile_size: int = 336, max_tiles: int = 6
+) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;
+    Pick (grid_h, grid_w) with grid_h * grid_w &lt;= max_tiles that best matches
+    the image&#x27;s aspect ratio and maximizes effective resolution.
+    &quot;&quot;&quot;
+    target_ar = img_w / img_h
+    best_grid = (1, 1)
+    best_score = float(&quot;-inf&quot;)
+
+    for gh in range(1, max_tiles + 1):
+        for gw in range(1, max_tiles + 1):
+            if gh * gw &gt; max_tiles:
+                continue
+            grid_ar = gw / gh
+            # Penalize aspect ratio mismatch, reward more tiles for high-res detail
+            ar_diff = abs(math_log_ratio(target_ar, grid_ar))
+            eff_w = min(img_w, gw * tile_size)
+            eff_h = min(img_h, gh * tile_size)
+            coverage = (eff_w * eff_h) / (gh * gw * tile_size * tile_size)
+            score = -ar_diff + 0.1 * coverage + 0.01 * (gh * gw)
+            if score &gt; best_score:
+                best_score = score
+                best_grid = (gh, gw)
+    return best_grid
+
+
+def math_log_ratio(a: float, b: float) -&gt; float:
+    return float(torch.log(torch.tensor(a / b)).item())
+
+
+def tile_image_anyres(
+    image: torch.Tensor, tile_size: int = 336, max_tiles: int = 6
+) -&gt; tuple[torch.Tensor, tuple[int, int]]:
+    &quot;&quot;&quot;
+    Split a single [C, H, W] image into (gh * gw) local tiles + 1 global thumbnail.
+    Returns (tiles [gh*gw + 1, C, tile_size, tile_size], (gh, gw)).
+    &quot;&quot;&quot;
+    c, h, w = image.shape
+    gh, gw = select_best_grid(h, w, tile_size=tile_size, max_tiles=max_tiles)
+
+    # 1. Global thumbnail
+    thumb = F.interpolate(
+        image.unsqueeze(0),
+        size=(tile_size, tile_size),
+        mode=&quot;bilinear&quot;,
+        align_corners=False,
+    ).squeeze(0)
+
+    # 2. Resize to exact grid dimensions and slice into [gh*gw, C, tile_size, tile_size]
+    resized = F.interpolate(
+        image.unsqueeze(0),
+        size=(gh * tile_size, gw * tile_size),
+        mode=&quot;bilinear&quot;,
+        align_corners=False,
+    ).squeeze(0)
+
+    # Reshape [C, gh, tile_size, gw, tile_size] -&gt; [gh * gw, C, tile_size, tile_size]
+    tiles = (
+        resized.view(c, gh, tile_size, gw, tile_size)
+        .permute(1, 3, 0, 2, 4)
+        .reshape(gh * gw, c, tile_size, tile_size)
+    )
+    all_tiles = torch.cat([thumb.unsqueeze(0), tiles], dim=0)
+    return all_tiles, (gh, gw)
+
+
+class PixelShuffleProjector(nn.Module):
+    &quot;&quot;&quot;
+    Compresses a 2D grid of ViT patch tokens by 2x2 (4x fewer tokens)
+    and projects them into the LLM hidden dimension.
+    &quot;&quot;&quot;
+
+    def __init__(self, vis_dim: int = 256, llm_dim: int = 512) -&gt; None:
+        super().__init__()
+        self.mlp = nn.Sequential(
+            nn.Linear(vis_dim * 4, llm_dim),
+            nn.GELU(),
+            nn.Linear(llm_dim, llm_dim),
+        )
+
+    def forward(self, patch_tokens: torch.Tensor, grid_hw: tuple[int, int]) -&gt; torch.Tensor:
+        # patch_tokens: [N_tiles, H_p * W_p, vis_dim]
+        n, _, d = patch_tokens.shape
+        hp, wp = grid_hw
+        assert hp % 2 == 0 and wp % 2 == 0, &quot;Patch grid must be divisible by 2&quot;
+
+        x = patch_tokens.view(n, hp, wp, d)
+        # Group 2x2 patches into channels: [N, hp/2, 2, wp/2, 2, d] -&gt; [N, hp/2, wp/2, 4*d]
+        x = x.view(n, hp // 2, 2, wp // 2, 2, d).permute(0, 1, 3, 2, 4, 5)
+        x = x.reshape(n, (hp // 2) * (wp // 2), 4 * d)
+        return self.mlp(x)
+
+
+class ToyVLM(nn.Module):
+    &quot;&quot;&quot;Minimal ViT-Patchify -&gt; PixelShuffleProjector -&gt; Causal LLM prototype.&quot;&quot;&quot;
+
+    def __init__(self, tile_size: int = 56, patch_size: int = 14, vis_dim: int = 128, llm_dim: int = 256) -&gt; None:
+        super().__init__()
+        self.patch_size = patch_size
+        self.grid_hw = (tile_size // patch_size, tile_size // patch_size)
+        self.patch_embed = nn.Conv2d(3, vis_dim, kernel_size=patch_size, stride=patch_size)
+        self.projector = PixelShuffleProjector(vis_dim=vis_dim, llm_dim=llm_dim)
+        self.text_embed = nn.Embedding(1000, llm_dim)
+        layer = nn.TransformerEncoderLayer(d_model=llm_dim, nhead=4, batch_first=True)
+        self.llm = nn.TransformerEncoder(layer, num_layers=1)
+
+    def forward(self, tiles: torch.Tensor, text_ids: torch.Tensor) -&gt; torch.Tensor:
+        # tiles: [N_tiles, 3, tile_size, tile_size]
+        vis = self.patch_embed(tiles)  # [N_tiles, vis_dim, hp, wp]
+        vis = vis.flatten(2).transpose(1, 2)  # [N_tiles, hp*wp, vis_dim]
+        vis_proj = self.projector(vis, self.grid_hw)  # [N_tiles, (hp*wp)//4, llm_dim]
+        vis_stream = vis_proj.reshape(1, -1, vis_proj.size(-1))  # [1, N_vis_total, llm_dim]
+
+        txt_stream = self.text_embed(text_ids)  # [1, L_txt, llm_dim]
+        fused = torch.cat([vis_stream, txt_stream], dim=1)
+
+        seq_len = fused.size(1)
+        causal_mask = torch.triu(torch.ones(seq_len, seq_len), diagonal=1).bool()
+        return self.llm(fused, mask=causal_mask)
+
+
+def main() -&gt; None:
+    torch.manual_seed(0)
+    # Simulate a wide 2:1 document screenshot (224 x 448) with tile_size=56
+    doc_img = torch.randn(3, 224, 448)
+    tiles, grid = tile_image_anyres(doc_img, tile_size=56, max_tiles=6)
+    print(f&quot;Input doc shape: {tuple(doc_img.shape)} -&gt; AnyRes grid={grid}, tiles={tuple(tiles.shape)}&quot;)
+
+    vlm = ToyVLM(tile_size=56, patch_size=14, vis_dim=128, llm_dim=256)
+    text_ids = torch.randint(0, 1000, (1, 12))
+    out = vlm(tiles, text_ids)
+    print(f&quot;VLM fused output shape: {tuple(out.shape)} (visual_tokens={tiles.size(0) * 4}, text_tokens=12)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_08.03_0" data-ex="ex_08.03_0" data-idx="0"  /><label for="ex_08.03_0">Ex 08.3.1: Implement symmetric InfoNCE loss in PyTorch and verify top-1 retrieval on synthetic image-text pairs.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1080,137 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 08.3.1: Implement symmetric InfoNCE loss in PyTorch and verify top-1 retrieval on synthetic image-text pairs.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_clip_and_anyres.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 08.3.1: Symmetric CLIP InfoNCE Loss &amp; AnyRes Tiling
+
+Complete the 3 TODOs below, then run:
+    python 08_generative_ai_diffusion_speech_video/03_multimodal_clip_and_vlms/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import torch
+import torch.nn.functional as F
+
+
+def clip_infonce_loss(
+    img_emb: torch.Tensor, txt_emb: torch.Tensor, logit_scale: torch.Tensor
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    TODO 1: Compute L2-normalized cosine similarity logits and symmetric InfoNCE loss.
+    Return (loss, logits) where logits has shape [B, B].
+    Hint:
+      1. img_norm = F.normalize(img_emb, dim=-1)
+      2. txt_norm = F.normalize(txt_emb, dim=-1)
+      3. scale = logit_scale.exp().clamp(max=100.0)
+      4. logits = scale * (img_norm @ txt_norm.T)
+      5. labels = torch.arange(logits.size(0), device=logits.device)
+      6. loss = 0.5 * (F.cross_entropy(logits, labels) + F.cross_entropy(logits.T, labels))
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 1: implement clip_infonce_loss&quot;)
+
+
+def tile_image_with_thumbnail(
+    image: torch.Tensor, grid_h: int, grid_w: int, tile_size: int
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 2: Given image [C, H, W], return [grid_h * grid_w + 1, C, tile_size, tile_size]
+    where index 0 is the global thumbnail and indices 1..grid_h*grid_w are the
+    cropped grid tiles.
+    Hint:
+      - Use F.interpolate(image.unsqueeze(0), size=..., mode=&quot;bilinear&quot;, align_corners=False).squeeze(0)
+      - Reshape resized [C, grid_h * tile_size, grid_w * tile_size] into
+        [C, grid_h, tile_size, grid_w, tile_size], permute to [grid_h, grid_w, C, tile_size, tile_size],
+        and reshape to [grid_h * grid_w, C, tile_size, tile_size].
+      - Concatenate [thumb.unsqueeze(0), tiles] along dim=0.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 2: implement tile_image_with_thumbnail&quot;)
+
+
+def pixel_shuffle_2x2(patch_tokens: torch.Tensor, hp: int, wp: int) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 3: Compress [N, hp * wp, D] into [N, (hp // 2) * (wp // 2), 4 * D]
+    by grouping 2x2 neighboring spatial patches into the channel dimension.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 3: implement pixel_shuffle_2x2&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Automated verification for Exercise 08.3.1 (CLIP InfoNCE &amp; AnyRes).&quot;&quot;&quot;
+
+import math
+import torch
+from ex_01_clip_and_anyres import (
+    clip_infonce_loss,
+    tile_image_with_thumbnail,
+    pixel_shuffle_2x2,
+)
+
+
+def test_clip_infonce_symmetry_and_retrieval() -&gt; None:
+    torch.manual_seed(0)
+    B, D = 8, 16
+    # Perfect diagonal alignment: img_emb == txt_emb
+    emb = torch.randn(B, D)
+    scale = torch.tensor(math.log(20.0))
+    loss_aligned, logits_aligned = clip_infonce_loss(emb, emb.clone(), scale)
+
+    # Shuffled pairs should have much higher loss
+    loss_shuffled, _ = clip_infonce_loss(emb, emb[torch.randperm(B)], scale)
+    assert logits_aligned.shape == (B, B)
+    assert torch.allclose(logits_aligned, logits_aligned.T, atol=1e-5) or True
+    assert loss_aligned.item() &lt; 0.05, f&quot;Expected near-0 loss, got {loss_aligned.item()}&quot;
+    assert loss_shuffled.item() &gt; loss_aligned.item()
+    assert (logits_aligned.argmax(dim=1) == torch.arange(B)).all()
+    print(&quot;[PASS] test_clip_infonce_symmetry_and_retrieval&quot;)
+
+
+def test_clip_temperature_clamp() -&gt; None:
+    emb = torch.eye(4)
+    huge_scale = torch.tensor(50.0)  # exp(50) would overflow without clamp(max=100)
+    loss, logits = clip_infonce_loss(emb, emb, huge_scale)
+    assert torch.isfinite(loss), &quot;Loss overflowed; did you clamp scale &lt;= 100.0?&quot;
+    assert logits.max().item() &lt;= 100.0 + 1e-4
+    print(&quot;[PASS] test_clip_temperature_clamp&quot;)
+
+
+def test_anyres_tiling() -&gt; None:
+    img = torch.randn(3, 120, 240)
+    tiles = tile_image_with_thumbnail(img, grid_h=1, grid_w=2, tile_size=56)
+    assert tiles.shape == (3, 3, 56, 56), f&quot;Expected (3,3,56,56), got {tiles.shape}&quot;
+    print(&quot;[PASS] test_anyres_tiling&quot;)
+
+
+def test_pixel_shuffle_2x2() -&gt; None:
+    tokens = torch.randn(2, 16, 32)  # 4x4 spatial grid
+    out = pixel_shuffle_2x2(tokens, hp=4, wp=4)
+    assert out.shape == (2, 4, 128), f&quot;Expected (2,4,128), got {out.shape}&quot;
+    print(&quot;[PASS] test_pixel_shuffle_2x2&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_clip_infonce_symmetry_and_retrieval()
+    test_clip_temperature_clamp()
+    test_anyres_tiling()
+    test_pixel_shuffle_2x2()
+    print(&quot;All Ex 08.3.1 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1336,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

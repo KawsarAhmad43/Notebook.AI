@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>SFT Chat Templates, -100 Loss Masking &amp; Sequence Packing</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\10_llm_finetuning_and_alignment\01_sft_masking_and_packing]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,163 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>10.01 — SFT Chat Templates, <code>-100</code> Loss Masking &amp; Sequence Packing</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You take a strong pretrained base model (like Llama-3-8B) and fine-tune it on 50,000 customer-support conversations so it answers questions concisely. Training finishes with a nice, low loss curve. Then you deploy it—and two things go wrong immediately:</p>
+<ol class="clean">
+<li><strong>It never stops talking.</strong> After answering the user&#x27;s question, the model invents a fake <code>User:</code> turn, answers itself, and keeps generating until it hits <code>max_new_tokens</code>.</li>
+<li><strong>Training took 3x longer and cost 3x more GPU hours than expected.</strong> Your sequences have a median length of 280 tokens, your context window is <code>2048</code>, and 86% of every GPU batch is spent multiplying <code>&lt;pad&gt;</code> zeros.</li>
+</ol>
+<p>Both failures come from bugs in the <strong>Supervised Fine-Tuning (SFT) data pipeline</strong>, not the model architecture. In this lesson you will master:</p>
+<ul class="clean">
+<li>How chat templates (ChatML, Llama-3, Gemma) delimit turns and where <code>&lt;eos&gt;</code> must sit.</li>
+<li>Why setting <code>labels[prompt] = -100</code> restricts gradient updates to assistant tokens only.</li>
+<li>How <strong>sequence packing</strong> eliminates padding waste while using <strong>block-diagonal causal masks</strong> and reset <code>position_ids</code> to prevent one conversation from leaking into another.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is the classic SFT bug: passing <code>labels = input_ids.clone()</code> without masking the prompt, or accidentally masking out the final <code>&lt;eos&gt;</code> token when slicing off the assistant turn.</p>
+<pre><code># BROKEN SFT LABEL PREPARATION
+input_ids = tokenizer.encode(&quot;&lt;|im_start|&gt;user\n2+2?&lt;|im_end|&gt;\n&lt;|im_start|&gt;assistant\n4&lt;|im_end|&gt;&lt;eos&gt;&quot;)
+labels = input_ids.clone()
+
+# Bug 1: No -100 masking on user prompt -&gt; model wastes capacity memorizing user questions
+# Bug 2: Suppose someone masks the last token thinking it&#x27;s padding:
+labels[-1] = -100  # &lt;-- Masked out &lt;eos&gt;!
+
+# At inference, after generating &quot;4&lt;|im_end|&gt;&quot;, the model has zero probability mass
+# trained on stopping. It hallucinates &quot;&lt;|im_start|&gt;user\n...&quot; and rambles forever.</code></pre>
+<p><strong>Exact failure:</strong></p>
+<ol class="clean">
+<li>Without <code>-100</code> on the user turn, cross-entropy computes gradients on <code>&quot;user\n2+2?&quot;</code>. In long-prompt tasks (RAG, coding, system prompts of 1,500 tokens with a 20-token answer), <strong>98% of your gradient signal</strong> is wasted trying to predict the user&#x27;s input instead of the assistant&#x27;s answer.</li>
+<li>When <code>&lt;eos&gt;</code> (or <code>&lt;|im_end|&gt;</code>) is masked to <code>-100</code>, the model never receives a gradient pushing up <code>P(&lt;eos&gt; | context)</code> at the end of an answer. At inference time, it literally does not know how to stop.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Chat Templates &amp; Turn Delimiters</h3>
+<p>Pretrained LLMs only see a flat 1D stream of token IDs. Chat templates wrap roles in special control tokens so the model can tell who is speaking:</p>
+<table><thead><tr><th>Family</th><th>Turn Start</th><th>Turn End / Stop Token</th></tr></thead><tbody><tr><td><strong>ChatML (Qwen, OpenAI)</strong></td><td>`&lt;</td><td>im_start</td><td>&gt;role\n`</td><td>`&lt;</td><td>im_end</td><td>&gt;`</td></tr><tr><td><strong>Llama-3</strong></td><td>`&lt;</td><td>start_header_id</td><td>&gt;role&lt;</td><td>end_header_id</td><td>&gt;\n\n`</td><td>`&lt;</td><td>eot_id</td><td>&gt;`</td></tr><tr><td><strong>Gemma</strong></td><td><code>&lt;start_of_turn&gt;role\n</code></td><td><code>&lt;end_of_turn&gt;</code></td></tr></tbody></table>
+<p>Notice the rule: <strong>Every assistant turn must end with the model&#x27;s stop token (<code>&lt;|im_end|&gt;</code>, <code>&lt;|eot_id|&gt;</code>, or <code>&lt;eos&gt;</code>), and that stop token must NOT be masked.</strong></p>
+<h3>B. Next-Token Shift &amp; <code>-100</code> Loss Masking</h3>
+<p>In PyTorch <code>F.cross_entropy(logits, targets, ignore_index=-100)</code>, any target equal to <code>-100</code> is skipped completely: it contributes <code>0</code> to the loss sum, <code>0</code> to the denominator <code>|A|</code>, and <code>0.0</code> to <code>logits.grad</code>.</p>
+<p>Watch the <strong>off-by-one shift</strong> carefully! In causal language modeling, hidden state at position <code>t</code> predicts token <code>t + 1</code>:</p>
+<pre><code>Position t:      0            1      2     3          4            5         6     7          8
+input_ids:   [&lt;|im_start|&gt;, user,  2+2?, &lt;|im_end|&gt;, &lt;|im_start|&gt;, assistant, 4,   &lt;|im_end|&gt;, &lt;eos&gt;]
+labels:      [   -100,      -100,  -100,   -100,        -100,        -100,    4,   &lt;|im_end|&gt;, &lt;eos&gt;]
+                  ^                                                           ^
+                  |--- logits[5] (&quot;assistant&quot;) predicts labels[6] (&quot;4&quot;) ------|</code></pre>
+<p>Because <code>shift_logits = logits[:, :-1, :]</code> aligns with <code>shift_labels = labels[:, 1:]</code>:</p>
+<ul class="clean">
+<li><code>logits[0..4]</code> predict <code>labels[1..5]</code> (all <code>-100</code>) -&gt; <strong>gradient = 0.0</strong>.</li>
+<li><code>logits[5]</code> (the <code>&quot;assistant&quot;</code> header token) predicts <code>labels[6]</code> (<code>&quot;4&quot;</code>) -&gt; <strong>first active gradient!</strong></li>
+<li><code>logits[6]</code> (<code>&quot;4&quot;</code>) predicts <code>labels[7]</code> (<code>&quot;&lt;|im_end|&gt;&quot;</code>) -&gt; <strong>active gradient!</strong></li>
+<li><code>logits[7]</code> (<code>&quot;&lt;|im_end|&gt;&quot;</code>) predicts <code>labels[8]</code> (<code>&quot;&lt;eos&gt;&quot;</code>) -&gt; <strong>active gradient!</strong></li>
+</ul>
+<p>The exact SFT loss over the set of active assistant tokens $A$ is:</p>
+<p>$$L_{\text{SFT}} = -\frac{1}{|A|} \sum_{t \in A} \log P(y_t \mid x, y_{&lt;t})$$</p>
+<p>Concrete check with numbers: if a conversation has 12 prompt tokens and 3 assistant tokens (<code>&quot;4&quot;</code>, <code>&lt;|im_end|&gt;</code>, <code>&lt;eos&gt;</code>), then $|A| = 3$. Even though the sequence length is 15, the loss averages only over those 3 predictions.</p>
+<h3>C. Sequence Packing &amp; Block-Diagonal Causal Masks</h3>
+<p>If you pad short sequences to <code>max_seq_len = 2048</code>:</p>
+<pre><code>Naive Padding (Batch = 2, L = 8):
+Row 0: [Doc A (3 tokens)] [PAD] [PAD] [PAD] [PAD] [PAD]   -&gt; 62.5% wasted FLOPs
+Row 1: [Doc B (2 tokens)] [PAD] [PAD] [PAD] [PAD] [PAD] [PAD] -&gt; 75.0% wasted FLOPs</code></pre>
+<p><strong>Sequence packing</strong> concatenates multiple independent conversations into one long row up to <code>max_seq_len</code>:</p>
+<pre><code>Packed Row (L = 8):
+input_ids:    [Doc A: t0, t1, t2] [Doc B: t0, t1] [Doc C: t0, t1] [PAD]
+doc_ids:      [  0,   0,   0,       1,   1,        2,   2,        -1  ]
+position_ids: [  0,   1,   2,       0,   1,        0,   1,         0  ]   &lt;-- RoPE resets!</code></pre>
+<p>Two things are mandatory when packing:</p>
+<ol class="clean">
+<li><strong>Reset <code>position_ids</code> at every document boundary.</strong> If Doc B started at <code>position_id = 3</code>, Rotary Position Embeddings (RoPE) would treat Doc B&#x27;s first token as if it were 3 tokens into a conversation instead of position 0.</li>
+<li><strong>Block-diagonal causal mask.</strong> Without a document-aware mask, Doc B would attend to Doc A&#x27;s tokens, hallucinating context from an unrelated user.</li>
+</ol>
+<pre><code>Block-Diagonal Causal Mask (1 = attend, 0 = blocked):
+          A0  A1  A2  B0  B1  C0  C1  PAD
+    A0  [  1   0   0   0   0   0   0   0 ]
+    A1  [  1   1   0   0   0   0   0   0 ]
+    A2  [  1   1   1   0   0   0   0   0 ]
+    B0  [  0   0   0   1   0   0   0   0 ]   &lt;-- B0 cannot see A0..A2!
+    B1  [  0   0   0   1   1   0   0   0 ]
+    C0  [  0   0   0   0   0   1   0   0 ]   &lt;-- C0 cannot see A or B!
+    C1  [  0   0   0   0   0   1   1   0 ]
+   PAD  [  0   0   0   0   0   0   0   0 ]</code></pre>
+<p>In production (FlashAttention-2), you do <strong>not</strong> allocate this <code>[L, L]</code> matrix in VRAM (which would be $O(L^2)$). Instead, you pass <code>cu_seqlens = [0, 3, 5, 7]</code> to <code>flash_attn_varlen_func</code>, which enforces the block-diagonal boundary in SRAM in $O(L)$ memory.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>We provide two files inside <code>implementations/</code>:</p>
+<ol class="clean">
+<li><strong><code>implementations/sft_masking_and_packing.py</code></strong> (pure Python, zero dependencies):</li>
+</ol>
+<ul class="clean">
+<li><code>SimpleWordTokenizer</code>: deterministic whitespace tokenizer with <code>&lt;pad&gt;</code>, <code>&lt;bos&gt;</code>, <code>&lt;eos&gt;</code>, <code>&lt;|im_start|&gt;</code>, <code>&lt;|im_end|&gt;</code>.</li>
+<li><code>format_and_mask_chatml(messages, tokenizer)</code>: loops over multi-turn messages. Every header (<code>&lt;|im_start|&gt; role</code>) gets <code>IGNORE_INDEX (-100)</code>. Non-assistant turns get <code>-100</code>. Assistant turns keep <code>content_ids + [im_end, eos_id]</code> unmasked.</li>
+<li><code>cross_entropy_loss_and_grad(logits, labels)</code>: implements the causal shift <code>t</code> -&gt; <code>t + 1</code>, skips <code>labels[t + 1] == -100</code>, computes softmax probabilities, and returns exact analytical gradients <code>dL/d(logit) = (p - y) / |A|</code>. The <code>demo()</code> asserts <code>0.0</code> gradient on every prompt token.</li>
+<li><code>pack_sequences(examples, max_seq_len)</code>: sorts examples longest-first (First-Fit Decreasing), packs them into buckets of <code>max_seq_len</code>, resets <code>position_ids</code> per document, and builds the <code>[L, L]</code> block-diagonal causal <code>attention_mask</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/sft_trl_pytorch.py</code></strong> (production PyTorch pattern):</li>
+</ol>
+<ul class="clean">
+<li><code>mask_before_response_template</code>: mirrors TRL&#x27;s <code>DataCollatorForCompletionOnlyLM</code> by scanning for <code>response_template_ids</code> and setting earlier tokens to <code>-100</code>.</li>
+<li><code>build_flash_attn_packing_metadata</code>: builds <code>cu_seqlens</code> (<code>int32</code>) and reset <code>position_ids</code> (<code>[1, total_tokens]</code>) for FlashAttention-2 <code>varlen</code> kernels without materializing a 4D mask.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1: Masking <code>&lt;eos&gt;</code> / <code>&lt;|eot_id|&gt;</code>.</strong> Causes infinite generation at inference. Always inspect decoded <code>(token, label)</code> pairs on 5 training samples before launching a GPU run.</li>
+<li><strong>Trap 2: Tokenizer BPE boundary mismatch in <code>DataCollatorForCompletionOnlyLM</code>.</strong> In Llama/Qwen BPE tokenizers, <code>&quot;assistant\n&quot;</code> inside a full string can tokenize differently than <code>&quot;assistant\n&quot;</code> alone because of leading spaces or preceding newlines. Always tokenize the full chat template and match token IDs carefully, or mask turn-by-turn during formatting (as shown in <code>format_and_mask_chatml</code>).</li>
+<li><strong>Trap 3: Packing without <code>cu_seqlens</code> / <code>position_ids</code> reset.</strong> Simply concatenating examples with <code>&lt;eos&gt;</code> between them leaks cross-document attention and corrupts RoPE positions.</li>
+<li><strong>Trap 4: Loss normalization bias in packed batches.</strong> If one GPU micro-batch has 50 assistant tokens and another has 800, averaging loss per-sequence weights short answers 16x higher per token than long answers. Top stacks normalize by total active assistant tokens across the global gradient-accumulation step.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python reference and inspect the per-token mask table:</li>
+</ol>
+<pre><code>   python 10_llm_finetuning_and_alignment/01_sft_masking_and_packing/implementations/sft_masking_and_packing.py</code></pre>
+<ol class="clean">
+<li>Complete the 3 TODOs in <code>exercises/ex_01_sft_masker.py</code>:</li>
+</ol>
+<ul class="clean">
+<li>Mask headers with <code>-100</code>.</li>
+<li>Preserve assistant tokens + <code>&lt;|im_end|&gt;</code> + <code>&lt;eos&gt;</code>.</li>
+<li>Build the block-diagonal causal attention mask.</li>
+</ul>
+<ol class="clean">
+<li>Run the automated verification suite:</li>
+</ol>
+<pre><code>   python 10_llm_finetuning_and_alignment/01_sft_masking_and_packing/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +779,448 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/sft_masking_and_packing.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-Scratch SFT Chat Formatting, -100 Loss Masking &amp; Block-Diagonal Sequence Packing
+------------------------------------------------------------------------------------
+Zero external dependencies (pure Python 3.12+). Demonstrates:
+1. ChatML &amp; Llama-3 style template formatting with explicit EOS placement.
+2. Multi-turn label masking: setting system/user tokens to -100 while keeping
+   assistant tokens + EOS active for loss.
+3. Exact next-token shift (logits[:-1] vs labels[1:]) and cross-entropy gradient
+   verification showing 0.0 gradient on masked prompt tokens.
+4. Greedy sequence packing with reset `position_ids` and a block-diagonal causal
+   attention mask that prevents cross-document attention leakage.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Dict, List, Sequence, Tuple
+
+
+IGNORE_INDEX = -100
+
+
+class SimpleWordTokenizer:
+    &quot;&quot;&quot;Deterministic whitespace + special-token tokenizer for teaching.&quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        specials = [
+            &quot;&lt;pad&gt;&quot;,
+            &quot;&lt;bos&gt;&quot;,
+            &quot;&lt;eos&gt;&quot;,
+            &quot;&lt;|im_start|&gt;&quot;,
+            &quot;&lt;|im_end|&gt;&quot;,
+            &quot;system&quot;,
+            &quot;user&quot;,
+            &quot;assistant&quot;,
+        ]
+        self.token_to_id: Dict[str, int] = {tok: idx for idx, tok in enumerate(specials)}
+        self.id_to_token: Dict[int, str] = {idx: tok for idx, tok in enumerate(specials)}
+
+    @property
+    def pad_id(self) -&gt; int:
+        return self.token_to_id[&quot;&lt;pad&gt;&quot;]
+
+    @property
+    def bos_id(self) -&gt; int:
+        return self.token_to_id[&quot;&lt;bos&gt;&quot;]
+
+    @property
+    def eos_id(self) -&gt; int:
+        return self.token_to_id[&quot;&lt;eos&gt;&quot;]
+
+    def _intern(self, token: str) -&gt; int:
+        if token not in self.token_to_id:
+            idx = len(self.token_to_id)
+            self.token_to_id[token] = idx
+            self.id_to_token[idx] = token
+        return self.token_to_id[token]
+
+    def encode_tokens(self, tokens: Sequence[str]) -&gt; List[int]:
+        return [self._intern(t) for t in tokens]
+
+    def encode_text(self, text: str) -&gt; List[int]:
+        return [self._intern(t) for t in text.strip().split() if t]
+
+    def decode(self, ids: Sequence[int]) -&gt; str:
+        return &quot; &quot;.join(self.id_to_token.get(i, &quot;&lt;unk&gt;&quot;) for i in ids)
+
+    @property
+    def vocab_size(self) -&gt; int:
+        return len(self.token_to_id)
+
+
+def format_and_mask_chatml(
+    messages: Sequence[Dict[str, str]],
+    tokenizer: SimpleWordTokenizer,
+) -&gt; Tuple[List[int], List[int]]:
+    &quot;&quot;&quot;
+    Formats a multi-turn conversation using ChatML delimiters and builds
+    aligned `input_ids` and `labels`.
+
+    Rule:
+      - System &amp; User turns (including role headers): labels = -100
+      - Assistant header (`&lt;|im_start|&gt; assistant`): labels = -100
+      - Assistant response tokens + `&lt;|im_end|&gt;` + `&lt;eos&gt;`: labels = token_id
+    &quot;&quot;&quot;
+    input_ids: List[int] = []
+    labels: List[int] = []
+
+    im_start = tokenizer.encode_tokens([&quot;&lt;|im_start|&gt;&quot;])[0]
+    im_end = tokenizer.encode_tokens([&quot;&lt;|im_end|&gt;&quot;])[0]
+    eos_id = tokenizer.eos_id
+
+    for msg in messages:
+        role = msg[&quot;role&quot;]
+        content_ids = tokenizer.encode_text(msg[&quot;content&quot;])
+        role_id = tokenizer.encode_tokens([role])[0]
+
+        header_ids = [im_start, role_id]
+        input_ids.extend(header_ids)
+        labels.extend([IGNORE_INDEX] * len(header_ids))
+
+        if role == &quot;assistant&quot;:
+            # Supervise the assistant&#x27;s actual content AND the stop tokens.
+            # Masking out &lt;|im_end|&gt; / &lt;eos&gt; causes the model to ramble forever.
+            turn_tail = content_ids + [im_end, eos_id]
+            input_ids.extend(turn_tail)
+            labels.extend(turn_tail)
+        else:
+            turn_tail = content_ids + [im_end]
+            input_ids.extend(turn_tail)
+            labels.extend([IGNORE_INDEX] * len(turn_tail))
+
+    return input_ids, labels
+
+
+def cross_entropy_loss_and_grad(
+    logits: List[List[float]],
+    labels: List[int],
+    ignore_index: int = IGNORE_INDEX,
+) -&gt; Tuple[float, List[List[float]]]:
+    &quot;&quot;&quot;
+    Pure-Python causal LM cross-entropy with next-token shift:
+      position t predicts labels[t + 1] using logits[t].
+
+    Returns:
+      (mean_loss, grad_logits) where grad_logits[t] is all zeros whenever
+      labels[t + 1] == ignore_index (or for the final position T-1).
+    &quot;&quot;&quot;
+    seq_len = len(logits)
+    vocab_size = len(logits[0])
+    grad_logits = [[0.0] * vocab_size for _ in range(seq_len)]
+
+    active_positions = [
+        t for t in range(seq_len - 1) if labels[t + 1] != ignore_index
+    ]
+    if not active_positions:
+        return 0.0, grad_logits
+
+    total_loss = 0.0
+    scale = 1.0 / len(active_positions)
+
+    for t in active_positions:
+        target = labels[t + 1]
+        row = logits[t]
+        max_val = max(row)
+        exps = [math.exp(v - max_val) for v in row]
+        sum_exps = sum(exps)
+        probs = [e / sum_exps for e in exps]
+
+        total_loss -= math.log(max(probs[target], 1e-12))
+
+        # dL/d(logit) = (softmax(logit) - one_hot(target)) / |A|
+        for v in range(vocab_size):
+            grad_logits[t][v] = probs[v] * scale
+        grad_logits[t][target] -= scale
+
+    return total_loss * scale, grad_logits
+
+
+@dataclass
+class PackedBatch:
+    input_ids: List[int]
+    labels: List[int]
+    position_ids: List[int]
+    doc_ids: List[int]
+    attention_mask: List[List[int]]  # [L, L] 1 = attend, 0 = blocked
+
+
+def pack_sequences(
+    examples: Sequence[Tuple[List[int], List[int]]],
+    max_seq_len: int,
+    pad_id: int = 0,
+) -&gt; List[PackedBatch]:
+    &quot;&quot;&quot;
+    First-Fit Decreasing (FFD) sequence packer.
+    Packs multiple (input_ids, labels) examples into fixed-length buckets of
+    `max_seq_len`, resetting `position_ids` at each document boundary and
+    building a block-diagonal causal attention mask.
+    &quot;&quot;&quot;
+    sorted_examples = sorted(examples, key=lambda ex: len(ex[0]), reverse=True)
+    buckets: List[List[Tuple[List[int], List[int]]]] = []
+    bucket_lens: List[int] = []
+
+    for ids, lbls in sorted_examples:
+        if len(ids) &gt; max_seq_len:
+            raise ValueError(
+                f&quot;Example length {len(ids)} exceeds max_seq_len={max_seq_len}&quot;
+            )
+        placed = False
+        for idx, cur_len in enumerate(bucket_lens):
+            if cur_len + len(ids) &lt;= max_seq_len:
+                buckets[idx].append((ids, lbls))
+                bucket_lens[idx] += len(ids)
+                placed = True
+                break
+        if not placed:
+            buckets.append([(ids, lbls)])
+            bucket_lens.append(len(ids))
+
+    packed_batches: List[PackedBatch] = []
+    for bucket in buckets:
+        p_ids: List[int] = []
+        p_lbls: List[int] = []
+        p_pos: List[int] = []
+        p_doc: List[int] = []
+
+        for doc_idx, (ids, lbls) in enumerate(bucket):
+            p_ids.extend(ids)
+            p_lbls.extend(lbls)
+            p_pos.extend(range(len(ids)))
+            p_doc.extend([doc_idx] * len(ids))
+
+        pad_len = max_seq_len - len(p_ids)
+        if pad_len &gt; 0:
+            p_ids.extend([pad_id] * pad_len)
+            p_lbls.extend([IGNORE_INDEX] * pad_len)
+            p_pos.extend([0] * pad_len)
+            p_doc.extend([-1] * pad_len)
+
+        # Block-diagonal causal mask:
+        # Token i attends to token j iff same valid doc AND j &lt;= i.
+        mask: List[List[int]] = [[0] * max_seq_len for _ in range(max_seq_len)]
+        for i in range(max_seq_len):
+            if p_doc[i] == -1:
+                continue
+            for j in range(i + 1):
+                if p_doc[j] == p_doc[i]:
+                    mask[i][j] = 1
+
+        packed_batches.append(
+            PackedBatch(
+                input_ids=p_ids,
+                labels=p_lbls,
+                position_ids=p_pos,
+                doc_ids=p_doc,
+                attention_mask=mask,
+            )
+        )
+
+    return packed_batches
+
+
+def demo() -&gt; None:
+    tok = SimpleWordTokenizer()
+    convo_a = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Be concise.&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is 2+2?&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;4&quot;},
+    ]
+    convo_b = [
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Capital of France?&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Paris&quot;},
+    ]
+
+    ids_a, lbls_a = format_and_mask_chatml(convo_a, tok)
+    ids_b, lbls_b = format_and_mask_chatml(convo_b, tok)
+
+    print(&quot;=== Conversation A Tokenization &amp; Masking ===&quot;)
+    for pos, (tid, lid) in enumerate(zip(ids_a, lbls_a)):
+        word = tok.id_to_token[tid]
+        status = &quot;TRAIN&quot; if lid != IGNORE_INDEX else &quot;MASK (-100)&quot;
+        print(f&quot;  pos={pos:2d}  token={word:&lt;14}  id={tid:2d}  label={lid:4d}  [{status}]&quot;)
+
+    # Verify zero gradient on prompt predictions
+    vocab = tok.vocab_size
+    dummy_logits = [[0.1 * ((t + v) % 5) for v in range(vocab)] for t in range(len(ids_a))]
+    loss, grads = cross_entropy_loss_and_grad(dummy_logits, lbls_a)
+    print(f&quot;\nSFT Loss (assistant-only): {loss:.4f}&quot;)
+    for t in range(len(ids_a) - 1):
+        grad_norm = sum(abs(g) for g in grads[t])
+        target_lbl = lbls_a[t + 1]
+        if target_lbl == IGNORE_INDEX:
+            assert grad_norm == 0.0, f&quot;Prompt position {t} leaked gradient!&quot;
+    print(&quot;Verified: 0.0 gradient on every prompt token prediction.&quot;)
+
+    # Pack both conversations into max_seq_len=24
+    packed = pack_sequences([(ids_a, lbls_a), (ids_b, lbls_b)], max_seq_len=24, pad_id=tok.pad_id)
+    print(f&quot;\n=== Packed {len(packed)} batch(es) of length 24 ===&quot;)
+    batch = packed[0]
+    print(&quot;doc_ids:     &quot;, batch.doc_ids)
+    print(&quot;position_ids:&quot;, batch.position_ids)
+    doc_a_len = batch.doc_ids.count(0)
+    assert batch.attention_mask[doc_a_len][doc_a_len - 1] == 0
+    print(&quot;Verified: Doc 1 cannot attend to Doc 0 (zero cross-document leakage).&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/sft_trl_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Production SFT Pattern: PyTorch + HuggingFace / TRL Completion Masking &amp; Packing
+------------------------------------------------------------------------------
+Shows how production training stacks (TRL, Axolotl, Torchtune) implement:
+1. Assistant-only loss masking via `response_template` token matching.
+2. FlashAttention-2 varlen packing using `cu_seqlens` and reset `position_ids`
+   instead of materializing an O(L^2) 4D attention mask.
+
+Run in an environment with `torch` and `transformers` (and optionally `trl`):
+    python sft_trl_pytorch.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from typing import List, Tuple
+
+try:
+    import torch
+    import torch.nn.functional as F
+except ImportError:
+    torch = None  # Allows syntax checks without PyTorch installed
+
+
+def mask_before_response_template(
+    input_ids: &quot;torch.Tensor&quot;,
+    response_template_ids: List[int],
+    ignore_index: int = -100,
+) -&gt; &quot;torch.Tensor&quot;:
+    &quot;&quot;&quot;
+    Production equivalent of TRL&#x27;s `DataCollatorForCompletionOnlyLM`.
+    Scans each sequence in [B, L] for `response_template_ids` (e.g.,
+    `&lt;|im_start|&gt;assistant\n`) and masks everything up to and including the
+    template with -100.
+
+    Warning: In multi-turn conversations, iterate over ALL occurrences of
+    `response_template_ids` and also mask subsequent `&lt;|im_start|&gt;user` turns!
+    &quot;&quot;&quot;
+    labels = input_ids.clone()
+    tmpl_len = len(response_template_ids)
+
+    for row_idx in range(input_ids.size(0)):
+        seq = input_ids[row_idx].tolist()
+        found = False
+        for i in range(len(seq) - tmpl_len + 1):
+            if seq[i : i + tmpl_len] == response_template_ids:
+                labels[row_idx, : i + tmpl_len] = ignore_index
+                found = True
+                break
+        if not found:
+            # Fail safe: if template is missing (e.g. truncated prompt), mask entire row
+            labels[row_idx, :] = ignore_index
+    return labels
+
+
+def build_flash_attn_packing_metadata(
+    doc_lengths: List[int],
+    device: str = &quot;cpu&quot;,
+) -&gt; Tuple[&quot;torch.Tensor&quot;, &quot;torch.Tensor&quot;, int]:
+    &quot;&quot;&quot;
+    Builds FlashAttention-2 `flash_attn_varlen_func` metadata for packed sequences:
+      - `cu_seqlens`: cumulative sequence lengths [0, L1, L1+L2, ...], shape [N+1], int32
+      - `position_ids`: reset to 0 at every document start, shape [1, sum(doc_lengths)]
+      - `max_seqlen`: maximum single document length in the packed batch
+    No O(L^2) 4D mask tensor is ever allocated!
+    &quot;&quot;&quot;
+    cu = [0]
+    pos_ids: List[int] = []
+    for length in doc_lengths:
+        cu.append(cu[-1] + length)
+        pos_ids.extend(range(length))
+
+    cu_seqlens = torch.tensor(cu, dtype=torch.int32, device=device)
+    position_ids = torch.tensor(pos_ids, dtype=torch.long, device=device).unsqueeze(0)
+    return cu_seqlens, position_ids, max(doc_lengths)
+
+
+def pytorch_sft_loss_example() -&gt; None:
+    if torch is None:
+        print(&quot;PyTorch not installed in this environment. Install `torch` to run this demo.&quot;)
+        return
+
+    torch.manual_seed(0)
+    # Example batch: B=2, L=8, Vocab=16
+    # Suppose tokens [10, 11] represent `&lt;|im_start|&gt; assistant` and token 2 is `&lt;eos&gt;`
+    input_ids = torch.tensor(
+        [
+            [3, 4, 5, 10, 11, 7, 8, 2],
+            [3, 6, 10, 11, 9, 2, 0, 0],
+        ],
+        dtype=torch.long,
+    )
+    labels = mask_before_response_template(input_ids, response_template_ids=[10, 11])
+    # Also mask padding tokens (0)
+    labels[input_ids == 0] = -100
+
+    logits = torch.randn(2, 8, 16, requires_grad=True)
+    # Standard causal LM shift
+    shift_logits = logits[:, :-1, :].contiguous()
+    shift_labels = labels[:, 1:].contiguous()
+
+    loss = F.cross_entropy(
+        shift_logits.view(-1, shift_logits.size(-1)),
+        shift_labels.view(-1),
+        ignore_index=-100,
+    )
+    loss.backward()
+
+    # Verify zero gradient at positions predicting masked prompt tokens
+    # Row 0: labels = [-100, -100, -100, -100, -100, 7, 8, 2]
+    # Position 0..3 predict labels[1..4] which are all -100 -&gt; grad must be 0
+    prompt_grad_norm = logits.grad[0, :4, :].abs().sum().item()
+    assert prompt_grad_norm == 0.0, f&quot;Expected 0.0, got {prompt_grad_norm}&quot;
+    print(f&quot;PyTorch SFT loss={loss.item():.4f}, prompt grad norm={prompt_grad_norm:.1f}&quot;)
+
+    cu_seqlens, pos_ids, max_len = build_flash_attn_packing_metadata([5, 3])
+    print(&quot;cu_seqlens:&quot;, cu_seqlens.tolist(), &quot;position_ids:&quot;, pos_ids.tolist(), &quot;max_len:&quot;, max_len)
+
+
+if __name__ == &quot;__main__&quot;:
+    pytorch_sft_loss_example()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_10.01_0" data-ex="ex_10.01_0" data-idx="0"  /><label for="ex_10.01_0">Ex 10.1.1: Write an SFT label masker setting prompt tokens to -100 while preserving EOS, and assert zero grad on prompt tokens.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1233,219 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 10.1.1: Write an SFT label masker setting prompt tokens to -100 while preserving EOS, and assert zero grad on prompt tokens.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_sft_masker.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 10.1.1: Multi-Turn SFT Label Masker &amp; Block-Diagonal Packing Mask
+-------------------------------------------------------------------------
+Your task:
+1. Complete `build_sft_labels(messages, tokenizer)` so that:
+   - System and user turns (including `&lt;|im_start|&gt;`, role, content, `&lt;|im_end|&gt;`)
+     have label `-100`.
+   - Assistant turn header (`&lt;|im_start|&gt;`, `assistant`) has label `-100`.
+   - Assistant response tokens AND `&lt;|im_end|&gt;` AND `&lt;eos&gt;` keep their token IDs
+     as labels (never mask out EOS!).
+2. Complete `build_packed_causal_mask(doc_ids)` so that:
+   - Padding positions (`doc_ids[i] == -1`) cannot attend to anything (all 0s).
+   - Valid token `i` can attend to token `j` if and only if `doc_ids[i] == doc_ids[j]`
+     and `j &lt;= i` (causal + same document).
+3. Run `python exercises/verify_ex_01.py` to verify all assertions, including
+   zero gradient on prompt tokens.
+
+Hints:
+- Look at `implementations/sft_masking_and_packing.py` if you get stuck on
+  how `SimpleWordTokenizer` encodes tokens.
+- Remember: in causal LM training, `logits[t]` predicts `labels[t + 1]`.
+  If `labels[t + 1] == -100`, `grad_logits[t]` must be identically zero.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import os
+import sys
+from typing import Dict, List, Sequence, Tuple
+
+# Allow importing from sibling `implementations/`
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;)))
+from implementations.sft_masking_and_packing import (  # noqa: E402
+    IGNORE_INDEX,
+    SimpleWordTokenizer,
+)
+
+
+def build_sft_labels(
+    messages: Sequence[Dict[str, str]],
+    tokenizer: SimpleWordTokenizer,
+) -&gt; Tuple[List[int], List[int]]:
+    &quot;&quot;&quot;
+    Format a multi-turn conversation in ChatML and return (input_ids, labels).
+
+    Worked example (1-turn):
+      messages = [
+          {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hi&quot;},
+          {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Hello&quot;},
+      ]
+      tokens:  &lt;|im_start|&gt; user Hi &lt;|im_end|&gt; &lt;|im_start|&gt; assistant Hello &lt;|im_end|&gt; &lt;eos&gt;
+      labels:      -100     -100 -100  -100        -100      -100    id(Hello) id(im_end) id(eos)
+    &quot;&quot;&quot;
+    input_ids: List[int] = []
+    labels: List[int] = []
+
+    im_start = tokenizer.encode_tokens([&quot;&lt;|im_start|&gt;&quot;])[0]
+    im_end = tokenizer.encode_tokens([&quot;&lt;|im_end|&gt;&quot;])[0]
+    eos_id = tokenizer.eos_id
+
+    for msg in messages:
+        role = msg[&quot;role&quot;]
+        role_id = tokenizer.encode_tokens([role])[0]
+        content_ids = tokenizer.encode_text(msg[&quot;content&quot;])
+
+        # TODO 1: Append [im_start, role_id] to `input_ids` and mask them in `labels`
+        # Hint: use IGNORE_INDEX (-100) for header tokens.
+        raise NotImplementedError(&quot;TODO 1: implement header masking&quot;)
+
+        # TODO 2: If role == &quot;assistant&quot;, append content_ids + [im_end, eos_id]
+        # to BOTH `input_ids` and `labels`.
+        # Otherwise, append content_ids + [im_end] to `input_ids` and mask
+        # them with IGNORE_INDEX in `labels`.
+        raise NotImplementedError(&quot;TODO 2: implement turn body &amp; EOS preservation&quot;)
+
+    return input_ids, labels
+
+
+def build_packed_causal_mask(doc_ids: Sequence[int]) -&gt; List[List[int]]:
+    &quot;&quot;&quot;
+    Given `doc_ids` of length L (where -1 marks padding and 0, 1, ... mark
+    distinct packed documents), return an L x L binary attention mask `mask`
+    where `mask[i][j] == 1` iff token `i` may attend to token `j`.
+
+    Worked example:
+      doc_ids = [0, 0, 1, -1]
+      mask = [
+        [1, 0, 0, 0],  # doc 0, pos 0
+        [1, 1, 0, 0],  # doc 0, pos 1
+        [0, 0, 1, 0],  # doc 1, pos 0 (cannot see doc 0!)
+        [0, 0, 0, 0],  # padding
+      ]
+    &quot;&quot;&quot;
+    seq_len = len(doc_ids)
+    mask = [[0] * seq_len for _ in range(seq_len)]
+
+    # TODO 3: Populate `mask[i][j] = 1` when `doc_ids[i] != -1`,
+    # `doc_ids[j] == doc_ids[i]`, and `j &lt;= i`.
+    raise NotImplementedError(&quot;TODO 3: implement block-diagonal causal mask&quot;)
+
+    return mask
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification Suite for Exercise 10.1.1: SFT Label Masking &amp; Sequence Packing
+Run: python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;)))
+from exercises.ex_01_sft_masker import (  # noqa: E402
+    build_packed_causal_mask,
+    build_sft_labels,
+)
+from implementations.sft_masking_and_packing import (  # noqa: E402
+    IGNORE_INDEX,
+    SimpleWordTokenizer,
+    cross_entropy_loss_and_grad,
+)
+
+
+def test_single_turn_masking_and_eos() -&gt; None:
+    tok = SimpleWordTokenizer()
+    convo = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Be brief&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hi&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Hi there&quot;},
+    ]
+    input_ids, labels = build_sft_labels(convo, tok)
+    assert len(input_ids) == len(labels), &quot;input_ids and labels length mismatch&quot;
+
+    im_end_id = tok.token_to_id[&quot;&lt;|im_end|&gt;&quot;]
+    eos_id = tok.eos_id
+
+    # Last two tokens must be &lt;|im_end|&gt; and &lt;eos&gt; and MUST NOT be masked
+    assert input_ids[-2:] == [im_end_id, eos_id], f&quot;Expected [&lt;|im_end|&gt;, &lt;eos&gt;], got {input_ids[-2:]}&quot;
+    assert labels[-2:] == [im_end_id, eos_id], &quot;EOS or &lt;|im_end|&gt; was masked out! Model will ramble forever.&quot;
+
+    # All tokens before &quot;Hi&quot; must be masked (-100)
+    hi_id = tok.token_to_id[&quot;Hi&quot;]
+    hi_idx = input_ids.index(hi_id)
+    assert all(l == IGNORE_INDEX for l in labels[:hi_idx]), &quot;Prompt/header tokens leaked into loss!&quot;
+    assert labels[hi_idx:] == input_ids[hi_idx:], &quot;Assistant tokens were unexpectedly masked!&quot;
+    print(&quot;[PASS] test_single_turn_masking_and_eos&quot;)
+
+
+def test_multi_turn_zero_prompt_gradient() -&gt; None:
+    tok = SimpleWordTokenizer()
+    convo = [
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;One plus one&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Two&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Plus one more&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Three&quot;},
+    ]
+    input_ids, labels = build_sft_labels(convo, tok)
+    vocab = tok.vocab_size
+    logits = [[0.05 * ((t + v) % 7) for v in range(vocab)] for t in range(len(input_ids))]
+    loss, grads = cross_entropy_loss_and_grad(logits, labels)
+
+    assert loss &gt; 0.0, &quot;Loss should be positive on non-trivial logits&quot;
+    for t in range(len(input_ids) - 1):
+        grad_sum = sum(abs(g) for g in grads[t])
+        if labels[t + 1] == IGNORE_INDEX:
+            assert grad_sum == 0.0, f&quot;Non-zero gradient {grad_sum} at masked position t={t}&quot;
+        else:
+            assert grad_sum &gt; 0.0, f&quot;Expected non-zero gradient at assistant position t={t}&quot;
+    print(&quot;[PASS] test_multi_turn_zero_prompt_gradient&quot;)
+
+
+def test_packed_causal_mask() -&gt; None:
+    doc_ids = [0, 0, 1, 1, 1, -1]
+    mask = build_packed_causal_mask(doc_ids)
+    expected = [
+        [1, 0, 0, 0, 0, 0],
+        [1, 1, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0],
+        [0, 0, 1, 1, 0, 0],
+        [0, 0, 1, 1, 1, 0],
+        [0, 0, 0, 0, 0, 0],
+    ]
+    assert mask == expected, f&quot;Mask mismatch:\nGot:      {mask}\nExpected: {expected}&quot;
+    print(&quot;[PASS] test_packed_causal_mask&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_single_turn_masking_and_eos()
+    test_multi_turn_zero_prompt_gradient()
+    test_packed_causal_mask()
+    print(&quot;\nAll 10.01 verification checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1571,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

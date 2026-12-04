@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Deep Q-Networks (DQN), Replay Buffer &amp; Target Networks</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\09_reinforcement_learning_and_robotics\02_value_based_deep_rl]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,151 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>09.02 — Deep Q-Networks (DQN), Replay Buffer &amp; Target Networks</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Tabular Q-Learning works for 48 grid cells, but real environments have continuous or high-dimensional states. In <strong>CartPole</strong>, the state is a 4-tuple of real numbers <code>(x, x_dot, theta, theta_dot)</code>. In Atari games, the state is an <code>84 x 84 x 4</code> stack of pixels. You cannot allocate a table with a row for every floating-point vector.</p>
+<p>The natural fix is replacing the Q-table with a neural network <code>Q_theta(s, a)</code>. Unfortunately, naively plugging a neural network into Q-Learning causes training to <strong>diverge catastrophically</strong>. You will learn why that happens (the <strong>Deadly Triad</strong>) and the three architectural fixes that made Deep Q-Networks (DQN) work:</p>
+<ul class="clean">
+<li><strong>Experience Replay Buffer</strong> (breaking temporal correlation).</li>
+<li><strong>Frozen / Polyak Target Network</strong> (stopping the Bellman target from chasing itself).</li>
+<li><strong>Double DQN &amp; Dueling DQN</strong> (fixing maximization bias and separating state value from action advantage).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is what happens when you update a Q-network on a single transition without a frozen target network (or <code>torch.no_grad()</code>):</p>
+<pre><code>import torch, torch.nn as nn, torch.nn.functional as F
+
+q_net = nn.Linear(4, 2)
+opt = torch.optim.SGD(q_net.parameters(), lr=0.1)
+s = torch.ones(1, 4)
+s_next = torch.ones(1, 4) * 1.05  # nearly identical next state!
+
+for step in range(8):
+    q_pred = q_net(s)[0, 0]
+    # BUG: Using q_net itself for the target without freezing!
+    target = 1.0 + 0.99 * q_net(s_next).max().detach()
+    loss = F.mse_loss(q_pred, target)
+    opt.zero_grad(); loss.backward(); opt.step()
+    print(f&quot;step={step} q_pred={q_pred.item():.2f} target={target.item():.2f}&quot;)</code></pre>
+<p><strong>Why it breaks:</strong> Because <code>s</code> and <code>s_next</code> are almost identical, increasing <code>q_net(s)</code> to match <code>target</code> <em>also increases <code>q_net(s_next)</code></em> on the very next step. The target runs away faster than the prediction can catch it, causing Q-values to spiral upward toward infinity.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>The Deadly Triad</h3>
+<p>Sutton and Barto identified three ingredients that cause instability when combined:</p>
+<ol class="clean">
+<li><strong>Function Approximation</strong>: Changing weights for state <code>s</code> alters Q-values of similar states <code>s&#x27;</code> (generalization works against you).</li>
+<li><strong>Bootstrapping</strong>: Targets depend on the network&#x27;s own estimates (<code>r + gamma * Q(s&#x27;, a&#x27;)</code>).</li>
+<li><strong>Off-Policy Learning</strong>: Training on data generated by a different/older policy than the greedy one being evaluated.</li>
+</ol>
+<h3>Fix 1: Experience Replay Buffer</h3>
+<p>Instead of training on consecutive correlated frames <code>(s_t, s_{t+1}, s_{t+2}, ...)</code>, we store transitions <code>(s, a, r, s&#x27;, done)</code> in a circular buffer of capacity <code>N</code> (e.g., <code>50,000</code>) and sample <strong>random minibatches</strong> of size <code>B = 64</code>:</p>
+<ul class="clean">
+<li><code>states</code>: <code>(B, obs_dim)</code> float32</li>
+<li><code>actions</code>: <code>(B,)</code> int64</li>
+<li><code>rewards</code>: <code>(B,)</code> float32</li>
+<li><code>next_states</code>: <code>(B, obs_dim)</code> float32</li>
+<li><code>dones</code>: <code>(B,)</code> float32 (<code>1.0</code> if episode ended, else <code>0.0</code>)</li>
+</ul>
+<p>Random sampling breaks temporal correlation so SGD sees approximately i.i.d. minibatches, and each transition gets reused multiple times.</p>
+<h3>Fix 2: Frozen Target Network</h3>
+<p>Maintain a second copy of the network <code>Q_target</code> with parameters <code>theta^-</code>. Only update <code>theta^-</code> slowly:</p>
+<ul class="clean">
+<li><strong>Hard sync</strong>: Copy <code>theta -&gt; theta^-</code> every <code>C</code> steps (e.g., <code>C = 1000</code>).</li>
+<li><strong>Polyak (soft) sync</strong>: Every step, blend <code>theta^- &lt;- (1 - tau) <em> theta^- + tau </em> theta</code> with <code>tau = 0.005</code>.</li>
+</ul>
+<pre><code>  Env step: (s, a, r, s&#x27;, done) ---&gt; [ Replay Buffer (cap 50k) ]
+                                                |
+                                       sample random batch (B=64)
+                                                v
+  Q_online(s, a)  &lt;--- Huber Loss ---&gt;  r + gamma * (1 - done) * Q_target(s&#x27;, a*)
+        |                                       ^
+        +--- Polyak sync (tau=0.005) -----------+</code></pre>
+<h3>Fix 3: Double DQN (Eliminating Maximization Bias)</h3>
+<p>Standard DQN uses <code>max_a Q_target(s&#x27;, a)</code>. Because <code>Q_target</code> has random estimation noise, taking <code>max</code> systematically picks whichever action happens to have positive noise, biasing Q-values upward.</p>
+<p><strong>Double DQN</strong> decouples <em>action selection</em> from <em>action evaluation</em>:</p>
+<pre><code>a*     = argmax_a Q_online(s&#x27;, a)       # online net picks the action
+y_i    = r_i + gamma * (1 - done_i) * Q_target(s&#x27;_i, a*)  # target net scores it</code></pre>
+<p>If <code>Q_online</code> overestimates an action by chance, <code>Q_target</code> (which has independent noise) is unlikely to overestimate the exact same action.</p>
+<h3>Dueling DQN &amp; Prioritized Experience Replay (PER)</h3>
+<ul class="clean">
+<li><strong>Dueling DQN</strong>: Splits the network into a scalar state-value stream <code>V(s)</code> of shape <code>(B, 1)</code> and an advantage stream <code>A(s, a)</code> of shape <code>(B, act_dim)</code>, combining them as:</li>
+</ul>
+<p><code>Q(s, a) = V(s) + (A(s, a) - mean_a A(s, a))</code>.</p>
+<p>Subtracting the mean forces <code>V(s)</code> to represent the true state value instead of drifting arbitrarily.</p>
+<ul class="clean">
+<li><strong>Prioritized Replay (PER)</strong>: Samples transitions proportional to <code>|TD_error|^alpha</code> so surprising mistakes are replayed more often, multiplying the loss by importance-sampling weights <code>w_i</code> to stay unbiased.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Inspect <code>implementations/dqn_cartpole.py</code>:</p>
+<ol class="clean">
+<li><strong><code>CartPoleEnv</code></strong>: Implements the exact CartPole-v1 differential equations (<code>4D</code> state, <code>2</code> discrete actions, <code>+1.0</code> reward per step up to <code>500</code> steps).</li>
+<li><strong><code>ReplayBuffer</code></strong>: Uses <code>collections.deque(maxlen=capacity)</code>. <code>sample(batch_size, device)</code> unpacks <code>(s, a, r, s&#x27;, done)</code> into PyTorch tensors with shapes <code>(B, 4)</code>, <code>(B,)</code>, <code>(B,)</code>, <code>(B, 4)</code>, <code>(B,)</code>.</li>
+<li><strong><code>QNetwork</code> &amp; <code>DuelingQNetwork</code></strong>: Two-hidden-layer ReLU MLPs (<code>hidden=128</code>). <code>DuelingQNetwork</code> centers advantages with <code>a - a.mean(dim=-1, keepdim=True)</code>.</li>
+<li><strong><code>compute_double_dqn_loss</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li>Computes <code>q_pred = online_net(states).gather(1, actions.unsqueeze(1)).squeeze(1)</code> -&gt; shape <code>(B,)</code>.</li>
+<li>Inside <code>with torch.no_grad():</code>, selects <code>best_next_actions = online_net(next_states).argmax(dim=1, keepdim=True)</code> and evaluates <code>target_net(next_states).gather(1, best_next_actions).squeeze(1)</code>.</li>
+<li>Masks terminal transitions with <code>(1.0 - dones)</code> and uses <code>F.smooth_l1_loss</code> (Huber loss) so occasional large TD errors do not explode gradients.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>soft_update</code></strong>: Applies Polyak averaging <code>p_tgt.data.mul_(1.0 - tau).add_(tau * p_onl.data)</code> after every gradient step.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Trade-offs</h3>
+<ul class="clean">
+<li><strong>When to use DQN</strong>: Discrete, small action spaces (2 to ~50 actions) where sample efficiency matters (e.g., Atari, discrete routing/scheduling).</li>
+<li><strong>When NOT to use DQN</strong>: Continuous control (robot joints) or huge discrete spaces (LLM tokens) — computing <code>argmax_a Q(s, a)</code> is intractable. Use PPO or SAC instead.</li>
+<li><strong>Huber Loss vs. MSE</strong>: Production DQN almost always uses Huber (<code>smooth_l1_loss</code>) + gradient norm clipping (<code>max_norm=10.0</code>) to prevent outlier TD errors from destabilizing weights.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Updating the target network on every single gradient step with <code>tau=1.0</code></strong>: That destroys the target network&#x27;s purpose and brings back Deadly Triad divergence.</li>
+<li><strong>Forgetting <code>with torch.no_grad():</code> on the target calculation</strong>: Backpropagating through the target network turns semi-gradient TD into a broken residual gradient update.</li>
+<li><strong>In Double DQN, using <code>Q_target</code> for both <code>argmax</code> and evaluation</strong>: That is just standard DQN. Selection must come from <code>Q_online</code>, evaluation from <code>Q_target</code>.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the CartPole Double DQN implementation:</li>
+</ol>
+<pre><code>   python 09_reinforcement_learning_and_robotics/02_value_based_deep_rl/implementations/dqn_cartpole.py</code></pre>
+<ol class="clean">
+<li>Complete the TODOs in <code>exercises/ex_01_double_dqn.py</code> and verify:</li>
+</ol>
+<pre><code>   python 09_reinforcement_learning_and_robotics/02_value_based_deep_rl/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +767,266 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/dqn_cartpole.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+09.02 — Value-Based Deep RL: Double DQN, Replay Buffer &amp; Target Networks
+
+Clean PyTorch implementation solving CartPole-v1. Includes a self-contained
+CartPole physics environment (matching OpenAI Gym/Gymnasium equations) so this
+script runs with just PyTorch + NumPy even if gymnasium is not installed.
+&quot;&quot;&quot;
+
+from collections import deque
+import math
+import random
+from typing import Deque, Optional, Tuple
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class CartPoleEnv:
+    &quot;&quot;&quot;Self-contained CartPole-v1 physics simulator (4D state, 2 actions).&quot;&quot;&quot;
+
+    def __init__(self, seed: int = 0) -&gt; None:
+        self.gravity = 9.8
+        self.masscart = 1.0
+        self.masspole = 0.1
+        self.total_mass = self.masspole + self.masscart
+        self.length = 0.5  # half-pole length
+        self.polemass_length = self.masspole * self.length
+        self.force_mag = 10.0
+        self.tau = 0.02
+        self.theta_threshold_radians = 12 * 2 * math.pi / 360
+        self.x_threshold = 2.4
+        self.rng = np.random.default_rng(seed)
+        self.state: np.ndarray = np.zeros(4, dtype=np.float32)
+        self.steps = 0
+
+    def reset(self) -&gt; np.ndarray:
+        self.state = self.rng.uniform(-0.05, 0.05, size=(4,)).astype(np.float32)
+        self.steps = 0
+        return self.state.copy()
+
+    def step(self, action: int) -&gt; Tuple[np.ndarray, float, bool]:
+        x, x_dot, theta, theta_dot = self.state
+        force = self.force_mag if action == 1 else -self.force_mag
+        costheta = math.cos(theta)
+        sintheta = math.sin(theta)
+
+        temp = (force + self.polemass_length * theta_dot**2 * sintheta) / self.total_mass
+        thetaacc = (self.gravity * sintheta - costheta * temp) / (
+            self.length * (4.0 / 3.0 - self.masspole * costheta**2 / self.total_mass)
+        )
+        xacc = temp - self.polemass_length * thetaacc * costheta / self.total_mass
+
+        x = x + self.tau * x_dot
+        x_dot = x_dot + self.tau * xacc
+        theta = theta + self.tau * theta_dot
+        theta_dot = theta_dot + self.tau * thetaacc
+
+        self.state = np.array([x, x_dot, theta, theta_dot], dtype=np.float32)
+        self.steps += 1
+
+        terminated = bool(
+            x &lt; -self.x_threshold
+            or x &gt; self.x_threshold
+            or theta &lt; -self.theta_threshold_radians
+            or theta &gt; self.theta_threshold_radians
+        )
+        truncated = self.steps &gt;= 500
+        done = terminated or truncated
+        # Note: in CartPole-v1, reward is +1.0 for every step taken (including terminal).
+        # For bootstrapping, `terminated` (failure) means 0 future value, while
+        # `truncated` (500-step time limit) technically still has future value,
+        # though standard CartPole-v1 treats done=terminated for the Q-target mask.
+        return self.state.copy(), 1.0, done
+
+
+class ReplayBuffer:
+    &quot;&quot;&quot;Fixed-capacity circular buffer storing transitions (s, a, r, s&#x27;, done).&quot;&quot;&quot;
+
+    def __init__(self, capacity: int = 50_000) -&gt; None:
+        self.buffer: Deque[Tuple[np.ndarray, int, float, np.ndarray, bool]] = deque(maxlen=capacity)
+
+    def push(
+        self, s: np.ndarray, a: int, r: float, s_next: np.ndarray, done: bool
+    ) -&gt; None:
+        self.buffer.append((s, a, r, s_next, done))
+
+    def sample(
+        self, batch_size: int, device: torch.device
+    ) -&gt; Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        batch = random.sample(self.buffer, batch_size)
+        states, actions, rewards, next_states, dones = zip(*batch)
+        return (
+            torch.tensor(np.array(states), dtype=torch.float32, device=device),       # (B, obs_dim)
+            torch.tensor(actions, dtype=torch.int64, device=device),                  # (B,)
+            torch.tensor(rewards, dtype=torch.float32, device=device),                # (B,)
+            torch.tensor(np.array(next_states), dtype=torch.float32, device=device),  # (B, obs_dim)
+            torch.tensor(dones, dtype=torch.float32, device=device),                  # (B,)
+        )
+
+    def __len__(self) -&gt; int:
+        return len(self.buffer)
+
+
+class QNetwork(nn.Module):
+    &quot;&quot;&quot;Standard MLP Q-Network: state (B, obs_dim) -&gt; Q-values (B, act_dim).&quot;&quot;&quot;
+
+    def __init__(self, obs_dim: int, act_dim: int, hidden: int = 128) -&gt; None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(obs_dim, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, act_dim),
+        )
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.net(x)
+
+
+class DuelingQNetwork(nn.Module):
+    &quot;&quot;&quot;Dueling DQN: Q(s, a) = V(s) + (A(s, a) - mean_a A(s, a)).&quot;&quot;&quot;
+
+    def __init__(self, obs_dim: int, act_dim: int, hidden: int = 128) -&gt; None:
+        super().__init__()
+        self.trunk = nn.Sequential(
+            nn.Linear(obs_dim, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, hidden),
+            nn.ReLU(),
+        )
+        self.value_head = nn.Linear(hidden, 1)
+        self.adv_head = nn.Linear(hidden, act_dim)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        h = self.trunk(x)
+        v = self.value_head(h)                          # (B, 1)
+        a = self.adv_head(h)                            # (B, act_dim)
+        return v + (a - a.mean(dim=-1, keepdim=True))   # (B, act_dim)
+
+
+def compute_double_dqn_loss(
+    online_net: nn.Module,
+    target_net: nn.Module,
+    batch: Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor],
+    gamma: float = 0.99,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Compute Huber (Smooth L1) loss using Double DQN targets.&quot;&quot;&quot;
+    states, actions, rewards, next_states, dones = batch
+
+    # Q(s, a) for the actions actually taken: shape (B,)
+    q_pred = online_net(states).gather(1, actions.unsqueeze(1)).squeeze(1)
+
+    with torch.no_grad():
+        # Double DQN: online_net selects best action, target_net evaluates it.
+        best_next_actions = online_net(next_states).argmax(dim=1, keepdim=True)  # (B, 1)
+        next_q = target_net(next_states).gather(1, best_next_actions).squeeze(1) # (B,)
+        targets = rewards + gamma * (1.0 - dones) * next_q
+
+    return F.smooth_l1_loss(q_pred, targets)
+
+
+def soft_update(target_net: nn.Module, online_net: nn.Module, tau: float = 0.005) -&gt; None:
+    &quot;&quot;&quot;Polyak averaging: theta_target &lt;- tau * theta_online + (1 - tau) * theta_target.&quot;&quot;&quot;
+    with torch.no_grad():
+        for p_tgt, p_onl in zip(target_net.parameters(), online_net.parameters()):
+            p_tgt.data.mul_(1.0 - tau).add_(tau * p_onl.data)
+
+
+def train_dqn(
+    episodes: int = 300,
+    dueling: bool = False,
+    seed: int = 42,
+    device_str: Optional[str] = None,
+) -&gt; None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    device = torch.device(device_str or (&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;))
+    env = CartPoleEnv(seed=seed)
+    obs_dim, act_dim = 4, 2
+
+    NetCls = DuelingQNetwork if dueling else QNetwork
+    online_net = NetCls(obs_dim, act_dim).to(device)
+    target_net = NetCls(obs_dim, act_dim).to(device)
+    target_net.load_state_dict(online_net.state_dict())
+
+    optimizer = torch.optim.Adam(online_net.parameters(), lr=1e-3)
+    buffer = ReplayBuffer(capacity=20_000)
+
+    batch_size = 64
+    gamma = 0.99
+    eps_start, eps_end, eps_decay_steps = 1.0, 0.05, 5_000
+    total_steps = 0
+    recent_returns: Deque[float] = deque(maxlen=20)
+
+    for ep in range(1, episodes + 1):
+        s = env.reset()
+        ep_ret = 0.0
+        done = False
+        while not done:
+            eps = max(eps_end, eps_start - (eps_start - eps_end) * (total_steps / eps_decay_steps))
+            if random.random() &lt; eps:
+                a = random.randrange(act_dim)
+            else:
+                with torch.no_grad():
+                    s_t = torch.tensor(s, dtype=torch.float32, device=device).unsqueeze(0)
+                    a = int(online_net(s_t).argmax(dim=1).item())
+
+            s_next, r, done = env.step(a)
+            buffer.push(s, a, r, s_next, done)
+            s = s_next
+            ep_ret += r
+            total_steps += 1
+
+            if len(buffer) &gt;= 500:
+                batch = buffer.sample(batch_size, device)
+                loss = compute_double_dqn_loss(online_net, target_net, batch, gamma=gamma)
+                optimizer.zero_grad()
+                loss.backward()
+                nn.utils.clip_grad_norm_(online_net.parameters(), max_norm=10.0)
+                optimizer.step()
+                soft_update(target_net, online_net, tau=0.005)
+
+        recent_returns.append(ep_ret)
+        if ep % 50 == 0 or (len(recent_returns) == 20 and np.mean(recent_returns) &gt;= 475.0):
+            avg = float(np.mean(recent_returns))
+            print(f&quot;Episode {ep:3d} | Steps {total_steps:6d} | Eps {eps:.2f} | Avg20 Return: {avg:6.1f}&quot;)
+            if len(recent_returns) == 20 and avg &gt;= 475.0:
+                print(&quot;Solved CartPole-v1!&quot;)
+                break
+
+
+if __name__ == &quot;__main__&quot;:
+    train_dqn(episodes=300, dueling=False)
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_09.02_0" data-ex="ex_09.02_0" data-idx="0"  /><label for="ex_09.02_0">Ex 09.2.1: Implement DQN with Double-Q target updates and solve CartPole-v1.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1039,187 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 09.2.1: Implement DQN with Double-Q target updates and solve CartPole-v1.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_double_dqn.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Ex 09.2.1: Implement Double DQN target computation, ReplayBuffer sampling,
+and Polyak target network updates in PyTorch.
+
+Complete the TODOs below, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from collections import deque
+import random
+from typing import Deque, Tuple
+
+import numpy as np
+import torch
+import torch.nn as nn
+
+
+class SimpleReplayBuffer:
+    &quot;&quot;&quot;Circular replay buffer storing (s, a, r, s_next, done).&quot;&quot;&quot;
+
+    def __init__(self, capacity: int = 10_000) -&gt; None:
+        self.buffer: Deque[Tuple[np.ndarray, int, float, np.ndarray, bool]] = deque(maxlen=capacity)
+
+    def push(
+        self, s: np.ndarray, a: int, r: float, s_next: np.ndarray, done: bool
+    ) -&gt; None:
+        self.buffer.append((s, a, r, s_next, done))
+
+    def sample(
+        self, batch_size: int
+    ) -&gt; Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        &quot;&quot;&quot;
+        Sample `batch_size` random transitions and return 5 tensors:
+          - states:      float32, shape (B, obs_dim)
+          - actions:     int64,   shape (B,)
+          - rewards:     float32, shape (B,)
+          - next_states: float32, shape (B, obs_dim)
+          - dones:       float32, shape (B,)
+
+        Hint:
+          Use `random.sample(self.buffer, batch_size)` and `zip(*batch)`.
+          Convert numpy arrays with `np.array(...)` before `torch.tensor(...)`.
+        &quot;&quot;&quot;
+        raise NotImplementedError(&quot;Implement SimpleReplayBuffer.sample&quot;)
+
+    def __len__(self) -&gt; int:
+        return len(self.buffer)
+
+
+def compute_double_dqn_targets(
+    online_net: nn.Module,
+    target_net: nn.Module,
+    rewards: torch.Tensor,
+    next_states: torch.Tensor,
+    dones: torch.Tensor,
+    gamma: float = 0.99,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    Compute Double DQN Bellman targets without tracking gradients.
+
+    Formula:
+      a_best  = argmax_a Q_online(s&#x27;, a)
+      q_next  = Q_target(s&#x27;, a_best)
+      targets = rewards + gamma * (1.0 - dones) * q_next
+
+    TODO:
+      1. Wrap forward passes in `with torch.no_grad():`.
+      2. Use `online_net(next_states).argmax(dim=1, keepdim=True)` to pick `a_best` of shape (B, 1).
+      3. Use `target_net(next_states).gather(1, a_best).squeeze(1)` to get `q_next` of shape (B,).
+      4. Return `rewards + gamma * (1.0 - dones) * q_next` of shape (B,).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement compute_double_dqn_targets&quot;)
+
+
+def soft_update_target(
+    target_net: nn.Module, online_net: nn.Module, tau: float = 0.005
+) -&gt; None:
+    &quot;&quot;&quot;
+    Polyak-average target parameters toward online parameters in-place:
+      p_target &lt;- (1 - tau) * p_target + tau * p_online
+
+    Hint:
+      Use `with torch.no_grad():` and iterate over
+      `zip(target_net.parameters(), online_net.parameters())`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement soft_update_target&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Ex 09.2.1: Double DQN, ReplayBuffer, and Polyak Update.&quot;&quot;&quot;
+
+import os
+import sys
+import numpy as np
+import torch
+import torch.nn as nn
+
+sys.path.insert(0, os.path.dirname(__file__))
+from ex_01_double_dqn import (  # noqa: E402
+    SimpleReplayBuffer,
+    compute_double_dqn_targets,
+    soft_update_target,
+)
+
+
+def test_replay_buffer() -&gt; None:
+    buf = SimpleReplayBuffer(capacity=100)
+    for i in range(20):
+        s = np.full(4, float(i), dtype=np.float32)
+        buf.push(s, i % 2, 1.0, s + 1.0, i == 19)
+
+    states, actions, rewards, next_states, dones = buf.sample(8)
+    assert states.shape == (8, 4) and states.dtype == torch.float32
+    assert actions.shape == (8,) and actions.dtype == torch.int64
+    assert rewards.shape == (8,) and rewards.dtype == torch.float32
+    assert next_states.shape == (8, 4) and next_states.dtype == torch.float32
+    assert dones.shape == (8,) and dones.dtype == torch.float32
+
+
+def test_double_dqn_targets() -&gt; None:
+    class FixedNet(nn.Module):
+        def __init__(self, values: torch.Tensor) -&gt; None:
+            super().__init__()
+            self.register_buffer(&quot;values&quot;, values)
+
+        def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+            return self.values.expand(x.shape[0], -1)
+
+    # Online prefers action 0 (10.0 &gt; 2.0); Target gives action 0 value 3.0 and action 1 value 9.0.
+    # Standard DQN would pick max(target) = 9.0; Double DQN picks target[argmax(online)] = 3.0.
+    online = FixedNet(torch.tensor([10.0, 2.0]))
+    target = FixedNet(torch.tensor([3.0, 9.0]))
+
+    rewards = torch.tensor([1.0, 1.0])
+    next_states = torch.zeros(2, 4)
+    dones = torch.tensor([0.0, 1.0])
+
+    out = compute_double_dqn_targets(online, target, rewards, next_states, dones, gamma=0.9)
+    assert out.shape == (2,)
+    assert not out.requires_grad, &quot;Targets must not track gradients!&quot;
+    assert torch.allclose(out, torch.tensor([1.0 + 0.9 * 3.0, 1.0])), f&quot;Got {out}&quot;
+
+
+def test_soft_update() -&gt; None:
+    online = nn.Linear(4, 2)
+    target = nn.Linear(4, 2)
+    with torch.no_grad():
+        for p in online.parameters():
+            p.fill_(10.0)
+        for p in target.parameters():
+            p.fill_(0.0)
+
+    soft_update_target(target, online, tau=0.1)
+    for p in target.parameters():
+        assert torch.allclose(p, torch.full_like(p, 1.0)), f&quot;Expected 1.0, got {p}&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    test_replay_buffer()
+    test_double_dqn_targets()
+    test_soft_update()
+    print(&quot;All 09.02 verification tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1345,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

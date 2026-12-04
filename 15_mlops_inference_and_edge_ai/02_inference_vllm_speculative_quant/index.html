@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>LLM Inference: PagedAttention, Speculative Decoding &amp; Quantization</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\15_mlops_inference_and_edge_ai\02_inference_vllm_speculative_quant]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,181 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>15.02 — LLM Inference: PagedAttention, Speculative Decoding &amp; Quantization</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Your team deploys a 70B FP16 LLM on an 80 GB H100 (or 2x 80 GB H100s) using a naive HuggingFace <code>model.generate()</code> loop. Two things go wrong immediately:</p>
+<ol class="clean">
+<li><strong>VRAM Waste (70% Fragmentation):</strong> You pre-allocate a contiguous KV cache for <code>max_seq_len = 4096</code> and <code>batch = 32</code>. Even though most user prompts + replies are only 400 tokens, the GPU reserves memory for 4,096 tokens per request. You hit <strong>OOM at batch=8</strong> while 70% of your allocated KV-cache sits empty.</li>
+<li><strong>&lt;5% GPU Compute Utilization:</strong> Generating 1 token at <code>batch = 1</code> on a 70B FP16 model (140 GB of weights) requires streaming all 140 GB from HBM (GPU memory) to SRAM for just ~140 GFLOPs of math. On an H100 (989 TFLOPs FP16 compute, 3.35 TB/s HBM bandwidth), loading weights takes <strong>41.8 ms</strong>, while the math takes <strong>0.14 ms</strong>. Your expensive tensor cores sit idle 99% of the time!</li>
+</ol>
+<p>In this lesson, you will master the four pillars of modern LLM serving:</p>
+<ul class="clean">
+<li><strong>Roofline Math:</strong> Compute-bound <strong>Prefill (TTFT)</strong> vs Bandwidth-bound <strong>Decode (TPOT)</strong>.</li>
+<li><strong>PagedAttention &amp; Continuous Batching (vLLM):</strong> Eliminating KV-cache fragmentation.</li>
+<li><strong>Speculative Decoding:</strong> Lossless 2x-3x decode speedup via draft-and-verify.</li>
+<li><strong>Post-Training Quantization (PTQ):</strong> Shrinking weights/KV-cache (FP8, INT8, AWQ/GPTQ 4-bit) to cut memory bandwidth bottlenecks.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code>import torch
+
+# Naive static KV-cache pre-allocation for 32 concurrent requests
+# Model: Llama-3-8B (32 layers, 8 KV heads via GQA, head_dim=128, FP16=2B)
+batch_size = 32
+max_seq_len = 8192
+kv_bytes_per_token = 2 * 32 * 8 * 128 * 2  # 131,072 bytes (~128 KB/token)
+
+# Static pre-allocation reserves the worst-case length for ALL 32 requests:
+static_kv_cache = torch.empty(
+    (32, 2, batch_size, 8, max_seq_len, 128), dtype=torch.float16, device=&quot;cuda&quot;
+)
+# 32 * 8192 * 128 KB = 33.55 GB reserved!
+# If actual average sequence length is 512 tokens, 31.45 GB (93.7%) is wasted!</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<ul class="clean">
+<li><strong>Internal fragmentation:</strong> Reserving <code>max_seq_len</code> when a request only uses 512 tokens wastes 93.7% of that slot.</li>
+<li><strong>External fragmentation:</strong> Variable-length requests leaving gaps in contiguous GPU memory cannot be reused by new requests.</li>
+<li><strong>Static batching:</strong> If 1 request in a batch of 32 writes a 2,000-token essay while the other 31 finish at 100 tokens, those 31 slots sit idle until the longest request finishes.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Roofline Model: Prefill (TTFT) vs Decode (TPOT)</h3>
+<p>Every LLM request has two distinct phases:</p>
+<ol class="clean">
+<li><strong>Prefill (Time To First Token — TTFT):</strong> Processes all <code>S_in</code> prompt tokens <strong>in parallel</strong> (matrix-matrix multiply).</li>
+</ol>
+<ul class="clean">
+<li><strong>Arithmetic Intensity</strong> = <code>FLOPs / Bytes Loaded</code>.</li>
+<li>With <code>S_in = 1024</code> tokens, we load the weights <em>once</em> and multiply against 1024 vectors -&gt; Arithmetic Intensity is high (~1000 FLOPs/byte) -&gt; <strong>Compute-bound</strong> (limited by GPU TFLOPs).</li>
+</ul>
+<ol class="clean">
+<li><strong>Decode (Time Per Output Token — TPOT):</strong> Generates 1 token at a time autoregressively (matrix-vector multiply).</li>
+</ol>
+<ul class="clean">
+<li>At <code>batch = 1</code>, we load <em>all</em> <code>2 <em> P</code> bytes of FP16 weights just to perform <code>2 </em> P</code> FLOPs -&gt; Arithmetic Intensity = <strong>1 FLOP/byte</strong> -&gt; <strong>Memory-bandwidth-bound</strong>.</li>
+</ul>
+<pre><code>H100 SXM Ridge Point = 989 TFLOPs / 3.35 TB/s = ~295 FLOPs/byte
+
+  FLOPs/s ^
+  989 TF  |                      /---------------------- Compute-Bound (Prefill, Large Batch)
+          |                    /
+          |                  /
+          |                /
+          |   Decode B=1 /  (1 FLOP/byte -&gt; ~3.35 TFLOPs/s = 0.3% GPU utilization!)
+          +-------------------------------------------&gt; Arithmetic Intensity (FLOPs/Byte)
+                        1       295</code></pre>
+<p><strong>Key insight:</strong> You cannot speed up <code>batch=1</code> decode by buying a GPU with more TFLOPs unless it also has higher <strong>HBM bandwidth</strong>—OR you shrink the bytes loaded via <strong>quantization</strong>—OR you increase arithmetic intensity by <strong>batching</strong> or <strong>speculative decoding</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. KV-Cache Math, Continuous Batching &amp; PagedAttention (vLLM)</h3>
+<p>During decode, we cache Key and Value tensors so we don&#x27;t recompute past tokens:</p>
+<pre><code>KV Bytes per Token = 2 (K &amp; V) * num_layers * num_kv_heads * head_dim * bytes_per_elem</code></pre>
+<ul class="clean">
+<li><strong>Llama-3-70B (GQA with 8 KV heads, 80 layers, head_dim=128, FP16):</strong></li>
+</ul>
+<p><code>2 <em> 80 </em> 8 <em> 128 </em> 2 = 327,680 bytes/token</code> (~320 KB/token).</p>
+<p>(Without GQA—if it had 64 KV heads—it would be 8x larger: 2.56 MB/token!)</p>
+<p><strong>Continuous Batching:</strong> Instead of waiting for an entire batch to finish, the scheduler operates at the <strong>iteration (token) level</strong>. The moment Request A emits <code>&lt;EOS&gt;</code>, its slot is freed and Request D enters on the very next decode step.</p>
+<p><strong>PagedAttention:</strong> Inspired by OS virtual memory:</p>
+<ul class="clean">
+<li>KV cache is divided into fixed-size <strong>blocks</strong> (e.g., <code>block_size = 16</code> tokens).</li>
+<li>A <strong>Block Table</strong> maps each request&#x27;s logical KV blocks <code>[0, 1, 2]</code> to non-contiguous physical GPU blocks <code>[7, 2, 19]</code>.</li>
+<li><strong>Zero external fragmentation</strong> and tiny internal fragmentation (at most <code>block_size - 1</code> tokens in the last block).</li>
+<li><strong>Prefix Sharing (Copy-on-Write):</strong> If 16 requests share the same 2,000-token system prompt, they all point to the <strong>same physical blocks</strong> in read-only mode, saving 16x VRAM on the prompt!</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Speculative Decoding (Lossless 2x-3x Decode Speedup)</h3>
+<p>Because <code>batch=1</code> decode is memory-bandwidth-bound, verifying <strong>5 tokens in parallel</strong> takes almost the exact same wall-clock time as generating <strong>1 token</strong> (we still load the 70B weights only once!).</p>
+<p>How it works:</p>
+<ol class="clean">
+<li>A tiny <strong>Draft Model</strong> (e.g., 1B or 7B, or a Medusa/EAGLE head) quickly generates <code>gamma</code> candidate tokens (say <code>gamma = 4</code>).</li>
+<li>The <strong>Target Model</strong> (e.g., 70B) runs <strong>one parallel forward pass</strong> over all <code>gamma + 1</code> positions, producing exact target probabilities <code>p(x)</code> for all positions simultaneously.</li>
+<li><strong>Rejection Sampling:</strong> For each draft token <code>x_i</code> with draft probability <code>q(x_i)</code> and target probability <code>p(x_i)</code>:</li>
+</ol>
+<ul class="clean">
+<li>If <code>u &lt; min(1, p(x_i) / q(x_i))</code> (where <code>u ~ Uniform(0, 1)</code>), <strong>accept</strong> <code>x_i</code>.</li>
+<li>On the first rejection, <strong>resample</strong> from the residual distribution <code>norm(max(0, p(x) - q(x)))</code> and stop.</li>
+<li>If all <code>gamma</code> tokens are accepted, sample 1 bonus token from <code>p_{gamma+1}</code>, giving <code>gamma + 1</code> tokens in 1 target pass!</li>
+</ul>
+<p><strong>Why it is 100% lossless:</strong> The math guarantees the final sampled token sequence follows the <strong>exact</strong> target distribution <code>p(x)</code>.</p>
+<p><strong>Speedup formula:</strong></p>
+<pre><code>Speedup ~ (1 + E[accepted]) / (1 + c * gamma)</code></pre>
+<p>where <code>c = T_draft / T_target</code> (cost ratio of 1 draft step to 1 target step, typically <code>0.03 - 0.10</code>).</p>
+<p>Example: <code>gamma = 5</code>, <code>c = 0.05</code>, <code>E[accepted] = 3.5</code> -&gt; <code>(1 + 3.5) / (1 + 0.25) = 3.6x</code> speedup!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. Post-Training Quantization (PTQ)</h3>
+<p>To shrink weight size and HBM bandwidth usage:</p>
+<ul class="clean">
+<li><strong>W8A8 (INT8 / FP8):</strong> Both weights and activations in 8-bit. Cuts weight VRAM by 2x and uses INT8/FP8 Tensor Cores (2x peak compute on H100).</li>
+<li><strong>W4A16 (AWQ / GPTQ):</strong> Weights in 4-bit (packed 2 per byte), activations stay in FP16. Cuts weight VRAM and HBM traffic by <strong>~3.5x-4x</strong>! Great for bandwidth-bound decode.</li>
+<li><strong>Group-wise affine quantization:</strong> Instead of 1 scale per tensor, use 1 FP16 <code>scale</code> and <code>zero_point</code> per group of 128 weights (<code>w_fp16 = scale * (w_int4 - zero)</code>).</li>
+<li><strong>AWQ</strong> protects the ~1% salient weight channels (identified by activation magnitudes) from quantization error via per-channel scaling.</li>
+<li><strong>GGUF (llama.cpp):</strong> CPU/Apple Silicon friendly formats (<code>Q4_K_M</code>, <code>Q8_0</code>) using block-wise super-blocks for fast CPU SIMD/Metal inference.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><a href="implementations/inference_simulator.py"><code>implementations/inference_simulator.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>roofline_ttft_tpot()</code>: Computes arithmetic intensity, Prefill TTFT, and Decode TPOT for any model size, batch size, and GPU spec (e.g., H100 vs A100).</li>
+<li><code>PagedKVCache</code>: Implements a virtual-to-physical block allocator with <code>allocate_sequence()</code>, <code>append_token()</code>, <code>share_prefix()</code> (Copy-on-Write), and fragmentation accounting.</li>
+<li><code>simulate_speculative_decoding()</code>: Runs actual rejection sampling over synthetic draft/target distributions, verifies lossless target distribution match, and measures empirical speedup.</li>
+<li><code>benchmark_group_quantization()</code>: Implements affine INT8 and INT4 group-wise quantization/dequantization in pure Python and compares VRAM + MSE reconstruction error.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/quant_benchmark_pytorch.py"><code>implementations/quant_benchmark_pytorch.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>Production PyTorch benchmark comparing FP32/FP16 vs <code>torch.ao.quantization.quantize_dynamic</code> (INT8) vs simulated W4A16 group quantization on latency, memory footprint, and output MSE.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1: Optimizing for <code>batch = 1</code> latency instead of <code>throughput / $</code> at <code>batch = 64</code>.</strong> At <code>batch = 1</code>, W4A16 is fastest because decode is bandwidth-bound. At <code>batch = 128</code>, decode becomes compute-bound, where <strong>FP8 (W8A8)</strong> outperforms W4A16 because dequantizing 4-bit weights to FP16 adds ALU overhead without speeding up Tensor Cores.</li>
+<li><strong>Trap 2: Using Speculative Decoding at high batch sizes.</strong> Speculative decoding trades extra compute (verifying <code>gamma</code> tokens) to save memory bandwidth. When <code>batch</code> is already large (compute-bound), verifying <code>gamma</code> tokens slows down the target model!</li>
+<li><strong>Trap 3: Ignoring KV-cache in VRAM sizing.</strong> A 70B INT4 model takes ~35 GB for weights, leaving ~45 GB on an 80 GB GPU. At 320 KB/token (Llama-3-70B GQA), that 45 GB holds ~140k total tokens across all concurrent requests.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python inference simulator:</li>
+</ol>
+<pre><code>   python 15_mlops_inference_and_edge_ai/02_inference_vllm_speculative_quant/implementations/inference_simulator.py</code></pre>
+<ol class="clean">
+<li>Complete <code>exercises/ex_01_paged_and_speculative.py</code> and run the verification suite:</li>
+</ol>
+<pre><code>   python 15_mlops_inference_and_edge_ai/02_inference_vllm_speculative_quant/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +797,383 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/inference_simulator.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+LLM Inference Systems Simulator (Pure Python).
+
+Includes:
+1. Roofline TTFT (Prefill) &amp; TPOT (Decode) estimator.
+2. PagedAttention virtual-to-physical KV-cache block allocator + prefix sharing.
+3. Speculative Decoding rejection-sampling simulator (lossless verification).
+4. Group-wise Affine INT8 / INT4 Quantization error &amp; VRAM benchmark.
+&quot;&quot;&quot;
+
+import math
+import random
+from dataclasses import dataclass, field
+
+
+@dataclass
+class GPUSpec:
+    name: str
+    tflops_fp16: float
+    hbm_bw_tbps: float
+    vram_gb: float
+
+
+H100_SXM = GPUSpec(&quot;H100 SXM&quot;, tflops_fp16=989.0, hbm_bw_tbps=3.35, vram_gb=80.0)
+A100_80G = GPUSpec(&quot;A100 80GB&quot;, tflops_fp16=312.0, hbm_bw_tbps=2.0, vram_gb=80.0)
+
+
+def roofline_ttft_tpot(
+    params_billions: float,
+    weight_bytes: float,
+    prompt_len: int,
+    batch_size: int,
+    gpu: GPUSpec = H100_SXM,
+) -&gt; dict[str, float]:
+    &quot;&quot;&quot;
+    Estimate Prefill TTFT (ms) and Decode TPOT (ms) using the Roofline model.
+    FLOPs per token ~ 2 * P.
+    &quot;&quot;&quot;
+    total_params = params_billions * 1e9
+    total_weight_bytes = total_params * weight_bytes
+    peak_flops = gpu.tflops_fp16 * 1e12
+    peak_bw = gpu.hbm_bw_tbps * 1e12
+
+    # Prefill: processes batch_size * prompt_len tokens in parallel
+    prefill_tokens = batch_size * prompt_len
+    prefill_flops = 2.0 * total_params * prefill_tokens
+    prefill_time_s = max(prefill_flops / peak_flops, total_weight_bytes / peak_bw)
+
+    # Decode: 1 token per request in the batch
+    decode_flops = 2.0 * total_params * batch_size
+    decode_ai = decode_flops / total_weight_bytes
+    ridge_point = peak_flops / peak_bw
+    decode_time_s = max(decode_flops / peak_flops, total_weight_bytes / peak_bw)
+
+    return {
+        &quot;ttft_ms&quot;: round(prefill_time_s * 1000.0, 2),
+        &quot;tpot_ms&quot;: round(decode_time_s * 1000.0, 2),
+        &quot;decode_tok_per_s&quot;: round(batch_size / decode_time_s, 1),
+        &quot;decode_arithmetic_intensity&quot;: round(decode_ai, 2),
+        &quot;ridge_point&quot;: round(ridge_point, 1),
+        &quot;decode_bound&quot;: &quot;bandwidth&quot; if decode_ai &lt; ridge_point else &quot;compute&quot;,
+    }
+
+
+@dataclass
+class PagedKVCache:
+    &quot;&quot;&quot;Simulates vLLM-style PagedAttention block table &amp; Copy-on-Write prefix sharing.&quot;&quot;&quot;
+    num_physical_blocks: int
+    block_size: int = 16
+    free_blocks: list[int] = field(init=False)
+    ref_counts: dict[int, int] = field(init=False)
+    block_tables: dict[str, list[int]] = field(default_factory=dict)
+    seq_lengths: dict[str, int] = field(default_factory=dict)
+
+    def __post_init__(self) -&gt; None:
+        self.free_blocks = list(range(self.num_physical_blocks - 1, -1, -1))
+        self.ref_counts = {i: 0 for i in range(self.num_physical_blocks)}
+
+    def _alloc_block(self) -&gt; int:
+        if not self.free_blocks:
+            raise MemoryError(&quot;KV-Cache OOM: no free physical blocks remaining.&quot;)
+        blk = self.free_blocks.pop()
+        self.ref_counts[blk] = 1
+        return blk
+
+    def allocate_sequence(self, seq_id: str, num_tokens: int) -&gt; None:
+        num_blocks = math.ceil(num_tokens / self.block_size)
+        if num_blocks &gt; len(self.free_blocks):
+            raise MemoryError(&quot;KV-Cache OOM during sequence allocation.&quot;)
+        self.block_tables[seq_id] = [self._alloc_block() for _ in range(num_blocks)]
+        self.seq_lengths[seq_id] = num_tokens
+
+    def share_prefix(self, src_seq_id: str, new_seq_id: str, prefix_tokens: int) -&gt; None:
+        &quot;&quot;&quot;Share full prefix blocks via reference counting (Copy-on-Write).&quot;&quot;&quot;
+        full_blocks = prefix_tokens // self.block_size
+        shared = self.block_tables[src_seq_id][:full_blocks]
+        for blk in shared:
+            self.ref_counts[blk] += 1
+        self.block_tables[new_seq_id] = list(shared)
+        self.seq_lengths[new_seq_id] = full_blocks * self.block_size
+        rem = prefix_tokens - self.seq_lengths[new_seq_id]
+        for _ in range(rem):
+            self.append_token(new_seq_id)
+
+    def append_token(self, seq_id: str) -&gt; None:
+        cur_len = self.seq_lengths[seq_id]
+        if cur_len % self.block_size == 0:
+            self.block_tables[seq_id].append(self._alloc_block())
+        else:
+            # Copy-on-Write if the last block is shared
+            last_blk = self.block_tables[seq_id][-1]
+            if self.ref_counts[last_blk] &gt; 1:
+                self.ref_counts[last_blk] -= 1
+                self.block_tables[seq_id][-1] = self._alloc_block()
+        self.seq_lengths[seq_id] += 1
+
+    def free_sequence(self, seq_id: str) -&gt; None:
+        for blk in self.block_tables.pop(seq_id, []):
+            self.ref_counts[blk] -= 1
+            if self.ref_counts[blk] == 0:
+                self.free_blocks.append(blk)
+        self.seq_lengths.pop(seq_id, None)
+
+    def utilization_stats(self) -&gt; dict[str, float]:
+        used_blocks = self.num_physical_blocks - len(self.free_blocks)
+        total_logical_tokens = sum(self.seq_lengths.values())
+        physical_capacity_used = used_blocks * self.block_size
+        wasted_tokens = sum(
+            (len(blks) * self.block_size) - self.seq_lengths[sid]
+            for sid, blks in self.block_tables.items()
+        )
+        return {
+            &quot;used_blocks&quot;: used_blocks,
+            &quot;free_blocks&quot;: len(self.free_blocks),
+            &quot;logical_tokens&quot;: total_logical_tokens,
+            &quot;physical_slots_used&quot;: physical_capacity_used,
+            &quot;internal_frag_tokens&quot;: wasted_tokens,
+        }
+
+
+def _sample_categorical(probs: list[float], rng: random.Random) -&gt; int:
+    r = rng.random()
+    cum = 0.0
+    for idx, p in enumerate(probs):
+        cum += p
+        if r &lt;= cum:
+            return idx
+    return len(probs) - 1
+
+
+def simulate_speculative_decoding(
+    vocab_size: int = 8,
+    gamma: int = 4,
+    cost_ratio_c: float = 0.05,
+    trials: int = 2000,
+    seed: int = 42,
+) -&gt; dict[str, float]:
+    &quot;&quot;&quot;
+    Simulate Speculative Decoding with rejection sampling and verify that
+    the accepted distribution matches the target distribution.
+    &quot;&quot;&quot;
+    rng = random.Random(seed)
+    # Construct a target distribution p and a reasonably aligned draft distribution q
+    raw_p = [math.exp(-0.5 * i) for i in range(vocab_size)]
+    p = [x / sum(raw_p) for x in raw_p]
+    raw_q = [x * (0.85 + 0.3 * rng.random()) for x in p]
+    q = [x / sum(raw_q) for x in raw_q]
+
+    accepted_counts = []
+    first_token_hist = [0] * vocab_size
+
+    for _ in range(trials):
+        accepted = 0
+        for step in range(gamma):
+            draft_tok = _sample_categorical(q, rng)
+            u = rng.random()
+            if u &lt; min(1.0, p[draft_tok] / q[draft_tok]):
+                accepted += 1
+                if step == 0:
+                    first_token_hist[draft_tok] += 1
+            else:
+                # Residual resampling: norm(max(0, p - q))
+                res = [max(0.0, pi - qi) for pi, qi in zip(p, q)]
+                s = sum(res)
+                res_probs = [r / s for r in res] if s &gt; 0 else p
+                tok = _sample_categorical(res_probs, rng)
+                if step == 0:
+                    first_token_hist[tok] += 1
+                break
+        else:
+            # All gamma accepted -&gt; sample bonus token from p
+            _ = _sample_categorical(p, rng)
+        accepted_counts.append(accepted)
+
+    avg_accepted = sum(accepted_counts) / len(accepted_counts)
+    theoretical_speedup = (1.0 + avg_accepted) / (1.0 + cost_ratio_c * gamma)
+    empirical_p0 = [c / trials for c in first_token_hist]
+    tv_distance = 0.5 * sum(abs(a - b) for a, b in zip(empirical_p0, p))
+
+    return {
+        &quot;avg_accepted&quot;: round(avg_accepted, 3),
+        &quot;expected_tokens_per_target_pass&quot;: round(1.0 + avg_accepted, 3),
+        &quot;speedup&quot;: round(theoretical_speedup, 2),
+        &quot;tv_distance_from_target&quot;: round(tv_distance, 4),
+    }
+
+
+def quantize_group_affine(weights: list[float], bits: int = 4, group_size: int = 32) -&gt; tuple[list[float], float]:
+    &quot;&quot;&quot;Quantize and dequantize weights using affine group quantization; return (dequant, mse).&quot;&quot;&quot;
+    qmax = (1 &lt;&lt; bits) - 1
+    dequant = []
+    for i in range(0, len(weights), group_size):
+        grp = weights[i : i + group_size]
+        w_min, w_max = min(grp), max(grp)
+        scale = (w_max - w_min) / qmax if w_max &gt; w_min else 1e-8
+        zp = round(-w_min / scale)
+        for w in grp:
+            q = max(0, min(qmax, round(w / scale) + zp))
+            dequant.append(scale * (q - zp))
+    mse = sum((a - b) ** 2 for a, b in zip(weights, dequant)) / len(weights)
+    return dequant, mse
+
+
+def main() -&gt; None:
+    print(&quot;=== 1. Roofline: 70B Model on H100 SXM (80 GB, 3.35 TB/s, 989 TFLOPs) ===&quot;)
+    for label, w_bytes, bs in [
+        (&quot;70B FP16 (batch=1)&quot;, 2.0, 1),
+        (&quot;70B W4A16 (batch=1)&quot;, 0.5, 1),
+        (&quot;70B FP16 (batch=64)&quot;, 2.0, 64),
+        (&quot;70B FP8  (batch=64)&quot;, 1.0, 64),
+    ]:
+        r = roofline_ttft_tpot(70.0, w_bytes, prompt_len=512, batch_size=bs, gpu=H100_SXM)
+        print(
+            f&quot;  {label:&lt;22} | TTFT={r[&#x27;ttft_ms&#x27;]:&gt;7.1f} ms | TPOT={r[&#x27;tpot_ms&#x27;]:&gt;6.2f} ms &quot;
+            f&quot;| {r[&#x27;decode_tok_per_s&#x27;]:&gt;6.1f} tok/s | Bound={r[&#x27;decode_bound&#x27;]}&quot;
+        )
+
+    print(&quot;\n=== 2. PagedAttention + Prefix Sharing Simulation ===&quot;)
+    cache = PagedKVCache(num_physical_blocks=64, block_size=16)
+    cache.allocate_sequence(&quot;req_0&quot;, 40)   # 3 blocks (32 shared + 8 tail)
+    cache.share_prefix(&quot;req_0&quot;, &quot;req_1&quot;, 32)  # Shares 2 full blocks
+    cache.append_token(&quot;req_1&quot;)
+    print(&quot;  Stats:&quot;, cache.utilization_stats())
+
+    print(&quot;\n=== 3. Speculative Decoding (gamma=4, c=0.05) ===&quot;)
+    print(&quot; &quot;, simulate_speculative_decoding(gamma=4, cost_ratio_c=0.05))
+
+    print(&quot;\n=== 4. Group Affine Quantization Error (1024 Gaussian weights) ===&quot;)
+    rng = random.Random(7)
+    w = [rng.gauss(0.0, 0.02) for _ in range(1024)]
+    for bits in (8, 4):
+        _, mse = quantize_group_affine(w, bits=bits, group_size=32)
+        print(f&quot;  INT{bits} (group=32): MSE={mse:.2e}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/quant_benchmark_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+PyTorch Quantization Benchmark Pattern (FP32/FP16 vs Dynamic INT8 vs Simulated W4A16).
+
+Run:
+    python quant_benchmark_pytorch.py
+&quot;&quot;&quot;
+
+import time
+
+try:
+    import torch
+    import torch.nn as nn
+    TORCH_AVAILABLE = True
+except ImportError:
+    TORCH_AVAILABLE = False
+
+
+def simulate_w4a16_weight(w: &quot;torch.Tensor&quot;, group_size: int = 128) -&gt; &quot;torch.Tensor&quot;:
+    &quot;&quot;&quot;Fake-quantize a 2D weight tensor to 4-bit affine per-group (AWQ/GPTQ style).&quot;&quot;&quot;
+    out_f, in_f = w.shape
+    pad = (group_size - (in_f % group_size)) % group_size
+    if pad:
+        w = torch.nn.functional.pad(w, (0, pad))
+    groups = w.view(out_f, -1, group_size)
+    w_min = groups.min(dim=-1, keepdim=True).values
+    w_max = groups.max(dim=-1, keepdim=True).values
+    scale = (w_max - w_min).clamp(min=1e-8) / 15.0
+    zp = torch.round(-w_min / scale)
+    q = torch.clamp(torch.round(groups / scale) + zp, 0, 15)
+    deq = (scale * (q - zp)).view(out_f, -1)[:, :in_f]
+    return deq
+
+
+def benchmark_model() -&gt; None:
+    torch.manual_seed(0)
+    model_fp32 = nn.Sequential(
+        nn.Linear(1024, 4096),
+        nn.GELU(),
+        nn.Linear(4096, 1024),
+    ).eval()
+
+    x = torch.randn(16, 1024)
+    with torch.no_grad():
+        ref_out = model_fp32(x)
+
+    # 1. FP32 latency
+    t0 = time.perf_counter()
+    with torch.no_grad():
+        for _ in range(50):
+            _ = model_fp32(x)
+    fp32_ms = (time.perf_counter() - t0) * 1000.0 / 50.0
+
+    # 2. Dynamic INT8 (CPU-friendly W8A8)
+    model_int8 = torch.ao.quantization.quantize_dynamic(
+        model_fp32, {nn.Linear}, dtype=torch.qint8
+    )
+    t0 = time.perf_counter()
+    with torch.no_grad():
+        for _ in range(50):
+            int8_out = model_int8(x)
+    int8_ms = (time.perf_counter() - t0) * 1000.0 / 50.0
+    int8_mse = torch.mean((ref_out - int8_out) ** 2).item()
+
+    # 3. Simulated W4A16 error check
+    model_w4 = nn.Sequential(
+        nn.Linear(1024, 4096),
+        nn.GELU(),
+        nn.Linear(4096, 1024),
+    ).eval()
+    model_w4.load_state_dict(model_fp32.state_dict())
+    with torch.no_grad():
+        for m in model_w4:
+            if isinstance(m, nn.Linear):
+                m.weight.copy_(simulate_w4a16_weight(m.weight, group_size=128))
+        w4_out = model_w4(x)
+    w4_mse = torch.mean((ref_out - w4_out) ** 2).item()
+
+    print(f&quot;FP32 : {fp32_ms:.2f} ms/iter | MSE=0.00e+00&quot;)
+    print(f&quot;INT8 : {int8_ms:.2f} ms/iter | MSE={int8_mse:.2e}&quot;)
+    print(f&quot;W4A16: (simulated error) | MSE={w4_mse:.2e}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    if not TORCH_AVAILABLE:
+        print(&quot;PyTorch not installed. Run inference_simulator.py for pure-Python benchmarks.&quot;)
+    else:
+        benchmark_model()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_15.02_0" data-ex="ex_15.02_0" data-idx="0"  /><label for="ex_15.02_0">Ex 15.2.1: Benchmark FP16 vs INT8 vs 4-bit model inference on VRAM, TTFT, tok/sec, and perplexity.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1186,158 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 15.2.1: Benchmark FP16 vs INT8 vs 4-bit model inference on VRAM, TTFT, tok/sec, and perplexity.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_paged_and_speculative.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 15.2.1 — KV-Cache Math, PagedAttention, Speculative Speedup &amp; Roofline.
+
+Complete the 4 functions/methods marked with TODO, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+
+
+def kv_cache_bytes_per_token(
+    num_layers: int,
+    num_kv_heads: int,
+    head_dim: int,
+    bytes_per_elem: int = 2,
+) -&gt; int:
+    &quot;&quot;&quot;
+    Compute exact KV-cache bytes required per token for one sequence.
+
+    Hint:
+    Each token stores BOTH Key and Value tensors across all layers and KV heads:
+    2 * num_layers * num_kv_heads * head_dim * bytes_per_elem
+    &quot;&quot;&quot;
+    # TODO: Return exact bytes per token
+    raise NotImplementedError(&quot;Complete kv_cache_bytes_per_token&quot;)
+
+
+def speculative_speedup(
+    expected_accepted_tokens: float,
+    gamma: int,
+    draft_to_target_cost_ratio: float,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Compute theoretical Speculative Decoding speedup:
+    Speedup = (1 + E[accepted]) / (1 + c * gamma)
+    &quot;&quot;&quot;
+    # TODO: Return theoretical speedup
+    raise NotImplementedError(&quot;Complete speculative_speedup&quot;)
+
+
+def decode_arithmetic_intensity(
+    params_billions: float,
+    weight_bytes_per_param: float,
+    batch_size: int,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Decode Arithmetic Intensity (FLOPs / Byte) for a given batch size.
+
+    Hints:
+    - Decode FLOPs for `batch_size` tokens ~ 2 * total_params * batch_size
+    - Weight bytes loaded from HBM = total_params * weight_bytes_per_param
+    - Notice `total_params` cancels out: (2 * batch_size) / weight_bytes_per_param!
+    &quot;&quot;&quot;
+    # TODO: Return FLOPs per byte
+    raise NotImplementedError(&quot;Complete decode_arithmetic_intensity&quot;)
+
+
+class SimplePagedAllocator:
+    &quot;&quot;&quot;Minimal PagedAttention physical block allocator.&quot;&quot;&quot;
+
+    def __init__(self, num_blocks: int, block_size: int = 16) -&gt; None:
+        self.num_blocks = num_blocks
+        self.block_size = block_size
+        self.free_blocks = list(range(num_blocks - 1, -1, -1))
+        self.tables: dict[str, list[int]] = {}
+        self.lengths: dict[str, int] = {}
+
+    def allocate(self, seq_id: str, num_tokens: int) -&gt; list[int]:
+        &quot;&quot;&quot;
+        Allocate ceil(num_tokens / block_size) physical blocks for `seq_id`.
+        Raise MemoryError if there are not enough free blocks.
+        Store the block list in self.tables[seq_id] and length in self.lengths[seq_id].
+        Return the allocated block IDs.
+        &quot;&quot;&quot;
+        # TODO: Implement block allocation
+        raise NotImplementedError(&quot;Complete SimplePagedAllocator.allocate&quot;)
+
+    def free(self, seq_id: str) -&gt; None:
+        &quot;&quot;&quot;
+        Release all physical blocks held by `seq_id` back to self.free_blocks.
+        &quot;&quot;&quot;
+        # TODO: Implement block deallocation
+        raise NotImplementedError(&quot;Complete SimplePagedAllocator.free&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 15.2.1.&quot;&quot;&quot;
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_paged_and_speculative as ex
+
+
+class TestInferenceExercises(unittest.TestCase):
+    def test_kv_cache_bytes_llama3_70b(self) -&gt; None:
+        # 80 layers, 8 GQA KV heads, head_dim=128, FP16 (2 bytes) -&gt; 327,680 bytes/token
+        b = ex.kv_cache_bytes_per_token(80, 8, 128, bytes_per_elem=2)
+        self.assertEqual(b, 327680)
+
+    def test_speculative_speedup(self) -&gt; None:
+        s = ex.speculative_speedup(expected_accepted_tokens=3.5, gamma=5, draft_to_target_cost_ratio=0.05)
+        self.assertAlmostEqual(s, 4.5 / 1.25, places=5)
+
+    def test_decode_arithmetic_intensity(self) -&gt; None:
+        # FP16 (2B), batch=1 -&gt; 1.0 FLOP/byte
+        self.assertAlmostEqual(ex.decode_arithmetic_intensity(70.0, 2.0, 1), 1.0, places=5)
+        # W4A16 (0.5B), batch=64 -&gt; 256.0 FLOPs/byte
+        self.assertAlmostEqual(ex.decode_arithmetic_intensity(70.0, 0.5, 64), 256.0, places=5)
+
+    def test_paged_allocator(self) -&gt; None:
+        alloc = ex.SimplePagedAllocator(num_blocks=10, block_size=16)
+        b1 = alloc.allocate(&quot;s1&quot;, 35)  # ceil(35/16) = 3 blocks
+        self.assertEqual(len(b1), 3)
+        self.assertEqual(len(alloc.free_blocks), 7)
+
+        b2 = alloc.allocate(&quot;s2&quot;, 16)  # 1 block
+        self.assertEqual(len(b2), 1)
+        self.assertEqual(len(alloc.free_blocks), 6)
+
+        with self.assertRaises(MemoryError):
+            alloc.allocate(&quot;s3&quot;, 128)  # needs 8 blocks, only 6 free
+
+        alloc.free(&quot;s1&quot;)
+        self.assertEqual(len(alloc.free_blocks), 9)
+        b3 = alloc.allocate(&quot;s3&quot;, 128)  # now 9 free, fits!
+        self.assertEqual(len(b3), 8)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1463,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>GraphRAG &amp; Multimodal Visual Document Retrieval (ColPali)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\11_rag_and_search_systems\03_graphrag_and_multimodal_rag]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,131 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>11.03 — GraphRAG &amp; Multimodal Visual Document Retrieval (ColPali)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Standard chunk-based RAG fails in two major enterprise scenarios:</p>
+<ol class="clean">
+<li><strong>Multi-hop &amp; Global Synthesis:</strong> Suppose <code>doc_1</code> says <em>&quot;ServiceA caches tokens in RedisCluster&quot;</em>, <code>doc_2</code> says <em>&quot;RedisCluster is governed by FailoverPolicy_v3&quot;</em>, and <code>doc_3</code> says <em>&quot;FailoverPolicy_v3 requires TLS_1_3_Rotation every 24h&quot;</em>. If an architect asks <em>&quot;What key rotation policy does ServiceA indirectly depend on?&quot;</em>, top-5 vector search for <code>&quot;ServiceA key rotation&quot;</code> retrieves <code>doc_1</code> and misses <code>doc_2</code> and <code>doc_3</code> because neither mentions <code>ServiceA</code>! Similarly, <em>&quot;What are the top 5 systemic risks across all 1,000 incident reports?&quot;</em> cannot be answered by 5 isolated chunks.</li>
+<li><strong>Tables, Charts &amp; Schematics in PDFs:</strong> Financial 10-Ks, legal contracts, and engineering schematics pack critical numbers into multi-column tables and diagrams. Running naive OCR + text chunking scrambles columns into meaningless soup.</li>
+</ol>
+<p>In this lesson, you will build <strong>GraphRAG</strong> (entity-relation graphs, community clustering, and multi-hop traversal) and <strong>ColPali</strong> (patch-level visual document retrieval directly over PDF page images).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is how naive OCR destroys a 2-column financial table before an embedding model ever sees it:</p>
+<pre><code># Visual PDF layout:
+# | Q3 Revenue | $4.2B |   | Q3 OpEx | $1.1B |
+# | Q4 Revenue | $5.8B |   | Q4 OpEx | $1.4B |
+
+# Naive OCR reads left-to-right across column boundaries:
+naive_ocr_text = &quot;Q3 Revenue Q3 OpEx $4.2B $1.1B Q4 Revenue Q4 OpEx $5.8B $1.4B&quot;
+
+# A chunker splits mid-sentence, and the LLM cannot tell if $4.2B is Revenue or OpEx!
+chunk = naive_ocr_text[20:55]  # &quot;$4.2B $1.1B Q4 Revenue Q4 OpEx $5.8&quot;
+print(&quot;Corrupted chunk:&quot;, chunk)</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<ul class="clean">
+<li><strong>OCR loses 2D spatial layout:</strong> Row-major text extraction merges unrelated columns and destroys bounding-box alignment between headers (<code>Q4 Revenue</code>) and values (<code>$5.8B</code>).</li>
+<li><strong>Chunk RAG loses global graph structure:</strong> Vector similarity only matches local text overlap; it cannot traverse <code>A -&gt; B -&gt; C</code> across separate documents.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. GraphRAG: Entities, Communities &amp; Multi-Hop Traversal</h3>
+<pre><code>Raw Docs ──&gt; LLM Entity/Relation Extractor ──&gt; Knowledge Graph (Nodes &amp; Edges)
+                                                     |
+                    +--------------------------------+--------------------------------+
+                    v                                                                 v
+       Leiden Community Clustering                                          Multi-Hop BFS Traversal
+  (Dense clusters -&gt; Hierarchical Summaries)                           (Start Entity -&gt; 2..3 hops -&gt; Docs)
+                    |                                                                 |
+                    +------------------&gt; Global Map-Reduce / Local Fusion &lt;-----------+</code></pre>
+<ol class="clean">
+<li><strong>Entity-Relation Extraction:</strong> An LLM extracts <code>(subject, relation, object, doc_id)</code> triples from each document.</li>
+<li><strong>Community Clustering (Leiden / Label Propagation):</strong> Algorithms like Leiden group densely connected entities into hierarchical communities (e.g., all nodes around <code>PaymentInfra</code> vs <code>AuthInfra</code>). An LLM summarizes each community offline.</li>
+<li><strong>Two Query Modes:</strong></li>
+</ol>
+<ul class="clean">
+<li><strong>Global Search:</strong> For broad synthesis (<em>&quot;Summarize all reliability risks&quot;</em>), map-reduce over the precomputed community summaries instead of scanning 10,000 chunks.</li>
+<li><strong>Local / Multi-Hop Search:</strong> Extract seed entities from the query (<code>ServiceA</code>), run BFS <code>2–3</code> hops in the graph to gather connected triples (<code>ServiceA -&gt; RedisCluster -&gt; FailoverPolicy_v3 -&gt; TLS_1_3_Rotation</code>), and fuse those supporting documents with vector search.</li>
+</ul>
+<h3>B. Multimodal RAG: ColPali Patch-Level Late Interaction</h3>
+<p>Instead of running brittle OCR + layout parsers, <strong>ColPali</strong> feeds each PDF page <strong>directly as an image</strong> into a Vision-Language Model (VLM, e.g., PaliGemma):</p>
+<ol class="clean">
+<li><strong>Page Image to Patch Grid:</strong> The VLM slices a PDF page image into a <code>32 x 32 = 1024</code> grid of visual patches and projects each patch into a <code>128</code>-dim embedding: tensor shape <code>(1024, 128)</code>.</li>
+<li><strong>Query to Token Embeddings:</strong> The text query (<code>T</code> tokens, say <code>T = 6</code>) is projected into the same <code>128</code>-dim space: tensor shape <code>(6, 128)</code>.</li>
+<li><strong>MaxSim Late Interaction:</strong> Score each page with the exact ColBERT MaxSim formula over visual patches:</li>
+</ol>
+<p><code>Score(q, page) = sum_{i in q_toks} max_{j in page_patches} &lt;q_i, p_j&gt;</code></p>
+<p>Concrete intuition:</p>
+<ul class="clean">
+<li>Query token <code>&quot;Q4&quot;</code> (<code>i=0</code>) finds its highest dot product (<code>0.98</code>) on the visual patch containing the <code>&quot;Q4&quot;</code> column header.</li>
+<li>Query token <code>&quot;Revenue&quot;</code> (<code>i=1</code>) finds its highest dot product (<code>0.96</code>) on the patch containing <code>&quot;Revenue $5.8B&quot;</code>.</li>
+<li>Summing those maxima (<code>0.98 + 0.96 = 1.94</code>) retrieves the exact financial table page <strong>without ever running OCR</strong>! Then you pass that top-ranked page image directly to a multimodal LLM (GPT-4o / Gemini / Claude) to read the exact cell.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/graphrag_scratch.py</code></strong></li>
+</ol>
+<ul class="clean">
+<li><code>MiniGraphRAG.add_document()</code>: Indexes <code>(subject, relation, object)</code> triples into a bidirectional adjacency list <code>self.adj</code> and tracks <code>entity_to_docs</code>.</li>
+<li><code>detect_communities()</code>: Runs iterative label propagation (a clean proxy for Leiden clustering) and builds a summary string per community.</li>
+<li><code>multi_hop_traverse()</code>: Performs BFS up to <code>max_hops</code>, collecting all connecting triples and <code>supporting_docs</code> across document boundaries.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/colpali_multimodal_rag.py</code></strong></li>
+</ol>
+<ul class="clean">
+<li><code>colpali_page_score()</code>: Computes <code>sum_i max_j &lt;q_i, p_j&gt;</code> between query token vectors <code>(T, D)</code> and page patch vectors <code>(P, D)</code>.</li>
+<li><code>demonstrate_ocr_failure_vs_colpali()</code>: Contrasts a scrambled 2-column OCR string against ColPali patch scoring that ranks the financial table page above an executive text summary.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Practical Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>When NOT to use GraphRAG:</strong> GraphRAG is expensive at index time (requiring LLM calls on every chunk to extract triples + summarize communities). If 90% of your queries are single-document fact lookups, stick to Hybrid BM25 + Dense + Reranker (11.02). Use GraphRAG specifically for <strong>cross-doc multi-hop</strong> or <strong>corpus-wide thematic synthesis</strong>.</li>
+<li><strong>ColPali Storage &amp; Speed:</strong> <code>1,024</code> patches x <code>128</code> dims x <code>2 bytes (fp16)</code> = <code>262 KB</code> per PDF page (or <code>~32 KB</code> with 2-bit/binary quantization). For 1M pages, that is <code>32 GB–262 GB</code>—fast with PLAID/Qdrant multi-vector indexes, and eliminates fragile OCR pipelines entirely.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Expecting naive OCR to preserve multi-column tables:</strong> Always mention layout-aware PDF parsers (Docling/Marker) or VLM patch retrieval (ColPali) when asked about financial/legal PDFs.</li>
+<li><strong>Unbounded multi-hop graph traversal:</strong> On dense graphs, 4+ hops explodes to the entire graph (&quot;supernode&quot; problem like <code>USA</code> or <code>Python</code>). Always cap <code>max_hops &lt;= 2 or 3</code> and filter high-degree hub nodes or rank edges by relevance.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 11_rag_and_search_systems/03_graphrag_and_multimodal_rag/implementations/graphrag_scratch.py
+python 11_rag_and_search_systems/03_graphrag_and_multimodal_rag/implementations/colpali_multimodal_rag.py
+# Complete TODOs in exercises/ex_01_graphrag_multihop.py, then verify:
+python 11_rag_and_search_systems/03_graphrag_and_multimodal_rag/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +747,324 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/colpali_multimodal_rag.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Multimodal Visual Document Retrieval (ColPali Patch-Level Late Interaction).
+
+Shows why naive OCR text extraction breaks multi-column financial tables,
+and how ColPali embeds PDF page images into patch grids and scores queries via:
+    Score(q, page) = sum_{i in q_toks} max_{j in page_patches} &lt;q_i, p_j&gt;
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Dict, List, Sequence, Tuple
+
+
+def _normalize(v: Sequence[float]) -&gt; List[float]:
+    n = math.sqrt(sum(x * x for x in v))
+    return [x / n for x in v] if n &gt; 0.0 else list(v)
+
+
+def colpali_page_score(
+    query_token_vecs: Sequence[Sequence[float]],
+    page_patch_vecs: Sequence[Sequence[float]],
+) -&gt; float:
+    &quot;&quot;&quot;
+    ColPali MaxSim over VLM visual patches:
+        Score(q, page) = sum_{i in q_toks} max_{j in page_patches} &lt;q_i, p_j&gt;
+    &quot;&quot;&quot;
+    if not query_token_vecs or not page_patch_vecs:
+        return 0.0
+    total = 0.0
+    for q_vec in query_token_vecs:
+        best_patch = max(
+            sum(a * b for a, b in zip(q_vec, p_vec))
+            for p_vec in page_patch_vecs
+        )
+        total += best_patch
+    return total
+
+
+@dataclass
+class VisualPage:
+    page_id: str
+    description: str
+    # Grid of H_p * W_p visual patch embeddings, each of dim D
+    patch_embeddings: List[List[float]]
+
+
+def demonstrate_ocr_failure_vs_colpali() -&gt; None:
+    # 1. Naive OCR flattens a 2-column table row-by-row across columns,
+    #    corrupting which metric belongs to which year!
+    visual_table = [
+        (&quot;Q3 Revenue&quot;, &quot;$4.2B&quot;, &quot;Q3 OpEx&quot;, &quot;$1.1B&quot;),
+        (&quot;Q4 Revenue&quot;, &quot;$5.8B&quot;, &quot;Q4 OpEx&quot;, &quot;$1.4B&quot;),
+    ]
+    naive_ocr = &quot;Q3 Revenue Q3 OpEx $4.2B $1.1B Q4 Revenue Q4 OpEx $5.8B $1.4B&quot;
+    print(&quot;Naive OCR flattened string (column alignment lost!):&quot;)
+    print(&quot; &quot;, naive_ocr)
+
+    # 2. ColPali keeps spatial patches on the page image (dim=4 concept space:
+    #    [revenue, opex, q4_marker, chart_visual])
+    page_p1 = VisualPage(
+        page_id=&quot;10K_page_12_exec_summary&quot;,
+        description=&quot;Executive text overview without quarterly table&quot;,
+        patch_embeddings=[
+            _normalize([0.7, 0.2, 0.1, 0.0]),
+            _normalize([0.3, 0.3, 0.2, 0.5]),
+        ],
+    )
+    page_p2 = VisualPage(
+        page_id=&quot;10K_page_47_financial_table&quot;,
+        description=&quot;2-column Q3/Q4 Revenue &amp; OpEx visual table&quot;,
+        patch_embeddings=[
+            _normalize([0.95, 0.05, 0.90, 0.10]),  # patch over &quot;Q4 Revenue $5.8B&quot;
+            _normalize([0.05, 0.95, 0.90, 0.10]),  # patch over &quot;Q4 OpEx $1.4B&quot;
+            _normalize([0.20, 0.20, 0.10, 0.95]),  # patch over bar chart
+        ],
+    )
+
+    # Query: &quot;What was Q4 Revenue?&quot; -&gt; 2 token embeddings: [Q4, Revenue]
+    q_tokens = [
+        _normalize([0.1, 0.1, 0.98, 0.0]),  # &quot;Q4&quot;
+        _normalize([0.98, 0.0, 0.1, 0.0]),  # &quot;Revenue&quot;
+    ]
+
+    scores = [
+        (colpali_page_score(q_tokens, p.patch_embeddings), p.page_id)
+        for p in (page_p1, page_p2)
+    ]
+    scores.sort(key=lambda x: x[0], reverse=True)
+    print(&quot;\nColPali MaxSim Page Retrieval Scores:&quot;)
+    for sc, pid in scores:
+        print(f&quot;  {pid:&lt;30} -&gt; MaxSim = {sc:.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demonstrate_ocr_failure_vs_colpali()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/graphrag_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+From-Scratch GraphRAG: Entity-Relation Extraction, Community Clustering
+(Leiden-style Label Propagation), Hierarchical Summaries, and Multi-Hop Traversal.
+
+Pure Python (standard library only).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict, deque
+from dataclasses import dataclass, field
+from typing import Dict, List, Sequence, Set, Tuple
+
+
+@dataclass
+class Triple:
+    subject: str
+    relation: str
+    obj: str
+    doc_id: str
+
+
+@dataclass
+class Community:
+    community_id: int
+    entities: List[str]
+    summary: str
+
+
+class MiniGraphRAG:
+    &quot;&quot;&quot;
+    Lightweight GraphRAG engine:
+      1. Indexes (subject, relation, object, doc_id) triples into a directed/undirected graph.
+      2. Clusters entities into communities via iterative label propagation.
+      3. Generates community summaries for global sensemaking queries.
+      4. Supports multi-hop BFS traversal + local doc fusion for cross-doc synthesis.
+    &quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self.triples: List[Triple] = []
+        self.adj: Dict[str, List[Tuple[str, str, str]]] = defaultdict(list)
+        self.doc_texts: Dict[str, str] = {}
+        self.entity_to_docs: Dict[str, Set[str]] = defaultdict(set)
+        self.communities: Dict[int, Community] = {}
+
+    def add_document(
+        self, doc_id: str, text: str, triples: Sequence[Tuple[str, str, str]]
+    ) -&gt; None:
+        self.doc_texts[doc_id] = text
+        for s, r, o in triples:
+            t = Triple(subject=s, relation=r, obj=o, doc_id=doc_id)
+            self.triples.append(t)
+            # Store bidirectional traversal links with direction tag
+            self.adj[s].append((r, o, doc_id))
+            self.adj[o].append((f&quot;inv:{r}&quot;, s, doc_id))
+            self.entity_to_docs[s].add(doc_id)
+            self.entity_to_docs[o].add(doc_id)
+
+    def detect_communities(self, max_iters: int = 10) -&gt; Dict[int, Community]:
+        &quot;&quot;&quot;
+        Label propagation clustering (lightweight proxy for Leiden modularity
+        clustering) to group densely connected entities into communities.
+        &quot;&quot;&quot;
+        entities = sorted(self.adj.keys())
+        labels: Dict[str, int] = {ent: idx for idx, ent in enumerate(entities)}
+
+        for _ in range(max_iters):
+            changed = False
+            for ent in entities:
+                nb_labels = [labels[nb] for _, nb, _ in self.adj[ent]]
+                if not nb_labels:
+                    continue
+                # Deterministic tie-breaking by smallest label ID
+                counts = Counter(nb_labels)
+                best_label = min(
+                    counts.keys(), key=lambda lb: (-counts[lb], lb)
+                )
+                if best_label != labels[ent]:
+                    labels[ent] = best_label
+                    changed = True
+            if not changed:
+                break
+
+        grouped: Dict[int, List[str]] = defaultdict(list)
+        for ent, lb in labels.items():
+            grouped[lb].append(ent)
+
+        self.communities = {}
+        for cid, (_, members) in enumerate(sorted(grouped.items())):
+            member_set = set(members)
+            facts = [
+                f&quot;{t.subject} --[{t.relation}]--&gt; {t.obj} ({t.doc_id})&quot;
+                for t in self.triples
+                if t.subject in member_set and t.obj in member_set
+            ]
+            summary = (
+                f&quot;Community {cid} ({len(members)} entities: {&#x27;, &#x27;.join(sorted(members))}). &quot;
+                f&quot;Key relations: {&#x27;; &#x27;.join(facts[:5])}&quot;
+            )
+            self.communities[cid] = Community(
+                community_id=cid, entities=sorted(members), summary=summary
+            )
+        return self.communities
+
+    def multi_hop_traverse(
+        self, start_entities: Sequence[str], max_hops: int = 2
+    ) -&gt; Tuple[List[Triple], Set[str]]:
+        &quot;&quot;&quot;
+        BFS from seed entities up to `max_hops`, returning connecting edges
+        and all supporting source document IDs.
+        &quot;&quot;&quot;
+        visited_entities: Set[str] = set()
+        supporting_docs: Set[str] = set()
+        queue: deque[Tuple[str, int]] = deque()
+
+        for ent in start_entities:
+            if ent in self.adj:
+                visited_entities.add(ent)
+                supporting_docs.update(self.entity_to_docs[ent])
+                queue.append((ent, 0))
+
+        while queue:
+            curr, depth = queue.popleft()
+            if depth &gt;= max_hops:
+                continue
+            for _, nb, doc_id in self.adj[curr]:
+                supporting_docs.add(doc_id)
+                if nb not in visited_entities:
+                    visited_entities.add(nb)
+                    queue.append((nb, depth + 1))
+
+        relevant_triples = [
+            t
+            for t in self.triples
+            if t.subject in visited_entities and t.obj in visited_entities
+        ]
+        return relevant_triples, supporting_docs
+
+    def answer_global_synthesis(self, query_keywords: Sequence[str]) -&gt; str:
+        &quot;&quot;&quot;Map-reduce over hierarchical community summaries.&quot;&quot;&quot;
+        kws = {k.lower() for k in query_keywords}
+        matched = []
+        for comm in self.communities.values():
+            text_l = comm.summary.lower()
+            if any(k in text_l for k in kws):
+                matched.append(comm.summary)
+        return &quot;\n&quot;.join(matched) if matched else &quot;No matching community summaries.&quot;
+
+
+def run_graphrag_demo() -&gt; None:
+    rag = MiniGraphRAG()
+    # Notice: No single document connects ServiceA -&gt; RedisCluster -&gt; FailoverPolicy!
+    rag.add_document(
+        &quot;doc_arch_01&quot;,
+        &quot;ServiceA stores user session state in AuthDB and caches tokens in RedisCluster.&quot;,
+        [
+            (&quot;ServiceA&quot;, &quot;writes_to&quot;, &quot;AuthDB&quot;),
+            (&quot;ServiceA&quot;, &quot;caches_in&quot;, &quot;RedisCluster&quot;),
+        ],
+    )
+    rag.add_document(
+        &quot;doc_infra_02&quot;,
+        &quot;RedisCluster runs in eu-west-1 and depends on FailoverPolicy_v3 for quorum.&quot;,
+        [
+            (&quot;RedisCluster&quot;, &quot;hosted_in&quot;, &quot;eu-west-1&quot;),
+            (&quot;RedisCluster&quot;, &quot;governed_by&quot;, &quot;FailoverPolicy_v3&quot;),
+        ],
+    )
+    rag.add_document(
+        &quot;doc_sec_03&quot;,
+        &quot;FailoverPolicy_v3 requires TLS_1_3_Rotation every 24 hours.&quot;,
+        [(&quot;FailoverPolicy_v3&quot;, &quot;enforces&quot;, &quot;TLS_1_3_Rotation&quot;)],
+    )
+
+    communities = rag.detect_communities()
+    print(f&quot;Detected {len(communities)} community(ies):&quot;)
+    for c in communities.values():
+        print(&quot; &quot;, c.summary)
+
+    # 3-hop synthesis query: &quot;What security rotation does ServiceA indirectly depend on?&quot;
+    triples, docs = rag.multi_hop_traverse([&quot;ServiceA&quot;], max_hops=3)
+    print(f&quot;\nMulti-hop from ServiceA found {len(docs)} docs: {sorted(docs)}&quot;)
+    for t in triples:
+        print(f&quot;  {t.subject} --[{t.relation}]--&gt; {t.obj} (from {t.doc_id})&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_graphrag_demo()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_11.03_0" data-ex="ex_11.03_0" data-idx="0"  /><label for="ex_11.03_0">Ex 11.3.1: Build a lightweight Entity-Relation GraphRAG index over linked documents and answer a cross-doc synthesis query.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1077,138 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 11.3.1: Build a lightweight Entity-Relation GraphRAG index over linked documents and answer a cross-doc synthesis query.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_graphrag_multihop.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 11.3.1: Entity-Relation GraphRAG &amp; ColPali Patch MaxSim.
+
+Complete the 3 TODO functions below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from collections import defaultdict, deque
+from typing import Dict, List, Sequence, Set, Tuple
+
+
+Triple = Tuple[str, str, str, str]  # (subject, relation, object, doc_id)
+
+
+def build_adjacency_graph(
+    triples: Sequence[Triple],
+) -&gt; Dict[str, List[Tuple[str, str, str]]]:
+    &quot;&quot;&quot;
+    TODO 1: Build a bidirectional adjacency list from (subject, relation, obj, doc_id).
+    For each triple (s, r, o, doc_id):
+      - adj[s].append((r, o, doc_id))
+      - adj[o].append((f&quot;inv:{r}&quot;, s, doc_id))
+    Return the adjacency dict.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement build_adjacency_graph&quot;)
+
+
+def multi_hop_entity_search(
+    adj: Dict[str, List[Tuple[str, str, str]]],
+    start_entities: Sequence[str],
+    max_hops: int = 2,
+) -&gt; Tuple[Set[str], Set[str]]:
+    &quot;&quot;&quot;
+    TODO 2: Run BFS up to `max_hops` starting from `start_entities`.
+    Return (visited_entities, supporting_doc_ids).
+
+    Hint:
+      - Initialize queue with (ent, 0) for each ent in start_entities if ent in adj.
+      - Track visited_entities and supporting_doc_ids.
+      - Only expand neighbors when depth &lt; max_hops.
+      - Always add doc_id of traversed edges to supporting_doc_ids.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement multi_hop_entity_search&quot;)
+
+
+def colpali_maxsim_score(
+    query_tokens: Sequence[Sequence[float]],
+    page_patches: Sequence[Sequence[float]],
+) -&gt; float:
+    &quot;&quot;&quot;
+    TODO 3: Compute ColPali patch-level late interaction score:
+        Score(q, page) = sum_{i in q_toks} max_{j in page_patches} &lt;q_i, p_j&gt;
+    Return 0.0 if either sequence is empty.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement colpali_maxsim_score&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification for Exercise 11.3.1 (ex_01_graphrag_multihop.py).
+Run: python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import ex_01_graphrag_multihop as ex  # noqa: E402
+
+
+def test_graphrag_multihop_synthesis() -&gt; None:
+    triples = [
+        (&quot;GatewayAPI&quot;, &quot;routes_to&quot;, &quot;BillingService&quot;, &quot;doc_1&quot;),
+        (&quot;BillingService&quot;, &quot;reads_from&quot;, &quot;LedgerDB&quot;, &quot;doc_2&quot;),
+        (&quot;LedgerDB&quot;, &quot;encrypted_by&quot;, &quot;KMS_Key_Prod&quot;, &quot;doc_3&quot;),
+        (&quot;UnrelatedApp&quot;, &quot;uses&quot;, &quot;DevBucket&quot;, &quot;doc_4&quot;),
+    ]
+    adj = ex.build_adjacency_graph(triples)
+    assert &quot;GatewayAPI&quot; in adj and &quot;KMS_Key_Prod&quot; in adj
+
+    # 1-hop from GatewayAPI should only see BillingService (doc_1)
+    ents_1, docs_1 = ex.multi_hop_entity_search(adj, [&quot;GatewayAPI&quot;], max_hops=1)
+    assert &quot;BillingService&quot; in ents_1 and &quot;KMS_Key_Prod&quot; not in ents_1
+    assert docs_1 == {&quot;doc_1&quot;}
+
+    # 3-hop cross-document synthesis reaches KMS_Key_Prod via doc_1 -&gt; doc_2 -&gt; doc_3!
+    ents_3, docs_3 = ex.multi_hop_entity_search(adj, [&quot;GatewayAPI&quot;], max_hops=3)
+    assert &quot;KMS_Key_Prod&quot; in ents_3
+    assert &quot;UnrelatedApp&quot; not in ents_3
+    assert docs_3 == {&quot;doc_1&quot;, &quot;doc_2&quot;, &quot;doc_3&quot;}
+    print(&quot;[PASS] build_adjacency_graph &amp; multi_hop_entity_search (3-hop synthesis)&quot;)
+
+
+def test_colpali_maxsim() -&gt; None:
+    q = [[1.0, 0.0], [0.0, 1.0]]
+    p_good = [[0.95, 0.05], [0.05, 0.95], [0.1, 0.1]]
+    p_bad = [[0.2, 0.2], [0.3, 0.1]]
+    s_good = ex.colpali_maxsim_score(q, p_good)
+    s_bad = ex.colpali_maxsim_score(q, p_bad)
+    assert math.isclose(s_good, 1.9, abs_tol=1e-6)
+    assert s_good &gt; s_bad
+    print(&quot;[PASS] colpali_maxsim_score&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_graphrag_multihop_synthesis()
+    test_colpali_maxsim()
+    print(&quot;\nAll 11.03 exercises passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1334,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

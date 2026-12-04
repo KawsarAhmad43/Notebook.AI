@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Multi-Agent State Machines, MCP &amp; A2A Protocols</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 4 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\12_agentic_ai_and_autonomous_systems\04_multi_agent_graphs_mcp_a2a]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,120 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 4 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>12.04 — Multi-Agent State Machines, MCP &amp; A2A Protocols</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>A single ReAct loop works for 5-step tasks, but enterprise workflows (Researcher -&gt; Coder -&gt; Critic -&gt; Deployer) need <strong>checkpoints, human approvals, and standard tool/agent interfaces</strong>. Without them, two classic failures happen:</p>
+<ol class="clean">
+<li><strong>Chatty agent soup:</strong> Teams spawn 6 agents that pass unstructured paragraphs back and forth, burning tokens and losing track of who owns the next step.</li>
+<li><strong>N x M integration tax:</strong> Every agent framework writes custom wrappers for GitHub, Slack, Postgres, and Jira. When you switch frameworks, you rewrite every tool integration.</li>
+</ol>
+<p>In this topic, you will learn how to build a <strong>typed Stateful Graph Runtime</strong> with Human-in-the-Loop (HITL) pause/resume, and how <strong>MCP (Model Context Protocol)</strong> and <strong>A2A (Agent-to-Agent)</strong> standardize tool and agent boundaries.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at what happens when multi-agent handoffs use unstructured prose without checkpoints or HITL gates:</p>
+<pre><code># BAD: Unstructured prose handoff + no checkpoint before destructive action
+research_prose = researcher_agent.run(&quot;Optimize search&quot;)
+coder_prose = coder_agent.run(f&quot;Based on this chat: {research_prose}, write &amp; deploy code&quot;)
+# If deploy crashes or needs human approval, you lose all intermediate state
+# and have to re-run Researcher + Coder from scratch!</code></pre>
+<p>Two things broke:</p>
+<ol class="clean">
+<li><strong>No typed shared state:</strong> The Coder has to parse free-form prose instead of reading <code>state[&quot;spec&quot;]</code> and <code>state[&quot;revisions&quot;]</code>.</li>
+<li><strong>No durability / HITL pause:</strong> You cannot pause before a risky step (<code>critic</code> / <code>deploy</code>), serialize state, wait 2 hours for a human engineer to click &quot;Approve&quot;, and resume cleanly.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Stateful Graph Runtime &amp; Reducers</h3>
+<p>A stateful graph models a multi-agent workflow as a directed graph over a <strong>typed shared state</strong> $S_t$. Each node $N_i$ reads $S_t$ and returns a <em>partial delta</em>, which is merged via a reducer:</p>
+<p>$$S_{t+1} = \text{Reduce}(S_t, N_i(S_t))$$</p>
+<p>For example, <code>history</code> uses an append reducer (<code>a + b</code>), while <code>code</code> uses an overwrite reducer (<code>b</code>).</p>
+<pre><code>  [researcher] ──► [coder] ──► (HITL PAUSE) ──► [critic] ──(approved=True)──► [END]
+                      ▲                            │
+                      └──────(approved=False)──────┘</code></pre>
+<p>When <code>interrupt_before=[&quot;critic&quot;]</code> is set:</p>
+<ol class="clean">
+<li>The runtime executes <code>researcher</code> and <code>coder</code>.</li>
+<li>Before running <code>critic</code>, it saves a <code>Checkpoint(thread_id, next_node=&quot;critic&quot;, state, step)</code> and returns <code>&quot;paused_hitl&quot;</code>.</li>
+<li>Hours later, a human resumes <code>thread_id</code> with optional <code>resume_update={&quot;human_note&quot;: &quot;...&quot;}</code>, and execution continues from <code>&quot;critic&quot;</code>.</li>
+</ol>
+<h3>B. Orchestration Patterns</h3>
+<ul class="clean">
+<li><strong>Router:</strong> Classifies intent once and routes to 1 specialist.</li>
+<li><strong>Supervisor:</strong> Central coordinator delegates subtasks to workers and synthesizes results.</li>
+<li><strong>Evaluator-Optimizer:</strong> Generator (<code>coder</code>) + Reviewer (<code>critic</code>) loop until quality threshold is met.</li>
+<li><strong>Swarm / Blackboard:</strong> Agents read/write to a shared blackboard state without a central boss.</li>
+</ul>
+<h3>C. MCP vs A2A Protocols</h3>
+<ul class="clean">
+<li><strong>MCP (Model Context Protocol):</strong> Standardizes <strong>Agent &lt;-&gt; Tool / Data</strong> using JSON-RPC 2.0 (<code>tools/list</code>, <code>tools/call</code>, <code>resources/read</code>). Write an MCP server once, and any MCP-compatible client (Claude, Cursor, custom Python agent) can discover and invoke its tools.</li>
+<li><strong>A2A (Agent-to-Agent):</strong> Standardizes <strong>Agent &lt;-&gt; Agent</strong> across different vendors/frameworks via an <code>AgentCard</code> (advertising capabilities &amp; endpoint) and structured task handoffs.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Open <code>implementations/stateful_graph_and_mcp.py</code>:</p>
+<ul class="clean">
+<li><strong><code>StateGraph._reduce_state</code> (lines 48–56):</strong> Deep-copies <code>state</code>, applies custom reducers (like list concatenation for <code>history</code>), and overwrites remaining keys.</li>
+<li><strong><code>StateGraph.invoke</code> (lines 58–94):</strong> Restores from <code>self.checkpoints[thread_id]</code> if resuming, checks <code>self.interrupt_before</code>, runs the node, and follows either <code>conditional_edges</code> or static <code>edges</code>.</li>
+<li><strong><code>MCPServer.handle_jsonrpc</code> (lines 118–153):</strong> Implements JSON-RPC 2.0 routing for <code>tools/list</code> and <code>tools/call</code>, returning structured <code>-32601</code> errors for unknown tools/methods.</li>
+<li><strong><code>MCPClient</code> (lines 156–171):</strong> Wraps JSON-RPC request IDs and parses tool results cleanly.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs &amp; Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>MCP for tools, A2A for opaque peer agents:</strong> Do not turn every simple Python function into an A2A microservice. Use MCP for tools/resources and typed state graphs for tightly coupled internal workflows.</li>
+<li><strong>Checkpoint granularity:</strong> Checkpoint <em>between</em> graph nodes (not inside LLM token streams) so state serialization stays small and deterministic.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap:</strong> Spawning 6 chatty agents passing unstructured prose back and forth. Latency scales linearly with agent count and error rates compound (<code>p^6</code>). Use typed state handoffs and minimize agent hops.</li>
+<li><strong>Trap:</strong> Confusing MCP and A2A. MCP connects an agent to <em>tools and context</em>; A2A connects <em>autonomous agents</em> to each other.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference implementation:</li>
+</ol>
+<pre><code>   cd 12_agentic_ai_and_autonomous_systems/04_multi_agent_graphs_mcp_a2a
+   python implementations/stateful_graph_and_mcp.py</code></pre>
+<ol class="clean">
+<li>Complete Exercise 12.4.1 (<code>exercises/ex_01_stateful_graph.py</code>) and verify:</li>
+</ol>
+<pre><code>   python exercises/verify_ex_01.py</code></pre>
+<ol class="clean">
+<li>Complete Exercise 12.4.2 (<code>exercises/ex_02_mcp_server_client.py</code>) and verify:</li>
+</ol>
+<pre><code>   python exercises/verify_ex_02.py</code></pre></div>
           </section>
           
 
@@ -579,13 +736,267 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/stateful_graph_and_mcp.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+12.04 Implementation: Stateful Multi-Agent Graph Runtime + MCP Server/Client
+Pure Python (zero external dependencies).
+
+Demonstrates:
+1. Typed shared state graph runtime: State_{t+1} = Reduce(State_t, Node_i(State_t))
+2. Conditional edges, step checkpoints, and Human-in-the-Loop (HITL) pause/resume.
+3. Model Context Protocol (MCP) JSON-RPC 2.0 server &amp; client (`tools/list`, `tools/call`).
+4. Agent-to-Agent (A2A) AgentCard discovery &amp; structured task handoff.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import copy
+import json
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional
+
+
+# ---------------------------------------------------------------------------
+# Part 1: Mini Stateful Graph Runtime (Checkpoints + HITL)
+# ---------------------------------------------------------------------------
+
+END = &quot;__END__&quot;
+
+
+@dataclass
+class Checkpoint:
+    thread_id: str
+    next_node: str
+    state: Dict[str, Any]
+    step: int
+
+
+class StateGraph:
+    def __init__(self, reducers: Optional[Dict[str, Callable[[Any, Any], Any]]] = None) -&gt; None:
+        self.nodes: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {}
+        self.edges: Dict[str, str] = {}
+        self.conditional_edges: Dict[str, Callable[[Dict[str, Any]], str]] = {}
+        self.reducers = reducers or {}
+        self.entry_point: Optional[str] = None
+        self.interrupt_before: set[str] = set()
+        self.checkpoints: Dict[str, Checkpoint] = {}
+
+    def add_node(self, name: str, fn: Callable[[Dict[str, Any]], Dict[str, Any]]) -&gt; None:
+        self.nodes[name] = fn
+
+    def set_entry_point(self, name: str, interrupt_before: Optional[List[str]] = None) -&gt; None:
+        self.entry_point = name
+        self.interrupt_before = set(interrupt_before or [])
+
+    def add_edge(self, src: str, dst: str) -&gt; None:
+        self.edges[src] = dst
+
+    def add_conditional_edges(self, src: str, router_fn: Callable[[Dict[str, Any]], str]) -&gt; None:
+        self.conditional_edges[src] = router_fn
+
+    def _reduce_state(self, state: Dict[str, Any], delta: Dict[str, Any]) -&gt; Dict[str, Any]:
+        &quot;&quot;&quot;State_{t+1} = Reduce(State_t, Node_i(State_t))&quot;&quot;&quot;
+        new_state = copy.deepcopy(state)
+        for k, v in delta.items():
+            if k in self.reducers and k in new_state:
+                new_state[k] = self.reducers[k](new_state[k], v)
+            else:
+                new_state[k] = v
+        return new_state
+
+    def invoke(
+        self,
+        thread_id: str,
+        initial_state: Optional[Dict[str, Any]] = None,
+        resume_update: Optional[Dict[str, Any]] = None,
+    ) -&gt; Dict[str, Any]:
+        if thread_id in self.checkpoints:
+            cp = self.checkpoints[thread_id]
+            state = self._reduce_state(cp.state, resume_update or {})
+            curr = cp.next_node
+            step = cp.step
+            del self.checkpoints[thread_id]
+        else:
+            if not self.entry_point:
+                raise ValueError(&quot;Entry point not set&quot;)
+            state = copy.deepcopy(initial_state or {})
+            curr = self.entry_point
+            step = 0
+
+        while curr != END:
+            # HITL interrupt check (only if we didn&#x27;t just resume onto this node)
+            if curr in self.interrupt_before and resume_update is None:
+                self.checkpoints[thread_id] = Checkpoint(thread_id, curr, state, step)
+                return {&quot;status&quot;: &quot;paused_hitl&quot;, &quot;paused_at&quot;: curr, &quot;state&quot;: state}
+
+            resume_update = None  # consumed
+            delta = self.nodes[curr](state)
+            state = self._reduce_state(state, delta)
+            step += 1
+
+            if curr in self.conditional_edges:
+                curr = self.conditional_edges[curr](state)
+            elif curr in self.edges:
+                curr = self.edges[curr]
+            else:
+                curr = END
+
+        return {&quot;status&quot;: &quot;completed&quot;, &quot;steps&quot;: step, &quot;state&quot;: state}
+
+
+# ---------------------------------------------------------------------------
+# Part 2: Model Context Protocol (MCP) JSON-RPC 2.0 Server &amp; Client
+# ---------------------------------------------------------------------------
+
+class MCPServer:
+    &quot;&quot;&quot;Minimal JSON-RPC 2.0 MCP server exposing tools/list and tools/call.&quot;&quot;&quot;
+
+    def __init__(self, name: str) -&gt; None:
+        self.name = name
+        self._tools: Dict[str, Dict[str, Any]] = {}
+
+    def register_tool(
+        self,
+        name: str,
+        description: str,
+        input_schema: Dict[str, Any],
+        handler: Callable[[Dict[str, Any]], Any],
+    ) -&gt; None:
+        self._tools[name] = {
+            &quot;description&quot;: description,
+            &quot;inputSchema&quot;: input_schema,
+            &quot;handler&quot;: handler,
+        }
+
+    def handle_jsonrpc(self, raw_request: str) -&gt; str:
+        req = json.loads(raw_request)
+        req_id = req.get(&quot;id&quot;)
+        method = req.get(&quot;method&quot;)
+        params = req.get(&quot;params&quot;, {})
+
+        if method == &quot;tools/list&quot;:
+            tools_meta = [
+                {&quot;name&quot;: n, &quot;description&quot;: t[&quot;description&quot;], &quot;inputSchema&quot;: t[&quot;inputSchema&quot;]}
+                for n, t in self._tools.items()
+            ]
+            return json.dumps({&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: req_id, &quot;result&quot;: {&quot;tools&quot;: tools_meta}})
+
+        if method == &quot;tools/call&quot;:
+            tool_name = params.get(&quot;name&quot;)
+            args = params.get(&quot;arguments&quot;, {})
+            if tool_name not in self._tools:
+                return json.dumps({
+                    &quot;jsonrpc&quot;: &quot;2.0&quot;,
+                    &quot;id&quot;: req_id,
+                    &quot;error&quot;: {&quot;code&quot;: -32601, &quot;message&quot;: f&quot;Unknown tool: {tool_name}&quot;},
+                })
+            output = self._tools[tool_name][&quot;handler&quot;](args)
+            return json.dumps({
+                &quot;jsonrpc&quot;: &quot;2.0&quot;,
+                &quot;id&quot;: req_id,
+                &quot;result&quot;: {&quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: json.dumps(output)}]},
+            })
+
+        return json.dumps({
+            &quot;jsonrpc&quot;: &quot;2.0&quot;,
+            &quot;id&quot;: req_id,
+            &quot;error&quot;: {&quot;code&quot;: -32601, &quot;message&quot;: f&quot;Method not found: {method}&quot;},
+        })
+
+
+class MCPClient:
+    def __init__(self, server: MCPServer) -&gt; None:
+        self.server = server
+        self._next_id = 1
+
+    def _rpc(self, method: str, params: Optional[Dict[str, Any]] = None) -&gt; Dict[str, Any]:
+        payload = {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: self._next_id, &quot;method&quot;: method, &quot;params&quot;: params or {}}
+        self._next_id += 1
+        resp = json.loads(self.server.handle_jsonrpc(json.dumps(payload)))
+        if &quot;error&quot; in resp:
+            raise RuntimeError(f&quot;MCP Error: {resp[&#x27;error&#x27;]}&quot;)
+        return resp[&quot;result&quot;]
+
+    def list_tools(self) -&gt; List[Dict[str, Any]]:
+        return self._rpc(&quot;tools/list&quot;)[&quot;tools&quot;]
+
+    def call_tool(self, name: str, arguments: Dict[str, Any]) -&gt; Any:
+        res = self._rpc(&quot;tools/call&quot;, {&quot;name&quot;: name, &quot;arguments&quot;: arguments})
+        return json.loads(res[&quot;content&quot;][0][&quot;text&quot;])
+
+
+def main() -&gt; None:
+    print(&quot;=== 1. Stateful Multi-Agent Graph (Researcher -&gt; Coder -&gt; Critic + HITL) ===&quot;)
+    graph = StateGraph(reducers={&quot;history&quot;: lambda a, b: a + b})
+
+    def researcher(state: Dict[str, Any]) -&gt; Dict[str, Any]:
+        return {&quot;notes&quot;: &quot;Use binary search on sorted list.&quot;, &quot;history&quot;: [&quot;researcher&quot;]}
+
+    def coder(state: Dict[str, Any]) -&gt; Dict[str, Any]:
+        revision = state.get(&quot;revisions&quot;, 0) + 1
+        code = &quot;def find(a, x): return x in a&quot; if revision == 1 else &quot;import bisect; def find(a, x): ...&quot;
+        return {&quot;code&quot;: code, &quot;revisions&quot;: revision, &quot;history&quot;: [f&quot;coder_v{revision}&quot;]}
+
+    def critic(state: Dict[str, Any]) -&gt; Dict[str, Any]:
+        ok = &quot;bisect&quot; in state[&quot;code&quot;]
+        return {&quot;approved&quot;: ok, &quot;history&quot;: [f&quot;critic(approved={ok})&quot;]}
+
+    graph.add_node(&quot;researcher&quot;, researcher)
+    graph.add_node(&quot;coder&quot;, coder)
+    graph.add_node(&quot;critic&quot;, critic)
+    graph.set_entry_point(&quot;researcher&quot;, interrupt_before=[&quot;critic&quot;])
+    graph.add_edge(&quot;researcher&quot;, &quot;coder&quot;)
+    graph.add_edge(&quot;coder&quot;, &quot;critic&quot;)
+    graph.add_conditional_edges(&quot;critic&quot;, lambda s: END if s[&quot;approved&quot;] else &quot;coder&quot;)
+
+    # Run 1: pauses right before critic for human inspection
+    r1 = graph.invoke(&quot;thread_42&quot;, {&quot;task&quot;: &quot;Fast lookup&quot;, &quot;history&quot;: []})
+    print(&quot;Run 1 (HITL pause):&quot;, r1[&quot;status&quot;], &quot;paused_at=&quot;, r1[&quot;paused_at&quot;])
+
+    # Run 2: human resumes; critic rejects v1 -&gt; loops to coder v2 -&gt; pauses before critic again
+    r2 = graph.invoke(&quot;thread_42&quot;, resume_update={&quot;human_note&quot;: &quot;Check complexity&quot;})
+    print(&quot;Run 2 (after v1 rejected):&quot;, r2[&quot;status&quot;], &quot;revisions=&quot;, r2[&quot;state&quot;][&quot;revisions&quot;])
+
+    # Run 3: human approves resume onto critic -&gt; completes!
+    r3 = graph.invoke(&quot;thread_42&quot;, resume_update={})
+    print(&quot;Run 3 (completed):&quot;, r3[&quot;status&quot;], &quot;history=&quot;, r3[&quot;state&quot;][&quot;history&quot;])
+
+    print(&quot;\n=== 2. MCP Server &amp; Client Demo ===&quot;)
+    srv = MCPServer(&quot;repo-tools&quot;)
+    srv.register_tool(
+        &quot;grep_symbol&quot;,
+        &quot;Search symbol in codebase&quot;,
+        {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;symbol&quot;: {&quot;type&quot;: &quot;string&quot;}}, &quot;required&quot;: [&quot;symbol&quot;]},
+        lambda args: {&quot;symbol&quot;: args[&quot;symbol&quot;], &quot;matches&quot;: [&quot;src/search.py:14&quot;]},
+    )
+    client = MCPClient(srv)
+    print(&quot;Discovered MCP tools:&quot;, [t[&quot;name&quot;] for t in client.list_tools()])
+    print(&quot;MCP call result:&quot;, client.call_tool(&quot;grep_symbol&quot;, {&quot;symbol&quot;: &quot;bisect&quot;}))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_12.04_0" data-ex="ex_12.04_0" data-idx="0"  /><label for="ex_12.04_0">Ex 12.4.1: Build a mini stateful graph runtime wiring Researcher -&gt; Coder -&gt; Critic with HITL pause.</label></div><div class="ex-item"><input type="checkbox" id="ex_12.04_1" data-ex="ex_12.04_1" data-idx="1"  /><label for="ex_12.04_1">Ex 12.4.2: Build a working MCP server exposing tools and connect a client agent.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -599,6 +1010,255 @@ textarea.scratch {
 <li>[ ] Ex 12.4.1: Build a mini stateful graph runtime wiring Researcher -&gt; Coder -&gt; Critic with HITL pause.</li>
 <li>[ ] Ex 12.4.2: Build a working MCP server exposing tools and connect a client agent.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_stateful_graph.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 12.4.1: Build a Mini Stateful Graph Runtime (Researcher -&gt; Coder -&gt; Critic + HITL)
+
+Complete the TODOs in `MiniStateGraph` and run `python exercises/verify_ex_01.py`.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import copy
+from typing import Any, Callable, Dict, List, Optional
+
+END = &quot;__END__&quot;
+
+
+class MiniStateGraph:
+    &quot;&quot;&quot;
+    TODO:
+    Implement a stateful graph runtime supporting:
+    1. `add_node(name, fn)`
+    2. `add_edge(src, dst)` and `add_conditional_edges(src, router_fn)`
+    3. `set_entry_point(name, interrupt_before=None)`
+    4. `invoke(thread_id, initial_state=None, resume_update=None)`:
+       - Apply state updates using `self.reducers` if a reducer exists for a key,
+         otherwise overwrite: State_{t+1} = Reduce(State_t, Node_i(State_t)).
+       - If `curr in self.interrupt_before` (and we are not resuming onto `curr`),
+         save a checkpoint in `self.checkpoints[thread_id]` and return:
+         {&quot;status&quot;: &quot;paused_hitl&quot;, &quot;paused_at&quot;: curr, &quot;state&quot;: state}.
+       - When resumed with `thread_id`, merge `resume_update` into the saved state
+         and continue execution from `cp[&quot;next_node&quot;]`.
+       - When `curr == END`, return {&quot;status&quot;: &quot;completed&quot;, &quot;state&quot;: state}.
+    &quot;&quot;&quot;
+
+    def __init__(self, reducers: Optional[Dict[str, Callable[[Any, Any], Any]]] = None) -&gt; None:
+        self.nodes: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {}
+        self.edges: Dict[str, str] = {}
+        self.conditional_edges: Dict[str, Callable[[Dict[str, Any]], str]] = {}
+        self.reducers = reducers or {}
+        self.entry_point: Optional[str] = None
+        self.interrupt_before: set[str] = set()
+        self.checkpoints: Dict[str, Dict[str, Any]] = {}
+
+    def add_node(self, name: str, fn: Callable[[Dict[str, Any]], Dict[str, Any]]) -&gt; None:
+        self.nodes[name] = fn
+
+    def set_entry_point(self, name: str, interrupt_before: Optional[List[str]] = None) -&gt; None:
+        self.entry_point = name
+        self.interrupt_before = set(interrupt_before or [])
+
+    def add_edge(self, src: str, dst: str) -&gt; None:
+        self.edges[src] = dst
+
+    def add_conditional_edges(self, src: str, router_fn: Callable[[Dict[str, Any]], str]) -&gt; None:
+        self.conditional_edges[src] = router_fn
+
+    def _apply_delta(self, state: Dict[str, Any], delta: Dict[str, Any]) -&gt; Dict[str, Any]:
+        # TODO 1: Merge delta into a deep copy of state using self.reducers
+        raise NotImplementedError(&quot;Implement _apply_delta&quot;)
+
+    def invoke(
+        self,
+        thread_id: str,
+        initial_state: Optional[Dict[str, Any]] = None,
+        resume_update: Optional[Dict[str, Any]] = None,
+    ) -&gt; Dict[str, Any]:
+        # TODO 2: Implement execution loop with checkpointing and HITL pause/resume
+        raise NotImplementedError(&quot;Implement invoke&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_02_mcp_server_client.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Exercise 12.4.2: Build a Working MCP Server &amp; Client Agent
+
+Complete the TODOs below to implement JSON-RPC 2.0 `tools/list` and `tools/call`
+handling in `MiniMCPServer` and `MiniMCPClient`, then run `python exercises/verify_ex_02.py`.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import json
+from typing import Any, Callable, Dict, List
+
+
+class MiniMCPServer:
+    def __init__(self) -&gt; None:
+        self._tools: Dict[str, Dict[str, Any]] = {}
+
+    def register_tool(
+        self,
+        name: str,
+        description: str,
+        schema: Dict[str, Any],
+        handler: Callable[[Dict[str, Any]], Any],
+    ) -&gt; None:
+        self._tools[name] = {&quot;description&quot;: description, &quot;inputSchema&quot;: schema, &quot;handler&quot;: handler}
+
+    def handle_request(self, raw_json: str) -&gt; str:
+        &quot;&quot;&quot;
+        TODO 1:
+        Parse `raw_json` as JSON-RPC 2.0: {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: ..., &quot;method&quot;: ..., &quot;params&quot;: {...}}
+        Support:
+        - &quot;tools/list&quot;: return {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: req_id, &quot;result&quot;: {&quot;tools&quot;: [...]}}
+          where each tool entry has {&quot;name&quot;, &quot;description&quot;, &quot;inputSchema&quot;}.
+        - &quot;tools/call&quot;: look up params[&quot;name&quot;], call handler(params.get(&quot;arguments&quot;, {})),
+          and return {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: req_id, &quot;result&quot;: {&quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: json.dumps(out)}]}}.
+          If tool name is unknown, return {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: req_id, &quot;error&quot;: {&quot;code&quot;: -32601, &quot;message&quot;: &quot;...&quot;}}.
+        - Any other method: return JSON-RPC error with code -32601.
+        &quot;&quot;&quot;
+        # TODO: replace with your implementation
+        raise NotImplementedError(&quot;Implement MiniMCPServer.handle_request&quot;)
+
+
+class MiniMCPClient:
+    def __init__(self, server: MiniMCPServer) -&gt; None:
+        self.server = server
+        self._id = 1
+
+    def list_tools(self) -&gt; List[Dict[str, Any]]:
+        &quot;&quot;&quot;TODO 2: Send a `tools/list` JSON-RPC request and return the list of tools.&quot;&quot;&quot;
+        raise NotImplementedError(&quot;Implement MiniMCPClient.list_tools&quot;)
+
+    def call_tool(self, name: str, arguments: Dict[str, Any]) -&gt; Any:
+        &quot;&quot;&quot;TODO 3: Send a `tools/call` JSON-RPC request, raise RuntimeError on error, and return parsed output.&quot;&quot;&quot;
+        raise NotImplementedError(&quot;Implement MiniMCPClient.call_tool&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_3" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_3">&quot;&quot;&quot;Verification suite for Exercise 12.4.1.&quot;&quot;&quot;
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_stateful_graph import END, MiniStateGraph
+
+
+def test_researcher_coder_critic_hitl() -&gt; None:
+    g = MiniStateGraph(reducers={&quot;trace&quot;: lambda a, b: a + b})
+
+    g.add_node(&quot;researcher&quot;, lambda s: {&quot;spec&quot;: &quot;O(log N)&quot;, &quot;trace&quot;: [&quot;researcher&quot;]})
+    g.add_node(
+        &quot;coder&quot;,
+        lambda s: {
+            &quot;attempt&quot;: s.get(&quot;attempt&quot;, 0) + 1,
+            &quot;code&quot;: &quot;fast&quot; if s.get(&quot;attempt&quot;, 0) &gt;= 1 else &quot;slow&quot;,
+            &quot;trace&quot;: [&quot;coder&quot;],
+        },
+    )
+    g.add_node(&quot;critic&quot;, lambda s: {&quot;ok&quot;: s[&quot;code&quot;] == &quot;fast&quot;, &quot;trace&quot;: [&quot;critic&quot;]})
+
+    g.set_entry_point(&quot;researcher&quot;, interrupt_before=[&quot;critic&quot;])
+    g.add_edge(&quot;researcher&quot;, &quot;coder&quot;)
+    g.add_edge(&quot;coder&quot;, &quot;critic&quot;)
+    g.add_conditional_edges(&quot;critic&quot;, lambda s: END if s[&quot;ok&quot;] else &quot;coder&quot;)
+
+    # 1. Pause before critic on attempt 1
+    res1 = g.invoke(&quot;t1&quot;, {&quot;trace&quot;: []})
+    assert res1[&quot;status&quot;] == &quot;paused_hitl&quot; and res1[&quot;paused_at&quot;] == &quot;critic&quot;
+    assert res1[&quot;state&quot;][&quot;attempt&quot;] == 1
+
+    # 2. Resume -&gt; critic rejects &quot;slow&quot; -&gt; coder runs attempt 2 -&gt; pauses before critic
+    res2 = g.invoke(&quot;t1&quot;, resume_update={})
+    assert res2[&quot;status&quot;] == &quot;paused_hitl&quot; and res2[&quot;state&quot;][&quot;attempt&quot;] == 2
+
+    # 3. Resume -&gt; critic approves &quot;fast&quot; -&gt; END
+    res3 = g.invoke(&quot;t1&quot;, resume_update={&quot;reviewer&quot;: &quot;alice&quot;})
+    assert res3[&quot;status&quot;] == &quot;completed&quot;
+    assert res3[&quot;state&quot;][&quot;ok&quot;] is True
+    assert res3[&quot;state&quot;][&quot;reviewer&quot;] == &quot;alice&quot;
+    assert res3[&quot;state&quot;][&quot;trace&quot;] == [&quot;researcher&quot;, &quot;coder&quot;, &quot;critic&quot;, &quot;coder&quot;, &quot;critic&quot;]
+    print(&quot;[PASS] MiniStateGraph (Researcher -&gt; Coder -&gt; Critic + HITL)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_researcher_coder_critic_hitl()
+    print(&quot;\nAll Exercise 12.4.1 checks passed!&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_02.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_4" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_4">&quot;&quot;&quot;Verification suite for Exercise 12.4.2.&quot;&quot;&quot;
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_02_mcp_server_client import MiniMCPClient, MiniMCPServer
+
+
+def test_mcp_server_and_client() -&gt; None:
+    srv = MiniMCPServer()
+    srv.register_tool(
+        &quot;add_numbers&quot;,
+        &quot;Add two integers&quot;,
+        {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;a&quot;: {&quot;type&quot;: &quot;integer&quot;}, &quot;b&quot;: {&quot;type&quot;: &quot;integer&quot;}}},
+        lambda args: {&quot;sum&quot;: args[&quot;a&quot;] + args[&quot;b&quot;]},
+    )
+
+    client = MiniMCPClient(srv)
+    tools = client.list_tools()
+    assert len(tools) == 1 and tools[0][&quot;name&quot;] == &quot;add_numbers&quot;
+
+    out = client.call_tool(&quot;add_numbers&quot;, {&quot;a&quot;: 17, &quot;b&quot;: 25})
+    assert out == {&quot;sum&quot;: 42}
+
+    try:
+        client.call_tool(&quot;missing_tool&quot;, {})
+        raise AssertionError(&quot;Expected RuntimeError for unknown tool&quot;)
+    except RuntimeError:
+        pass
+    print(&quot;[PASS] MiniMCPServer &amp; MiniMCPClient&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_mcp_server_and_client()
+    print(&quot;\nAll Exercise 12.4.2 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -724,6 +1384,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

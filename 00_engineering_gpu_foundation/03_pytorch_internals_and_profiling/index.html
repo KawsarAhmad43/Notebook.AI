@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>PyTorch Storage Internals, Async CUDA &amp; Profiling</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\00_engineering_gpu_foundation\03_pytorch_internals_and_profiling]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,146 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>00.03 — PyTorch Storage Internals, Async CUDA &amp; Profiling</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You spin up an expensive GPU to train a model, check <code>nvidia-smi</code>, and see <strong>18% GPU utilization</strong>. Each epoch takes 4x longer than expected. Your math is tiny, so why is the GPU sitting idle?</p>
+<p>Because in PyTorch, <strong>the CPU and GPU are two separate computers connected over a slow PCIe cable</strong>. If you call <code>loss.item()</code> or <code>print(loss)</code> on every batch, or forget <code>pin_memory=True</code> and <code>non_blocking=True</code>, you force the $30,000 GPU to stop and wait for the CPU on every single step.</p>
+<p>Today you will learn how PyTorch separates <code>Tensor</code> metadata from raw <code>Storage</code>, why <code>view()</code> crashes after <code>transpose()</code>, how the async CUDA queue works, and how to use <code>torch.profiler</code> to spot CPU, PCIe, and GPU bottlenecks.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code>import torch
+
+# Bug 1: Broken view() after slice + transpose
+x = torch.arange(24).reshape(2, 3, 4)
+y = x[:, :, 1:3].transpose(0, 1)  # shape=(3, 2, 2), stride=(4, 12, 1)
+z = y.view(-1)                    # RuntimeError: view size is not compatible...
+
+# Bug 2: Hidden CPU-GPU sync stall inside the training loop
+for xb, yb in dataloader:         # pin_memory=False (default!)
+    xb, yb = xb.cuda(), yb.cuda() # Blocking copy over PCIe
+    loss = model(xb, yb)
+    loss.backward()
+    optimizer.step()
+    print(f&quot;loss={loss.item()}&quot;)  # DRAINS THE ENTIRE GPU QUEUE EVERY STEP!</code></pre>
+<p>Bug 1 crashes immediately because <code>y</code> is non-contiguous. Bug 2 silently ruins throughput by turning an asynchronous pipeline into a stop-and-go traffic jam.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. <code>Storage</code> vs. <code>Tensor</code> Views (<code>view()</code> vs. <code>reshape()</code> vs. <code>contiguous()</code>)</h3>
+<p>Every PyTorch <code>Tensor</code> is a lightweight header pointing to a flat 1D buffer called <code>UntypedStorage</code>:</p>
+<pre><code>TensorView (metadata)               Raw UntypedStorage (1D buffer)
+  shape:   (3, 2, 2)       ───►     [0, 1, 2, 3, 4, 5, ..., 23]
+  stride:  (4, 12, 1)
+  offset:  1</code></pre>
+<p>Trace <code>x = torch.arange(24).reshape(2, 3, 4)</code> step by step:</p>
+<ol class="clean">
+<li>Initial <code>x</code>: <code>shape = (2, 3, 4)</code>, <code>stride = (12, 4, 1)</code>, <code>offset = 0</code>. Walking backward from the last axis: <code>1 == 1</code>, <code>4 == 4</code>, <code>12 == 3 * 4</code>. So <code>is_contiguous() == True</code>.</li>
+<li>Slice <code>x[:, :, 1:3]</code>: <code>shape = (2, 3, 2)</code>, <code>stride = (12, 4, 1)</code>, <code>offset = 1</code>. Notice <code>stride[1] = 4</code>, which does <strong>not</strong> equal <code>shape[2] <em> stride[2] = 2 </em> 1 = 2</code>! Already non-contiguous, zero bytes copied.</li>
+<li><code>.transpose(0, 1)</code>: swaps axis 0 and 1 -&gt; <code>shape = (3, 2, 2)</code>, <code>stride = (4, 12, 1)</code>, <code>offset = 1</code>. Still shares the exact same <code>Storage</code>!</li>
+</ol>
+<p>Now compare the three reshaping methods:</p>
+<ul class="clean">
+<li><strong><code>.view(new_shape)</code></strong>: Requires a contiguous stride pattern. Returns a zero-copy view or <strong>throws <code>RuntimeError</code></strong>.</li>
+<li><strong><code>.contiguous()</code></strong>: If already contiguous, returns <code>self</code> (no-op). Otherwise, <strong>allocates a brand-new <code>Storage</code></strong> and copies elements into standard row-major order.</li>
+<li><strong><code>.reshape(new_shape)</code></strong>: Calls <code>.view()</code> if possible, or silently calls <code>.contiguous().view()</code> if not. Convenient, but hides memory allocations!</li>
+</ul>
+<h3>B. PCIe Bottleneck, <code>pin_memory=True</code>, and <code>non_blocking=True</code></h3>
+<p>Host (CPU) RAM is <strong>pageable</strong> by default—the OS can swap pages to disk or move them. A GPU&#x27;s DMA (Direct Memory Access) engine cannot safely read pageable RAM directly, so PyTorch must first copy your batch into a temporary <strong>pinned (page-locked)</strong> staging buffer on the CPU, and <em>then</em> send it over PCIe to the GPU.</p>
+<ul class="clean">
+<li><strong><code>DataLoader(..., pin_memory=True)</code></strong>: Allocates batches directly in page-locked RAM, cutting out the extra CPU staging copy.</li>
+<li><strong><code>.to(device, non_blocking=True)</code></strong>: Tells the CPU to hand the DMA copy to the GPU copy engine and return <strong>immediately</strong>, without waiting for the transfer to finish.</li>
+</ul>
+<h3>C. Async CUDA Queue &amp; Hidden Sync Points</h3>
+<p>When you run <code>y = model(x)</code> in PyTorch, <strong>the CPU does not run the math</strong>. The CPU just drops a tiny command (&quot;launch GEMM kernel&quot;) into the <strong>CUDA Stream</strong> queue in ~5 microseconds and immediately moves to the next Python line.</p>
+<pre><code>Stalled (sync every step via .item()):
+  Step 1: [CPU prep] -&gt; [PCIe copy] -&gt; [GPU compute] -&gt; [SYNC!]
+  Step 2:                                                     [CPU prep] -&gt; [PCIe] -&gt; [GPU]
+  T_step = T_cpu_prep + T_pcie_xfer + T_gpu_compute
+
+Async Pipeline (pin_memory + non_blocking + deferred logging):
+  CPU:    [Step 1 prep][Step 2 prep][Step 3 prep]
+  PCIe:               [Step 1 xfer][Step 2 xfer][Step 3 xfer]
+  GPU:                            [Step 1 comp][Step 2 comp][Step 3 comp]
+  T_step = max(T_cpu_prep, T_pcie_xfer, T_gpu_compute)</code></pre>
+<p>Anything that forces the CPU to read a concrete GPU value drains the entire queue and kills overlap:</p>
+<ul class="clean">
+<li><code>loss.item()</code></li>
+<li><code>print(tensor)</code></li>
+<li><code>tensor.cpu()</code> or <code>tensor.numpy()</code></li>
+<li><code>if tensor &gt; 0:</code> (Python branch on a GPU scalar!)</li>
+</ul>
+<p><strong>The Fix:</strong> Accumulate <code>running_loss += loss.detach()</code> on the GPU, and call <code>.item()</code> only once every 50–100 steps (or at the end of the epoch).</p>
+<h3>D. <code>torch.profiler</code>: Separating CPU, Memory, and Compute</h3>
+<p>When GPU utilization drops below 85% at Google/Meta, the first diagnostic is capturing a trace with <code>torch.profiler.profile(...)</code>. It shows two timelines side by side:</p>
+<ol class="clean">
+<li><strong>CPU thread:</strong> If the CPU has huge gaps or <code>DataLoader</code> dominates, you are <strong>CPU/input-bound</strong>.</li>
+<li><strong>CUDA stream:</strong> If kernels have big empty gaps between them, you have <strong>sync stalls</strong> or <strong>CPU launch overhead</strong>. If kernels are packed back-to-back, check whether they are <strong>memory-bandwidth-bound</strong> or <strong>compute-bound</strong> (Topic 00.04!).</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ol class="clean">
+<li><strong><code>implementations/storage_and_async_sim.py</code> (From-Scratch, Zero Dependencies):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>RawStorage</code> assigns a unique <code>id</code> to each 1D buffer so you can verify when two tensors share memory.</li>
+<li><code>TensorView</code> implements <code>is_contiguous()</code>, <code>transpose()</code>, <code>slice_axis()</code>, <code>contiguous()</code>, <code>view()</code>, and <code>reshape()</code> using exact stride arithmetic.</li>
+<li><code>simulate_training_epoch(...)</code> models <code>T_step = sum</code> (stalled + unpinned) vs <code>T_step = max</code> (async + pinned).</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/pytorch_profiling_pipeline.py</code> (Production PyTorch):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>inspect_tensor_storage()</code> prints live <code>untyped_storage().data_ptr()</code> and <code>stride()</code> before and after <code>.contiguous()</code>.</li>
+<li><code>benchmark_training_loops()</code> compares a stalled loop (<code>.item()</code> every step, <code>pin_memory=False</code>) against an async loop (<code>pin_memory=True</code>, <code>non_blocking=True</code>, <code>loss.detach()</code>).</li>
+<li><code>run_profiler_demo()</code> captures CPU/CUDA op timings using <code>torch.profiler</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Calling <code>loss.item()</code> every batch:</strong> The #1 silent throughput killer in beginner PyTorch code. Always keep running metrics on-device (<code>loss.detach()</code>) and sync periodically.</li>
+<li><strong>Overusing <code>pin_memory=True</code> on low-RAM machines:</strong> Pinned memory cannot be paged out by the OS. Pinning huge datasets on a small-RAM CPU host can trigger Linux OOM-killer. Pin only the DataLoader&#x27;s active batch buffer.</li>
+<li><strong><code>view()</code> vs <code>reshape()</code> in <code>torch.compile</code>:</strong> Prefer <code>.reshape()</code> when writing general modules so non-contiguous inputs don&#x27;t crash, but know where <code>.contiguous()</code> copies happen in hot loops.</li>
+</ol>
+<h3>Run &amp; Practice Commands</h3>
+<pre><code># 1. Run the from-scratch storage &amp; async pipeline simulator
+python 00_engineering_gpu_foundation/03_pytorch_internals_and_profiling/implementations/storage_and_async_sim.py
+
+# 2. Run the production PyTorch &amp; profiler script (requires torch)
+python 00_engineering_gpu_foundation/03_pytorch_internals_and_profiling/implementations/pytorch_profiling_pipeline.py
+
+# 3. Complete exercises/ex_01_strides_and_async_stalls.py, then verify:
+python 00_engineering_gpu_foundation/03_pytorch_internals_and_profiling/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +762,320 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pytorch_profiling_pipeline.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Production PyTorch stride inspection, async CUDA pipeline &amp; torch.profiler.
+
+Demonstrates:
+  1. Checking tensor.storage().data_ptr(), stride(), is_contiguous().
+  2. Comparing a stalled loop (unpinned memory + .item() sync every step)
+     against an optimized loop (pin_memory=True, non_blocking=True, deferred logging).
+  3. Capturing a torch.profiler trace separating CPU, memory, and CUDA time.
+
+Gracefully reports if PyTorch is not installed in the current environment.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import time
+
+try:
+    import torch
+    import torch.nn as nn
+    from torch.utils.data import DataLoader, TensorDataset
+    HAS_TORCH = True
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    HAS_TORCH = False
+
+
+def inspect_tensor_storage() -&gt; None:
+    x = torch.arange(24, dtype=torch.float32).reshape(2, 3, 4)
+    y = x[:, :, 1:3].transpose(0, 1)
+    print(&quot;x:&quot;, x.shape, &quot;stride:&quot;, x.stride(), &quot;contiguous:&quot;, x.is_contiguous(), &quot;ptr:&quot;, x.untyped_storage().data_ptr())
+    print(&quot;y:&quot;, y.shape, &quot;stride:&quot;, y.stride(), &quot;contiguous:&quot;, y.is_contiguous(), &quot;ptr:&quot;, y.untyped_storage().data_ptr())
+    z = y.contiguous()
+    print(&quot;z (contiguous):&quot;, z.shape, &quot;stride:&quot;, z.stride(), &quot;ptr:&quot;, z.untyped_storage().data_ptr())
+
+
+def benchmark_training_loops() -&gt; None:
+    device = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+    use_cuda = device.type == &quot;cuda&quot;
+    print(f&quot;Running PyTorch benchmark on device={device}&quot;)
+
+    data = torch.randn(2048, 256)
+    targets = torch.randint(0, 10, (2048,))
+    ds = TensorDataset(data, targets)
+
+    model = nn.Sequential(nn.Linear(256, 512), nn.ReLU(), nn.Linear(512, 10)).to(device)
+    loss_fn = nn.CrossEntropyLoss()
+    opt = torch.optim.SGD(model.parameters(), lr=1e-2)
+
+    # 1. Stalled loop: unpinned + blocking transfer + .item() sync every step
+    slow_loader = DataLoader(ds, batch_size=64, pin_memory=False)
+    t0 = time.perf_counter()
+    for xb, yb in slow_loader:
+        xb, yb = xb.to(device), yb.to(device)
+        opt.zero_grad()
+        loss = loss_fn(model(xb), yb)
+        loss.backward()
+        opt.step()
+        _ = loss.item()  # Forces CPU-GPU sync every single batch!
+    if use_cuda:
+        torch.cuda.synchronize()
+    t_slow = time.perf_counter() - t0
+
+    # 2. Async loop: pin_memory + non_blocking + accumulate loss on device
+    fast_loader = DataLoader(ds, batch_size=64, pin_memory=use_cuda)
+    running_loss = torch.zeros((), device=device)
+    t0 = time.perf_counter()
+    for xb, yb in fast_loader:
+        xb = xb.to(device, non_blocking=use_cuda)
+        yb = yb.to(device, non_blocking=use_cuda)
+        opt.zero_grad(set_to_none=True)
+        loss = loss_fn(model(xb), yb)
+        loss.backward()
+        opt.step()
+        running_loss += loss.detach()  # Stays on GPU, zero CPU sync!
+    _ = running_loss.item()  # Single sync at end of epoch
+    t_fast = time.perf_counter() - t0
+
+    print(f&quot;Stalled loop: {t_slow*1000:.2f} ms | Async loop: {t_fast*1000:.2f} ms&quot;)
+
+
+def run_profiler_demo() -&gt; None:
+    device = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+    activities = [torch.profiler.ProfilerActivity.CPU]
+    if device.type == &quot;cuda&quot;:
+        activities.append(torch.profiler.ProfilerActivity.CUDA)
+
+    model = nn.Linear(256, 256).to(device)
+    x = torch.randn(128, 256, device=device)
+
+    with torch.profiler.profile(activities=activities, record_shapes=True) as prof:
+        for _ in range(5):
+            y = model(x).sum()
+            y.backward()
+
+    print(prof.key_averages().table(sort_by=&quot;cpu_time_total&quot;, row_limit=6))
+
+
+def main() -&gt; None:
+    if not HAS_TORCH:
+        print(&quot;PyTorch is not installed in this Python environment.&quot;)
+        print(&quot;Install it with `pip install torch` to run live PyTorch &amp; profiler demos.&quot;)
+        return
+    inspect_tensor_storage()
+    benchmark_training_loops()
+    run_profiler_demo()
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/storage_and_async_sim.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;From-scratch PyTorch Storage/View simulator + Async CUDA Pipeline simulator.
+
+Part 1: Models PyTorch&#x27;s separation between:
+  - RawStorage: flat 1D memory buffer
+  - TensorView: (shape, stride, storage_offset) metadata
+  Demonstrates why:
+  - view() fails on non-contiguous tensors (raises RuntimeError)
+  - contiguous() allocates a new compact RawStorage
+  - reshape() returns a view when possible, or copies silently when needed
+
+Part 2: Models the 3-stage training step pipeline:
+  - CPU data prep -&gt; PCIe Host-to-Device transfer -&gt; GPU kernel compute
+  Shows why calling .item() every step serializes all three stages, whereas
+  pin_memory=True + non_blocking=True + deferred logging overlaps them:
+    T_step = max(T_cpu_prep, T_pcie_xfer, T_gpu_compute)
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+
+
+def c_strides(shape: tuple[int, ...]) -&gt; tuple[int, ...]:
+    if not shape:
+        return ()
+    strides = [1] * len(shape)
+    for i in range(len(shape) - 2, -1, -1):
+        strides[i] = strides[i + 1] * shape[i + 1]
+    return tuple(strides)
+
+
+class RawStorage:
+    &quot;&quot;&quot;Simulates torch.UntypedStorage: a flat 1D buffer with a unique ID.&quot;&quot;&quot;
+
+    _next_id = 1
+
+    def __init__(self, data: list[float]) -&gt; None:
+        self.id = RawStorage._next_id
+        RawStorage._next_id += 1
+        self.data = data
+
+    def __len__(self) -&gt; int:
+        return len(self.data)
+
+
+class TensorView:
+    &quot;&quot;&quot;Minimal tensor view pointing to a RawStorage.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        storage: RawStorage,
+        shape: tuple[int, ...],
+        stride: tuple[int, ...] | None = None,
+        storage_offset: int = 0,
+    ) -&gt; None:
+        self.storage = storage
+        self.shape = shape
+        self.stride = stride if stride is not None else c_strides(shape)
+        self.storage_offset = storage_offset
+
+    @classmethod
+    def arange(cls, shape: tuple[int, ...]) -&gt; &quot;TensorView&quot;:
+        total = math.prod(shape)
+        return cls(RawStorage([float(i) for i in range(total)]), shape)
+
+    def is_contiguous(self) -&gt; bool:
+        expected = 1
+        for dim, st in zip(reversed(self.shape), reversed(self.stride)):
+            if dim == 1:
+                continue
+            if st != expected:
+                return False
+            expected *= dim
+        return True
+
+    def transpose(self, dim0: int, dim1: int) -&gt; &quot;TensorView&quot;:
+        sh = list(self.shape)
+        st = list(self.stride)
+        sh[dim0], sh[dim1] = sh[dim1], sh[dim0]
+        st[dim0], st[dim1] = st[dim1], st[dim0]
+        return TensorView(self.storage, tuple(sh), tuple(st), self.storage_offset)
+
+    def slice_axis(self, axis: int, start: int, stop: int, step: int = 1) -&gt; &quot;TensorView&quot;:
+        new_len = max(0, (stop - start + step - 1) // step)
+        new_offset = self.storage_offset + start * self.stride[axis]
+        sh = list(self.shape)
+        st = list(self.stride)
+        sh[axis] = new_len
+        st[axis] = st[axis] * step
+        return TensorView(self.storage, tuple(sh), tuple(st), new_offset)
+
+    def _iter_flat_values(self) -&gt; list[float]:
+        out: list[float] = []
+
+        def _walk(depth: int, offset: int) -&gt; None:
+            if depth == len(self.shape):
+                out.append(self.storage.data[offset])
+                return
+            for i in range(self.shape[depth]):
+                _walk(depth + 1, offset + i * self.stride[depth])
+
+        _walk(0, self.storage_offset)
+        return out
+
+    def contiguous(self) -&gt; &quot;TensorView&quot;:
+        if self.is_contiguous() and self.storage_offset == 0 and len(self.storage) == math.prod(self.shape):
+            return self
+        return TensorView(RawStorage(self._iter_flat_values()), self.shape)
+
+    def view(self, new_shape: tuple[int, ...]) -&gt; &quot;TensorView&quot;:
+        if math.prod(new_shape) != math.prod(self.shape):
+            raise RuntimeError(f&quot;Shape {new_shape} invalid for input of size {math.prod(self.shape)}&quot;)
+        if not self.is_contiguous():
+            raise RuntimeError(
+                f&quot;view size is not compatible with input tensor&#x27;s size and stride &quot;
+                f&quot;(shape={self.shape}, stride={self.stride}). Use .reshape() or .contiguous().view().&quot;
+            )
+        return TensorView(self.storage, new_shape, c_strides(new_shape), self.storage_offset)
+
+    def reshape(self, new_shape: tuple[int, ...]) -&gt; &quot;TensorView&quot;:
+        if self.is_contiguous():
+            return self.view(new_shape)
+        return self.contiguous().view(new_shape)
+
+
+def simulate_training_epoch(
+    num_steps: int,
+    t_cpu_ms: float,
+    t_pcie_ms: float,
+    t_gpu_ms: float,
+    sync_every_step: bool,
+    pinned_memory: bool,
+) -&gt; float:
+    &quot;&quot;&quot;Return total simulated epoch time in milliseconds.
+
+    - Unpinned pageable memory adds ~2.0x PCIe staging overhead (CPU -&gt; pinned staging -&gt; DMA).
+    - Calling .item() every step (`sync_every_step=True`) drains the CUDA stream each step,
+      preventing CPU/PCIe/GPU overlap: step_time = t_cpu + t_pcie_eff + t_gpu.
+    - Async non-blocking pipeline (`sync_every_step=False`) overlaps stages across steps:
+      steady-state step_time = max(t_cpu, t_pcie_eff, t_gpu).
+    &quot;&quot;&quot;
+    t_pcie_eff = t_pcie_ms if pinned_memory else t_pcie_ms * 2.0
+    if sync_every_step:
+        return num_steps * (t_cpu_ms + t_pcie_eff + t_gpu_ms)
+    # 1st step pays startup fill; steady state runs at max(stages)
+    steady = max(t_cpu_ms, t_pcie_eff, t_gpu_ms)
+    return (t_cpu_ms + t_pcie_eff + t_gpu_ms) + max(0, num_steps - 1) * steady
+
+
+def demo() -&gt; None:
+    x = TensorView.arange((2, 3, 4))
+    print(&quot;Original x:&quot;, x.shape, &quot;stride:&quot;, x.stride, &quot;contiguous:&quot;, x.is_contiguous(), &quot;storage_id:&quot;, x.storage.id)
+
+    # Slice + transpose
+    s = x.slice_axis(2, 1, 3).transpose(0, 1)  # shape (3, 2, 2)
+    print(&quot;Sliced+Transposed s:&quot;, s.shape, &quot;stride:&quot;, s.stride, &quot;offset:&quot;, s.storage_offset, &quot;contiguous:&quot;, s.is_contiguous())
+    print(&quot;  shares storage with x?&quot;, s.storage.id == x.storage.id)
+
+    try:
+        s.view((-1,))
+    except RuntimeError as exc:
+        print(&quot;  s.view(...) failed as expected:&quot;, exc)
+
+    s_contig = s.contiguous()
+    print(&quot;  s.contiguous() new storage_id:&quot;, s_contig.storage.id, &quot;stride:&quot;, s_contig.stride)
+
+    slow_ms = simulate_training_epoch(100, t_cpu_ms=4.0, t_pcie_ms=3.0, t_gpu_ms=5.0, sync_every_step=True, pinned_memory=False)
+    fast_ms = simulate_training_epoch(100, t_cpu_ms=4.0, t_pcie_ms=3.0, t_gpu_ms=5.0, sync_every_step=False, pinned_memory=True)
+    print(f&quot;\n100-step epoch: stalled={slow_ms:.1f} ms | async+pinned={fast_ms:.1f} ms | speedup={slow_ms/fast_ms:.2f}x&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_00.03_0" data-ex="ex_00.03_0" data-idx="0"  /><label for="ex_00.03_0">Ex 00.3.1: Predict exact stride() and is_contiguous() after slice+transpose before running; fix broken view().</label></div><div class="ex-item"><input type="checkbox" id="ex_00.03_1" data-ex="ex_00.03_1" data-idx="1"  /><label for="ex_00.03_1">Ex 00.3.2: Eliminate sync stalls in a slow training loop for 5x+ speedup.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -599,6 +1089,179 @@ textarea.scratch {
 <li>[ ] Ex 00.3.1: Predict exact stride() and is_contiguous() after slice+transpose before running; fix broken view().</li>
 <li>[ ] Ex 00.3.2: Eliminate sync stalls in a slow training loop for 5x+ speedup.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_strides_and_async_stalls.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercises 00.3.1 &amp; 00.3.2 — Stride Prediction, Broken view(), &amp; Async Sync Stalls.
+
+Complete the functions below, then run:
+  python 00_engineering_gpu_foundation/03_pytorch_internals_and_profiling/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+
+
+def predict_slice_transpose(
+    shape: tuple[int, int, int],
+    slice_axis2: tuple[int, int],
+    transpose_dims: tuple[int, int],
+) -&gt; tuple[tuple[int, int, int], tuple[int, int, int], int, bool]:
+    &quot;&quot;&quot;Predict (new_shape, new_stride, new_offset, is_contiguous) for:
+         x = arange(prod(shape)).reshape(shape)
+         y = x[:, :, start:stop].transpose(dim0, dim1)
+
+    Hint:
+      1. Initial C-order strides for (D0, D1, D2) are:
+         s0 = D1 * D2, s1 = D2, s2 = 1
+      2. Slicing axis 2 to [start:stop] changes:
+         - shape[2] becomes (stop - start)
+         - offset becomes start * s2 (= start)
+         - strides stay (s0, s1, s2)
+      3. Transposing (dim0, dim1) swaps both `shape` and `stride` at indices dim0 and dim1.
+      4. A tensor is C-contiguous iff walking from the last axis backward,
+         each axis with size &gt; 1 has `stride[k] == expected_stride`, where
+         `expected_stride` starts at 1 and multiplies by `shape[k]`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement predict_slice_transpose&quot;)
+
+
+def fix_broken_view(
+    data: list[float],
+    shape: tuple[int, ...],
+    stride: tuple[int, ...],
+    offset: int,
+    target_shape: tuple[int, ...],
+) -&gt; tuple[list[float], tuple[int, ...]]:
+    &quot;&quot;&quot;Simulate `.contiguous().view(target_shape)` on a non-contiguous view.
+
+    Returns (new_contiguous_buffer, new_c_strides) for `target_shape`.
+
+    Hint:
+      1. First check math.prod(shape) == math.prod(target_shape); raise ValueError if not.
+      2. Materialize the elements in logical row-major order by walking all
+         multi-indices (i_0, i_1, ...) and reading `data[offset + sum(i_k * stride[k])]`.
+      3. Compute standard C-order strides for `target_shape`.
+      4. Return (materialized_buffer, new_c_strides).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement fix_broken_view&quot;)
+
+
+def fast_async_epoch(
+    batches: list[list[float]],
+    simulate_slow_sync_fn,
+    simulate_async_step_fn,
+    accumulate_fn,
+) -&gt; float:
+    &quot;&quot;&quot;Eliminate per-step CPU-GPU sync stalls and return the final scalar mean loss.
+
+    The slow loop you are replacing looks like:
+      total = 0.0
+      for b in batches:
+          loss_handle = simulate_slow_sync_fn(b)  # pays sync penalty EVERY step!
+          total += loss_handle
+      return total / len(batches)
+
+    Instead:
+      1. For each batch `b`, call `loss_handle = simulate_async_step_fn(b)` (no sync!).
+      2. Accumulate `loss_handle` using `acc = accumulate_fn(acc, loss_handle)` on-device.
+      3. Read/sync the final scalar ONLY ONCE at the end of the epoch and divide by `len(batches)`.
+
+    Hint:
+      Start with `acc = 0.0` (or `None` if your accumulator handles it, here `acc = 0.0` works),
+      loop over `batches`, call `simulate_async_step_fn(b)`, update `acc = accumulate_fn(acc, loss)`,
+      and return `acc / len(batches)`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement fast_async_epoch&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercises 00.3.1 &amp; 00.3.2.&quot;&quot;&quot;
+
+import time
+
+from ex_01_strides_and_async_stalls import (
+    fast_async_epoch,
+    fix_broken_view,
+    predict_slice_transpose,
+)
+
+
+def main() -&gt; None:
+    # 1. Exact stride &amp; contiguity prediction for (2, 3, 4)[:, :, 1:3].transpose(0, 1)
+    # Initial strides: (12, 4, 1)
+    # After slice [:, :, 1:3]: shape=(2, 3, 2), stride=(12, 4, 1), offset=1
+    # After transpose(0, 1): shape=(3, 2, 2), stride=(4, 12, 1), offset=1, contiguous=False
+    sh, st, off, contig = predict_slice_transpose((2, 3, 4), (1, 3), (0, 1))
+    assert sh == (3, 2, 2), f&quot;Expected shape (3, 2, 2), got {sh}&quot;
+    assert st == (4, 12, 1), f&quot;Expected stride (4, 12, 1), got {st}&quot;
+    assert off == 1, f&quot;Expected offset 1, got {off}&quot;
+    assert contig is False, &quot;Expected is_contiguous=False&quot;
+
+    # Case where tensor stays contiguous: (2, 3, 4)[:, :, 0:4].transpose(0, 0)
+    sh2, st2, off2, contig2 = predict_slice_transpose((2, 3, 4), (0, 4), (0, 0))
+    assert sh2 == (2, 3, 4) and st2 == (12, 4, 1) and off2 == 0 and contig2 is True
+
+    # 2. Fixing broken view via contiguous materialization
+    raw = [float(i) for i in range(24)]
+    buf, new_st = fix_broken_view(raw, (3, 2, 2), (4, 12, 1), offset=1, target_shape=(3, 4))
+    assert len(buf) == 12
+    assert new_st == (4, 1)
+    # Row 0 of (3, 2, 2) with offset=1, stride=(4,12,1): indices [1, 2, 13, 14]
+    assert buf[:4] == [1.0, 2.0, 13.0, 14.0], f&quot;Unexpected materialized order: {buf[:4]}&quot;
+
+    # 3. Eliminating sync stalls for &gt;= 5x speedup
+    batches = [[1.0, 2.0, 3.0] for _ in range(40)]
+
+    def slow_sync_step(b: list[float]) -&gt; float:
+        time.sleep(0.006)  # Simulates 6ms CPU-GPU sync + unpinned stall
+        return sum(b) / len(b)
+
+    def async_step(b: list[float]) -&gt; float:
+        time.sleep(0.0005)  # Simulates 0.5ms non-blocking kernel enqueue
+        return sum(b) / len(b)
+
+    def acc_fn(acc: float, val: float) -&gt; float:
+        return acc + val
+
+    t0 = time.perf_counter()
+    slow_total = 0.0
+    for b in batches:
+        slow_total += slow_sync_step(b)
+    slow_mean = slow_total / len(batches)
+    t_slow = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    fast_mean = fast_async_epoch(batches, slow_sync_step, async_step, acc_fn)
+    t_fast = time.perf_counter() - t0
+
+    assert abs(fast_mean - slow_mean) &lt; 1e-9, f&quot;Mean loss mismatch: {fast_mean} vs {slow_mean}&quot;
+    speedup = t_slow / max(t_fast, 1e-9)
+    print(f&quot;Sync-stalled: {t_slow*1000:.1f} ms | Async: {t_fast*1000:.1f} ms | Speedup: {speedup:.1f}x&quot;)
+    assert speedup &gt;= 5.0, f&quot;Expected &gt;= 5x speedup after removing sync stalls, got {speedup:.2f}x&quot;
+
+    print(&quot;ALL CHECKS PASSED for Exercises 00.3.1 &amp; 00.3.2!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
                 </div>
                 
         </div>
@@ -724,6 +1387,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>17.03 Uncertainty Quantification &amp; Conformal Prediction Guarantees</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=17">Phase 17: Frontier AI, AutoML, Quantum ML &amp; Staff Architect Mastery</a> <span>/</span> <span>17.03</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 17 Topics</h3>
+        <a class="side-link" href="../01_automl_and_neural_architecture_search/index.html"><span class="mono-id">○ 17.01</span><span>AutoML &amp; Neural Architecture Search (Stacking, FLAML &amp; DARTS)</span></a><a class="side-link" href="../02_quantum_machine_learning/index.html"><span class="mono-id">○ 17.02</span><span>Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels (From Scratch)</span></a><a class="side-link current" href="../03_uncertainty_and_conformal_prediction/index.html"><span class="mono-id">○ 17.03</span><span>Uncertainty Quantification &amp; Conformal Prediction Guarantees</span></a><a class="side-link" href="../04_continual_federated_and_private_ml/index.html"><span class="mono-id">○ 17.04</span><span>Continual Learning (EWC), Federated Learning (FedAvg) &amp; Differential Privacy</span></a><a class="side-link" href="../05_ai_finops_incidents_and_paper_to_code/index.html"><span class="mono-id">○ 17.05</span><span>AI FinOps, Production Incident Forensics &amp; Paper-to-Code Protocol</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=17">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 17 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 17 / Topic 17.03 &middot; 17_frontier_ai_and_staff_architect/03_uncertainty_and_conformal_prediction</div>
+          <h1>Uncertainty Quantification &amp; Conformal Prediction Guarantees</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">XAI &amp; Safety</span><span class="pill">Applied ML</span><span class="pill">Frontier Research</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../03_classical_ml_and_experimentation/10_validation_calibration_and_experimentation/index.html">03.10 CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</a><a class="pill warn" href="../../01_applied_math_and_statistical_ml/01_probability_mle_map_bayes/index.html">01.01 Distributions, MLE vs MAP &amp; Bayesian Updating</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>17.03 — Uncertainty Quantification &amp; Conformal Prediction Guarantees</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you build a model that predicts how long a delivery will take, or whether a patient has pneumonia. Your model outputs a single number: <strong>&quot;28 minutes&quot;</strong> or <strong>&quot;Pneumonia probability: 0.72&quot;</strong>.</p>
+<p>In production, single-number (<strong>point</strong>) predictions lie in two dangerous ways:</p>
+<ol class="clean">
+<li><strong>Unknowable noise:</strong> Traffic might randomly add anywhere from 2 to 25 minutes. Saying &quot;28 minutes&quot; hides the spread.</li>
+<li><strong>Out-of-distribution ignorance:</strong> If a patient comes in with a rare symptom pattern the model never saw during training, a neural network can still output <code>0.98</code> confidence—loudly wrong!</li>
+</ol>
+<p>What we actually need in high-stakes ML (healthcare, autonomous driving, finance, SLA guarantees) is a <strong>prediction interval</strong> (e.g., <code>[19 min, 41 min]</code>) or <strong>prediction set</strong> (e.g., <code>{Viral Pneumonia, Bronchitis}</code>) that comes with a <strong>mathematical coverage guarantee</strong>:</p>
+<blockquote>If you ask for <strong>90% coverage</strong> ($\alpha = 0.10$), the true answer is guaranteed to fall inside your predicted set <strong>at least 90% of the time</strong>—no matter what model you use (linear regression, XGBoost, or a 70B transformer) and <strong>without assuming Gaussian errors</strong>.</blockquote>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>A classic mistake engineers make is calibrating prediction intervals on the <strong>same training data</strong> the model already memorized. Watch what happens when we do that on a noisy problem:</p>
+<pre><code>import random
+
+random.seed(42)
+# True relationship: y = 2*x + noise, where noise is in [-3, +3]
+train = [(x, 2 * x + random.uniform(-3, 3)) for x in range(20)]
+# An overfit lookup model memorizes the training points -&gt; 0 residual on train!
+memorized = {x: y for x, y in train}
+
+train_residuals = [abs(y - memorized[x]) for x, y in train]
+q_broken = sorted(train_residuals)[int(0.9 * len(train_residuals))]  # 0.0!
+
+# Now test on unseen points (same distribution, fresh noise)
+test = [(x, 2 * x + random.uniform(-3, 3)) for x in range(20)]
+covered = sum(abs(y - 2 * x) &lt;= q_broken for x, y in test)
+print(f&quot;Target coverage: 90% | Actual coverage: {covered / len(test):.0%}&quot;)
+# Output: Target coverage: 90% | Actual coverage: 0%  &lt;-- CATASTROPHIC!</code></pre>
+<p><strong>Why it broke:</strong> Because the model was evaluated on data it already fit, its training residuals were artificially tiny (<code>0.0</code>). When fresh test data arrived, the interval width <code>+/- 0.0</code> missed <strong>100%</strong> of the test points.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Two Types of Uncertainty: Aleatoric vs. Epistemic</h3>
+<p>Before wrapping a model with Conformal Prediction, you should know the two flavors of uncertainty:</p>
+<table><thead><tr><th>Type</th><th>Plain English Meaning</th><th>Can More Data Fix It?</th><th>Example</th></tr></thead><tbody><tr><td><strong>Aleatoric</strong> (Data noise)</td><td>Irreducible randomness in the world</td><td><strong>No</strong></td><td>Predicting the exact outcome of a fair coin flip or noisy sensor</td></tr><tr><td><strong>Epistemic</strong> (Model ignorance)</td><td>The model hasn&#x27;t seen enough data in this region</td><td><strong>Yes</strong></td><td>Predicting house prices in a brand-new neighborhood</td></tr></tbody></table>
+<p><strong>How Deep Ensembles measure both:</strong></p>
+<p>Train $M$ independent models (say $M = 5$) with different random initializations and bootstrapped subsets of the training data. For a new input $x$:</p>
+<ul class="clean">
+<li>Each model $m$ predicts $\hat{y}_m(x)$.</li>
+<li><strong>Ensemble mean:</strong> $\bar{y}(x) = \frac{1}{M} \sum_{m=1}^M \hat{y}_m(x)$</li>
+<li><strong>Epistemic uncertainty (disagreement):</strong> $\sigma_{\text{epistemic}}(x) = \sqrt{\frac{1}{M} \sum_{m=1}^M (\hat{y}_m(x) - \bar{y}(x))^2}$</li>
+</ul>
+<p>When $x$ is far from the training data, the $M$ models extrapolate differently and disagree—spiking $\sigma_{\text{epistemic}}$.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Split Conformal Prediction (The Core Algorithm)</h3>
+<p>Split Conformal Prediction turns <strong>any</strong> trained model into a guaranteed interval/set predictor in 3 steps.</p>
+<pre><code>[ Full Dataset ]
+       |
+       +---&gt; [ Train Split ] ------&gt; Fit base model f_hat(x)
+       |
+       +---&gt; [ Calibration Split (n points) ] ---&gt; Compute error scores s_1 ... s_n
+       |                                           Sort scores -&gt; pick q_hat at (1 - alpha)
+       |
+       +---&gt; [ Test Point x_new ] ---&gt; Output [f_hat(x_new) - q_hat, f_hat(x_new) + q_hat]</code></pre>
+<p>Let&#x27;s trace this with <strong>tiny concrete numbers</strong> for <strong>90% coverage</strong> ($\alpha = 0.10$):</p>
+<ol class="clean">
+<li>Suppose we have $n = 9$ held-out calibration points (never seen during training).</li>
+<li>We compute the <strong>nonconformity score</strong> $s_i = |y_i - \hat{f}(x_i)|$ for each calibration point. Suppose the sorted scores are:</li>
+</ol>
+<p><code>[0.2, 0.5, 0.8, 1.1, 1.4, 1.7, 2.0, 2.3, 3.1]</code></p>
+<ol class="clean">
+<li><strong>Finite-sample quantile formula:</strong></li>
+</ol>
+<p>We do <strong>not</strong> just take the 90th percentile! Because $n$ is finite, we apply the $(n+1)$ correction:</p>
+<p>$$k = \lceil (n + 1)(1 - \alpha) \rceil = \lceil (9 + 1)(0.90) \rceil = \lceil 9.0 \rceil = 9$$</p>
+<p>The 9th smallest score (1-indexed) is <code>3.1</code>. So $\hat{q} = 3.1$.</p>
+<ol class="clean">
+<li>For any new test point $x_{\text{test}}$ where $\hat{f}(x_{\text{test}}) = 10.0$, our prediction interval is:</li>
+</ol>
+<p>$$[10.0 - 3.1,\; 10.0 + 3.1] = [6.9,\; 13.1]$$</p>
+<p><strong>Why does this guarantee $P(Y_{\text{test}} \in C(X_{\text{test}})) \ge 1 - \alpha$?</strong></p>
+<p>Because the calibration points and the test point are <strong>exchangeable</strong> (drawn i.i.d. from the same distribution, order doesn&#x27;t matter). The test point&#x27;s error $s_{\text{test}}$ is equally likely to rank 1st, 2nd, ..., or $(n+1)$-th among the $n+1$ scores! Thus, the chance it falls at or below rank $k = \lceil (n+1)(1-\alpha) \rceil$ is at least $\frac{k}{n+1} \ge 1 - \alpha$.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Split Conformal for Classification (LAC &amp; Adaptive Prediction Sets)</h3>
+<p>What if the model outputs class probabilities, e.g., for <code>{Cat, Dog, Fox}</code> it predicts <code>[0.55, 0.35, 0.10]</code>?</p>
+<ol class="clean">
+<li><strong>LAC (Least Ambiguous Set):</strong></li>
+</ol>
+<ul class="clean">
+<li>Nonconformity score on calibration point $(x_i, y_i)$: $s_i = 1 - \hat{p}(y_i \mid x_i)$.</li>
+<li>Example: If true class is <code>Dog</code> ($\hat{p} = 0.35$), score is $1 - 0.35 = 0.65$.</li>
+<li>Find quantile $\hat{q}$ across calibration scores.</li>
+<li>At test time, include every class $y$ where $1 - \hat{p}(y \mid x_{\text{test}}) \le \hat{q}$ (i.e., $\hat{p}(y \mid x_{\text{test}}) \ge 1 - \hat{q}$).</li>
+</ul>
+<ol class="clean">
+<li><strong>APS (Adaptive Prediction Sets):</strong></li>
+</ol>
+<ul class="clean">
+<li>Sort predicted probabilities from highest to lowest: <code>[0.55 (Cat), 0.35 (Dog), 0.10 (Fox)]</code>.</li>
+<li>Accumulate probability mass until you reach the true label $y_i$. If true label is <code>Dog</code>, cumulative mass is $0.55 + 0.35 = 0.90$. So $s_i = 0.90$.</li>
+<li>Find quantile $\hat{q}$ of these cumulative masses.</li>
+<li>At test time, add classes in descending probability order until the running sum exceeds $\hat{q}$.</li>
+<li><strong>Why APS is better in practice:</strong> Easy inputs (<code>[0.97, 0.02, 0.01]</code>) get a tight set of size 1 (<code>{Cat}</code>), while ambiguous inputs (<code>[0.40, 0.35, 0.25]</code>) automatically get a larger set (<code>{Cat, Dog, Fox}</code>).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Open <code>implementations/conformal_and_ensemble.py</code> to see every piece in pure Python:</p>
+<ul class="clean">
+<li><code>SimpleLinearRegressor</code> &amp; <code>DeepEnsembleRegressor</code>:</li>
+</ul>
+<p>Trains $M$ linear models on bootstrapped samples of <code>(x, y)</code> using ordinary least squares. <code>predict_with_uncertainty(x)</code> returns <code>(mean_pred, epistemic_std)</code>. Notice how <code>epistemic_std</code> grows when <code>x</code> moves far outside the training range!</p>
+<ul class="clean">
+<li><code>conformal_quantile(scores, alpha)</code>:</li>
+</ul>
+<p>Implements the exact finite-sample index <code>k = math.ceil((n + 1) * (1 - alpha))</code>. If <code>k &gt; n</code> (e.g., asking for 99% coverage with only 20 calibration points), it safely returns <code>+inf</code> so the coverage guarantee is never violated.</p>
+<ul class="clean">
+<li><code>SplitConformalRegressor</code>:</li>
+<li><code>calibrate(y_true, y_pred, alpha)</code> computes $|y_i - \hat{y}_i|$ and stores <code>q_hat</code>.</li>
+<li><code>predict_intervals(y_pred)</code> returns <code>(low, high)</code> tuples.</li>
+<li><code>SplitConformalClassifier</code>:</li>
+<li><code>calibrate_aps(probs_list, y_true, alpha)</code> computes cumulative probability mass up to the true class.</li>
+<li><code>predict_sets_aps(probs_list)</code> sorts probabilities descending and includes classes until cumulative mass reaches <code>q_hat</code>.</li>
+<li><code>main()</code> runs two experiments:</li>
+</ul>
+<ol class="clean">
+<li>Verifies empirical coverage &gt;= 90% ($\alpha = 0.10$) on noisy regression and 4-class classification.</li>
+<li>Demonstrates the <strong>training-set calibration bug</strong> where coverage drops below target.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Calibrating on the training set:</strong> Destroys exchangeability between calibration and test scores. Always use a <strong>held-out calibration split</strong> (typically 500–2,000 samples).</li>
+<li><strong>Forgetting the $(n+1)$ finite-sample correction:</strong> Using <code>np.quantile(scores, 1 - alpha)</code> instead of <code>ceil((n + 1) * (1 - alpha)) / n</code> under-covers when $n$ is small.</li>
+<li><strong>Distribution Shift:</strong> Conformal guarantees assume <strong>exchangeability</strong> (calibration and test come from the same distribution). If production data shifts (covariate shift), coverage can drop unless you use <strong>Weighted Conformal Prediction</strong> or re-calibrate on recent production labels.</li>
+<li><strong>Coverage != Usefulness:</strong> Returning <code>[-inf, +inf]</code> gives 100% coverage and 0% value. Always track <strong>both</strong> empirical coverage and <strong>average interval width / set size</strong>.</li>
+</ol>
+<h3>Practice Plan</h3>
+<p>Run the reference implementation first:</p>
+<pre><code>python 17_frontier_ai_and_staff_architect/03_uncertainty_and_conformal_prediction/implementations/conformal_and_ensemble.py</code></pre>
+<p>Then complete the guided exercises in <code>exercises/ex_01_conformal_uq.py</code> and verify your work:</p>
+<pre><code>python 17_frontier_ai_and_staff_architect/03_uncertainty_and_conformal_prediction/exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> Point predictions lie in high-stakes domains. Conformal Prediction wraps ANY model to produce finite-sample, distribution-free prediction sets with guaranteed coverage.</p>
+            <ul class="clean"><li>Aleatoric (irreducible data noise) vs Epistemic (model ignorance) uncertainty.</li><li>Deep Ensembles and Monte Carlo Dropout.</li><li>Split Conformal Prediction: computing nonconformity scores on a calibration set and taking the (1-alpha) quantile.</li><li>Adaptive Conformal Prediction Sets for classification and Conformalized Quantile Regression.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">P(Y_test in C(X_test)) &gt;= 1 - alpha</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Used in clinical diagnosis, autonomous safety envelopes, and financial risk bounds where false confidence is unacceptable.</p>
+            <ul class="clean"><li>Calibrating conformal quantiles on the training set instead of a held-out calibration split (destroys the coverage guarantee!).</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch Split Conformal Regression &amp; Classification Set wrapper achieving &gt;=90% empirical coverage.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 17.03 Uncertainty Quantification &amp; Conformal Prediction Guarantees</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch Split Conformal Regression &amp; Classification Set wrapper achieving &gt;=90% empirical coverage.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/conformal_and_ensemble.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+17.03 - Uncertainty Quantification &amp; Conformal Prediction (Pure Python)
+
+Implements from scratch:
+1. DeepEnsembleRegressor: M bootstrapped regressors measuring epistemic uncertainty.
+2. SplitConformalRegressor: Distribution-free prediction intervals with &gt;= (1 - alpha) coverage.
+3. SplitConformalClassifier: Adaptive Prediction Sets (APS) for multi-class classification.
+4. Demonstration of the training-set calibration trap vs held-out calibration.
+&quot;&quot;&quot;
+
+import math
+import random
+from typing import List, Tuple
+
+
+def conformal_quantile(scores: List[float], alpha: float) -&gt; float:
+    &quot;&quot;&quot;Compute the finite-sample conformal quantile: ceil((n + 1) * (1 - alpha)) / n.&quot;&quot;&quot;
+    n = len(scores)
+    if n == 0:
+        raise ValueError(&quot;Calibration set cannot be empty.&quot;)
+    if not (0.0 &lt; alpha &lt; 1.0):
+        raise ValueError(&quot;alpha must be in (0, 1).&quot;)
+
+    sorted_scores = sorted(scores)
+    # 1-indexed rank k = ceil((n + 1) * (1 - alpha))
+    k = math.ceil((n + 1) * (1.0 - alpha))
+    if k &gt; n:
+        # Not enough calibration samples to guarantee (1 - alpha) finitely
+        return float(&quot;inf&quot;)
+    return sorted_scores[k - 1]
+
+
+class SimpleLinearRegressor:
+    &quot;&quot;&quot;1D Ordinary Least Squares regressor: y_hat = slope * x + intercept.&quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self.slope: float = 0.0
+        self.intercept: float = 0.0
+
+    def fit(self, xs: List[float], ys: List[float]) -&gt; None:
+        n = len(xs)
+        mean_x = sum(xs) / n
+        mean_y = sum(ys) / n
+        num = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys))
+        den = sum((x - mean_x) ** 2 for x in xs)
+        self.slope = num / den if den &gt; 1e-12 else 0.0
+        self.intercept = mean_y - self.slope * mean_x
+
+    def predict(self, x: float) -&gt; float:
+        return self.slope * x + self.intercept
+
+
+class DeepEnsembleRegressor:
+    &quot;&quot;&quot;Ensemble of M bootstrapped regressors to estimate mean and epistemic std.&quot;&quot;&quot;
+
+    def __init__(self, num_models: int = 10, seed: int = 42) -&gt; None:
+        self.num_models = num_models
+        self.rng = random.Random(seed)
+        self.models: List[SimpleLinearRegressor] = []
+
+    def fit(self, xs: List[float], ys: List[float]) -&gt; None:
+        n = len(xs)
+        self.models = []
+        for _ in range(self.num_models):
+            # Bootstrap sample with replacement
+            indices = [self.rng.randrange(n) for _ in range(n)]
+            bx = [xs[i] for i in indices]
+            by = [ys[i] for i in indices]
+            model = SimpleLinearRegressor()
+            model.fit(bx, by)
+            self.models.append(model)
+
+    def predict_with_uncertainty(self, x: float) -&gt; Tuple[float, float]:
+        preds = [m.predict(x) for m in self.models]
+        mean_pred = sum(preds) / len(preds)
+        var = sum((p - mean_pred) ** 2 for p in preds) / len(preds)
+        return mean_pred, math.sqrt(var)
+
+
+class SplitConformalRegressor:
+    &quot;&quot;&quot;Wraps any point predictor to produce intervals [y_hat - q, y_hat + q].&quot;&quot;&quot;
+
+    def __init__(self, alpha: float = 0.10) -&gt; None:
+        self.alpha = alpha
+        self.q_hat: float = 0.0
+
+    def calibrate(self, y_true: List[float], y_pred: List[float]) -&gt; float:
+        if len(y_true) != len(y_pred):
+            raise ValueError(&quot;y_true and y_pred must have the same length.&quot;)
+        scores = [abs(yt - yp) for yt, yp in zip(y_true, y_pred)]
+        self.q_hat = conformal_quantile(scores, self.alpha)
+        return self.q_hat
+
+    def predict_intervals(self, y_pred: List[float]) -&gt; List[Tuple[float, float]]:
+        return [(yp - self.q_hat, yp + self.q_hat) for yp in y_pred]
+
+
+class SplitConformalClassifier:
+    &quot;&quot;&quot;Adaptive Prediction Sets (APS) conformal wrapper for classification.&quot;&quot;&quot;
+
+    def __init__(self, alpha: float = 0.10) -&gt; None:
+        self.alpha = alpha
+        self.q_hat: float = 1.0
+
+    @staticmethod
+    def _aps_score(probs: List[float], true_class: int) -&gt; float:
+        # Sort classes by descending probability and accumulate until true_class
+        ranked = sorted(enumerate(probs), key=lambda item: item[1], reverse=True)
+        cum_prob = 0.0
+        for cls_idx, p in ranked:
+            cum_prob += p
+            if cls_idx == true_class:
+                return cum_prob
+        return 1.0
+
+    def calibrate(self, probs_list: List[List[float]], y_true: List[int]) -&gt; float:
+        scores = [self._aps_score(probs, yt) for probs, yt in zip(probs_list, y_true)]
+        self.q_hat = conformal_quantile(scores, self.alpha)
+        return self.q_hat
+
+    def predict_sets(self, probs_list: List[List[float]]) -&gt; List[List[int]]:
+        pred_sets: List[List[int]] = []
+        for probs in probs_list:
+            ranked = sorted(enumerate(probs), key=lambda item: item[1], reverse=True)
+            chosen: List[int] = []
+            cum_prob = 0.0
+            for cls_idx, p in ranked:
+                chosen.append(cls_idx)
+                cum_prob += p
+                if cum_prob &gt;= self.q_hat:
+                    break
+            pred_sets.append(chosen)
+        return pred_sets
+
+
+def _generate_regression_data(
+    n: int, rng: random.Random, x_low: float = -3.0, x_high: float = 3.0
+) -&gt; Tuple[List[float], List[float]]:
+    xs, ys = [], []
+    for _ in range(n):
+        x = rng.uniform(x_low, x_high)
+        # Non-Gaussian heavy-tailed noise (mixture of small and occasional large noise)
+        noise = rng.gauss(0.0, 0.8) if rng.random() &lt; 0.85 else rng.gauss(0.0, 3.5)
+        y = 2.5 * x - 1.0 + noise
+        xs.append(x)
+        ys.append(y)
+    return xs, ys
+
+
+def _softmax(logits: List[float]) -&gt; List[float]:
+    m = max(logits)
+    exps = [math.exp(v - m) for v in logits]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+
+def main() -&gt; None:
+    rng = random.Random(123)
+
+    # 1. Regression: Deep Ensemble + Split Conformal
+    x_train, y_train = _generate_regression_data(300, rng)
+    x_cal, y_cal = _generate_regression_data(500, rng)
+    x_test, y_test = _generate_regression_data(1000, rng)
+
+    ensemble = DeepEnsembleRegressor(num_models=15, seed=7)
+    ensemble.fit(x_train, y_train)
+
+    # Check epistemic uncertainty in-distribution vs out-of-distribution
+    _, std_in = ensemble.predict_with_uncertainty(0.5)
+    _, std_ood = ensemble.predict_with_uncertainty(15.0)
+    print(f&quot;[Deep Ensemble] Epistemic std at x=0.5 (in-dist): {std_in:.4f}&quot;)
+    print(f&quot;[Deep Ensemble] Epistemic std at x=15.0 (OOD):    {std_ood:.4f}&quot;)
+
+    # Split Conformal calibration on held-out calibration split
+    cal_preds = [ensemble.predict_with_uncertainty(x)[0] for x in x_cal]
+    test_preds = [ensemble.predict_with_uncertainty(x)[0] for x in x_test]
+
+    alpha = 0.10
+    cp_reg = SplitConformalRegressor(alpha=alpha)
+    q_hat = cp_reg.calibrate(y_cal, cal_preds)
+    intervals = cp_reg.predict_intervals(test_preds)
+
+    covered = sum(1 for (lo, hi), yt in zip(intervals, y_test) if lo &lt;= yt &lt;= hi)
+    avg_width = sum(hi - lo for lo, hi in intervals) / len(intervals)
+    print(
+        f&quot;[Split Conformal Regression] Target: {1 - alpha:.0%} | &quot;
+        f&quot;Empirical Coverage: {covered / len(y_test):.2%} | &quot;
+        f&quot;q_hat: {q_hat:.3f} | Avg Width: {avg_width:.3f}&quot;
+    )
+
+    # 2. Classification: Adaptive Prediction Sets (APS)
+    def sample_clf_batch(n: int) -&gt; Tuple[List[List[float]], List[int]]:
+        probs_batch, labels = [], []
+        for _ in range(n):
+            true_c = rng.randrange(4)
+            logits = [rng.gauss(0.0, 0.7) for _ in range(4)]
+            logits[true_c] += rng.uniform(0.8, 2.5)
+            probs_batch.append(_softmax(logits))
+            labels.append(true_c)
+        return probs_batch, labels
+
+    cal_probs, cal_y = sample_clf_batch(500)
+    test_probs, test_y = sample_clf_batch(1000)
+
+    cp_clf = SplitConformalClassifier(alpha=alpha)
+    q_clf = cp_clf.calibrate(cal_probs, cal_y)
+    pred_sets = cp_clf.predict_sets(test_probs)
+
+    clf_cov = sum(1 for s, yt in zip(pred_sets, test_y) if yt in s) / len(test_y)
+    avg_set_size = sum(len(s) for s in pred_sets) / len(pred_sets)
+    print(
+        f&quot;[Split Conformal APS]        Target: {1 - alpha:.0%} | &quot;
+        f&quot;Empirical Coverage: {clf_cov:.2%} | &quot;
+        f&quot;q_hat: {q_clf:.3f} | Avg Set Size: {avg_set_size:.2f}&quot;
+    )
+
+    # 3. Trap demonstration: Overfit model calibrated on its own training set
+    memorized_preds = [y + rng.uniform(-0.05, 0.05) for y in y_train]
+    broken_cp = SplitConformalRegressor(alpha=alpha)
+    broken_q = broken_cp.calibrate(y_train, memorized_preds)
+    broken_intervals = broken_cp.predict_intervals(test_preds)
+    broken_cov = sum(
+        1 for (lo, hi), yt in zip(broken_intervals, y_test) if lo &lt;= yt &lt;= hi
+    ) / len(y_test)
+    print(
+        f&quot;[TRAP: Train Calibration]    Target: {1 - alpha:.0%} | &quot;
+        f&quot;Broken Coverage: {broken_cov:.2%} (q_hat={broken_q:.3f})&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_17.03_0" data-ex="ex_17.03_0" data-idx="0"  /><label for="ex_17.03_0">Ex 17.03.1: Implement Split Conformal Prediction from scratch and verify &gt;= (1-alpha) coverage on shifted/noisy data.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 17.03 Uncertainty Quantification &amp; Conformal Prediction Guarantees</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 17.03.1: Implement Split Conformal Prediction from scratch and verify &gt;= (1-alpha) coverage on shifted/noisy data.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_conformal_uq.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 17.03.1: Build Split Conformal Prediction &amp; Ensemble Uncertainty from scratch.
+
+Complete all 4 TODOs below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+from typing import List, Tuple
+
+
+def conformal_quantile(scores: List[float], alpha: float) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the finite-sample conformal quantile for calibration scores.
+
+    Hint:
+      1. Let n = len(scores). Raise ValueError if n == 0 or alpha not in (0, 1).
+      2. Sort scores ascending.
+      3. Compute 1-indexed rank k = math.ceil((n + 1) * (1.0 - alpha)).
+      4. If k &gt; n, return float(&quot;inf&quot;). Otherwise return sorted_scores[k - 1].
+    &quot;&quot;&quot;
+    # TODO: Implement finite-sample conformal quantile
+    raise NotImplementedError(&quot;Implement conformal_quantile&quot;)
+
+
+class SplitConformalRegressor:
+    def __init__(self, alpha: float = 0.10) -&gt; None:
+        self.alpha = alpha
+        self.q_hat: float = 0.0
+
+    def calibrate(self, y_true: List[float], y_pred: List[float]) -&gt; float:
+        &quot;&quot;&quot;
+        Compute nonconformity scores |y_true - y_pred| and set self.q_hat.
+        Return self.q_hat.
+        &quot;&quot;&quot;
+        # TODO: Implement calibration
+        raise NotImplementedError(&quot;Implement SplitConformalRegressor.calibrate&quot;)
+
+    def predict_intervals(self, y_pred: List[float]) -&gt; List[Tuple[float, float]]:
+        &quot;&quot;&quot;
+        Return [(y_hat - self.q_hat, y_hat + self.q_hat), ...] for each y_hat in y_pred.
+        &quot;&quot;&quot;
+        # TODO: Implement interval prediction
+        raise NotImplementedError(&quot;Implement SplitConformalRegressor.predict_intervals&quot;)
+
+
+class SplitConformalClassifier:
+    def __init__(self, alpha: float = 0.10) -&gt; None:
+        self.alpha = alpha
+        self.q_hat: float = 1.0
+
+    def calibrate_aps(self, probs_list: List[List[float]], y_true: List[int]) -&gt; float:
+        &quot;&quot;&quot;
+        Compute Adaptive Prediction Sets (APS) nonconformity scores:
+          For each sample, sort class indices by descending probability and
+          sum probabilities until (and including) the true class y_true[i].
+          Then set self.q_hat = conformal_quantile(scores, self.alpha).
+        &quot;&quot;&quot;
+        # TODO: Implement APS calibration
+        raise NotImplementedError(&quot;Implement SplitConformalClassifier.calibrate_aps&quot;)
+
+    def predict_sets_aps(self, probs_list: List[List[float]]) -&gt; List[List[int]]:
+        &quot;&quot;&quot;
+        For each probability vector, sort classes descending and add classes
+        to the prediction set until cumulative probability &gt;= self.q_hat.
+        &quot;&quot;&quot;
+        # TODO: Implement APS prediction sets
+        raise NotImplementedError(&quot;Implement SplitConformalClassifier.predict_sets_aps&quot;)
+
+
+def ensemble_uncertainty(member_predictions: List[float]) -&gt; Tuple[float, float]:
+    &quot;&quot;&quot;
+    Given predictions from M ensemble members for a single input,
+    return (mean_prediction, epistemic_std).
+    &quot;&quot;&quot;
+    # TODO: Implement mean and population std across ensemble members
+    raise NotImplementedError(&quot;Implement ensemble_uncertainty&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification for Exercise 17.03.1 (Conformal Prediction &amp; UQ).
+Run: python verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import ex_01_conformal_uq as ex
+
+
+def test_conformal_quantile() -&gt; None:
+    scores = [0.2, 0.5, 0.8, 1.1, 1.4, 1.7, 2.0, 2.3, 3.1]  # n = 9
+    # ceil((9 + 1) * 0.9) = 9 -&gt; 9th element = 3.1
+    q = ex.conformal_quantile(scores, alpha=0.10)
+    assert math.isclose(q, 3.1), f&quot;Expected 3.1, got {q}&quot;
+
+    # Too few samples for alpha=0.01 -&gt; ceil(10 * 0.99) = 10 &gt; 9 -&gt; inf
+    q_inf = ex.conformal_quantile(scores, alpha=0.01)
+    assert math.isinf(q_inf), f&quot;Expected inf for small n, got {q_inf}&quot;
+    print(&quot;[PASS] test_conformal_quantile&quot;)
+
+
+def test_split_conformal_regressor_coverage() -&gt; None:
+    rng = random.Random(2026)
+
+    def sample_errors(n: int) -&gt; tuple:
+        y_true = [rng.uniform(-10, 10) for _ in range(n)]
+        # Skewed, non-Gaussian noise
+        y_pred = [
+            yt - (rng.gauss(0, 1.0) if rng.random() &lt; 0.8 else rng.uniform(-5, 5))
+            for yt in y_true
+        ]
+        return y_true, y_pred
+
+    cal_y, cal_pred = sample_errors(600)
+    test_y, test_pred = sample_errors(1500)
+
+    alpha = 0.10
+    reg = ex.SplitConformalRegressor(alpha=alpha)
+    reg.calibrate(cal_y, cal_pred)
+    intervals = reg.predict_intervals(test_pred)
+
+    coverage = sum(1 for (lo, hi), yt in zip(intervals, test_y) if lo &lt;= yt &lt;= hi) / len(test_y)
+    assert coverage &gt;= 1.0 - alpha - 0.02, f&quot;Coverage too low: {coverage:.3f}&quot;
+    print(f&quot;[PASS] test_split_conformal_regressor_coverage (coverage={coverage:.2%})&quot;)
+
+
+def test_split_conformal_classifier_aps() -&gt; None:
+    rng = random.Random(99)
+
+    def make_probs(n: int) -&gt; tuple:
+        probs_list, ys = [], []
+        for _ in range(n):
+            yt = rng.randrange(4)
+            logits = [rng.gauss(0, 0.8) for _ in range(4)]
+            logits[yt] += rng.uniform(0.7, 2.2)
+            m = max(logits)
+            exps = [math.exp(v - m) for v in logits]
+            s = sum(exps)
+            probs_list.append([e / s for e in exps])
+            ys.append(yt)
+        return probs_list, ys
+
+    cal_probs, cal_y = make_probs(600)
+    test_probs, test_y = make_probs(1500)
+
+    alpha = 0.10
+    clf = ex.SplitConformalClassifier(alpha=alpha)
+    clf.calibrate_aps(cal_probs, cal_y)
+    sets = clf.predict_sets_aps(test_probs)
+
+    coverage = sum(1 for s, yt in zip(sets, test_y) if yt in s) / len(test_y)
+    assert coverage &gt;= 1.0 - alpha - 0.02, f&quot;APS coverage too low: {coverage:.3f}&quot;
+    assert all(len(s) &gt;= 1 for s in sets), &quot;Prediction sets should be non-empty&quot;
+    print(f&quot;[PASS] test_split_conformal_classifier_aps (coverage={coverage:.2%})&quot;)
+
+
+def test_ensemble_uncertainty() -&gt; None:
+    mean, std = ex.ensemble_uncertainty([10.0, 12.0, 14.0])
+    assert math.isclose(mean, 12.0), f&quot;Expected mean 12.0, got {mean}&quot;
+    expected_std = math.sqrt(((10 - 12) ** 2 + 0 + (14 - 12) ** 2) / 3)
+    assert math.isclose(std, expected_std, rel_tol=1e-6), f&quot;Expected {expected_std}, got {std}&quot;
+    print(&quot;[PASS] test_ensemble_uncertainty&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_conformal_quantile()
+    test_split_conformal_regressor_coverage()
+    test_split_conformal_classifier_aps()
+    test_ensemble_uncertainty()
+    print(&quot;\nAll 17.03 verification tests passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../17_frontier_ai_and_staff_architect/02_quantum_machine_learning/index.html">&larr; 17.02 Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels (From Scratch)</a>
+          <a class="nav-btn" href="../../17_frontier_ai_and_staff_architect/04_continual_federated_and_private_ml/index.html">17.04 Continual Learning (EWC), Federated Learning (FedAvg) &amp; Differential Privacy &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "17.03";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

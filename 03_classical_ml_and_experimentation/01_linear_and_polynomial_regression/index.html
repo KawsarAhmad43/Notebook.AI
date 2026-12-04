@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03.01 Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=03">Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</a> <span>/</span> <span>03.01</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 03 Topics</h3>
+        <a class="side-link current" href="../01_linear_and_polynomial_regression/index.html"><span class="mono-id">○ 03.01</span><span>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</span></a><a class="side-link" href="../02_logistic_and_softmax_regression/index.html"><span class="mono-id">○ 03.02</span><span>Logistic &amp; Multiclass Softmax Regression (From Scratch)</span></a><a class="side-link" href="../03_knn_and_naive_bayes/index.html"><span class="mono-id">○ 03.03</span><span>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</span></a><a class="side-link" href="../04_svm_and_kernel_trick/index.html"><span class="mono-id">○ 03.04</span><span>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</span></a><a class="side-link" href="../05_trees_rf_and_adaboost/index.html"><span class="mono-id">○ 03.05</span><span>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</span></a><a class="side-link" href="../06_gradient_boosting_gbdt/index.html"><span class="mono-id">○ 03.06</span><span>Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</span></a><a class="side-link" href="../07_clustering_kmeans_dbscan_hierarchical_gmm/index.html"><span class="mono-id">○ 03.07</span><span>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</span></a><a class="side-link" href="../08_dimensionality_reduction_pca_tsne_umap/index.html"><span class="mono-id">○ 03.08</span><span>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</span></a><a class="side-link" href="../09_semi_supervised_and_hybrid_ml/index.html"><span class="mono-id">○ 03.09</span><span>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</span></a><a class="side-link" href="../10_validation_calibration_and_experimentation/index.html"><span class="mono-id">○ 03.10</span><span>CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=03">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 03 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 03 / Topic 03.01 &middot; 03_classical_ml_and_experimentation/01_linear_and_polynomial_regression</div>
+          <h1>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Applied ML</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../01_applied_math_and_statistical_ml/01_probability_mle_map_bayes/index.html">01.01 Distributions, MLE vs MAP &amp; Bayesian Updating</a><a class="pill warn" href="../../01_applied_math_and_statistical_ml/03_matrix_calculus_and_svd/index.html">01.03 Jacobians, Hessians, Conditioning &amp; SVD</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>03.01 — Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you are building a house-price predictor for a real estate platform. You have features like <code>square_feet</code> (ranging from <code>500</code> to <code>5,000</code>), <code>num_bedrooms</code> (<code>1</code> to <code>6</code>), and 20 noisy neighborhood metrics that might not actually affect price.</p>
+<p>Two things go wrong in real ML projects when you fit a plain line:</p>
+<ol class="clean">
+<li><strong>Unscaled features break regularization:</strong> If you penalize weight size, <code>square_feet</code> has a tiny weight (say <code>0.15</code>) while <code>num_bedrooms</code> has a huge weight (<code>25000</code>), so the penalty crushes <code>num_bedrooms</code> and ignores <code>square_feet</code>.</li>
+<li><strong>Too many polynomial features cause wild overfitting:</strong> Bending a curve through every training point gives near-zero training error and terrible predictions on new houses.</li>
+</ol>
+<p>In this topic, you will build five models from scratch in pure Python:</p>
+<ul class="clean">
+<li><strong>OLS (Normal Equation &amp; Gradient Descent)</strong></li>
+<li><strong>Polynomial Regression</strong></li>
+<li><strong>Ridge Regression (L2)</strong></li>
+<li><strong>Lasso Regression (L1 via Coordinate Descent)</strong></li>
+<li><strong>ElasticNet (L1 + L2)</strong></li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at what happens when you fit a high-degree polynomial without regularization on 8 noisy points:</p>
+<pre><code># 8 training points on y = x^2 + noise, fit with degree-7 polynomial
+xs = [[-1.0 + 2.0 * i / 7.0] for i in range(8)]
+ys = [x[0]**2 + (0.1 if i % 2 == 0 else -0.1) for i, x in enumerate(xs)]
+
+# Degree 7 has 7 weights + 1 bias = 8 parameters for 8 points!
+# Result: train MSE = 0.0000, but between points the curve swings wildly to +/- 15.0!</code></pre>
+<p><strong>Why it broke:</strong> When the number of parameters approaches the number of training rows (<code>N = 8</code>), the solver bends the curve to memorize the <code>+/- 0.1</code> noise instead of the underlying <code>x^2</code> parabola. The weights explode to huge positive and negative numbers that cancel out on training points and blow up everywhere else.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Linear Regression: <code>y_hat = Xw + b</code></h3>
+<p>Given <code>N</code> examples and <code>d</code> features:</p>
+<ul class="clean">
+<li><code>X</code> has shape <code>(N, d)</code> (each row is one house).</li>
+<li><code>w</code> has shape <code>(d,)</code> (one weight per feature).</li>
+<li><code>b</code> is a single number (the baseline price when all features are 0).</li>
+</ul>
+<p>For a single example <code>x = [1200, 3]</code> with <code>w = [0.1, 20.0]</code> and <code>b = 50.0</code>:</p>
+<p><code>y_hat = 1200 <em> 0.1 + 3 </em> 20.0 + 50.0 = 120 + 60 + 50 = 230</code>.</p>
+<p>We measure error with <strong>Mean Squared Error (MSE)</strong>:</p>
+<p><code>L = (1 / 2N) * sum((y_hat_i - y_i)^2)</code></p>
+<p><em>(The <code>1/2</code> is only there so the <code>2</code> from the derivative cancels out cleanly.)</em></p>
+<p>#### Two Ways to Find <code>w</code> and <code>b</code>:</p>
+<ol class="clean">
+<li><strong>Normal Equation (Exact Shot):</strong></li>
+</ol>
+<p>Prepend a column of <code>1</code>s to <code>X</code> so <code>theta = [b, w_1, ..., w_d]</code>. Setting the gradient to zero gives:</p>
+<p><code>theta = (X^T X)^(-1) X^T y</code></p>
+<ul class="clean">
+<li><strong>Pros:</strong> Exact answer in one shot, no learning rate needed.</li>
+<li><strong>Cons:</strong> Inverting a <code>(d+1) x (d+1)</code> matrix costs <code>O(d^3)</code> time. If <code>d = 20,000</code>, your RAM and CPU choke.</li>
+</ul>
+<ol class="clean">
+<li><strong>Gradient Descent (Iterative Steps):</strong></li>
+</ol>
+<p>Start at <code>w = 0, b = 0</code>. Repeatedly step downhill:</p>
+<pre><code>   error  = (X @ w + b) - y          # shape (N,)
+   grad_b = mean(error)              # scalar
+   grad_w = (1 / N) * X^T @ error    # shape (d,)
+   w = w - lr * grad_w
+   b = b - lr * grad_b</code></pre>
+<ul class="clean">
+<li><strong>Pros:</strong> Scales to millions of rows and thousands of features.</li>
+<li><strong>Cons:</strong> Needs feature scaling (<code>StandardScaler</code>) and a good learning rate <code>lr</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Feature Scaling (<code>StandardScaler</code>)</h3>
+<p>Before Gradient Descent or Regularization, transform every column <code>j</code> using <strong>training</strong> mean and standard deviation:</p>
+<p><code>x_scaled = (x - mean_train) / std_train</code></p>
+<pre><code>Unscaled loss bowl (stretched oval)       Scaled loss bowl (round circle)
+  w2                                        w2
+  |   (=========*=========)                 |       (  *  )
+  |  GD zig-zags slowly                     |     GD walks straight to *
+  +----------------------- w1               +----------------------- w1</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Polynomial Features &amp; Bias-Variance Trade-off</h3>
+<p>To fit curves with a linear model, create new columns like <code>[x, x^2, x^3, ...]</code>. The model is still linear in the weights (<code>w1<em>x + w2</em>x^2</code>), so the exact same solvers work!</p>
+<ul class="clean">
+<li><strong>Underfitting (High Bias):</strong> Degree 1 on a curved dataset misses the shape on both train and test.</li>
+<li><strong>Just Right:</strong> Degree 2 matches the curve on both train and test.</li>
+<li><strong>Overfitting (High Variance):</strong> Degree 9 memorizes noise; train error is ~0, test error explodes.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. Ridge (L2), Lasso (L1), and ElasticNet</h3>
+<p>All three add a penalty to the loss so weights stay small:</p>
+<table><thead><tr><th>Model</th><th>Penalty Added to `(1/2N)</th><th></th><th>Xw+b-y</th><th></th><th>^2`</th><th>Effect on Weights</th></tr></thead><tbody><tr><td><strong>Ridge (L2)</strong></td><td><code>+ (alpha / 2) * sum(w_j^2)</code></td><td>Shrinks all weights proportionally toward 0 (never exact 0).</td></tr><tr><td><strong>Lasso (L1)</strong></td><td>`+ alpha * sum(</td><td>w_j</td><td>)`</td><td>Forces useless feature weights to <strong>exact 0.0</strong> (feature selection).</td></tr><tr><td><strong>ElasticNet</strong></td><td>`+ alpha <em> (rho </em></td><td></td><td>w</td><td></td><td>_1 + 0.5<em>(1-rho) </em></td><td></td><td>w</td><td></td><td>_2^2)`</td><td>Combines sparsity (L1) + stability when features are correlated (L2).</td></tr></tbody></table>
+<p>#### Why Does Lasso Produce Exact Zeros? (Coordinate Descent &amp; Soft-Thresholding)</p>
+<p>Because <code>|w_j|</code> has a sharp V-corner at <code>0</code>, we cannot use standard smooth derivatives at <code>0</code>. Instead, <strong>Coordinate Descent</strong> updates one weight <code>w_j</code> at a time while holding all other weights fixed:</p>
+<ol class="clean">
+<li>Compute the correlation between feature <code>j</code> and the residual error (excluding feature <code>j</code>):</li>
+</ol>
+<p><code>rho_j = (1 / N) <em> sum_i X[i][j] </em> (y[i] - pred_without_j[i])</code></p>
+<ol class="clean">
+<li>Apply <strong>soft-thresholding</strong>:</li>
+</ol>
+<ul class="clean">
+<li>If <code>rho_j &gt; alpha</code>: <code>w_j = (rho_j - alpha) / col_sq_j</code></li>
+<li>If <code>rho_j &lt; -alpha</code>: <code>w_j = (rho_j + alpha) / col_sq_j</code></li>
+<li>If <code>|rho_j| &lt;= alpha</code>: <strong><code>w_j = 0.0</code></strong> (snapped to exact zero!)</li>
+</ul>
+<p>Concrete example: Suppose <code>alpha = 0.4</code>. If a noisy feature only has <code>rho_j = 0.25</code>, it falls inside <code>[-0.4, +0.4]</code>, so Lasso sets <code>w_j = 0.0</code> immediately.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ol class="clean">
+<li><a href="implementations/regression_scratch.py"><code>implementations/regression_scratch.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>StandardScaler</code> computes column means and population standard deviations (<code>fit</code> on train, <code>transform</code> on train/test).</li>
+<li><code>PolynomialFeatures</code> recursively generates all monomial terms up to <code>degree</code>.</li>
+<li><code>_solve_linear_system</code> implements Gaussian elimination with partial pivoting (swapping the largest pivot row to avoid dividing by tiny numbers).</li>
+<li><code>OLSNormalEquation</code> prepends a <code>1.0</code> column for the unpenalized bias and solves <code>(X^T X) theta = X^T y</code>.</li>
+<li><code>RidgeRegression</code> reuses <code>OLSNormalEquation</code> with <code>ridge_eps = N * alpha</code> added to the diagonal of <code>X^T X</code> (skipping index <code>0</code> so bias is never penalized).</li>
+<li><code>LassoCoordinateDescent</code> and <code>ElasticNetCoordinateDescent</code> loop over coordinates <code>j</code>, compute partial residuals <code>rho_j</code>, and apply <code>_soft_threshold</code>.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/production_regression.py"><code>implementations/production_regression.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>Wraps <code>StandardScaler</code>, <code>PolynomialFeatures</code>, <code>RidgeCV</code>, <code>LassoCV</code>, and <code>ElasticNet</code> inside <code>sklearn.pipeline.make_pipeline</code> so scaling statistics never leak from test data.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Use Cases</h3>
+<ul class="clean">
+<li><strong>Pricing, Demand &amp; Risk Scoring:</strong> Interpretable coefficients tell stakeholders <em>why</em> a prediction changed.</li>
+<li><strong>Linear Probes on Deep Embeddings:</strong> Training Ridge/Logistic regression on frozen LLM or vision embeddings is a fast baseline and diagnostic tool.</li>
+</ul>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;Why did you scale features before Ridge/Lasso?&quot;</strong> Without <code>StandardScaler</code>, features with large units (e.g., income in dollars vs age in years) have smaller weights and escape the penalty.</li>
+<li><strong>&quot;Should you regularize the bias term <code>b</code>?&quot;</strong> Never! Penalizing <code>b</code> shifts all predictions toward zero instead of simplifying the slope.</li>
+<li><strong>&quot;Lasso vs Ridge when two features are identical?&quot;</strong> Lasso arbitrarily picks one and zeros the other; Ridge splits the weight evenly (<code>w/2, w/2</code>). ElasticNet gives both stability and sparsity.</li>
+</ol>
+<h3>Practice Plan</h3>
+<p>Run the from-scratch implementations and verify your exercise:</p>
+<pre><code>python 03_classical_ml_and_experimentation/01_linear_and_polynomial_regression/implementations/regression_scratch.py
+python 03_classical_ml_and_experimentation/01_linear_and_polynomial_regression/exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> Regression predicts continuous numbers. Building Normal Equation, Gradient Descent, Polynomial features, and L1/L2/ElasticNet from scratch teaches how weight shrinkage works.</p>
+            <ul class="clean"><li>Ordinary Least Squares (OLS) Normal Equation vs Gradient Descent.</li><li>Polynomial feature expansion and the bias-variance overfitting curve.</li><li>Ridge (L2 proportional shrinkage), Lasso (L1 sparse zeroing via coordinate/subgradient descent), and ElasticNet.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">y_hat = Xw + b</div><div class="formula-box">L_Elastic = (1/2N)||Xw+b-y||^2 + alpha*(rho||w||_1 + 0.5*(1-rho)||w||_2^2)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Used in pricing, demand estimation, risk scoring, and linear probes on deep embeddings.</p>
+            <ul class="clean"><li>Forgetting StandardScaler before Ridge/Lasso so large-scale features escape penalty.</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>Pure-Python/NumPy OLS, Polynomial, Ridge, Lasso (coordinate descent), and ElasticNet from scratch.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 03.01 Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>Pure-Python/NumPy OLS, Polynomial, Ridge, Lasso (coordinate descent), and ElasticNet from scratch.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_regression.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+03.01 - Production Linear, Polynomial, Ridge, Lasso &amp; ElasticNet with scikit-learn.
+Demonstrates Pipeline usage so StandardScaler never leaks validation data.
+&quot;&quot;&quot;
+
+import numpy as np
+from sklearn.datasets import make_regression
+from sklearn.linear_model import ElasticNet, LassoCV, LinearRegression, RidgeCV
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+
+def main():
+    X, y = make_regression(
+        n_samples=300,
+        n_features=12,
+        n_informative=4,
+        noise=8.0,
+        random_state=42,
+    )
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.25, random_state=42
+    )
+
+    models = {
+        &quot;OLS&quot;: make_pipeline(StandardScaler(), LinearRegression()),
+        &quot;Poly(deg=2)+Ridge&quot;: make_pipeline(
+            PolynomialFeatures(degree=2, include_bias=False),
+            StandardScaler(),
+            RidgeCV(alphas=np.logspace(-2, 3, 20)),
+        ),
+        &quot;LassoCV&quot;: make_pipeline(
+            StandardScaler(),
+            LassoCV(cv=5, random_state=42),
+        ),
+        &quot;ElasticNet&quot;: make_pipeline(
+            StandardScaler(),
+            ElasticNet(alpha=0.5, l1_ratio=0.7, random_state=42),
+        ),
+    }
+
+    for name, pipe in models.items():
+        pipe.fit(X_train, y_train)
+        preds = pipe.predict(X_test)
+        mse = mean_squared_error(y_test, preds)
+        r2 = r2_score(y_test, preds)
+        print(f&quot;{name:18s} | Test MSE: {mse:8.2f} | R2: {r2:.4f}&quot;)
+
+    # Inspect sparsity of LassoCV
+    lasso_step = models[&quot;LassoCV&quot;].named_steps[&quot;lassocv&quot;]
+    n_zero = int(np.sum(np.abs(lasso_step.coef_) &lt; 1e-6))
+    print(f&quot;\nLassoCV zeroed out {n_zero}/{X.shape[1]} features (chosen alpha={lasso_step.alpha_:.4f}).&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/regression_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+03.01 - Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)
+Zero-dependency pure Python implementations using only `math` and `random`.
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def transpose(M):
+    if not M:
+        return []
+    rows, cols = len(M), len(M[0])
+    return [[M[r][c] for r in range(rows)] for c in range(cols)]
+
+
+def matmul(A, B):
+    rows_a, cols_a = len(A), len(A[0])
+    cols_b = len(B[0])
+    B_T = transpose(B)
+    return [[dot(A[i], B_T[j]) for j in range(cols_b)] for i in range(rows_a)]
+
+
+def matvec(A, v):
+    return [dot(row, v) for row in A]
+
+
+def mse_loss(y_true, y_pred):
+    n = len(y_true)
+    return sum((yt - yp) ** 2 for yt, yp in zip(y_true, y_pred)) / n
+
+
+def r2_score(y_true, y_pred):
+    mean_y = sum(y_true) / len(y_true)
+    ss_res = sum((yt - yp) ** 2 for yt, yp in zip(y_true, y_pred))
+    ss_tot = sum((yt - mean_y) ** 2 for yt in y_true)
+    return 1.0 - (ss_res / ss_tot) if ss_tot &gt; 0 else 0.0
+
+
+class StandardScaler:
+    &quot;&quot;&quot;Zero-mean, unit-variance feature scaler. Always fit on train only.&quot;&quot;&quot;
+
+    def __init__(self):
+        self.means = []
+        self.stds = []
+
+    def fit(self, X):
+        n = len(X)
+        d = len(X[0])
+        self.means = [sum(X[i][j] for i in range(n)) / n for j in range(d)]
+        self.stds = []
+        for j in range(d):
+            var = sum((X[i][j] - self.means[j]) ** 2 for i in range(n)) / n
+            std = math.sqrt(var)
+            self.stds.append(std if std &gt; 1e-12 else 1.0)
+        return self
+
+    def transform(self, X):
+        return [
+            [(row[j] - self.means[j]) / self.stds[j] for j in range(len(row))]
+            for row in X
+        ]
+
+    def fit_transform(self, X):
+        return self.fit(X).transform(X)
+
+
+class PolynomialFeatures:
+    &quot;&quot;&quot;Expands a 1D or multi-feature matrix up to `degree` (without bias column).&quot;&quot;&quot;
+
+    def __init__(self, degree=2):
+        self.degree = degree
+
+    def transform(self, X):
+        # For clarity and generality, generate all monomial combinations with replacement
+        out = []
+        for row in X:
+            d = len(row)
+            feats = []
+            # Iterative generation of exponent tuples summing to 1..degree
+            def _gen(idx, remaining_deg, current_prod):
+                if idx == d - 1:
+                    feats.append(current_prod * (row[idx] ** remaining_deg))
+                    return
+                for p in range(remaining_deg + 1):
+                    _gen(idx + 1, remaining_deg - p, current_prod * (row[idx] ** p))
+
+            for deg in range(1, self.degree + 1):
+                _gen(0, deg, 1.0)
+            out.append(feats)
+        return out
+
+
+def _solve_linear_system(A, b):
+    &quot;&quot;&quot;Gaussian elimination with partial pivoting to solve A * x = b.&quot;&quot;&quot;
+    n = len(A)
+    # Build augmented matrix [A | b]
+    M = [A[i][:] + [b[i]] for i in range(n)]
+
+    for col in range(n):
+        # Find pivot row with largest absolute value in this column
+        pivot_row = max(range(col, n), key=lambda r: abs(M[r][col]))
+        M[col], M[pivot_row] = M[pivot_row], M[col]
+
+        pivot = M[col][col]
+        if abs(pivot) &lt; 1e-12:
+            raise ValueError(&quot;Singular matrix encountered; add Ridge penalty or drop collinear features.&quot;)
+
+        # Eliminate below
+        for r in range(col + 1, n):
+            factor = M[r][col] / pivot
+            for c in range(col, n + 1):
+                M[r][c] -= factor * M[col][c]
+
+    # Back-substitution
+    x = [0.0] * n
+    for r in range(n - 1, -1, -1):
+        rhs = M[r][n] - sum(M[r][c] * x[c] for c in range(r + 1, n))
+        x[r] = rhs / M[r][r]
+    return x
+
+
+class OLSNormalEquation:
+    &quot;&quot;&quot;Exact closed-form solution: theta = (X^T X)^(-1) X^T y.&quot;&quot;&quot;
+
+    def __init__(self, ridge_eps=0.0):
+        self.ridge_eps = ridge_eps
+        self.weights = []
+        self.bias = 0.0
+
+    def fit(self, X, y):
+        n = len(X)
+        d = len(X[0])
+        # Prepend 1.0 for bias so we solve for [bias, w_1, ..., w_d] together
+        X_aug = [[1.0] + row for row in X]
+        X_T = transpose(X_aug)
+        XtX = matmul(X_T, X_aug)
+        # Optional tiny ridge on weights (never penalize bias at index 0)
+        if self.ridge_eps &gt; 0.0:
+            for j in range(1, d + 1):
+                XtX[j][j] += self.ridge_eps
+        Xty = matvec(X_T, y)
+        theta = _solve_linear_system(XtX, Xty)
+        self.bias = theta[0]
+        self.weights = theta[1:]
+        return self
+
+    def predict(self, X):
+        return [dot(row, self.weights) + self.bias for row in X]
+
+
+class LinearRegressionGD:
+    &quot;&quot;&quot;Linear Regression trained with full-batch Gradient Descent.&quot;&quot;&quot;
+
+    def __init__(self, lr=0.05, epochs=1000):
+        self.lr = lr
+        self.epochs = epochs
+        self.weights = []
+        self.bias = 0.0
+        self.loss_history = []
+
+    def fit(self, X, y):
+        n = len(X)
+        d = len(X[0])
+        self.weights = [0.0] * d
+        self.bias = 0.0
+        self.loss_history = []
+
+        for _ in range(self.epochs):
+            preds = [dot(row, self.weights) + self.bias for row in X]
+            errors = [p - yt for p, yt in zip(preds, y)]
+            loss = sum(e * e for e in errors) / (2 * n)
+            self.loss_history.append(loss)
+
+            grad_b = sum(errors) / n
+            grad_w = [
+                sum(errors[i] * X[i][j] for i in range(n)) / n
+                for j in range(d)
+            ]
+
+            self.bias -= self.lr * grad_b
+            for j in range(d):
+                self.weights[j] -= self.lr * grad_w[j]
+        return self
+
+    def predict(self, X):
+        return [dot(row, self.weights) + self.bias for row in X]
+
+
+class RidgeRegression:
+    &quot;&quot;&quot;
+    L2-regularized regression:
+    L = (1 / 2N) ||Xw + b - y||_2^2 + (alpha / 2) ||w||_2^2
+    Solved analytically via (X^T X + N * alpha * I)^(-1) X^T y (bias unpenalized).
+    &quot;&quot;&quot;
+
+    def __init__(self, alpha=1.0):
+        self.alpha = alpha
+        self.weights = []
+        self.bias = 0.0
+
+    def fit(self, X, y):
+        n = len(X)
+        model = OLSNormalEquation(ridge_eps=n * self.alpha)
+        model.fit(X, y)
+        self.weights = model.weights
+        self.bias = model.bias
+        return self
+
+    def predict(self, X):
+        return [dot(row, self.weights) + self.bias for row in X]
+
+
+def _soft_threshold(rho, lam):
+    &quot;&quot;&quot;Proximal operator for L1 norm: shrinks toward 0 and snaps small values to exact 0.&quot;&quot;&quot;
+    if rho &lt; -lam:
+        return rho + lam
+    if rho &gt; lam:
+        return rho - lam
+    return 0.0
+
+
+class LassoCoordinateDescent:
+    &quot;&quot;&quot;
+    L1-regularized regression via Coordinate Descent:
+    L = (1 / 2N) ||Xw + b - y||_2^2 + alpha * ||w||_1
+    &quot;&quot;&quot;
+
+    def __init__(self, alpha=0.1, max_iter=1000, tol=1e-6):
+        self.alpha = alpha
+        self.max_iter = max_iter
+        self.tol = tol
+        self.weights = []
+        self.bias = 0.0
+
+    def fit(self, X, y):
+        n = len(X)
+        d = len(X[0])
+        self.weights = [0.0] * d
+        self.bias = sum(y) / n
+
+        # Precompute column squared norms: (1/N) * sum_i X[i][j]^2
+        col_sq = [sum(X[i][j] ** 2 for i in range(n)) / n for j in range(d)]
+
+        for _ in range(self.max_iter):
+            max_change = 0.0
+            # Update bias (unpenalized)
+            preds = [dot(row, self.weights) + self.bias for row in X]
+            residual = [y[i] - preds[i] for i in range(n)]
+            bias_shift = sum(residual) / n
+            self.bias += bias_shift
+
+            # Update each coordinate w_j one at a time
+            for j in range(d):
+                if col_sq[j] &lt; 1e-12:
+                    continue
+                old_wj = self.weights[j]
+                # Partial residual excluding feature j
+                rho_j = 0.0
+                for i in range(n):
+                    pred_without_j = (
+                        dot(X[i], self.weights) - old_wj * X[i][j] + self.bias
+                    )
+                    rho_j += X[i][j] * (y[i] - pred_without_j)
+                rho_j /= n
+
+                new_wj = _soft_threshold(rho_j, self.alpha) / col_sq[j]
+                self.weights[j] = new_wj
+                max_change = max(max_change, abs(new_wj - old_wj))
+
+            if max_change &lt; self.tol:
+                break
+        return self
+
+    def predict(self, X):
+        return [dot(row, self.weights) + self.bias for row in X]
+
+
+class ElasticNetCoordinateDescent:
+    &quot;&quot;&quot;
+    Combined L1 + L2 regression via Coordinate Descent:
+    L = (1 / 2N) ||Xw + b - y||_2^2 + alpha * (l1_ratio * ||w||_1 + 0.5 * (1 - l1_ratio) * ||w||_2^2)
+    &quot;&quot;&quot;
+
+    def __init__(self, alpha=0.1, l1_ratio=0.5, max_iter=1000, tol=1e-6):
+        self.alpha = alpha
+        self.l1_ratio = l1_ratio
+        self.max_iter = max_iter
+        self.tol = tol
+        self.weights = []
+        self.bias = 0.0
+
+    def fit(self, X, y):
+        n = len(X)
+        d = len(X[0])
+        self.weights = [0.0] * d
+        self.bias = sum(y) / n
+
+        l1_pen = self.alpha * self.l1_ratio
+        l2_pen = self.alpha * (1.0 - self.l1_ratio)
+        col_sq = [sum(X[i][j] ** 2 for i in range(n)) / n for j in range(d)]
+
+        for _ in range(self.max_iter):
+            max_change = 0.0
+            preds = [dot(row, self.weights) + self.bias for row in X]
+            self.bias += sum(y[i] - preds[i] for i in range(n)) / n
+
+            for j in range(d):
+                denom = col_sq[j] + l2_pen
+                if denom &lt; 1e-12:
+                    continue
+                old_wj = self.weights[j]
+                rho_j = 0.0
+                for i in range(n):
+                    pred_without_j = (
+                        dot(X[i], self.weights) - old_wj * X[i][j] + self.bias
+                    )
+                    rho_j += X[i][j] * (y[i] - pred_without_j)
+                rho_j /= n
+
+                new_wj = _soft_threshold(rho_j, l1_pen) / denom
+                self.weights[j] = new_wj
+                max_change = max(max_change, abs(new_wj - old_wj))
+
+            if max_change &lt; self.tol:
+                break
+        return self
+
+    def predict(self, X):
+        return [dot(row, self.weights) + self.bias for row in X]
+
+
+if __name__ == &quot;__main__&quot;:
+    random.seed(42)
+
+    print(&quot;=== 1. OLS Normal Equation vs Gradient Descent ===&quot;)
+    # True relationship: y = 3.0 * x1 - 2.0 * x2 + 5.0 + noise
+    X_raw = [[random.uniform(-2, 2), random.uniform(-2, 2)] for _ in range(120)]
+    y_raw = [3.0 * r[0] - 2.0 * r[1] + 5.0 + random.gauss(0, 0.2) for r in X_raw]
+
+    ols = OLSNormalEquation().fit(X_raw, y_raw)
+    gd = LinearRegressionGD(lr=0.1, epochs=300).fit(X_raw, y_raw)
+    print(f&quot;OLS weights: {[round(w, 3) for w in ols.weights]}, bias: {ols.bias:.3f}&quot;)
+    print(f&quot;GD  weights: {[round(w, 3) for w in gd.weights]}, bias: {gd.bias:.3f}&quot;)
+
+    print(&quot;\n=== 2. Polynomial Overfitting Demo (Degree 1 vs 2 vs 9) ===&quot;)
+    # True curve: y = 1.5 * x^2 - 0.8 * x + 1.0
+    xs = [[-1.0 + 2.0 * i / 19.0] for i in range(20)]
+    ys = [1.5 * (x[0] ** 2) - 0.8 * x[0] + 1.0 + random.gauss(0, 0.15) for x in xs]
+    x_test = [[-0.95 + 1.9 * i / 19.0] for i in range(20)]
+    y_test = [1.5 * (x[0] ** 2) - 0.8 * x[0] + 1.0 for x in x_test]
+
+    for deg in (1, 2, 9):
+        poly = PolynomialFeatures(degree=deg)
+        scaler = StandardScaler()
+        X_tr = scaler.fit_transform(poly.transform(xs))
+        X_te = scaler.transform(poly.transform(x_test))
+        m = OLSNormalEquation(ridge_eps=1e-9).fit(X_tr, ys)
+        tr_mse = mse_loss(ys, m.predict(X_tr))
+        te_mse = mse_loss(y_test, m.predict(X_te))
+        print(f&quot;Degree {deg}: train MSE = {tr_mse:.4f}, test MSE = {te_mse:.4f}&quot;)
+
+    print(&quot;\n=== 3. Ridge vs Lasso vs ElasticNet Feature Selection ===&quot;)
+    # 2 informative features + 4 pure-noise features
+    X_sparse = [[random.gauss(0, 1) for _ in range(6)] for _ in range(150)]
+    y_sparse = [
+        4.0 * row[0] - 2.5 * row[1] + random.gauss(0, 0.3)
+        for row in X_sparse
+    ]
+    scaler_sp = StandardScaler()
+    X_sp_scaled = scaler_sp.fit_transform(X_sparse)
+
+    ridge = RidgeRegression(alpha=0.5).fit(X_sp_scaled, y_sparse)
+    lasso = LassoCoordinateDescent(alpha=0.35).fit(X_sp_scaled, y_sparse)
+    enet = ElasticNetCoordinateDescent(alpha=0.35, l1_ratio=0.7).fit(X_sp_scaled, y_sparse)
+
+    print(&quot;True signal features: index 0 (+4.0) and index 1 (-2.5); indices 2..5 are noise&quot;)
+    print(&quot;Ridge weights:     &quot;, [round(w, 3) for w in ridge.weights])
+    print(&quot;Lasso weights:     &quot;, [round(w, 3) for w in lasso.weights])
+    print(&quot;ElasticNet weights:&quot;, [round(w, 3) for w in enet.weights])
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_03.01_0" data-ex="ex_03.01_0" data-idx="0"  /><label for="ex_03.01_0">Ex 03.1.1: Build Ridge and Lasso Coordinate Descent from scratch and show Lasso zeroes out noisy features.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 03.01 Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 03.1.1: Build Ridge and Lasso Coordinate Descent from scratch and show Lasso zeroes out noisy features.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_ridge_lasso_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 03.1.1: Build StandardScaler, RidgeRegression, and LassoCoordinateDescent from scratch.
+
+Complete every TODO below, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+class StandardScaler:
+    def __init__(self):
+        self.means = []
+        self.stds = []
+
+    def fit(self, X):
+        # TODO 1: Compute column-wise mean and population std (divide by N).
+        # Hint: If a column has std &lt; 1e-12, store 1.0 to avoid ZeroDivisionError.
+        raise NotImplementedError(&quot;Implement StandardScaler.fit&quot;)
+
+    def transform(self, X):
+        # TODO 2: Return scaled rows: (row[j] - self.means[j]) / self.stds[j].
+        raise NotImplementedError(&quot;Implement StandardScaler.transform&quot;)
+
+    def fit_transform(self, X):
+        return self.fit(X).transform(X)
+
+
+def soft_threshold(rho, lam):
+    # TODO 3: Implement the L1 soft-thresholding operator:
+    #   if rho &lt; -lam: return rho + lam
+    #   if rho &gt;  lam: return rho - lam
+    #   else: return 0.0
+    raise NotImplementedError(&quot;Implement soft_threshold&quot;)
+
+
+class RidgeRegression:
+    &quot;&quot;&quot;L2 regression solved via Gradient Descent or Normal Equation.&quot;&quot;&quot;
+
+    def __init__(self, alpha=1.0, lr=0.05, epochs=800):
+        self.alpha = alpha
+        self.lr = lr
+        self.epochs = epochs
+        self.weights = []
+        self.bias = 0.0
+
+    def fit(self, X, y):
+        # TODO 4: Minimize L = (1/2N) sum((Xw + b - y)^2) + (alpha/2) sum(w^2)
+        # Hint:
+        #   grad_b = sum(err) / N  (bias is NOT regularized!)
+        #   grad_w[j] = sum(err[i] * X[i][j]) / N + self.alpha * self.weights[j]
+        raise NotImplementedError(&quot;Implement RidgeRegression.fit&quot;)
+
+    def predict(self, X):
+        return [dot(row, self.weights) + self.bias for row in X]
+
+
+class LassoCoordinateDescent:
+    &quot;&quot;&quot;L1 regression via Coordinate Descent.&quot;&quot;&quot;
+
+    def __init__(self, alpha=0.3, max_iter=500, tol=1e-6):
+        self.alpha = alpha
+        self.max_iter = max_iter
+        self.tol = tol
+        self.weights = []
+        self.bias = 0.0
+
+    def fit(self, X, y):
+        # TODO 5: Implement coordinate descent for Lasso:
+        #   1. Initialize weights = [0.0]*d, bias = mean(y)
+        #   2. Precompute col_sq[j] = sum(X[i][j]**2) / N
+        #   3. In each iteration:
+        #      - Update bias using mean residual
+        #      - For each j: compute rho_j = (1/N) * sum_i X[i][j] * (y[i] - pred_without_j)
+        #      - Update weights[j] = soft_threshold(rho_j, self.alpha) / col_sq[j]
+        #      - Stop early if max weight change &lt; self.tol
+        raise NotImplementedError(&quot;Implement LassoCoordinateDescent.fit&quot;)
+
+    def predict(self, X):
+        return [dot(row, self.weights) + self.bias for row in X]
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 03.1.1 (Ridge &amp; Lasso from scratch).&quot;&quot;&quot;
+
+import math
+import random
+from ex_01_ridge_lasso_scratch import (
+    LassoCoordinateDescent,
+    RidgeRegression,
+    StandardScaler,
+    soft_threshold,
+)
+
+
+def test_standard_scaler():
+    X = [[10.0, 100.0], [20.0, 200.0], [30.0, 300.0]]
+    scaler = StandardScaler()
+    Xs = scaler.fit_transform(X)
+    for j in range(2):
+        col = [row[j] for row in Xs]
+        mean = sum(col) / len(col)
+        var = sum((v - mean) ** 2 for v in col) / len(col)
+        assert abs(mean) &lt; 1e-9, f&quot;Expected mean 0, got {mean}&quot;
+        assert abs(math.sqrt(var) - 1.0) &lt; 1e-9, f&quot;Expected std 1, got {math.sqrt(var)}&quot;
+    print(&quot;[PASS] StandardScaler zero-mean &amp; unit-variance&quot;)
+
+
+def test_soft_threshold():
+    assert abs(soft_threshold(2.5, 1.0) - 1.5) &lt; 1e-9
+    assert abs(soft_threshold(-2.5, 1.0) - (-1.5)) &lt; 1e-9
+    assert soft_threshold(0.8, 1.0) == 0.0
+    assert soft_threshold(-0.99, 1.0) == 0.0
+    print(&quot;[PASS] soft_threshold operator&quot;)
+
+
+def test_ridge_shrinkage():
+    random.seed(7)
+    X = [[random.gauss(0, 1), random.gauss(0, 1)] for _ in range(120)]
+    y = [3.0 * r[0] - 2.0 * r[1] + 1.0 + random.gauss(0, 0.1) for r in X]
+    Xs = StandardScaler().fit_transform(X)
+
+    low_reg = RidgeRegression(alpha=0.001, lr=0.1, epochs=500).fit(Xs, y)
+    high_reg = RidgeRegression(alpha=2.0, lr=0.1, epochs=500).fit(Xs, y)
+
+    norm_low = sum(w * w for w in low_reg.weights)
+    norm_high = sum(w * w for w in high_reg.weights)
+    assert norm_high &lt; norm_low, &quot;Higher Ridge alpha must shrink weight L2 norm&quot;
+    assert abs(low_reg.weights[0] - 3.0) &lt; 0.35
+    print(&quot;[PASS] RidgeRegression weight shrinkage&quot;)
+
+
+def test_lasso_sparsity():
+    random.seed(123)
+    # Features 0 and 1 carry signal; features 2, 3, 4, 5 are pure noise
+    X = [[random.gauss(0, 1) for _ in range(6)] for _ in range(180)]
+    y = [4.0 * r[0] - 3.0 * r[1] + random.gauss(0, 0.25) for r in X]
+    Xs = StandardScaler().fit_transform(X)
+
+    lasso = LassoCoordinateDescent(alpha=0.4, max_iter=600).fit(Xs, y)
+    assert abs(lasso.weights[0]) &gt; 2.5, f&quot;Expected strong weight[0], got {lasso.weights[0]}&quot;
+    assert abs(lasso.weights[1]) &gt; 1.5, f&quot;Expected strong weight[1], got {lasso.weights[1]}&quot;
+    noise_weights = lasso.weights[2:]
+    zeroed = sum(1 for w in noise_weights if abs(w) &lt; 1e-6)
+    assert zeroed &gt;= 3, f&quot;Expected Lasso to zero out noisy features, got {noise_weights}&quot;
+    print(f&quot;[PASS] LassoCoordinateDescent zeroed {zeroed}/4 noisy features&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_standard_scaler()
+    test_soft_threshold()
+    test_ridge_shrinkage()
+    test_lasso_sparsity()
+    print(&quot;\nAll 03.01 tests passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../02_data_engineering_and_datacentric_ai/05_pretraining_data_and_active_learning/index.html">&larr; 02.05 Web-Scale Curation, MinHash Dedup &amp; Active Learning</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/02_logistic_and_softmax_regression/index.html">03.02 Logistic &amp; Multiclass Softmax Regression (From Scratch) &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "03.01";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

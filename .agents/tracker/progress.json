@@ -3,24 +3,16 @@
   "current_phase": "00",
   "current_topic": "00.01",
   "current_step": "notes",
-  "session_log": [
-    {
-      "date": "2026-12-02",
-      "action": "complete",
-      "topic": "00.01",
-      "score": 94
-    }
-  ],
+  "session_log": [],
   "topics": {
     "00.01": {
       "status": "in_progress",
       "step": "notes",
-      "exercises_done": [
-        0
-      ],
-      "mastery_score": 94,
-      "completed_at": "2026-12-02",
-      "last_reviewed": "2026-12-02"
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null,
+      "verified": false
     },
     "00.02": {
       "status": "not_started",
@@ -159,6 +151,38 @@
       "last_reviewed": null
     },
     "03.06": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.07": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.08": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.09": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "03.10": {
       "status": "not_started",
       "step": "not_started",
       "exercises_done": [],
@@ -597,6 +621,49 @@
       "mastery_score": null,
       "completed_at": null,
       "last_reviewed": null
+    },
+    "17.01": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "17.02": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "17.03": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "17.04": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
+    },
+    "17.05": {
+      "status": "not_started",
+      "step": "not_started",
+      "exercises_done": [],
+      "mastery_score": null,
+      "completed_at": null,
+      "last_reviewed": null
     }
+  },
+  "started_paths": {
+    "full_stack": "2026-12-04"
   }
 }

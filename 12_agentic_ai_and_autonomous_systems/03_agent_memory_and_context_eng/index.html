@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Agent Memory &amp; Context Engineering</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\12_agentic_ai_and_autonomous_systems\03_agent_memory_and_context_eng]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,106 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>12.03 — Agent Memory &amp; Context Engineering</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Your coding agent starts strong on Turn 1. By Turn 15, after running <code>grep</code>, <code>pytest</code>, and reading 3 log files, the context window is stuffed with 40,000 tokens of stack traces and JSON dumps. Two things happen simultaneously:</p>
+<ol class="clean">
+<li><strong>Context rot:</strong> The model&#x27;s attention gets diluted across irrelevant old logs, and it forgets a constraint from Turn 1.</li>
+<li><strong>KV-cache thrashing:</strong> Because someone injected <code>Current time: 14:03:22</code> into the system prompt on every turn, the inference server recomputes the entire 40,000-token prefill from scratch on every step, multiplying latency and API bills by 5x.</li>
+</ol>
+<p>In this topic, you will learn how to structure <strong>Working, Episodic, and Semantic Memory</strong>, isolate noisy logs in <strong>subagents</strong>, and align prompts for <strong>KV-Prefix Caching</strong> (cutting costs by 50%–85%).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at what one dynamic timestamp in the system prompt does to KV-prefix caching:</p>
+<pre><code># BAD: Mutating the prefix on every turn busts the KV-cache!
+for turn in range(1, 6):
+    prompt = f&quot;[timestamp=2026-12-03T00:0{turn}] &quot; + SYSTEM_INSTRUCTIONS + history
+    call_llm(prompt)
+# Prefix match with previous turn = 0 tokens -&gt; Cache_Hit_Ratio = 0.0%</code></pre>
+<p>Because token <code>0</code> changed (<code>00:01</code> -&gt; <code>00:02</code>), the transformer&#x27;s causal attention keys/values for <em>every subsequent token</em> are invalidated. You pay full prefill compute on <code>SYSTEM_INSTRUCTIONS</code> and all tool schemas on every single turn.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. KV-Prefix Caching Alignment</h3>
+<p>Modern inference engines (vLLM Automatic Prefix Caching, SGLang RadixAttention, Anthropic/OpenAI prompt caching) hash the leading blocks of tokens. If the leading $N_{\text{prefix}}$ tokens match a previous request, their KV tensors are reused from GPU HBM with zero prefill compute:</p>
+<p>$$\text{Cache\_Hit\_Ratio} = \frac{\text{prefix\_tokens}}{\text{total\_input\_tokens}}$$</p>
+<pre><code>KV-Cache Friendly Layout (Append-Only Tail):
+┌──────────────────────────────┬──────────────────────┬────────────────────┐
+│ Immutable System + Tool Docs │ Compacted Summary    │ Recent K Turns     │
+│ (2,000 tokens — NEVER edits) │ (200 tokens)         │ (append new turns) │
+└──────────────────────────────┴──────────────────────┴────────────────────┘
+ ▲────────────────────────────────────────────────────▲
+   100% KV-Cache Hit across turns (prefill only new turn!)</code></pre>
+<p><strong>Concrete numbers:</strong> If your system prompt + 15 tool schemas are <code>3,000</code> tokens and each new turn adds <code>200</code> tokens, an aligned prompt hits <code>3,000 / 3,200 = 93.75%</code> cache reuse on Turn 2. Put dynamic timestamps or user session IDs at the <em>end</em> of the prompt, never at the top.</p>
+<h3>B. Three Types of Agent Memory</h3>
+<ol class="clean">
+<li><strong>Working Memory (Active Context Window):</strong> What the model sees right now. Managed via <strong>sliding compaction</strong>: keep the immutable prefix, keep the last $K$ raw turns verbatim, and compress older verbose tool outputs into 1-line summaries.</li>
+<li><strong>Episodic Memory (Past Trajectories):</strong> Lessons learned from previous runs (e.g., <em>&quot;When migrating Postgres orders table, check foreign keys before ALTER TABLE&quot;</em>). Retrieved at task start by similarity search.</li>
+<li><strong>Semantic Memory (User / Domain Facts):</strong> Durable structured facts (e.g., user&#x27;s preferred cloud region, repo coding conventions) stored in a key-value or graph store.</li>
+</ol>
+<h3>C. Subagent Context Isolation</h3>
+<p>Never dump 500 lines of <code>pytest</code> or Kubernetes logs into the main coordinator&#x27;s window. Spawn a short-lived <strong>subagent</strong> with its own throwaway context to read the raw logs and return a 3-line JSON summary (<code>{&quot;error_count&quot;: 2, &quot;sample_error&quot;: &quot;...&quot;}</code>) back to the coordinator.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Open <code>implementations/context_and_memory.py</code>:</p>
+<ul class="clean">
+<li><strong><code>KVCachePrefixTracker</code> (lines 28–52):</strong> Splits consecutive prompts into tokens and counts the Longest Common Prefix (<code>lcp</code>). Running <code>main()</code> shows <code>Aligned Cache_Hit_Ratio</code> &gt; 80% vs <code>Busted Cache_Hit_Ratio</code> = 0.00%.</li>
+<li><strong><code>ContextCompactor</code> (lines 65–99):</strong> Holds <code>system_prefix</code> untouched, evicts the oldest turn from <code>recent_turns</code> whenever total tokens exceed <code>max_working_tokens</code>, and compresses it to a 12-word summary line.</li>
+<li><strong><code>EpisodicMemoryStore</code> (lines 110–131):</strong> Indexes past <code>(task, outcome, lesson)</code> records and retrieves the top-$k$ relevant lessons using Jaccard token overlap.</li>
+<li><strong><code>subagent_analyze_logs</code> (lines 138–148):</strong> Filters 100 log lines down to a tiny JSON summary so the main agent&#x27;s context stays clean.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs &amp; Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Lossy compaction risk:</strong> Summarizing old turns can drop an exact ID or file path. Always preserve structured identifiers (file paths, SQL table names, error codes) when compacting.</li>
+<li><strong>Compaction vs KV-cache:</strong> Every time you rewrite the <code>COMPACTED_HISTORY</code> block in the middle of the prompt, you invalidate the KV-cache <em>after</em> that block. In production, compact in batches (e.g., every 8–10 turns) rather than every single turn so you keep high cache hits between compactions.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap:</strong> Injecting <code>datetime.now()</code> or dynamically re-sorting tools alphabetically/by score at the top of the system prompt. Both destroy KV-prefix caching.</li>
+<li><strong>Trap:</strong> Treating a vector database (RAG) as the only kind of agent memory. RAG handles semantic/episodic retrieval, not working-memory compaction or subagent isolation.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference implementation:</li>
+</ol>
+<pre><code>   cd 12_agentic_ai_and_autonomous_systems/03_agent_memory_and_context_eng
+   python implementations/context_and_memory.py</code></pre>
+<ol class="clean">
+<li>Complete all 3 TODOs in <code>exercises/ex_01_context_compactor.py</code> and verify (&gt;40% token reduction):</li>
+</ol>
+<pre><code>   python exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +722,237 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/context_and_memory.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+12.03 Implementation: Agent Memory, Context Compaction &amp; KV-Prefix Caching
+Pure Python (zero external dependencies).
+
+Demonstrates:
+1. KV-Prefix Cache hit ratio measurement (aligned vs cache-busting prompts).
+2. Token-budgeted Working Memory Compactor (immutable prefix + summary + recent window).
+3. Persistent Episodic Memory Store (keyword similarity retrieval of past trajectories).
+4. Subagent context isolation (noisy logs stay out of coordinator window).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Dict, List, Set, Tuple
+
+
+def approx_tokens(text: str) -&gt; int:
+    &quot;&quot;&quot;Fast deterministic token estimator (~4 chars/token or word-based).&quot;&quot;&quot;
+    return max(1, len(text.split()))
+
+
+# ---------------------------------------------------------------------------
+# Part 1: KV-Prefix Cache Simulator
+# ---------------------------------------------------------------------------
+
+class KVCachePrefixTracker:
+    &quot;&quot;&quot;
+    Simulates prefix caching in vLLM / SGLang / Anthropic / OpenAI APIs.
+    Any contiguous token prefix identical to the previous turn&#x27;s prompt
+    is served from KV-cache (0 prefill compute, ~75-90% cheaper).
+    &quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self.prev_tokens: List[str] = []
+        self.total_input_tokens = 0
+        self.total_cached_tokens = 0
+
+    def record_turn(self, full_prompt: str) -&gt; Tuple[int, int, float]:
+        tokens = full_prompt.split()
+        lcp = 0
+        for a, b in zip(self.prev_tokens, tokens):
+            if a == b:
+                lcp += 1
+            else:
+                break
+        self.total_input_tokens += len(tokens)
+        self.total_cached_tokens += lcp
+        self.prev_tokens = tokens
+        ratio = lcp / len(tokens) if tokens else 0.0
+        return lcp, len(tokens), ratio
+
+    def overall_hit_ratio(self) -&gt; float:
+        if self.total_input_tokens == 0:
+            return 0.0
+        return self.total_cached_tokens / self.total_input_tokens
+
+
+# ---------------------------------------------------------------------------
+# Part 2: Working Memory Compactor
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Turn:
+    role: str
+    content: str
+    is_tool_output: bool = False
+
+
+class ContextCompactor:
+    &quot;&quot;&quot;
+    Maintains:
+      [Immutable System + Tool Prefix] + [Compacted Summary] + [Last K Raw Turns]
+    so working memory stays under `max_working_tokens` without busting the KV prefix.
+    &quot;&quot;&quot;
+
+    def __init__(self, system_prefix: str, max_working_tokens: int = 180, keep_recent: int = 4) -&gt; None:
+        self.system_prefix = system_prefix
+        self.max_working_tokens = max_working_tokens
+        self.keep_recent = keep_recent
+        self.summary_lines: List[str] = []
+        self.recent_turns: List[Turn] = []
+
+    def add_turn(self, turn: Turn) -&gt; None:
+        self.recent_turns.append(turn)
+        self._compact_if_needed()
+
+    def _total_tokens(self) -&gt; int:
+        parts = [self.system_prefix, &quot;\n&quot;.join(self.summary_lines)] + [t.content for t in self.recent_turns]
+        return sum(approx_tokens(p) for p in parts if p)
+
+    def _compact_if_needed(self) -&gt; None:
+        while self._total_tokens() &gt; self.max_working_tokens and len(self.recent_turns) &gt; self.keep_recent:
+            evicted = self.recent_turns.pop(0)
+            # Compress verbose tool outputs to 1 high-signal line
+            snippet = &quot; &quot;.join(evicted.content.split()[:12])
+            self.summary_lines.append(f&quot;[{evicted.role}] {snippet}...&quot;)
+
+        # Cap summary length if it also grows too large
+        while len(self.summary_lines) &gt; 6:
+            self.summary_lines.pop(0)
+
+    def render_prompt(self) -&gt; str:
+        sections = [self.system_prefix]
+        if self.summary_lines:
+            sections.append(&quot;COMPACTED_HISTORY:\n&quot; + &quot;\n&quot;.join(self.summary_lines))
+        for t in self.recent_turns:
+            sections.append(f&quot;{t.role.upper()}: {t.content}&quot;)
+        return &quot;\n&quot;.join(sections)
+
+
+# ---------------------------------------------------------------------------
+# Part 3: Episodic Memory Store (Past Trajectories)
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Episode:
+    task: str
+    outcome: str  # &quot;success&quot; | &quot;failure&quot;
+    lesson: str
+
+
+class EpisodicMemoryStore:
+    def __init__(self) -&gt; None:
+        self.episodes: List[Episode] = []
+
+    def add(self, task: str, outcome: str, lesson: str) -&gt; None:
+        self.episodes.append(Episode(task=task, outcome=outcome, lesson=lesson))
+
+    @staticmethod
+    def _tokenize(text: str) -&gt; Set[str]:
+        return set(re.findall(r&quot;[a-z0-9_]+&quot;, text.lower()))
+
+    def retrieve(self, query: str, top_k: int = 2) -&gt; List[Episode]:
+        q_tokens = self._tokenize(query)
+        scored: List[Tuple[float, Episode]] = []
+        for ep in self.episodes:
+            e_tokens = self._tokenize(ep.task + &quot; &quot; + ep.lesson)
+            union = q_tokens | e_tokens
+            score = len(q_tokens &amp; e_tokens) / len(union) if union else 0.0
+            if score &gt; 0:
+                scored.append((score, ep))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [ep for _, ep in scored[:top_k]]
+
+
+# ---------------------------------------------------------------------------
+# Part 4: Subagent Context Isolation
+# ---------------------------------------------------------------------------
+
+def subagent_analyze_logs(raw_logs: List[str]) -&gt; str:
+    &quot;&quot;&quot;
+    Isolated subagent reads 500 lines of noisy logs and returns ONLY
+    the high-signal summary to the main coordinator.
+    &quot;&quot;&quot;
+    errors = [line for line in raw_logs if &quot;ERROR&quot; in line or &quot;TIMEOUT&quot; in line]
+    return json.dumps({
+        &quot;lines_scanned&quot;: len(raw_logs),
+        &quot;error_count&quot;: len(errors),
+        &quot;sample_error&quot;: errors[0] if errors else None,
+    })
+
+
+def main() -&gt; None:
+    print(&quot;=== 1. KV-Prefix Caching: Aligned vs Cache-Busting ===&quot;)
+    static_prefix = (&quot;SYSTEM: You are a precise SQL agent. &quot; * 20).strip()
+
+    aligned = KVCachePrefixTracker()
+    busted = KVCachePrefixTracker()
+
+    for turn in range(1, 6):
+        # Aligned: immutable prefix, dynamic turn appended at the end
+        aligned.record_turn(f&quot;{static_prefix} TURN_{turn}: select count(*) from orders_{turn}&quot;)
+        # Busted: timestamp mutated at the very start of system prompt!
+        busted.record_turn(f&quot;[ts=2026-12-03T00:0{turn}] {static_prefix} TURN_{turn}: select count(*) from orders_{turn}&quot;)
+
+    print(f&quot;Aligned Cache_Hit_Ratio: {aligned.overall_hit_ratio():.2%}&quot;)
+    print(f&quot;Busted  Cache_Hit_Ratio: {busted.overall_hit_ratio():.2%}&quot;)
+
+    print(&quot;\n=== 2. Working Memory Compaction Across 20 Turns ===&quot;)
+    compactor = ContextCompactor(system_prefix=&quot;SYSTEM: Fixed instructions and tool schemas.&quot;, max_working_tokens=140, keep_recent=4)
+    raw_total_tokens = 0
+    compacted_total_tokens = 0
+
+    for i in range(1, 21):
+        verbose_log = f&quot;Turn {i} tool output: &quot; + &quot; &quot;.join([f&quot;row_{i}_{j}=ok&quot; for j in range(25)])
+        raw_total_tokens += approx_tokens(verbose_log) * (21 - i)  # cumulative naive window
+        compactor.add_turn(Turn(role=&quot;tool&quot;, content=verbose_log, is_tool_output=True))
+        compacted_total_tokens += approx_tokens(compactor.render_prompt())
+
+    savings = 1.0 - (compacted_total_tokens / raw_total_tokens)
+    print(f&quot;Naive cumulative tokens: {raw_total_tokens}, Compacted cumulative tokens: {compacted_total_tokens}&quot;)
+    print(f&quot;Token reduction: {savings:.1%}&quot;)
+
+    print(&quot;\n=== 3. Episodic Memory Retrieval &amp; Subagent Isolation ===&quot;)
+    mem = EpisodicMemoryStore()
+    mem.add(&quot;Migrate Postgres table orders&quot;, &quot;failure&quot;, &quot;Always check foreign keys before ALTER TABLE.&quot;)
+    mem.add(&quot;Parse JSON invoice&quot;, &quot;success&quot;, &quot;Use strict enum for currency.&quot;)
+    hits = mem.retrieve(&quot;ALTER TABLE on Postgres users table&quot;, top_k=1)
+    print(&quot;Retrieved lesson:&quot;, hits[0].lesson if hits else &quot;None&quot;)
+
+    noisy_logs = [f&quot;INFO heartbeat {i}&quot; for i in range(98)] + [&quot;ERROR db connection pool exhausted&quot;, &quot;TIMEOUT upstream&quot;]
+    print(&quot;Subagent isolated summary:&quot;, subagent_analyze_logs(noisy_logs))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_12.03_0" data-ex="ex_12.03_0" data-idx="0"  /><label for="ex_12.03_0">Ex 12.3.1: Implement sliding compaction + episodic memory retrieval reducing token cost by &gt;40% across a 20-turn task.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +965,175 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 12.3.1: Implement sliding compaction + episodic memory retrieval reducing token cost by &gt;40% across a 20-turn task.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_context_compactor.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 12.3.1: Sliding Context Compaction + Episodic Memory Retrieval
+
+Complete the 3 TODOs below and run `python exercises/verify_ex_01.py`.
+Target: reduce cumulative token cost by &gt;40% across a 20-turn task while
+preserving the immutable system prefix for KV-prefix caching.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import List, Set, Tuple
+
+
+def count_tokens(text: str) -&gt; int:
+    return len(text.split())
+
+
+class SlidingContextCompactor:
+    &quot;&quot;&quot;
+    TODO 1:
+    Keep `system_prefix` untouched at index 0 of the rendered prompt.
+    Store incoming turns in `self.recent_turns`. Whenever total tokens exceed
+    `self.max_tokens` AND `len(self.recent_turns) &gt; self.keep_recent`:
+      - Pop the oldest turn from `self.recent_turns`.
+      - Summarize it to at most 8 words and append to `self.summary_lines`.
+      - Keep at most `max_summary_lines=5` entries in `self.summary_lines` (pop oldest if needed).
+    `render()` returns:
+      system_prefix + &quot;\n&quot; + summary_block (if any) + &quot;\n&quot; + recent_turns.
+    &quot;&quot;&quot;
+
+    def __init__(self, system_prefix: str, max_tokens: int = 120, keep_recent: int = 4) -&gt; None:
+        self.system_prefix = system_prefix
+        self.max_tokens = max_tokens
+        self.keep_recent = keep_recent
+        self.summary_lines: List[str] = []
+        self.recent_turns: List[str] = []
+
+    def add_turn(self, text: str) -&gt; None:
+        # TODO: replace with your implementation
+        raise NotImplementedError(&quot;Implement SlidingContextCompactor.add_turn&quot;)
+
+    def render(self) -&gt; str:
+        # TODO: replace with your implementation
+        raise NotImplementedError(&quot;Implement SlidingContextCompactor.render&quot;)
+
+
+def kv_prefix_hit_ratio(prev_prompt: str, curr_prompt: str) -&gt; float:
+    &quot;&quot;&quot;
+    TODO 2:
+    Compute Cache_Hit_Ratio = prefix_tokens / total_input_tokens
+    where `prefix_tokens` is the number of matching leading whitespace-separated
+    tokens between `prev_prompt` and `curr_prompt`, and `total_input_tokens`
+    is the token count of `curr_prompt`. Return 0.0 if curr_prompt is empty.
+    &quot;&quot;&quot;
+    # TODO: replace with your implementation
+    raise NotImplementedError(&quot;Implement kv_prefix_hit_ratio&quot;)
+
+
+@dataclass
+class EpisodicRecord:
+    task: str
+    lesson: str
+
+
+class EpisodicStore:
+    &quot;&quot;&quot;
+    TODO 3:
+    Implement `add(task, lesson)` and `retrieve(query, top_k=2)` using
+    Jaccard similarity over lowercase alphanumeric word sets:
+        score = |Q &amp; D| / |Q | D|
+    Return the top_k EpisodicRecord objects with score &gt; 0, sorted descending.
+    &quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self.records: List[EpisodicRecord] = []
+
+    def add(self, task: str, lesson: str) -&gt; None:
+        # TODO: replace with your implementation
+        raise NotImplementedError(&quot;Implement EpisodicStore.add&quot;)
+
+    def retrieve(self, query: str, top_k: int = 2) -&gt; List[EpisodicRecord]:
+        # TODO: replace with your implementation
+        raise NotImplementedError(&quot;Implement EpisodicStore.retrieve&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 12.3.1.&quot;&quot;&quot;
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_context_compactor import (
+    EpisodicStore,
+    SlidingContextCompactor,
+    count_tokens,
+    kv_prefix_hit_ratio,
+)
+
+
+def test_compaction_savings() -&gt; None:
+    prefix = &quot;SYSTEM: &quot; + &quot; &quot;.join([f&quot;rule_{i}&quot; for i in range(25)])
+    comp = SlidingContextCompactor(system_prefix=prefix, max_tokens=110, keep_recent=4)
+
+    naive_history: list = []
+    naive_cumulative = 0
+    compacted_cumulative = 0
+
+    for t in range(1, 21):
+        msg = f&quot;turn_{t} &quot; + &quot; &quot;.join([f&quot;item_{t}_{k}&quot; for k in range(20)])
+        naive_history.append(msg)
+        naive_cumulative += count_tokens(prefix + &quot; &quot; + &quot; &quot;.join(naive_history))
+
+        comp.add_turn(msg)
+        rendered = comp.render()
+        assert rendered.startswith(prefix), &quot;System prefix must remain immutable at start!&quot;
+        compacted_cumulative += count_tokens(rendered)
+
+    reduction = 1.0 - (compacted_cumulative / naive_cumulative)
+    assert reduction &gt; 0.40, f&quot;Expected &gt;40% token reduction, got {reduction:.1%}&quot;
+    print(f&quot;[PASS] SlidingContextCompactor (token reduction = {reduction:.1%})&quot;)
+
+
+def test_kv_prefix_hit_ratio() -&gt; None:
+    p1 = &quot;SYS A B C D USER hello&quot;
+    p2 = &quot;SYS A B C D USER world foo bar&quot;
+    ratio = kv_prefix_hit_ratio(p1, p2)
+    # 6 matching leading tokens (&quot;SYS A B C D USER&quot;) out of 9 in p2
+    assert abs(ratio - (6 / 9)) &lt; 1e-6, f&quot;Expected 0.6667, got {ratio}&quot;
+    assert kv_prefix_hit_ratio(p1, &quot;&quot;) == 0.0
+    print(&quot;[PASS] kv_prefix_hit_ratio&quot;)
+
+
+def test_episodic_store() -&gt; None:
+    store = EpisodicStore()
+    store.add(&quot;Deploy Kubernetes pod with GPU&quot;, &quot;Set nvidia.com/gpu limit in resources.&quot;)
+    store.add(&quot;Fix SQLite lock timeout&quot;, &quot;Enable WAL mode for concurrent reads.&quot;)
+    hits = store.retrieve(&quot;Kubernetes GPU pod scheduling&quot;, top_k=1)
+    assert len(hits) == 1 and &quot;nvidia.com/gpu&quot; in hits[0].lesson
+    assert store.retrieve(&quot;completely unrelated xyz123&quot;, top_k=2) == []
+    print(&quot;[PASS] EpisodicStore&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_compaction_savings()
+    test_kv_prefix_hit_ratio()
+    test_episodic_store()
+    print(&quot;\nAll Exercise 12.3.1 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1259,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

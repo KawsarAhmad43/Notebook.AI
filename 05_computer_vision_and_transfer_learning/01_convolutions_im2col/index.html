@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Conv2d via im2col, Receptive Fields &amp; Depthwise Convs</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\05_computer_vision_and_transfer_learning\01_convolutions_im2col]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,195 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>05.01 — Conv2d via im2col, Receptive Fields &amp; Depthwise Convs</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you are deploying a real-time defect detector on a factory camera streaming <code>1080x1920</code> RGB frames at 60 FPS. Your first prototype uses a naive nested-loop 2D convolution in C or Python, and it runs at 2 frames per second. Why? Because sliding a tiny <code>3x3</code> window across millions of pixels with nested loops wastes 95% of your GPU&#x27;s compute units—modern GPUs are built to multiply giant dense matrices (GEMM), not chase scattered <code>3x3</code> memory patches.</p>
+<p>To hit 60 FPS, deep learning frameworks (cuDNN, PyTorch, TensorRT) do two things:</p>
+<ol class="clean">
+<li><strong>Lower the convolution into a single matrix multiplication</strong> using <code>im2col</code> (Image-to-Column), turning sliding windows into a contiguous GEMM call.</li>
+<li><strong>Factorize heavy <code>3x3</code> convolutions into Depthwise Separable Convolutions</strong> (like MobileNet), cutting FLOPs by ~8–9x with minimal accuracy loss.</li>
+</ol>
+<p>In this lesson, you will master:</p>
+<ul class="clean">
+<li>Exact output shape math with padding, stride, and dilation (and why off-by-one errors break skip connections).</li>
+<li>Effective Receptive Field (ERF) vs theoretical receptive field.</li>
+<li>How <code>im2col</code> + GEMM actually executes <code>Conv2d</code> in memory.</li>
+<li>Why <code>1x1</code> convolutions and Depthwise Separable Convolutions dominate edge vision and modern backbones.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>What happens when you stack convolutions with stride or dilation without checking output dimensions, or confuse parameter count with compute (FLOPs)?</p>
+<pre><code>import torch
+import torch.nn as nn
+
+# Input feature map: (Batch=2, Channels=64, Height=32, Width=32)
+x = torch.randn(2, 64, 32, 32)
+
+# Residual branch: 3x3 conv with dilation=2, padding=1, stride=1
+conv = nn.Conv2d(64, 64, kernel_size=3, stride=1, padding=1, dilation=2)
+out = conv(x)
+
+# Attempt residual addition: x + out
+# RuntimeError: The size of tensor a (32) must match the size of tensor b (30) at non-singleton dimension 3
+residual = x + out</code></pre>
+<p><strong>Why it broke:</strong></p>
+<p>When <code>dilation=2</code>, a <code>3x3</code> kernel has an <em>effective</em> kernel size of <code>D <em> (K - 1) + 1 = 2 </em> (3 - 1) + 1 = 5</code>.</p>
+<p>With <code>padding=1</code>, the output height is:</p>
+<p><code>H_out = floor((32 + 2<em>1 - 2</em>(3-1) - 1) / 1) + 1 = floor((32 + 2 - 4 - 1) / 1) + 1 = 30</code>.</p>
+<p>You needed <code>padding=2</code> (equal to <code>dilation</code> when <code>K=3, S=1</code>) to preserve the <code>32x32</code> spatial resolution!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Output Shape Formula &amp; Receptive Fields</h3>
+<p>For an input tensor <code>(N, C_in, H, W)</code> and a kernel of size <code>K</code>, padding <code>P</code>, stride <code>S</code>, and dilation <code>D</code>:</p>
+<pre><code>Effective kernel span:  K_eff = D * (K - 1) + 1
+Output height:          H_out = floor((H + 2*P - K_eff) / S) + 1
+                              = floor((H + 2*P - D*(K - 1) - 1) / S) + 1
+Output width:           W_out = floor((W + 2*P - D*(K - 1) - 1) / S) + 1</code></pre>
+<p><strong>Concrete example:</strong></p>
+<p>Suppose <code>H = 8, K = 3, P = 1, S = 2, D = 1</code>:</p>
+<p><code>H_out = floor((8 + 2 - 1*(2) - 1) / 2) + 1 = floor(7 / 2) + 1 = 3 + 1 = 4</code>.</p>
+<p><strong>Theoretical vs. Effective Receptive Field (ERF):</strong></p>
+<ul class="clean">
+<li>Two stacked <code>3x3</code> convolutions (stride 1) have the same theoretical receptive field (<code>5x5</code>) as one <code>5x5</code> convolution, because each pixel in layer 2 sees a <code>3x3</code> patch of layer 1, and each border pixel of that patch sees 1 pixel further out (<code>3 + 2 = 5</code>).</li>
+<li>Cost comparison for <code>C</code> channels:</li>
+<li>One <code>5x5</code>: <code>25 * C^2</code> parameters.</li>
+<li>Two <code>3x3</code>: <code>2 <em> 9 </em> C^2 = 18 * C^2</code> parameters (28% cheaper + extra ReLU non-linearity!).</li>
+<li><strong>Effective Receptive Field:</strong> Not all pixels in a <code>5x5</code> receptive field contribute equally. Because central paths have many more routes through the grid than corner paths, the gradient/activation sensitivity follows a <strong>Gaussian</strong> concentrated at the center. That is why modern architectures (ConvNeXt, dilated convs, ViTs) explicitly widen receptive fields.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. How <code>im2col</code> + GEMM Works</h3>
+<p>A <code>Conv2d</code> weight tensor has shape <code>(C_out, C_in, K_h, K_w)</code>.</p>
+<p>Instead of sliding this 4D filter across <code>(N, C_in, H, W)</code> in 6 nested loops, <code>im2col</code> extracts every <code>C_in x K_h x K_w</code> patch that the kernel will touch and flattens each patch into a <strong>column</strong> (or row) of a 2D matrix:</p>
+<pre><code>Input Image: (N, C_in, H, W)
+   |
+   |  im2col (extract &amp; flatten all H_out * W_out patches)
+   v
+Col Matrix X_col: (N * H_out * W_out,  C_in * K_h * K_w)
+                                              x
+Weight Matrix W_col: (C_in * K_h * K_w,  C_out)
+   |
+   |  Single BLAS GEMM:  Y_col = X_col @ W_col + bias
+   v
+Output Matrix Y_col: (N * H_out * W_out,  C_out)
+   |
+   |  Reshape &amp; Transpose
+   v
+Output Tensor: (N, C_out, H_out, W_out)</code></pre>
+<p><strong>Concrete numbers:</strong></p>
+<p>Let <code>N = 2</code>, <code>C_in = 3</code>, <code>H = 4</code>, <code>W = 4</code>, <code>K = 3</code>, <code>P = 0</code>, <code>S = 1</code>, <code>C_out = 16</code>.</p>
+<ul class="clean">
+<li><code>H_out = (4 - 3)/1 + 1 = 2</code>, <code>W_out = 2</code>. Total spatial positions per image = <code>2 * 2 = 4</code>.</li>
+<li>Each patch has <code>3 <em> 3 </em> 3 = 27</code> numbers.</li>
+<li><code>X_col</code> has shape <code>(2 * 4, 27) = (8, 27)</code>.</li>
+<li><code>W_col</code> has shape <code>(27, 16)</code>.</li>
+<li><code>X_col @ W_col</code> produces <code>(8, 16)</code>, which reshapes to <code>(2, 2, 2, 16)</code> and transposes to <code>(2, 16, 2, 2)</code>.</li>
+</ul>
+<p><strong>Memory trade-off:</strong> <code>im2col</code> duplicates overlapping pixels in memory by up to <code>K_h * K_w</code> times (e.g., <code>9x</code> for a <code>3x3</code> conv). That is why production libraries tile <code>im2col</code> in SRAM/shared memory (implicit GEMM) rather than materializing the entire <code>X_col</code> matrix in global VRAM at once.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. <code>1x1</code> Convolutions &amp; Depthwise Separable Convolutions</h3>
+<p>A standard <code>3x3</code> convolution mixes <strong>spatial neighbors</strong> and <strong>channels</strong> simultaneously in one big step:</p>
+<pre><code>Standard Conv FLOPs (per output pixel) = C_in * C_out * K * K</code></pre>
+<p>For <code>C_in = 256, C_out = 256, K = 3</code>, that is <code>256 <em> 256 </em> 9 = 589,824</code> multiply-adds per pixel.</p>
+<p><strong>Depthwise Separable Convolution</strong> (MobileNet / Xception) splits this into two cheap steps:</p>
+<ol class="clean">
+<li><strong>Depthwise Conv (<code>groups = C_in</code>):</strong> Apply one separate <code>3x3</code> filter <em>per input channel</em> (no cross-channel mixing).</li>
+</ol>
+<ul class="clean">
+<li>FLOPs per pixel: <code>C_in <em> K </em> K</code></li>
+</ul>
+<ol class="clean">
+<li><strong>Pointwise Conv (<code>1x1</code> conv):</strong> Mix the channels at each pixel using a <code>1x1</code> convolution.</li>
+</ol>
+<ul class="clean">
+<li>FLOPs per pixel: <code>C_in * C_out</code></li>
+</ul>
+<pre><code>Total Separable FLOPs = C_in * K * K + C_in * C_out
+
+Speedup ratio = (C_in * C_out * K^2) / (C_in * K^2 + C_in * C_out)
+              = 1 / (1/C_out + 1/K^2)</code></pre>
+<p>When <code>C_out = 256</code> and <code>K = 3</code>, <code>1/256 + 1/9 ≈ 1/8.6</code> — nearly <strong>9x fewer FLOPs and parameters</strong>!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Check the two files inside <code>implementations/</code>:</p>
+<ol class="clean">
+<li><a href="implementations/conv2d_im2col_numpy.py"><code>implementations/conv2d_im2col_numpy.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>compute_output_dims(h, w, k_h, k_w, stride, padding, dilation)</code>: Implements the exact floor formula.</li>
+<li><code>im2col_2d(x, k_h, k_w, stride, padding, dilation)</code>: Pads <code>x</code> with <code>np.pad</code>, then uses vectorized index broadcasting (<code>i0 + i1</code>, <code>j0 + j1</code>) to extract all patches in one NumPy indexing operation—no slow Python loops over pixels.</li>
+<li><code>conv2d_im2col(x, weight, bias, ...)</code>: Reshapes <code>weight</code> to <code>(C_in <em> K_h </em> K_w, C_out)</code>, multiplies <code>cols @ w_col</code>, adds bias, and reshapes back to <code>(N, C_out, H_out, W_out)</code>.</li>
+<li><code>verify_against_pytorch()</code>: Runs random tensors through both our NumPy <code>conv2d_im2col</code> and <code>torch.nn.Conv2d</code> and asserts <code>np.allclose(..., atol=1e-5)</code>.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/pytorch_conv_patterns.py"><code>implementations/pytorch_conv_patterns.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>DepthwiseSeparableConv</code>: Clean PyTorch <code>nn.Module</code> combining <code>groups=in_channels</code> spatial conv + <code>1x1</code> pointwise conv + BatchNorm + ReLU6.</li>
+<li><code>count_params_and_flops(...)</code>: Profiles a 4-stage CNN to demonstrate how <strong>early layers</strong> (<code>224x224</code>) have tiny parameter counts but <strong>huge FLOPs</strong>, while <strong>late layers</strong> (<code>7x7</code>) have <strong>huge parameter counts</strong> but tiny FLOPs.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap: &quot;1x1 convs are always cheap.&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> A <code>1x1</code> conv has <code>C_in <em> C_out</code> parameters, which looks small. But if you place it at high spatial resolution (<code>H=224, W=224</code>), its FLOPs are <code>224 </em> 224 <em> C_in </em> C_out</code>, which can dominate inference latency. Always separate <strong>parameter count</strong> (memory for weights) from <strong>MACs/FLOPs</strong> (compute &amp; activation memory).</li>
+</ul>
+<ol class="clean">
+<li><strong>Trap: &quot;Depthwise convs are always 9x faster on GPU.&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> Depthwise <code>3x3</code> convs have very low <strong>arithmetic intensity</strong> (few FLOPs per byte loaded from VRAM), making them <strong>memory-bandwidth bound</strong> on GPUs. On mobile CPUs/NPUs they are much faster; on datacenter GPUs (A100/H100), standard <code>3x3</code> or fused ConvNeXt blocks often utilize Tensor Cores better.</li>
+</ul>
+<ol class="clean">
+<li><strong>Trap: &quot;Why does <code>im2col</code> waste memory?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> Materializing <code>X_col</code> expands memory by <code>K_h * K_w</code> (9x for <code>3x3</code>). Production cuDNN kernels use <strong>implicit GEMM</strong> (computing <code>im2col</code> addresses on the fly in registers/shared memory) or <strong>Winograd</strong> (<code>F(2x2, 3x3)</code> reduces multiplications by 2.25x for <code>3x3</code> stride-1 convs).</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the implementation scripts:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/01_convolutions_im2col/implementations/conv2d_im2col_numpy.py
+   python 05_computer_vision_and_transfer_learning/01_convolutions_im2col/implementations/pytorch_conv_patterns.py</code></pre>
+<ol class="clean">
+<li>Complete <code>exercises/ex_01_im2col_conv2d.py</code> (fill in the <code>TODO</code> blocks using the hints).</li>
+<li>Run the automated verifier:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/01_convolutions_im2col/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +811,292 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/conv2d_im2col_numpy.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch Conv2d via im2col + GEMM in NumPy, verified against PyTorch.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import numpy as np
+
+
+def compute_output_dims(
+    h_in: int,
+    w_in: int,
+    k_h: int,
+    k_w: int,
+    stride: int = 1,
+    padding: int = 0,
+    dilation: int = 1,
+) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;Compute (H_out, W_out) for a 2D convolution.&quot;&quot;&quot;
+    k_h_eff = dilation * (k_h - 1) + 1
+    k_w_eff = dilation * (k_w - 1) + 1
+    h_out = (h_in + 2 * padding - k_h_eff) // stride + 1
+    w_out = (w_in + 2 * padding - k_w_eff) // stride + 1
+    if h_out &lt;= 0 or w_out &lt;= 0:
+        raise ValueError(
+            f&quot;Invalid output dimensions ({h_out}, {w_out}) for input ({h_in}, {w_in}).&quot;
+        )
+    return h_out, w_out
+
+
+def im2col_2d(
+    x: np.ndarray,
+    k_h: int,
+    k_w: int,
+    stride: int = 1,
+    padding: int = 0,
+    dilation: int = 1,
+) -&gt; tuple[np.ndarray, int, int]:
+    &quot;&quot;&quot;
+    Lower a 4D tensor (N, C_in, H, W) into a 2D column matrix for GEMM.
+
+    Returns:
+        cols: shape (N * H_out * W_out, C_in * k_h * k_w)
+        h_out: output height
+        w_out: output width
+    &quot;&quot;&quot;
+    n, c_in, h_in, w_in = x.shape
+    h_out, w_out = compute_output_dims(
+        h_in, w_in, k_h, k_w, stride=stride, padding=padding, dilation=dilation
+    )
+
+    if padding &gt; 0:
+        x_padded = np.pad(
+            x,
+            pad_width=((0, 0), (0, 0), (padding, padding), (padding, padding)),
+            mode=&quot;constant&quot;,
+            constant_values=0.0,
+        )
+    else:
+        x_padded = x
+
+    # Offsets inside a single kernel window (accounting for dilation)
+    i0 = np.repeat(np.arange(k_h) * dilation, k_w)
+    i0 = np.tile(i0, c_in)  # (C_in * k_h * k_w,)
+    j0 = np.tile(np.arange(k_w) * dilation, k_h * c_in)  # (C_in * k_h * k_w,)
+
+    # Top-left starting coordinates of each output patch
+    i1 = stride * np.repeat(np.arange(h_out), w_out)  # (H_out * W_out,)
+    j1 = stride * np.tile(np.arange(w_out), h_out)    # (H_out * W_out,)
+
+    # Broadcast to gather all patches: (H_out * W_out, C_in * k_h * k_w)
+    i = i1[:, None] + i0[None, :]
+    j = j1[:, None] + j0[None, :]
+    k = np.repeat(np.arange(c_in), k_h * k_w)[None, :]  # (1, C_in * k_h * k_w)
+
+    # cols_3d shape: (N, H_out * W_out, C_in * k_h * k_w)
+    cols_3d = x_padded[:, k, i, j]
+    cols = cols_3d.reshape(n * h_out * w_out, c_in * k_h * k_w)
+    return cols, h_out, w_out
+
+
+def conv2d_im2col(
+    x: np.ndarray,
+    weight: np.ndarray,
+    bias: np.ndarray | None = None,
+    stride: int = 1,
+    padding: int = 0,
+    dilation: int = 1,
+) -&gt; np.ndarray:
+    &quot;&quot;&quot;
+    2D convolution via im2col + GEMM.
+
+    Args:
+        x: (N, C_in, H, W)
+        weight: (C_out, C_in, k_h, k_w)
+        bias: optional (C_out,)
+    Returns:
+        out: (N, C_out, H_out, W_out)
+    &quot;&quot;&quot;
+    n = x.shape[0]
+    c_out, c_in, k_h, k_w = weight.shape
+    if x.shape[1] != c_in:
+        raise ValueError(f&quot;Expected {c_in} input channels, got {x.shape[1]}.&quot;)
+
+    cols, h_out, w_out = im2col_2d(
+        x, k_h, k_w, stride=stride, padding=padding, dilation=dilation
+    )
+
+    # Reshape weights to (C_in * k_h * k_w, C_out) for GEMM
+    w_col = weight.reshape(c_out, -1).T
+
+    # Single dense matrix multiply
+    out_col = cols @ w_col  # (N * H_out * W_out, C_out)
+    if bias is not None:
+        out_col = out_col + bias[None, :]
+
+    # Reshape back to (N, H_out, W_out, C_out) then transpose to NCHW
+    out = out_col.reshape(n, h_out, w_out, c_out).transpose(0, 3, 1, 2)
+    return out
+
+
+def verify_against_pytorch() -&gt; None:
+    &quot;&quot;&quot;Verify im2col Conv2d against torch.nn.Conv2d across multiple configs.&quot;&quot;&quot;
+    try:
+        import torch
+        import torch.nn as nn
+    except ImportError:
+        print(&quot;PyTorch not installed; skipping torch.nn.Conv2d comparison.&quot;)
+        return
+
+    rng = np.random.default_rng(42)
+    configs = [
+        {&quot;n&quot;: 2, &quot;c_in&quot;: 3, &quot;c_out&quot;: 8, &quot;h&quot;: 12, &quot;w&quot;: 12, &quot;k&quot;: 3, &quot;s&quot;: 1, &quot;p&quot;: 1, &quot;d&quot;: 1},
+        {&quot;n&quot;: 2, &quot;c_in&quot;: 4, &quot;c_out&quot;: 6, &quot;h&quot;: 15, &quot;w&quot;: 11, &quot;k&quot;: 3, &quot;s&quot;: 2, &quot;p&quot;: 1, &quot;d&quot;: 1},
+        {&quot;n&quot;: 1, &quot;c_in&quot;: 3, &quot;c_out&quot;: 5, &quot;h&quot;: 16, &quot;w&quot;: 16, &quot;k&quot;: 3, &quot;s&quot;: 1, &quot;p&quot;: 2, &quot;d&quot;: 2},
+        {&quot;n&quot;: 3, &quot;c_in&quot;: 8, &quot;c_out&quot;: 4, &quot;h&quot;: 9, &quot;w&quot;: 9, &quot;k&quot;: 1, &quot;s&quot;: 1, &quot;p&quot;: 0, &quot;d&quot;: 1},
+    ]
+
+    for idx, cfg in enumerate(configs):
+        x_np = rng.standard_normal(
+            (cfg[&quot;n&quot;], cfg[&quot;c_in&quot;], cfg[&quot;h&quot;], cfg[&quot;w&quot;]), dtype=np.float32
+        )
+        conv = nn.Conv2d(
+            cfg[&quot;c_in&quot;],
+            cfg[&quot;c_out&quot;],
+            kernel_size=cfg[&quot;k&quot;],
+            stride=cfg[&quot;s&quot;],
+            padding=cfg[&quot;p&quot;],
+            dilation=cfg[&quot;d&quot;],
+            bias=True,
+        )
+        with torch.no_grad():
+            y_torch = conv(torch.from_numpy(x_np)).numpy()
+            w_np = conv.weight.numpy()
+            b_np = conv.bias.numpy()
+
+        y_np = conv2d_im2col(
+            x_np, w_np, b_np, stride=cfg[&quot;s&quot;], padding=cfg[&quot;p&quot;], dilation=cfg[&quot;d&quot;]
+        )
+        max_diff = float(np.max(np.abs(y_np - y_torch)))
+        assert np.allclose(y_np, y_torch, atol=1e-5), f&quot;Config {idx} failed: max_diff={max_diff}&quot;
+        print(f&quot;Config {idx} passed | shape={y_np.shape} | max_diff={max_diff:.2e}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    verify_against_pytorch()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pytorch_conv_patterns.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production PyTorch convolution patterns: Depthwise Separable Conv &amp; FLOP/Param profiling.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+
+
+class DepthwiseSeparableConv(nn.Module):
+    &quot;&quot;&quot;
+    MobileNet-style Depthwise Separable Convolution:
+      1. Depthwise 3x3 (groups = in_channels): spatial filtering per channel.
+      2. Pointwise 1x1: linear channel mixing.
+    &quot;&quot;&quot;
+
+    def __init__(
+        self,
+        in_channels: int,
+        out_channels: int,
+        kernel_size: int = 3,
+        stride: int = 1,
+        padding: int = 1,
+    ) -&gt; None:
+        super().__init__()
+        self.depthwise = nn.Conv2d(
+            in_channels,
+            in_channels,
+            kernel_size=kernel_size,
+            stride=stride,
+            padding=padding,
+            groups=in_channels,
+            bias=False,
+        )
+        self.bn1 = nn.BatchNorm2d(in_channels)
+        self.pointwise = nn.Conv2d(
+            in_channels, out_channels, kernel_size=1, stride=1, padding=0, bias=False
+        )
+        self.bn2 = nn.BatchNorm2d(out_channels)
+        self.act = nn.ReLU6(inplace=True)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        x = self.act(self.bn1(self.depthwise(x)))
+        x = self.act(self.bn2(self.pointwise(x)))
+        return x
+
+
+def conv_macs_and_params(
+    h_out: int,
+    w_out: int,
+    c_in: int,
+    c_out: int,
+    k: int,
+    groups: int = 1,
+) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;Return (parameter_count, MACs) for a Conv2d layer without bias.&quot;&quot;&quot;
+    params = (c_in // groups) * c_out * k * k
+    macs = h_out * w_out * params
+    return params, macs
+
+
+def compare_standard_vs_separable() -&gt; None:
+    &quot;&quot;&quot;Demonstrate parameter and MAC savings + early vs late layer trade-off.&quot;&quot;&quot;
+    c_in, c_out, k, h, w = 256, 256, 3, 28, 28
+    std_conv = nn.Conv2d(c_in, c_out, kernel_size=k, padding=1, bias=False)
+    sep_conv = DepthwiseSeparableConv(c_in, c_out, kernel_size=k, padding=1)
+
+    std_params, std_macs = conv_macs_and_params(h, w, c_in, c_out, k, groups=1)
+    dw_params, dw_macs = conv_macs_and_params(h, w, c_in, c_in, k, groups=c_in)
+    pw_params, pw_macs = conv_macs_and_params(h, w, c_in, c_out, 1, groups=1)
+
+    sep_params = dw_params + pw_params
+    sep_macs = dw_macs + pw_macs
+
+    print(f&quot;Standard 3x3 Conv:  params={std_params:,}, MACs={std_macs:,}&quot;)
+    print(f&quot;Depthwise Sep Conv: params={sep_params:,}, MACs={sep_macs:,}&quot;)
+    print(f&quot;Reduction factor:   {std_macs / sep_macs:.2f}x fewer MACs&quot;)
+
+    x = torch.randn(2, c_in, h, w)
+    assert std_conv(x).shape == sep_conv(x).shape == (2, c_out, h, w)
+
+    print(&quot;\n--- Early Layer vs Late Layer Trap ---&quot;)
+    early_p, early_m = conv_macs_and_params(224, 224, 3, 64, 3)
+    late_p, late_m = conv_macs_and_params(7, 7, 512, 512, 3)
+    print(f&quot;Early (224x224, 3-&gt;64):   params={early_p:&gt;9,} | MACs={early_m:&gt;12,}&quot;)
+    print(f&quot;Late  (7x7, 512-&gt;512):    params={late_p:&gt;9,} | MACs={late_m:&gt;12,}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    compare_standard_vs_separable()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_05.01_0" data-ex="ex_05.01_0" data-idx="0"  /><label for="ex_05.01_0">Ex 05.1.1: Implement im2col Conv2d in NumPy and pass np.allclose against PyTorch.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1109,211 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 05.1.1: Implement im2col Conv2d in NumPy and pass np.allclose against PyTorch.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_im2col_conv2d.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 05.1.1: Implement Conv2d via im2col + GEMM in NumPy.
+
+Complete the TODOs below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import numpy as np
+
+
+def compute_output_dims(
+    h_in: int,
+    w_in: int,
+    k_h: int,
+    k_w: int,
+    stride: int = 1,
+    padding: int = 0,
+    dilation: int = 1,
+) -&gt; tuple[int, int]:
+    &quot;&quot;&quot;
+    TODO 1: Compute (h_out, w_out) using the dilated convolution formula:
+      h_out = floor((h_in + 2*padding - dilation*(k_h - 1) - 1) / stride) + 1
+    Raise ValueError if h_out &lt;= 0 or w_out &lt;= 0.
+    &quot;&quot;&quot;
+    # Hint: Use integer floor division `//`
+    raise NotImplementedError(&quot;Implement compute_output_dims&quot;)
+
+
+def im2col_2d(
+    x: np.ndarray,
+    k_h: int,
+    k_w: int,
+    stride: int = 1,
+    padding: int = 0,
+    dilation: int = 1,
+) -&gt; tuple[np.ndarray, int, int]:
+    &quot;&quot;&quot;
+    TODO 2: Lower x of shape (N, C_in, H, W) into a 2D matrix `cols`
+    of shape (N * H_out * W_out, C_in * k_h * k_w), and return (cols, h_out, w_out).
+
+    Step-by-step hints:
+      1. Call compute_output_dims to get h_out, w_out.
+      2. If padding &gt; 0, zero-pad H and W axes of x using np.pad.
+      3. Either use vectorized index arrays (i0, j0, i1, j1) or loop over
+         (n, h_out, w_out) to extract each (C_in, k_h, k_w) patch and flatten it.
+         (Vectorized indexing is preferred; both pass the verifier.)
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement im2col_2d&quot;)
+
+
+def conv2d_im2col_forward(
+    x: np.ndarray,
+    weight: np.ndarray,
+    bias: np.ndarray | None = None,
+    stride: int = 1,
+    padding: int = 0,
+    dilation: int = 1,
+) -&gt; np.ndarray:
+    &quot;&quot;&quot;
+    TODO 3: Compute 2D convolution using im2col_2d + matrix multiplication.
+
+    Args:
+        x: (N, C_in, H, W)
+        weight: (C_out, C_in, k_h, k_w)
+        bias: optional (C_out,)
+    Returns:
+        out: (N, C_out, H_out, W_out)
+
+    Step-by-step hints:
+      1. Call im2col_2d to get cols of shape (N * H_out * W_out, C_in * k_h * k_w).
+      2. Reshape weight to (C_out, -1) and transpose to (C_in * k_h * k_w, C_out).
+      3. Multiply: out_col = cols @ w_col. Add bias[None, :] if bias is not None.
+      4. Reshape out_col to (N, H_out, W_out, C_out) and transpose(0, 3, 1, 2).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement conv2d_im2col_forward&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 05.1.1 (im2col Conv2d).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import numpy as np
+
+from ex_01_im2col_conv2d import (
+    compute_output_dims,
+    conv2d_im2col_forward,
+    im2col_2d,
+)
+
+
+def _naive_conv2d_ref(
+    x: np.ndarray,
+    weight: np.ndarray,
+    bias: np.ndarray | None,
+    stride: int,
+    padding: int,
+    dilation: int,
+) -&gt; np.ndarray:
+    &quot;&quot;&quot;Pure NumPy reference loop for verification when PyTorch is absent.&quot;&quot;&quot;
+    n, c_in, h, w = x.shape
+    c_out, _, k_h, k_w = weight.shape
+    h_out = (h + 2 * padding - dilation * (k_h - 1) - 1) // stride + 1
+    w_out = (w + 2 * padding - dilation * (k_w - 1) - 1) // stride + 1
+    x_pad = np.pad(x, ((0, 0), (0, 0), (padding, padding), (padding, padding)))
+    out = np.zeros((n, c_out, h_out, w_out), dtype=x.dtype)
+    for b in range(n):
+        for oc in range(c_out):
+            for oh in range(h_out):
+                for ow in range(w_out):
+                    hs = oh * stride
+                    ws = ow * stride
+                    patch = x_pad[
+                        b,
+                        :,
+                        hs : hs + dilation * k_h : dilation,
+                        ws : ws + dilation * k_w : dilation,
+                    ]
+                    val = np.sum(patch * weight[oc])
+                    if bias is not None:
+                        val += bias[oc]
+                    out[b, oc, oh, ow] = val
+    return out
+
+
+def run_tests() -&gt; None:
+    # 1. Output dimension checks
+    assert compute_output_dims(32, 32, 3, 3, stride=1, padding=1, dilation=1) == (32, 32)
+    assert compute_output_dims(32, 32, 3, 3, stride=1, padding=1, dilation=2) == (30, 30)
+    assert compute_output_dims(8, 8, 3, 3, stride=2, padding=1, dilation=1) == (4, 4)
+
+    # 2. im2col shape check
+    rng = np.random.default_rng(123)
+    x_dummy = rng.standard_normal((2, 3, 6, 6), dtype=np.float32)
+    cols, h_out, w_out = im2col_2d(x_dummy, 3, 3, stride=1, padding=0, dilation=1)
+    assert (h_out, w_out) == (4, 4)
+    assert cols.shape == (2 * 4 * 4, 3 * 3 * 3), f&quot;Unexpected cols shape: {cols.shape}&quot;
+
+    # 3. Full Conv2d numerical check
+    configs = [
+        {&quot;n&quot;: 2, &quot;c_in&quot;: 3, &quot;c_out&quot;: 5, &quot;h&quot;: 10, &quot;w&quot;: 10, &quot;k&quot;: 3, &quot;s&quot;: 1, &quot;p&quot;: 1, &quot;d&quot;: 1},
+        {&quot;n&quot;: 2, &quot;c_in&quot;: 4, &quot;c_out&quot;: 7, &quot;h&quot;: 11, &quot;w&quot;: 9, &quot;k&quot;: 3, &quot;s&quot;: 2, &quot;p&quot;: 1, &quot;d&quot;: 1},
+        {&quot;n&quot;: 1, &quot;c_in&quot;: 3, &quot;c_out&quot;: 4, &quot;h&quot;: 12, &quot;w&quot;: 12, &quot;k&quot;: 3, &quot;s&quot;: 1, &quot;p&quot;: 2, &quot;d&quot;: 2},
+    ]
+
+    has_torch = False
+    try:
+        import torch
+        import torch.nn.functional as F
+
+        has_torch = True
+    except ImportError:
+        pass
+
+    for idx, cfg in enumerate(configs):
+        x = rng.standard_normal((cfg[&quot;n&quot;], cfg[&quot;c_in&quot;], cfg[&quot;h&quot;], cfg[&quot;w&quot;]), dtype=np.float32)
+        w = rng.standard_normal((cfg[&quot;c_out&quot;], cfg[&quot;c_in&quot;], cfg[&quot;k&quot;], cfg[&quot;k&quot;]), dtype=np.float32)
+        b = rng.standard_normal((cfg[&quot;c_out&quot;],), dtype=np.float32)
+
+        y_user = conv2d_im2col_forward(
+            x, w, b, stride=cfg[&quot;s&quot;], padding=cfg[&quot;p&quot;], dilation=cfg[&quot;d&quot;]
+        )
+        y_ref = _naive_conv2d_ref(
+            x, w, b, stride=cfg[&quot;s&quot;], padding=cfg[&quot;p&quot;], dilation=cfg[&quot;d&quot;]
+        )
+        assert y_user.shape == y_ref.shape, f&quot;Shape mismatch: {y_user.shape} vs {y_ref.shape}&quot;
+        assert np.allclose(y_user, y_ref, atol=1e-5), f&quot;Value mismatch on config {idx}&quot;
+
+        if has_torch:
+            y_torch = F.conv2d(
+                torch.from_numpy(x),
+                torch.from_numpy(w),
+                torch.from_numpy(b),
+                stride=cfg[&quot;s&quot;],
+                padding=cfg[&quot;p&quot;],
+                dilation=cfg[&quot;d&quot;],
+            ).numpy()
+            assert np.allclose(y_user, y_torch, atol=1e-5), f&quot;PyTorch mismatch on config {idx}&quot;
+
+    print(&quot;ALL TESTS PASSED for Ex 05.1.1 (im2col Conv2d)!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1439,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

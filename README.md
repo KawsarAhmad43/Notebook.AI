@@ -1,4 +1,5 @@
 # Complete AI/ML Architect & Engineer Master Curriculum (17 Phases, 73 Topics)
+# Complete AI/ML Architect & Engineer Master Curriculum (18 Phases, 82 Topics)
 
 > **Goal:** Zero-blind-spot engineering and research mastery across the full modern AI/ML landscape — prepared for interviews and production systems at **Google DeepMind, OpenAI, Anthropic, Meta FAIR, NVIDIA, FAANG, Quant/Fintech, and frontier AI startups**.
 
@@ -12,6 +13,7 @@
 ---
 
 ## Complete 17-Phase Sequential Architecture
+## Complete 18-Phase Sequential Architecture
 
 | Phase | Folder | Focus Area | Topics |
 | :--- | :--- | :--- | :--- |
@@ -32,6 +34,7 @@
 | **14** | `14_explainable_ai_and_ai_safety/` | **Explainable AI (XAI), Mech Interp & Safety** | TreeSHAP/LIME/PDP, Grad-CAM/Integrated Gradients, Superposition/SAEs/Logit Lens, Fairness, Prompt Injection & Red-Teaming |
 | **15** | `15_mlops_inference_and_edge_ai/` | **MLOps, Distributed Training, Inference & Edge AI** | DDP/FSDP/ZeRO/3D Parallelism, vLLM/PagedAttention/Speculative/Quantization, Edge Pruning/QAT/TensorRT/ExecuTorch, Feature Stores/Caching/Drift |
 | **16** | `16_system_design_and_interview_mastery/` | **ML System Design & Interview Mastery** | 7-Step Principal Framework & Scale Math, 10 End-to-End Blueprints, Timed 45-Min From-Scratch Drills & Flagship Capstone |
+| **17** | `17_frontier_ai_and_staff_architect/` | **Frontier AI, AutoML, Quantum ML & Staff Mastery** | AutoML & NAS (Stacking/FLAML/DARTS), Quantum ML (Statevectors/VQC/Parameter-Shift), Conformal Prediction, Continual/Federated/DP-SGD, AI FinOps & Incident Forensics |
 
 
 ## Run The centralize UI renderer

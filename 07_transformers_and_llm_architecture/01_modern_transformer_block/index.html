@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Modern Decoder Block: Pre-Norm, SwiGLU &amp; RoPE</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\07_transformers_and_llm_architecture\01_modern_transformer_block]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,159 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>07.01 — Modern Decoder Block: Pre-Norm, SwiGLU &amp; RoPE</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In 2017, the original Transformer used <strong>Post-LayerNorm</strong>, <strong>ReLU</strong> feed-forward networks, and <strong>learned or sinusoidal absolute position embeddings</strong> added to the input tokens. When teams scaled that exact recipe to 32+ layers and long context windows, three things broke in production:</p>
+<ol class="clean">
+<li><strong>Gradient instability at depth:</strong> In Post-Norm (<code>LayerNorm(x + Sublayer(x))</code>), every residual connection passes through a normalization Jacobian on the backward pass. At 24–80 layers, gradients near the output explode while gradients near the input vanish unless you babysit learning-rate warmup.</li>
+<li><strong>Dead neurons and suboptimal capacity:</strong> Standard ReLU (<code>max(0, x)</code>) zeroes out negative pre-activations permanently, wasting FFN capacity.</li>
+<li><strong>Context length walls:</strong> Absolute position embeddings (<code>nn.Embedding(2048, d_model)</code>) have no notion of relative distance <code>(m - n)</code> and hard-crash or collapse into gibberish if you pass token 2049 at inference time.</li>
+</ol>
+<p>Every modern open-weight LLM (Llama-3, Qwen-2.5, Mistral, DeepSeek, Gemma) fixes these three problems with the <strong>Modern Decoder Block</strong>: <strong>Pre-RMSNorm</strong>, <strong>SwiGLU</strong>, and <strong>Rotary Position Embeddings (RoPE)</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is what happens when you naively apply RoPE to <strong>Values (<code>V</code>)</strong> as well as Queries (<code>Q</code>) and Keys (<code>K</code>), or use absolute position embeddings beyond their trained length:</p>
+<pre><code>import torch
+import torch.nn as nn
+
+# Bug 1: Absolute position embedding hard-crashes past trained context
+pos_emb = nn.Embedding(2048, 512)
+tokens_pos = torch.arange(2050)  # Inference prompt has 2050 tokens
+# pos_emb(tokens_pos) -&gt; IndexError: index out of range in self!
+
+# Bug 2: Rotating V in attention (common interview bug!)
+# Suppose token 5 attends to token 2, and we rotated Q, K, AND V:
+# Attention score &lt;R_5 q, R_2 k&gt; depends only on (5 - 2) = 3 (GOOD).
+# Weighted sum: sum_n alpha_n * (R_n v_n) -&gt; Output is rotated by absolute
+# position n, injecting raw position phase into semantic content (BAD!).</code></pre>
+<p>Rotating <code>V</code> injects absolute position phase directly into the residual stream&#x27;s value representation, breaking translation invariance and hurting downstream layers.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>Architecture Overview: The Modern Decoder Block</h3>
+<pre><code>Input x: (B, T, d_model)
+   │
+   ├──────────────────────────────────────────┐  (Residual Highway: untouched!)
+   ▼                                          │
+RMSNorm(x)                                    │
+   │                                          │
+   ▼                                          │
+Project Q, K, V: each (B, H, T, d_head)       │
+   ├─► Apply RoPE to Q and K ONLY!            │
+   ├─► Causal Attention(Q, K, V)              │
+   └─► Output Projection W_o                  │
+   │                                          │
+   ▼                                          ▼
+   + ◄────────────────────────────────────────┘
+   │  h: (B, T, d_model)
+   ├──────────────────────────────────────────┐  (Residual Highway: untouched!)
+   ▼                                          │
+RMSNorm(h)                                    │
+   │                                          │
+   ▼                                          │
+SwiGLU: (h @ W_1 * SiLU(h @ W_3)) @ W_2       │
+   │                                          │
+   ▼                                          ▼
+   + ◄────────────────────────────────────────┘
+   │
+   ▼
+Output: (B, T, d_model)</code></pre>
+<p>Notice the <strong>Residual Highway</strong>: <code>x</code> flows straight from input to output through pure additions (<code>+</code>). Nothing sits on the main path to attenuate or distort gradients.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>Piece 1: Pre-RMSNorm vs. LayerNorm</h3>
+<p>Standard LayerNorm computes both the mean $\mu$ and variance $\sigma^2$:</p>
+<p>$$\text{LayerNorm}(x) = \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} \odot \gamma + \beta$$</p>
+<p>Zhang &amp; Sennrich (2019) showed that mean-centering is largely unnecessary when you already have a linear projection before and after. <strong>RMSNorm</strong> drops the mean subtraction and the bias $\beta$:</p>
+<p>$$\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}} \odot \gamma$$</p>
+<p><strong>Concrete Example (<code>d = 4</code>, <code>gamma = [1, 1, 1, 1]</code>, <code>eps = 1e-6</code>):</strong></p>
+<ul class="clean">
+<li>Let $x = [2.0, -2.0, 1.0, 1.0]$.</li>
+<li>Mean square: $(4 + 4 + 1 + 1) / 4 = 10 / 4 = 2.5$.</li>
+<li>RMS: $\sqrt{2.5} \approx 1.5811$.</li>
+<li>Normalized: $x / 1.5811 = [1.2649, -1.2649, 0.6325, 0.6325]$.</li>
+</ul>
+<p><strong>Why it matters:</strong> Fewer reductions across the hidden dimension (no mean pass), no $\beta$ parameter to store, and ~10–15% faster fused kernels on GPU. In mixed precision (<code>bf16</code>/<code>fp16</code>), <strong>always upcast <code>x</code> to <code>float32</code> before squaring</strong>, then cast back to <code>bf16</code> after multiplying by $\gamma$.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>Piece 2: SwiGLU Gated MLP</h3>
+<p>A classic Transformer FFN has two weight matrices: <code>W_up (d -&gt; 4d)</code> and <code>W_down (4d -&gt; d)</code>, totaling $8d^2$ parameters.</p>
+<p><strong>SwiGLU</strong> replaces that with <strong>three</strong> matrices (<code>W_1</code> gate, <code>W_3</code> up, <code>W_2</code> down) and element-wise gating:</p>
+<p>$$\text{SwiGLU}(x) = \left( \text{SiLU}(x W_1) \odot (x W_3) \right) W_2, \quad \text{where } \text{SiLU}(z) = z \cdot \sigma(z)$$</p>
+<p><em>(Note: some codebases write $(x W_1 \odot \text{SiLU}(x W_3)) W_2$ — the roles of $W_1$ and $W_3$ are symmetric; only the gated branch gets <code>SiLU</code>.)</em></p>
+<p>*<em>Why <code>hidden_dim = (8/3) </em> d_model</code>?**</p>
+<p>To match the $8d^2$ parameter budget of a standard $4d$ FFN when using 3 matrices instead of 2:</p>
+<p>$$3 \cdot d \cdot d_{\text{ff}} = 8 d^2 \implies d_{\text{ff}} = \frac{8}{3} d$$</p>
+<p>In practice, hardware teams round $d_{\text{ff}}$ up to a multiple of <code>128</code> or <code>256</code> (e.g., <code>d=4096</code> gives <code>10922.67</code>, rounded to <code>11008</code> in Llama-1/2 or <code>14336</code> in Llama-3) so Tensor Core matmuls stay aligned.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>Piece 3: Rotary Position Embeddings (RoPE)</h3>
+<p>Instead of adding a position vector $p_m$ to token embedding $x_m$, RoPE <strong>rotates</strong> pairs of dimensions in <code>Q</code> and <code>K</code> by an angle proportional to the token&#x27;s position $m$.</p>
+<p>Split each head vector $q \in \mathbb{R}^{d_h}$ into $d_h / 2$ 2D pairs $(q_{2j}, q_{2j+1})$. Each pair has a base frequency:</p>
+<p>$$\theta_j = \text{base}^{-2j / d_h} \quad (\text{typically } \text{base} = 10{,}000 \text{ or } 500{,}000)$$</p>
+<p>At position $m$, pair $j$ is rotated by angle $m \theta_j$:</p>
+<p>$$\begin{bmatrix} q&#x27;_{2j} \\ q&#x27;_{2j+1} \end{bmatrix} = \begin{bmatrix} \cos(m\theta_j) &amp; -\sin(m\theta_j) \\ \sin(m\theta_j) &amp; \cos(m\theta_j) \end{bmatrix} \begin{bmatrix} q_{2j} \\ q_{2j+1} \end{bmatrix}$$</p>
+<p>In complex-number notation ($q_j = q_{2j} + i q_{2j+1}$), rotation is just multiplication by $e^{i m \theta_j}$. Therefore, the dot product between query at position $m$ and key at position $n$ is:</p>
+<p>$$\langle R_m q, R_n k \rangle = \text{Re}\left(\sum_{j=0}^{d_h/2 - 1} q_j k_j^* e^{i (m - n) \theta_j}\right)$$</p>
+<p><strong>Concrete Example:</strong></p>
+<p>If query is at <code>m = 5</code> and key is at <code>n = 2</code>, their dot product is <strong>identical</strong> to query at <code>m = 1005</code> and key at <code>n = 1002</code>, because <code>5 - 2 = 1005 - 1002 = 3</code>. Attention scores depend <strong>solely on relative distance <code>(m - n)</code></strong>, while <code>||R_m q||_2 = ||q||_2</code> (rotation preserves vector norms).</p>
+<p><strong>Context Extension (NTK-Aware &amp; YaRN):</strong></p>
+<ul class="clean">
+<li>High-frequency pairs (small $j$) rotate fast and track local syntax (1–5 tokens apart).</li>
+<li>Low-frequency pairs (large $j$) rotate slowly and track long-range structure.</li>
+<li><strong>NTK-aware scaling</strong> increases <code>base</code> (e.g., <code>10,000 -&gt; 500,000</code> in Llama-3) so low-frequency pairs stretch to cover longer contexts without blurring local token order.</li>
+<li><strong>YaRN</strong> goes further by partitioning frequencies into three bands (no interpolation for high-freq, smooth ramp for mid-freq, linear interpolation for low-freq) plus an attention temperature scale $\sqrt{1/t}$.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/modern_block.py</code>)</h2>
+<p>Open <a href="implementations/modern_block.py">modern_block.py</a> and trace the four components:</p>
+<ol class="clean">
+<li><strong><code>RMSNorm</code>:</strong> Stores a learnable <code>weight</code> of shape <code>(d_model,)</code>. In <code>forward(x)</code>, it casts <code>x</code> to <code>torch.float32</code>, computes <code>x.pow(2).mean(dim=-1, keepdim=True)</code>, multiplies by <code>torch.rsqrt(var + eps)</code>, casts back to <code>x.dtype</code>, and scales by <code>self.weight</code>.</li>
+<li><strong><code>SwiGLU</code>:</strong> Computes <code>multiple_of</code>-aligned <code>hidden_dim = int(2 <em> (4 </em> d_model) / 3)</code> if not provided. <code>forward(x)</code> runs <code>F.silu(self.w1(x)) * self.w3(x)</code> and projects back via <code>self.w2(...)</code>.</li>
+<li><strong><code>RotaryEmbedding</code> &amp; <code>apply_rope</code>:</strong> Precomputes <code>inv_freq = 1.0 / (base *<em> (arange(0, head_dim, 2) / head_dim))</code> in <code>float32</code>. For any sequence length <code>T</code>, builds <code>freqs = outer(positions, inv_freq)</code> and concatenates <code>[freqs, freqs]</code> so <code>cos</code> and <code>sin</code> match <code>(1, 1, T, head_dim)</code>. <code>rotate_half(x)</code> splits <code>x</code> into first half <code>x1</code> and second half <code>x2</code> and returns <code>cat([-x2, x1], dim=-1)</code>, so <code>x </em> cos + rotate_half(x) * sin</code> executes the exact 2D rotation without complex-tensor overhead.</li>
+<li><strong><code>ModernTransformerBlock</code>:</strong> Wires <code>x = x + self.attn(self.attn_norm(x))</code> and <code>x = x + self.ffn(self.ffn_norm(x))</code> with causal masking (<code>is_causal=True</code> or upper-triangular <code>-inf</code> mask).</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Applying RoPE to <code>V</code>:</strong> Never rotate <code>V</code>. Only <code>Q</code> and <code>K</code> are rotated so their inner product encodes <code>(m - n)</code>.</li>
+<li><strong>FP16/BF16 overflow in RMSNorm &amp; RoPE:</strong> Squaring activations in <code>fp16</code> can overflow <code>65504</code>, and <code>cos/sin</code> at large positions (<code>m = 128000</code>) lose precision in <code>bf16</code>. Always compute RMSNorm variance and RoPE <code>cos/sin</code> in <code>float32</code>.</li>
+<li><strong>SwiGLU parameter math:</strong> Interviewers love asking <em>&quot;If <code>d=4096</code>, what is the SwiGLU hidden size to match a standard 4x FFN?&quot;</em> Answer: <code>(8/3) * 4096 = 10922.67</code>, rounded to a multiple of 256 (<code>11008</code>).</li>
+<li><strong>Two equivalent RoPE pairings:</strong> Pairing <code>(2j, 2j+1)</code> (interleaved, original RoPE paper) vs. pairing <code>(j, j + d_h/2)</code> (half-split, HuggingFace / Llama style) are mathematically identical up to a permutation of weight rows — just never mix the two between training and inference!</li>
+</ol>
+<h3>Practice Plan</h3>
+<p>Run the reference implementation and self-tests:</p>
+<pre><code>python 07_transformers_and_llm_architecture/01_modern_transformer_block/implementations/modern_block.py</code></pre>
+<p>Then complete the TODOs in <code>exercises/ex_01_rope_and_block.py</code> and verify your solution:</p>
+<pre><code>python 07_transformers_and_llm_architecture/01_modern_transformer_block/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +775,259 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/modern_block.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+07.01 — Modern Decoder Block: Pre-RMSNorm, SwiGLU, and RoPE (From Scratch in PyTorch).
+
+Run directly to execute built-in unit tests:
+    python modern_block.py
+&quot;&quot;&quot;
+
+import math
+from typing import Optional, Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class RMSNorm(nn.Module):
+    &quot;&quot;&quot;Root Mean Square Layer Normalization (Zhang &amp; Sennrich, 2019).
+
+    Upcasts to float32 for variance calculation to prevent bf16/fp16 underflow/overflow.
+    &quot;&quot;&quot;
+
+    def __init__(self, dim: int, eps: float = 1e-6) -&gt; None:
+        super().__init__()
+        self.eps = eps
+        self.weight = nn.Parameter(torch.ones(dim))
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        # x: (B, T, D)
+        x_fp32 = x.float()
+        rms = torch.rsqrt(x_fp32.pow(2).mean(dim=-1, keepdim=True) + self.eps)
+        out = (x_fp32 * rms).to(x.dtype)
+        return out * self.weight
+
+
+class SwiGLU(nn.Module):
+    &quot;&quot;&quot;SwiGLU gated feed-forward network: (SiLU(x W1) * (x W3)) W2.
+
+    Default hidden_dim uses (8/3) * d_model rounded to `multiple_of` so total
+    parameters (3 * d * hidden_dim) match a standard 2-layer 4d FFN (8 * d^2).
+    &quot;&quot;&quot;
+
+    def __init__(
+        self,
+        d_model: int,
+        hidden_dim: Optional[int] = None,
+        multiple_of: int = 128,
+        bias: bool = False,
+    ) -&gt; None:
+        super().__init__()
+        if hidden_dim is None:
+            hidden_dim = int(2 * (4 * d_model) / 3)
+            hidden_dim = multiple_of * ((hidden_dim + multiple_of - 1) // multiple_of)
+
+        self.w1 = nn.Linear(d_model, hidden_dim, bias=bias)  # gate branch
+        self.w3 = nn.Linear(d_model, hidden_dim, bias=bias)  # up branch
+        self.w2 = nn.Linear(hidden_dim, d_model, bias=bias)  # down projection
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.w2(F.silu(self.w1(x)) * self.w3(x))
+
+
+def rotate_half(x: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Split last dim into two halves [x1, x2] and return [-x2, x1].&quot;&quot;&quot;
+    half = x.shape[-1] // 2
+    x1 = x[..., :half]
+    x2 = x[..., half:]
+    return torch.cat((-x2, x1), dim=-1)
+
+
+def apply_rope(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    cos: torch.Tensor,
+    sin: torch.Tensor,
+) -&gt; Tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;Apply Rotary Position Embeddings to Queries and Keys (NEVER Values).
+
+    Args:
+        q: (B, H, T, head_dim)
+        k: (B, H_kv, T, head_dim)
+        cos: (1, 1, T, head_dim)
+        sin: (1, 1, T, head_dim)
+    &quot;&quot;&quot;
+    q_rot = (q * cos) + (rotate_half(q) * sin)
+    k_rot = (k * cos) + (rotate_half(k) * sin)
+    return q_rot, k_rot
+
+
+class RotaryEmbedding(nn.Module):
+    &quot;&quot;&quot;Precomputes RoPE cos/sin tables in float32 for a given max sequence length.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        head_dim: int,
+        max_seq_len: int = 4096,
+        base: float = 10000.0,
+    ) -&gt; None:
+        super().__init__()
+        if head_dim % 2 != 0:
+            raise ValueError(f&quot;head_dim must be even for RoPE, got {head_dim}&quot;)
+
+        inv_freq = 1.0 / (
+            base ** (torch.arange(0, head_dim, 2, dtype=torch.float32) / head_dim)
+        )
+        self.register_buffer(&quot;inv_freq&quot;, inv_freq, persistent=False)
+        self._build_cache(max_seq_len)
+
+    def _build_cache(self, seq_len: int) -&gt; None:
+        t = torch.arange(seq_len, device=self.inv_freq.device, dtype=torch.float32)
+        freqs = torch.outer(t, self.inv_freq)  # (T, head_dim // 2)
+        emb = torch.cat((freqs, freqs), dim=-1)  # (T, head_dim)
+        # Shape (1, 1, T, head_dim) for broadcasting over (B, H, T, head_dim)
+        self.register_buffer(&quot;cos_cached&quot;, emb.cos()[None, None, :, :], persistent=False)
+        self.register_buffer(&quot;sin_cached&quot;, emb.sin()[None, None, :, :], persistent=False)
+
+    def forward(
+        self, seq_len: int, offset: int = 0, dtype: torch.dtype = torch.float32
+    ) -&gt; Tuple[torch.Tensor, torch.Tensor]:
+        needed = offset + seq_len
+        if needed &gt; self.cos_cached.shape[2]:
+            self._build_cache(needed)
+        cos = self.cos_cached[:, :, offset : offset + seq_len, :].to(dtype)
+        sin = self.sin_cached[:, :, offset : offset + seq_len, :].to(dtype)
+        return cos, sin
+
+
+class CausalSelfAttention(nn.Module):
+    &quot;&quot;&quot;Multi-head causal self-attention with RoPE on Q and K only.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        d_model: int,
+        n_heads: int,
+        max_seq_len: int = 4096,
+        rope_base: float = 10000.0,
+    ) -&gt; None:
+        super().__init__()
+        if d_model % n_heads != 0:
+            raise ValueError(&quot;d_model must be divisible by n_heads&quot;)
+
+        self.n_heads = n_heads
+        self.head_dim = d_model // n_heads
+
+        self.wq = nn.Linear(d_model, d_model, bias=False)
+        self.wk = nn.Linear(d_model, d_model, bias=False)
+        self.wv = nn.Linear(d_model, d_model, bias=False)
+        self.wo = nn.Linear(d_model, d_model, bias=False)
+        self.rope = RotaryEmbedding(self.head_dim, max_seq_len=max_seq_len, base=rope_base)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        B, T, D = x.shape
+        q = self.wq(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        k = self.wk(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        v = self.wv(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+
+        cos, sin = self.rope(T, dtype=q.dtype)
+        q, k = apply_rope(q, k, cos, sin)
+
+        # Scaled dot-product attention with causal mask
+        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        causal_mask = torch.triu(
+            torch.full((T, T), float(&quot;-inf&quot;), device=x.device, dtype=scores.dtype),
+            diagonal=1,
+        )
+        attn = F.softmax(scores + causal_mask, dim=-1)
+        out = (attn @ v).transpose(1, 2).contiguous().view(B, T, D)
+        return self.wo(out)
+
+
+class ModernTransformerBlock(nn.Module):
+    &quot;&quot;&quot;Pre-RMSNorm Decoder Block: Attention + SwiGLU FFN with clean residual highway.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        d_model: int,
+        n_heads: int,
+        ffn_hidden_dim: Optional[int] = None,
+        max_seq_len: int = 4096,
+        rope_base: float = 10000.0,
+    ) -&gt; None:
+        super().__init__()
+        self.attn_norm = RMSNorm(d_model)
+        self.attn = CausalSelfAttention(
+            d_model, n_heads, max_seq_len=max_seq_len, rope_base=rope_base
+        )
+        self.ffn_norm = RMSNorm(d_model)
+        self.ffn = SwiGLU(d_model, hidden_dim=ffn_hidden_dim)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        x = x + self.attn(self.attn_norm(x))
+        x = x + self.ffn(self.ffn_norm(x))
+        return x
+
+
+def _run_self_tests() -&gt; None:
+    torch.manual_seed(42)
+
+    # 1. RMSNorm check
+    norm = RMSNorm(8)
+    x = torch.randn(2, 5, 8) * 3.0
+    y = norm(x)
+    rms_after = y.pow(2).mean(dim=-1).sqrt()
+    assert torch.allclose(rms_after, torch.ones_like(rms_after), atol=1e-5)
+
+    # 2. RoPE relative-position invariance: &lt;R_m q, R_n k&gt; == &lt;R_{m-n} q, k&gt;
+    rope = RotaryEmbedding(head_dim=16, max_seq_len=64)
+    q = torch.randn(1, 1, 1, 16)
+    k = torch.randn(1, 1, 1, 16)
+    m, n = 17, 5
+    cos_all, sin_all = rope(32)
+
+    q_m = (q * cos_all[:, :, m : m + 1]) + (rotate_half(q) * sin_all[:, :, m : m + 1])
+    k_n = (k * cos_all[:, :, n : n + 1]) + (rotate_half(k) * sin_all[:, :, n : n + 1])
+    dot_mn = (q_m * k_n).sum()
+
+    q_diff = (q * cos_all[:, :, m - n : m - n + 1]) + (
+        rotate_half(q) * sin_all[:, :, m - n : m - n + 1]
+    )
+    dot_diff = (q_diff * k).sum()
+    assert torch.allclose(dot_mn, dot_diff, atol=1e-5), f&quot;{dot_mn} vs {dot_diff}&quot;
+
+    # 3. Full block forward pass
+    block = ModernTransformerBlock(d_model=128, n_heads=4)
+    h = torch.randn(2, 16, 128)
+    out = block(h)
+    assert out.shape == h.shape
+    print(&quot;All 07.01 ModernTransformerBlock self-tests passed!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    _run_self_tests()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_07.01_0" data-ex="ex_07.01_0" data-idx="0"  /><label for="ex_07.01_0">Ex 07.1.1: Implement RoPE from scratch and assert &lt;R_m q, R_n k&gt; == &lt;R_{m-n} q, k&gt;.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1040,180 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 07.1.1: Implement RoPE from scratch and assert &lt;R_m q, R_n k&gt; == &lt;R_{m-n} q, k&gt;.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_rope_and_block.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 07.1.1 — Implement RMSNorm, RoPE, and SwiGLU from scratch.
+
+Complete all TODOs below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from typing import Tuple
+
+import torch
+import torch.nn.functional as F
+
+
+def rms_norm(x: torch.Tensor, weight: torch.Tensor, eps: float = 1e-6) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Apply RMSNorm to the last dimension of x.
+
+    Args:
+        x: Input tensor of shape (..., D).
+        weight: Learnable scale parameter of shape (D,).
+        eps: Small constant for numerical stability.
+
+    Hints:
+        1. Cast x to torch.float32 before squaring.
+        2. Compute mean of squares along dim=-1 with keepdim=True.
+        3. Multiply by torch.rsqrt(mean_sq + eps), cast back to x.dtype, then scale by weight.
+    &quot;&quot;&quot;
+    # TODO: Implement RMSNorm
+    raise NotImplementedError(&quot;Implement rms_norm&quot;)
+
+
+def rotate_half(x: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Split the last dimension in half [x1, x2] and return [-x2, x1].&quot;&quot;&quot;
+    # TODO: Implement rotate_half
+    raise NotImplementedError(&quot;Implement rotate_half&quot;)
+
+
+def apply_rope(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    cos: torch.Tensor,
+    sin: torch.Tensor,
+) -&gt; Tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;Rotate queries and keys using precomputed cos and sin tables.
+
+    Args:
+        q: (B, H, T, head_dim)
+        k: (B, H, T, head_dim)
+        cos: (1, 1, T, head_dim)
+        sin: (1, 1, T, head_dim)
+
+    Hints:
+        q_rot = q * cos + rotate_half(q) * sin
+        (Do the same for k; NEVER apply RoPE to V.)
+    &quot;&quot;&quot;
+    # TODO: Implement apply_rope
+    raise NotImplementedError(&quot;Implement apply_rope&quot;)
+
+
+def swiglu_forward(
+    x: torch.Tensor,
+    w1: torch.Tensor,
+    w2: torch.Tensor,
+    w3: torch.Tensor,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Compute SwiGLU(x) = (SiLU(x @ w1.T) * (x @ w3.T)) @ w2.T.
+
+    Args:
+        x: (B, T, D)
+        w1: Gate projection weight (hidden_dim, D)
+        w2: Down projection weight (D, hidden_dim)
+        w3: Up projection weight (hidden_dim, D)
+
+    Hints:
+        Use F.linear(x, w) and F.silu(...).
+    &quot;&quot;&quot;
+    # TODO: Implement swiglu_forward
+    raise NotImplementedError(&quot;Implement swiglu_forward&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 07.1.1 (ex_01_rope_and_block.py).
+
+Run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+import torch
+import torch.nn.functional as F
+
+from ex_01_rope_and_block import apply_rope, rms_norm, rotate_half, swiglu_forward
+
+
+def test_rms_norm() -&gt; None:
+    torch.manual_seed(0)
+    x = torch.randn(3, 7, 16) * 4.0
+    w = torch.rand(16) + 0.5
+    out = rms_norm(x, w, eps=1e-6)
+
+    ref = (x.float() * torch.rsqrt(x.float().pow(2).mean(dim=-1, keepdim=True) + 1e-6)).to(x.dtype) * w
+    assert out.shape == x.shape, f&quot;Expected {x.shape}, got {out.shape}&quot;
+    assert torch.allclose(out, ref, atol=1e-5), &quot;RMSNorm output mismatch&quot;
+    print(&quot;[PASS] test_rms_norm&quot;)
+
+
+def test_rope_relative_invariance() -&gt; None:
+    torch.manual_seed(1)
+    head_dim = 16
+    max_len = 32
+    inv_freq = 1.0 / (10000.0 ** (torch.arange(0, head_dim, 2, dtype=torch.float32) / head_dim))
+    t = torch.arange(max_len, dtype=torch.float32)
+    freqs = torch.outer(t, inv_freq)
+    emb = torch.cat((freqs, freqs), dim=-1)
+    cos = emb.cos()[None, None, :, :]
+    sin = emb.sin()[None, None, :, :]
+
+    q = torch.randn(1, 2, 1, head_dim)
+    k = torch.randn(1, 2, 1, head_dim)
+
+    # Check norm preservation
+    q_rot, k_rot = apply_rope(q, k, cos[:, :, 5:6, :], sin[:, :, 5:6, :])
+    assert torch.allclose(q_rot.norm(dim=-1), q.norm(dim=-1), atol=1e-5), &quot;RoPE must preserve L2 norm&quot;
+
+    # Check &lt;R_m q, R_n k&gt; == &lt;R_{m-n} q, k&gt;
+    m, n = 19, 7
+    q_m, _ = apply_rope(q, k, cos[:, :, m : m + 1, :], sin[:, :, m : m + 1, :])
+    _, k_n = apply_rope(q, k, cos[:, :, n : n + 1, :], sin[:, :, n : n + 1, :])
+    dot_mn = (q_m * k_n).sum(dim=-1)
+
+    q_diff, _ = apply_rope(q, k, cos[:, :, m - n : m - n + 1, :], sin[:, :, m - n : m - n + 1, :])
+    dot_diff = (q_diff * k).sum(dim=-1)
+    assert torch.allclose(dot_mn, dot_diff, atol=1e-5), &quot;RoPE relative invariance failed&quot;
+    print(&quot;[PASS] test_rope_relative_invariance&quot;)
+
+
+def test_swiglu() -&gt; None:
+    torch.manual_seed(2)
+    B, T, D, H = 2, 5, 32, 96
+    x = torch.randn(B, T, D)
+    w1 = torch.randn(H, D) * 0.02
+    w2 = torch.randn(D, H) * 0.02
+    w3 = torch.randn(H, D) * 0.02
+
+    out = swiglu_forward(x, w1, w2, w3)
+    ref = F.linear(F.silu(F.linear(x, w1)) * F.linear(x, w3), w2)
+    assert out.shape == (B, T, D), f&quot;Expected {(B, T, D)}, got {out.shape}&quot;
+    assert torch.allclose(out, ref, atol=1e-5), &quot;SwiGLU output mismatch&quot;
+    print(&quot;[PASS] test_swiglu&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_rms_norm()
+    test_rope_relative_invariance()
+    test_swiglu()
+    print(&quot;All Exercise 07.1.1 tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1339,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

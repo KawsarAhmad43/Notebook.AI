@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>RLHF (PPO), DPO/ORPO &amp; Verifiable Reasoning RL (GRPO)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\10_llm_finetuning_and_alignment\03_rlhf_dpo_and_grpo]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,148 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>10.03 — RLHF (PPO), DPO/ORPO &amp; Verifiable Reasoning RL (GRPO)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You finish SFT on a coding assistant. It follows instructions and formats JSON cleanly—but two huge problems remain:</p>
+<ol class="clean">
+<li><strong>It gives plausible-looking wrong answers confidently</strong> instead of refusing or checking edge cases, because SFT only teaches <em>imitation</em> of positive examples (&quot;say this&quot;), never <em>contrast</em> (&quot;do NOT say that&quot;).</li>
+<li><strong>On hard math or multi-step reasoning, SFT hits a ceiling.</strong> You can&#x27;t write 10 million human chain-of-thought traces by hand, and copying static traces doesn&#x27;t teach the model to self-correct when it makes a mistake.</li>
+</ol>
+<p>In this lesson you will master the modern post-training stack:</p>
+<ul class="clean">
+<li><strong>RLHF (PPO):</strong> Bradley-Terry reward modeling + PPO + frozen reference KL penalty.</li>
+<li><strong>DPO, SimPO &amp; ORPO:</strong> Eliminating the separate Reward Model altogether using closed-form policy/reference log-ratios.</li>
+<li><strong>GRPO (DeepSeek-R1):</strong> Verifiable outcome RL (RLVR) with $G$ sampled rollouts per prompt, group-normalized advantages, and <strong>zero Critic network</strong>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>What happens if you run DPO or PPO with <code>beta = 0</code> (no KL anchor to the frozen SFT reference model)?</p>
+<pre><code># BROKEN PREFERENCE / RL UPDATE: beta = 0 (NO KL CONSTRAINT)
+# Suppose the reward model or preference pairs slightly favor polite filler:
+for step in range(500):
+    chosen_logp = policy.log_prob(prompt, chosen)
+    rejected_logp = policy.log_prob(prompt, rejected)
+    # Without reference anchor (beta=0) or KL penalty, maximizing reward/margin
+    # pushes policy probabilities toward extreme, out-of-distribution tokens:
+    loss = -(chosen_logp - rejected_logp)
+    loss.backward()
+    optimizer.step()
+
+# Result after 200 steps:
+# Reward score hits 99.9%, but actual output becomes:
+# &quot;Certainly! Absolutely! Here is the answer: certainly certainly certainly...&quot;</code></pre>
+<p><strong>Exact failure:</strong> Without a KL penalty keeping $\pi_\theta$ close to the SFT reference $\pi_{\text{ref}}$, the policy exploits flaws in the reward signal (<strong>reward hacking</strong>) and collapses into repetitive or degenerate gibberish.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Classical RLHF (Bradley-Terry RM + PPO)</h3>
+<p>Classical RLHF (InstructGPT) uses <strong>4 models in memory at once</strong>:</p>
+<ol class="clean">
+<li><strong>Policy $\pi_\theta$</strong> (trainable LLM)</li>
+<li><strong>Reference $\pi_{\text{ref}}$</strong> (frozen copy of SFT LLM)</li>
+<li><strong>Reward Model $r_\phi(x, y)$</strong> (frozen, trained with Bradley-Terry loss: $-\log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))$)</li>
+<li><strong>Critic / Value $V_\psi(x, y_{\le t})$</strong> (trainable LLM estimating expected future reward)</li>
+</ol>
+<p>For every prompt $x$, $\pi_\theta$ generates $y$, and PPO maximizes:</p>
+<p>$$R_{\text{total}}(x, y) = r_\phi(x, y) - \beta \cdot \text{KL}\big(\pi_\theta(y \mid x) \,\|\, \pi_{\text{ref}}(y \mid x)\big)$$</p>
+<p>Holding 4 copies of a 70B model in VRAM is brutal—which motivated DPO and GRPO.</p>
+<h3>B. DPO, SimPO &amp; ORPO (Killing the Reward Model)</h3>
+<p>DPO proves mathematically that the optimal policy under the KL-constrained RLHF objective has a closed-form relationship to the reward:</p>
+<p>$$r(x, y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$$</p>
+<p>When you plug this into the Bradley-Terry preference loss $r(x, y_w) - r(x, y_l)$, the intractable partition function $\log Z(x)$ <strong>cancels out completely</strong>:</p>
+<p>$$L_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma\left( \beta \left( \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right) \right]$$</p>
+<p>Look at the gradient of $L_{\text{DPO}}$ with respect to the policy log-probabilities:</p>
+<ul class="clean">
+<li>$\frac{\partial L}{\partial \log \pi_\theta(y_w \mid x)} = -\beta (1 - \sigma(\hat{r}_w - \hat{r}_l)) &lt; 0$ -&gt; <strong>pushes chosen probability UP</strong>.</li>
+<li>$\frac{\partial L}{\partial \log \pi_\theta(y_l \mid x)} = +\beta (1 - \sigma(\hat{r}_w - \hat{r}_l)) &gt; 0$ -&gt; <strong>pushes rejected probability DOWN</strong>.</li>
+<li>Both are weighted by $(1 - \sigma(\dots))$, meaning the model updates <strong>hardest</strong> on pairs where it currently ranks the rejected answer higher than the chosen answer!</li>
+</ul>
+<p><strong>Reference-free variants:</strong></p>
+<ul class="clean">
+<li><strong>SimPO:</strong> Replaces $\log \frac{\pi_\theta}{\pi_{\text{ref}}}$ with length-normalized average log-prob $\frac{1}{|y|}\log \pi_\theta(y \mid x)$ plus a target margin $\gamma$. Zero reference model in VRAM!</li>
+<li><strong>ORPO:</strong> Combines SFT cross-entropy on $y_w$ with a log-odds ratio penalty between $y_w$ and $y_l$ in a <strong>single training stage</strong>.</li>
+</ul>
+<h3>C. GRPO (DeepSeek-R1): Verifiable Reasoning RL Without a Critic</h3>
+<p>For math, code, and logic, you don&#x27;t need a noisy neural Reward Model—you have a <strong>deterministic verifier</strong> (unit tests, math equivalence checker) returning $R_i \in \{0, 1\}$.</p>
+<p>PPO still needed a giant <strong>Critic network</strong> $V_\psi$ to compute advantages $A_t = R_t - V(s_t)$. <strong>GRPO</strong> eliminates the Critic completely by sampling a <strong>group of $G$ rollouts</strong> $\{y_1, \dots, y_G\}$ for the <em>same</em> prompt $x$:</p>
+<pre><code>Prompt x: &quot;Solve 3x + 7 = 22&quot;
+   |
+   +--&gt; Rollout y1: &quot;... x = 5&quot;   --&gt; Verifier R1 = 1.0  --&gt; A1 = +1.0
+   +--&gt; Rollout y2: &quot;... x = 4&quot;   --&gt; Verifier R2 = 0.0  --&gt; A2 = -1.0
+   +--&gt; Rollout y3: &quot;... x = 5&quot;   --&gt; Verifier R3 = 1.0  --&gt; A3 = +1.0
+   +--&gt; Rollout y4: &quot;... x = 6&quot;   --&gt; Verifier R4 = 0.0  --&gt; A4 = -1.0</code></pre>
+<p>Each rollout&#x27;s advantage is simply its z-score inside the group:</p>
+<p>$$A_i = \frac{R_i - \text{mean}(R_1, \dots, R_G)}{\text{std}(R_1, \dots, R_G) + \epsilon}$$</p>
+<ul class="clean">
+<li>Correct rollouts ($A_i &gt; 0$) get reinforced.</li>
+<li>Wrong rollouts ($A_i &lt; 0$) get suppressed.</li>
+<li>GRPO adds PPO-style ratio clipping $\text{clip}(\pi_\theta / \pi_{\text{old}}, 1-\epsilon, 1+\epsilon)$ and the non-negative <strong>Schulman k3 KL estimator</strong> $\frac{\pi_{\text{ref}}}{\pi_\theta} - \log\frac{\pi_{\text{ref}}}{\pi_\theta} - 1 \ge 0$.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/dpo_grpo_from_scratch.py</code></strong> (pure Python, zero dependencies):</li>
+</ol>
+<ul class="clean">
+<li><code>dpo_loss_and_grads</code>: computes DPO loss and analytical gradients wrt <code>pi_logp_chosen</code> and <code>pi_logp_rejected</code>, asserting negative grad on chosen and positive grad on rejected.</li>
+<li><code>grpo_advantages</code>: computes zero-mean group-normalized advantages across $G$ rollouts.</li>
+<li><code>schulman_k3_kl</code> &amp; <code>grpo_loss_for_group</code>: combines clipped policy ratio surrogate with the k3 KL penalty.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/dpo_grpo_pytorch.py</code></strong> (pure PyTorch):</li>
+</ol>
+<ul class="clean">
+<li><code>dpo_loss</code>, <code>orpo_loss</code>, and <code>grpo_loss</code> operating on batched tensors (<code>[B]</code> for DPO/ORPO, <code>[B, G]</code> for GRPO) with <code>loss.backward()</code> gradient direction assertions.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1: Running DPO or PPO with <code>beta = 0</code> or no KL penalty.</strong> Leads directly to reward hacking and degenerate gibberish.</li>
+<li><strong>Trap 2: Using DPO without SFT first.</strong> DPO assumes $\pi_{\text{ref}}$ is already in-distribution for the task. Always run SFT before DPO (or use ORPO if combining into one stage).</li>
+<li><strong>Trap 3: Length bias in DPO.</strong> Because sequence log-prob sums over tokens, unnormalized DPO can reward overly verbose responses if chosen answers happen to be longer. Mitigate with length-normalized log-probs (SimPO) or length-balanced preference pairs.</li>
+<li><strong>Trap 4: GRPO zero-variance batch.</strong> If all $G$ rollouts for a prompt are correct (<code>[1, 1, 1, 1]</code>) or all wrong (<code>[0, 0, 0, 0]</code>), <code>R_i - mean(R) == 0</code> so <code>A_i = 0</code> and that prompt produces zero policy gradient. Filter or curriculum-schedule prompts by pass@k difficulty!</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python DPO &amp; GRPO math verification:</li>
+</ol>
+<pre><code>   python 10_llm_finetuning_and_alignment/03_rlhf_dpo_and_grpo/implementations/dpo_grpo_from_scratch.py</code></pre>
+<ol class="clean">
+<li>Complete the 3 TODOs in <code>exercises/ex_01_dpo_grpo.py</code> (<code>dpo_loss_and_grads</code>, <code>grpo_advantages</code>, <code>grpo_loss_for_group</code>).</li>
+<li>Run the automated verification suite (includes finite-difference gradient checks):</li>
+</ol>
+<pre><code>   python 10_llm_finetuning_and_alignment/03_rlhf_dpo_and_grpo/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +764,314 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/dpo_grpo_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-Scratch RLHF, DPO &amp; GRPO (DeepSeek-R1) Math &amp; Gradients (Pure Python)
+--------------------------------------------------------------------------
+Zero external dependencies. Demonstrates:
+1. Bradley-Terry preference probability P(y_w &gt; y_l) = sigmoid(r_w - r_l).
+2. DPO loss &amp; exact analytical gradients wrt chosen/rejected policy log-probs,
+   proving dL/d(logp_chosen) &lt; 0 (pushes chosen up) and dL/d(logp_rejected) &gt; 0
+   (pushes rejected down), weighted by how wrong the implicit reward is.
+3. GRPO (Group Relative Policy Optimization): sampling G rollouts per prompt,
+   verifiable rewards, group-normalized advantage (zero Critic model),
+   and unbiased k3 KL penalty estimator.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from typing import List, Tuple
+
+
+def sigmoid(z: float) -&gt; float:
+    if z &gt;= 0:
+        ez = math.exp(-z)
+        return 1.0 / (1.0 + ez)
+    ez = math.exp(z)
+    return ez / (1.0 + ez)
+
+
+def bradley_terry_loss(r_chosen: float, r_rejected: float) -&gt; float:
+    &quot;&quot;&quot;L_RM = -log sigmoid(r_chosen - r_rejected)&quot;&quot;&quot;
+    diff = r_chosen - r_rejected
+    return -math.log(max(sigmoid(diff), 1e-12))
+
+
+def dpo_loss_and_grads(
+    pi_logp_chosen: List[float],
+    pi_logp_rejected: List[float],
+    ref_logp_chosen: List[float],
+    ref_logp_rejected: List[float],
+    beta: float = 0.1,
+) -&gt; Tuple[float, List[float], List[float]]:
+    &quot;&quot;&quot;
+    Direct Preference Optimization (Rafailov et al., 2023):
+      h_i = beta * ((log pi(y_w|x) - log ref(y_w|x)) - (log pi(y_l|x) - log ref(y_l|x)))
+      L_i = -log sigmoid(h_i)
+
+    Gradients wrt policy log-probabilities:
+      dL_i / d(log pi(y_w|x)) = -beta * (1 - sigmoid(h_i)) / N   (&lt; 0 -&gt; increases chosen prob)
+      dL_i / d(log pi(y_l|x)) = +beta * (1 - sigmoid(h_i)) / N   (&gt; 0 -&gt; decreases rejected prob)
+    &quot;&quot;&quot;
+    n = len(pi_logp_chosen)
+    total_loss = 0.0
+    grad_chosen: List[float] = []
+    grad_rejected: List[float] = []
+
+    for pi_w, pi_l, ref_w, ref_l in zip(
+        pi_logp_chosen, pi_logp_rejected, ref_logp_chosen, ref_logp_rejected
+    ):
+        log_ratio_w = pi_w - ref_w
+        log_ratio_l = pi_l - ref_l
+        logits = beta * (log_ratio_w - log_ratio_l)
+        prob_w_wins = sigmoid(logits)
+
+        total_loss -= math.log(max(prob_w_wins, 1e-12))
+        weight = beta * (1.0 - prob_w_wins) / n
+        grad_chosen.append(-weight)
+        grad_rejected.append(+weight)
+
+    return total_loss / n, grad_chosen, grad_rejected
+
+
+def grpo_advantages(rewards: List[float], eps: float = 1e-8) -&gt; List[float]:
+    &quot;&quot;&quot;
+    Group Relative Policy Optimization (DeepSeekMath / DeepSeek-R1):
+    Given G rollout rewards [R_1, ..., R_G] for a single prompt,
+    A_i = (R_i - mean(R)) / (std(R) + eps).
+    Zero Critic/Value network required!
+    &quot;&quot;&quot;
+    g = len(rewards)
+    mean_r = sum(rewards) / g
+    var_r = sum((r - mean_r) ** 2 for r in rewards) / g
+    std_r = math.sqrt(var_r)
+    return [(r - mean_r) / (std_r + eps) for r in rewards]
+
+
+def schulman_k3_kl(logp_policy: float, logp_ref: float) -&gt; float:
+    &quot;&quot;&quot;
+    Unbiased non-negative KL estimator used in GRPO:
+      r = pi_ref / pi_theta = exp(logp_ref - logp_policy)
+      KL_k3 = r - log(r) - 1 &gt;= 0
+    &quot;&quot;&quot;
+    log_r = logp_ref - logp_policy
+    r = math.exp(max(min(log_r, 20.0), -20.0))
+    return r - log_r - 1.0
+
+
+def grpo_loss_for_group(
+    pi_logps: List[float],
+    old_logps: List[float],
+    ref_logps: List[float],
+    rewards: List[float],
+    clip_eps: float = 0.2,
+    kl_beta: float = 0.04,
+) -&gt; Tuple[float, List[float]]:
+    &quot;&quot;&quot;
+    Computes scalar GRPO objective (to minimize) for G rollouts of one prompt:
+      L_GRPO = -(1/G) * sum_i [ min(ratio_i * A_i, clip(ratio_i, 1-eps, 1+eps) * A_i) - kl_beta * KL_i ]
+    &quot;&quot;&quot;
+    advs = grpo_advantages(rewards)
+    g = len(rewards)
+    total = 0.0
+
+    for pi_lp, old_lp, ref_lp, adv in zip(pi_logps, old_logps, ref_logps, advs):
+        ratio = math.exp(pi_lp - old_lp)
+        clipped_ratio = max(1.0 - clip_eps, min(1.0 + clip_eps, ratio))
+        surrogate = min(ratio * adv, clipped_ratio * adv)
+        kl = schulman_k3_kl(pi_lp, ref_lp)
+        total -= surrogate - kl_beta * kl
+
+    return total / g, advs
+
+
+def demo() -&gt; None:
+    # 1. DPO demo
+    loss, g_w, g_l = dpo_loss_and_grads(
+        pi_logp_chosen=[-12.0, -8.0],
+        pi_logp_rejected=[-11.0, -10.0],
+        ref_logp_chosen=[-12.5, -8.5],
+        ref_logp_rejected=[-11.0, -9.5],
+        beta=0.1,
+    )
+    print(f&quot;DPO loss: {loss:.4f}&quot;)
+    print(f&quot;  grad wrt chosen  (must be &lt; 0): {g_w}&quot;)
+    print(f&quot;  grad wrt rejected(must be &gt; 0): {g_l}&quot;)
+    assert all(g &lt; 0.0 for g in g_w) and all(g &gt; 0.0 for g in g_l)
+
+    # 2. GRPO demo (G=4 rollouts for a math prompt; 2 correct, 2 wrong)
+    rewards = [1.0, 0.0, 1.0, 0.0]
+    grpo_l, advs = grpo_loss_for_group(
+        pi_logps=[-5.0, -5.2, -4.8, -5.1],
+        old_logps=[-5.1, -5.1, -4.9, -5.0],
+        ref_logps=[-5.3, -5.0, -5.0, -5.0],
+        rewards=rewards,
+    )
+    print(f&quot;\nGRPO group loss: {grpo_l:.4f}&quot;)
+    print(f&quot;  Group advantages (sum ~ 0): {[round(a, 3) for a in advs]}&quot;)
+    assert abs(sum(advs)) &lt; 1e-6
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/dpo_grpo_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Pure PyTorch DPO, ORPO &amp; GRPO Losses with Gradient Verification
+---------------------------------------------------------------
+Implements production-ready tensorized losses:
+1. `dpo_loss`: Direct Preference Optimization with frozen reference log-probs.
+2. `orpo_loss`: Odds-Ratio Preference Optimization (reference-free, combined SFT + OR).
+3. `grpo_loss`: DeepSeek-R1 Group Relative Policy Optimization with group-normalized
+   advantages, PPO-style ratio clipping, and Schulman k3 KL penalty.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from typing import Tuple
+
+try:
+    import torch
+    import torch.nn.functional as F
+except ImportError:
+    torch = None
+    F = None
+
+
+def dpo_loss(
+    policy_chosen_logps: &quot;torch.Tensor&quot;,
+    policy_rejected_logps: &quot;torch.Tensor&quot;,
+    ref_chosen_logps: &quot;torch.Tensor&quot;,
+    ref_rejected_logps: &quot;torch.Tensor&quot;,
+    beta: float = 0.1,
+) -&gt; Tuple[&quot;torch.Tensor&quot;, &quot;torch.Tensor&quot;, &quot;torch.Tensor&quot;]:
+    &quot;&quot;&quot;
+    All inputs are 1D tensors of shape [B] containing sequence-level log-probs
+    (sum of token log-probs over the assistant response).
+
+    Returns: (loss, chosen_rewards, rejected_rewards)
+    &quot;&quot;&quot;
+    chosen_logratios = policy_chosen_logps - ref_chosen_logps
+    rejected_logratios = policy_rejected_logps - ref_rejected_logps
+    logits = beta * (chosen_logratios - rejected_logratios)
+    losses = -F.logsigmoid(logits)
+
+    chosen_rewards = beta * chosen_logratios.detach()
+    rejected_rewards = beta * rejected_logratios.detach()
+    return losses.mean(), chosen_rewards, rejected_rewards
+
+
+def orpo_loss(
+    policy_chosen_avg_logps: &quot;torch.Tensor&quot;,
+    policy_rejected_avg_logps: &quot;torch.Tensor&quot;,
+    sft_nll_chosen: &quot;torch.Tensor&quot;,
+    lambda_or: float = 0.1,
+) -&gt; &quot;torch.Tensor&quot;:
+    &quot;&quot;&quot;
+    ORPO (Hong et al., 2024): Reference-free alignment combining SFT loss with
+    log-odds ratio penalty between chosen and rejected responses.
+    &quot;&quot;&quot;
+    # log_odds(y) = log(P(y)) - log(1 - P(y))
+    log_p_w = policy_chosen_avg_logps
+    log_p_l = policy_rejected_avg_logps
+    log_odds_w = log_p_w - torch.log1p(-torch.exp(log_p_w).clamp(max=1.0 - 1e-7))
+    log_odds_l = log_p_l - torch.log1p(-torch.exp(log_p_l).clamp(max=1.0 - 1e-7))
+    or_loss = -F.logsigmoid(log_odds_w - log_odds_l)
+    return (sft_nll_chosen + lambda_or * or_loss).mean()
+
+
+def grpo_loss(
+    policy_logps: &quot;torch.Tensor&quot;,
+    old_logps: &quot;torch.Tensor&quot;,
+    ref_logps: &quot;torch.Tensor&quot;,
+    rewards: &quot;torch.Tensor&quot;,
+    clip_eps: float = 0.2,
+    kl_beta: float = 0.04,
+) -&gt; Tuple[&quot;torch.Tensor&quot;, &quot;torch.Tensor&quot;]:
+    &quot;&quot;&quot;
+    GRPO objective over a batch of B prompts with G rollouts each.
+    Inputs:
+      policy_logps: [B, G] current policy sequence log-probs (requires_grad=True)
+      old_logps:    [B, G] rollout-time policy log-probs (detached)
+      ref_logps:    [B, G] frozen SFT reference log-probs (detached)
+      rewards:      [B, G] verifiable outcome rewards (e.g., 1.0 or 0.0)
+
+    Returns: (scalar_loss, advantages [B, G])
+    &quot;&quot;&quot;
+    mean_r = rewards.mean(dim=-1, keepdim=True)
+    std_r = rewards.std(dim=-1, unbiased=False, keepdim=True)
+    advantages = (rewards - mean_r) / (std_r + 1e-8)
+
+    ratios = torch.exp(policy_logps - old_logps)
+    clipped = torch.clamp(ratios, 1.0 - clip_eps, 1.0 + clip_eps)
+    surrogate = torch.min(ratios * advantages, clipped * advantages)
+
+    # Schulman k3 unbiased non-negative KL estimator: r - log(r) - 1
+    log_r = ref_logps - policy_logps
+    kl = torch.exp(torch.clamp(log_r, -20.0, 20.0)) - log_r - 1.0
+
+    loss = -(surrogate - kl_beta * kl).mean()
+    return loss, advantages
+
+
+def demo_pytorch() -&gt; None:
+    if torch is None:
+        print(&quot;PyTorch not installed in this environment. Install `torch` to run this demo.&quot;)
+        return
+
+    pi_w = torch.tensor([-10.0, -8.0], requires_grad=True)
+    pi_l = torch.tensor([-9.5, -9.0], requires_grad=True)
+    ref_w = torch.tensor([-10.5, -8.5])
+    ref_l = torch.tensor([-9.5, -8.5])
+
+    loss, r_w, r_l = dpo_loss(pi_w, pi_l, ref_w, ref_l, beta=0.1)
+    loss.backward()
+    assert (pi_w.grad &lt; 0).all(), &quot;DPO must push chosen log-probs UP (negative loss grad)&quot;
+    assert (pi_l.grad &gt; 0).all(), &quot;DPO must push rejected log-probs DOWN (positive loss grad)&quot;
+    print(f&quot;PyTorch DPO loss={loss.item():.4f}, grad_chosen={pi_w.grad.tolist()}, grad_rejected={pi_l.grad.tolist()}&quot;)
+
+    p_lp = torch.tensor([[-4.0, -4.2, -3.9, -4.1]], requires_grad=True)
+    o_lp = p_lp.detach().clone()
+    r_lp = torch.tensor([[-4.3, -4.0, -4.1, -4.0]])
+    rew = torch.tensor([[1.0, 0.0, 1.0, 0.0]])
+    g_loss, adv = grpo_loss(p_lp, o_lp, r_lp, rew)
+    g_loss.backward()
+    print(f&quot;PyTorch GRPO loss={g_loss.item():.4f}, advantages={adv.tolist()}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo_pytorch()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_10.03_0" data-ex="ex_10.03_0" data-idx="0"  /><label for="ex_10.03_0">Ex 10.3.1: Implement dpo_loss and grpo_loss in pure PyTorch and verify gradient directions on chosen/rejected samples.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1084,177 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 10.3.1: Implement dpo_loss and grpo_loss in pure PyTorch and verify gradient directions on chosen/rejected samples.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_dpo_grpo.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 10.3.1: Implement DPO &amp; GRPO Losses and Verify Gradient Directions
+---------------------------------------------------------------------------
+Your task:
+1. Complete `dpo_loss_and_grads(...)`:
+   - Compute `logits_i = beta * ((pi_w - ref_w) - (pi_l - ref_l))`
+   - Loss: `mean(-log(sigmoid(logits_i)))`
+   - Gradient wrt `pi_logp_chosen[i]`:   `-beta * (1 - sigmoid(logits_i)) / N`
+   - Gradient wrt `pi_logp_rejected[i]`: `+beta * (1 - sigmoid(logits_i)) / N`
+2. Complete `grpo_advantages(rewards, eps=1e-8)`:
+   - `A_i = (R_i - mean(R)) / (std(R) + eps)` where `std` uses population variance (`1/G`).
+3. Complete `grpo_loss_for_group(...)`:
+   - Compute `ratio_i = exp(pi_lp - old_lp)` and `clipped_i = clip(ratio_i, 1-clip_eps, 1+clip_eps)`
+   - Surrogate: `min(ratio_i * A_i, clipped_i * A_i)`
+   - Schulman k3 KL: `r = exp(ref_lp - pi_lp)`, `kl_i = r - (ref_lp - pi_lp) - 1`
+   - Objective to minimize: `-(1/G) * sum(surrogate_i - kl_beta * kl_i)`
+
+Run `python exercises/verify_ex_01.py` to test gradient directions and numerical parity.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from typing import List, Tuple
+
+
+def sigmoid(z: float) -&gt; float:
+    if z &gt;= 0:
+        ez = math.exp(-z)
+        return 1.0 / (1.0 + ez)
+    ez = math.exp(z)
+    return ez / (1.0 + ez)
+
+
+def dpo_loss_and_grads(
+    pi_logp_chosen: List[float],
+    pi_logp_rejected: List[float],
+    ref_logp_chosen: List[float],
+    ref_logp_rejected: List[float],
+    beta: float = 0.1,
+) -&gt; Tuple[float, List[float], List[float]]:
+    &quot;&quot;&quot;Return (mean_dpo_loss, grad_wrt_chosen_logps, grad_wrt_rejected_logps).&quot;&quot;&quot;
+    # TODO 1: Implement DPO loss and analytical gradients wrt pi_logp_chosen &amp; pi_logp_rejected
+    raise NotImplementedError(&quot;TODO 1: Implement dpo_loss_and_grads&quot;)
+
+
+def grpo_advantages(rewards: List[float], eps: float = 1e-8) -&gt; List[float]:
+    &quot;&quot;&quot;Return group-normalized advantages A_i = (R_i - mean(R)) / (std(R) + eps).&quot;&quot;&quot;
+    # TODO 2: Implement group-normalized advantages (no Critic model!)
+    raise NotImplementedError(&quot;TODO 2: Implement grpo_advantages&quot;)
+
+
+def grpo_loss_for_group(
+    pi_logps: List[float],
+    old_logps: List[float],
+    ref_logps: List[float],
+    rewards: List[float],
+    clip_eps: float = 0.2,
+    kl_beta: float = 0.04,
+) -&gt; Tuple[float, List[float]]:
+    &quot;&quot;&quot;Return (grpo_loss, advantages).&quot;&quot;&quot;
+    # TODO 3: Implement clipped GRPO surrogate + Schulman k3 KL penalty
+    raise NotImplementedError(&quot;TODO 3: Implement grpo_loss_for_group&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification Suite for Exercise 10.3.1: DPO &amp; GRPO Losses and Gradient Directions
+Run: python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;)))
+from exercises.ex_01_dpo_grpo import (  # noqa: E402
+    dpo_loss_and_grads,
+    grpo_advantages,
+    grpo_loss_for_group,
+)
+from implementations.dpo_grpo_from_scratch import (  # noqa: E402
+    dpo_loss_and_grads as ref_dpo,
+    grpo_loss_for_group as ref_grpo,
+)
+
+
+def test_dpo_loss_and_gradient_directions() -&gt; None:
+    pi_w = [-10.0, -8.0]
+    pi_l = [-9.5, -9.0]
+    ref_w = [-10.5, -8.5]
+    ref_l = [-9.5, -8.5]
+
+    loss, g_w, g_l = dpo_loss_and_grads(pi_w, pi_l, ref_w, ref_l, beta=0.1)
+    exp_loss, exp_gw, exp_gl = ref_dpo(pi_w, pi_l, ref_w, ref_l, beta=0.1)
+
+    assert abs(loss - exp_loss) &lt; 1e-6, f&quot;DPO loss mismatch: {loss} vs {exp_loss}&quot;
+    # Gradient descent subtracts grad: negative grad on chosen increases chosen log-prob!
+    assert all(g &lt; 0.0 for g in g_w), f&quot;Expected negative grads on chosen, got {g_w}&quot;
+    # Positive grad on rejected decreases rejected log-prob!
+    assert all(g &gt; 0.0 for g in g_l), f&quot;Expected positive grads on rejected, got {g_l}&quot;
+
+    for a, b in zip(g_w, exp_gw):
+        assert abs(a - b) &lt; 1e-6
+    for a, b in zip(g_l, exp_gl):
+        assert abs(a - b) &lt; 1e-6
+
+    # Verify finite-difference gradient check on first chosen sample
+    eps = 1e-5
+    loss_plus, _, _ = dpo_loss_and_grads([pi_w[0] + eps, pi_w[1]], pi_l, ref_w, ref_l, beta=0.1)
+    loss_minus, _, _ = dpo_loss_and_grads([pi_w[0] - eps, pi_w[1]], pi_l, ref_w, ref_l, beta=0.1)
+    fd_grad = (loss_plus - loss_minus) / (2 * eps)
+    assert abs(fd_grad - g_w[0]) &lt; 1e-6, f&quot;Finite-diff grad mismatch: {fd_grad} vs {g_w[0]}&quot;
+    print(&quot;[PASS] test_dpo_loss_and_gradient_directions&quot;)
+
+
+def test_grpo_advantages_and_loss() -&gt; None:
+    rewards = [1.0, 0.0, 1.0, 0.0]
+    advs = grpo_advantages(rewards)
+    assert abs(sum(advs)) &lt; 1e-6, &quot;Group advantages must have zero mean&quot;
+    assert advs[0] &gt; 0.0 and advs[1] &lt; 0.0, &quot;Correct rollouts get +adv, wrong get -adv&quot;
+    assert abs(advs[0] - 1.0) &lt; 1e-5 and abs(advs[1] + 1.0) &lt; 1e-5
+
+    pi_lp = [-4.0, -4.2, -3.9, -4.1]
+    old_lp = [-4.1, -4.1, -4.0, -4.0]
+    ref_lp = [-4.3, -4.0, -4.1, -4.0]
+
+    loss, out_advs = grpo_loss_for_group(pi_lp, old_lp, ref_lp, rewards, clip_eps=0.2, kl_beta=0.04)
+    exp_loss, exp_advs = ref_grpo(pi_lp, old_lp, ref_lp, rewards, clip_eps=0.2, kl_beta=0.04)
+    assert abs(loss - exp_loss) &lt; 1e-6, f&quot;GRPO loss mismatch: {loss} vs {exp_loss}&quot;
+    for a, b in zip(out_advs, exp_advs):
+        assert abs(a - b) &lt; 1e-6
+
+    # Check gradient direction wrt first (correct) vs second (wrong) rollout via finite diff
+    eps = 1e-5
+    lp_plus = list(pi_lp)
+    lp_plus[0] += eps
+    lp_minus = list(pi_lp)
+    lp_minus[0] -= eps
+    grad_correct = (
+        grpo_loss_for_group(lp_plus, old_lp, ref_lp, rewards)[0]
+        - grpo_loss_for_group(lp_minus, old_lp, ref_lp, rewards)[0]
+    ) / (2 * eps)
+    assert grad_correct &lt; 0.0, &quot;Correct rollout must get negative loss grad (increase prob)&quot;
+    print(&quot;[PASS] test_grpo_advantages_and_loss&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_dpo_loss_and_gradient_directions()
+    test_grpo_advantages_and_loss()
+    print(&quot;\nAll 10.03 verification checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1380,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

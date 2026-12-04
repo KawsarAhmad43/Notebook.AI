@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Vector DB Internals: HNSW, IVF-PQ &amp; Quantization</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\11_rag_and_search_systems\01_vector_indexes_hnsw_ivfpq]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,170 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>11.01 — Vector DB Internals: HNSW, IVF-PQ &amp; Quantization</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine your company runs an enterprise support assistant over <strong>100 million</strong> customer tickets, each embedded with OpenAI&#x27;s <code>text-embedding-3-small</code> (<code>1536</code> dimensions, <code>float32</code>). A user types a question, and your RAG pipeline needs the top-10 closest documents in <strong>under 15 milliseconds</strong> at P99.</p>
+<p>If you naively store those <code>100,000,000</code> vectors in a flat array and scan all of them on every query:</p>
+<ol class="clean">
+<li><strong>Latency explodes:</strong> Each query performs <code>100M * 1536 = 153.6 billion</code> multiply-add operations. Even on a fast CPU, brute-force takes seconds per query, blowing your SLA past ~100k vectors.</li>
+<li><strong>Memory explodes:</strong> <code>100,000,000 <em> 1536 </em> 4 bytes = 614.4 GB</code> of raw RAM before you even add graph pointers or OS overhead.</li>
+</ol>
+<p>In this lesson, you will master how Approximate Nearest Neighbor (ANN) indexes—specifically <strong>HNSW</strong> and <strong>IVF-PQ</strong>—plus <strong>Scalar (int8) and Binary (1-bit) quantization</strong> trade <code>&lt; 2%</code> recall to drop P99 latency to single-digit milliseconds and shrink RAM by <code>10x–60x</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is what happens when an engineer forgets two rules: (a) scaling brute-force without an ANN index, and (b) mixing Cosine vs L2 metrics without L2-normalizing vectors.</p>
+<pre><code>import math, time
+
+# 100k docs x 1536 dims in float32 = 614 MB; brute-force scans every single one
+docs = [[float(i % 7)] * 1536 for i in range(100_000)]
+query = [1.0] * 1536
+
+t0 = time.perf_counter()
+# Brute-force L2 scan: O(N * D) per query!
+best = min(range(len(docs)), key=lambda i: sum((a - b) ** 2 for a, b in zip(query, docs[i])))
+print(f&quot;1 query took {(time.perf_counter() - t0):.2f}s&quot;)  # ~12+ seconds in Python!
+
+# Metric trap: unnormalized vectors give DIFFERENT top-1 for L2 vs Cosine!
+v_short = [1.0, 0.0]     # same direction as query [2, 0], cosine = 1.0
+v_long  = [10.0, 0.0]    # same direction, cosine = 1.0, but L2^2 = 64 vs 1!</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<ul class="clean">
+<li>Brute-force scales linearly as <code>O(N * D)</code>. At 100k–100M vectors, every query touches every byte in RAM, saturating memory bandwidth.</li>
+<li>When vectors are <strong>not</strong> L2-normalized (<code>||v|| != 1</code>), <code>L2</code> distance penalizes magnitude differences while <code>Cosine</code> ignores them. Once you L2-normalize (<code>v / ||v||_2</code>), all three metrics rank identically because:</li>
+</ul>
+<p><code>||a - b||^2 = ||a||^2 + ||b||^2 - 2 &lt;a, b&gt; = 2 - 2 * cos(a, b)</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Cosine vs Dot Product vs L2 Under L2-Normalization</h3>
+<p>Suppose <code>a</code> and <code>b</code> are normalized to unit length (<code>||a||_2 = 1</code>, <code>||b||_2 = 1</code>):</p>
+<ul class="clean">
+<li><strong>Dot Product:</strong> <code>&lt;a, b&gt; = sum(a_i * b_i) = cos(theta)</code> (higher is closer).</li>
+<li><strong>Squared L2:</strong> <code>||a - b||^2 = 2 - 2 * &lt;a, b&gt;</code> (lower is closer).</li>
+</ul>
+<p>Notice that maximizing <code>&lt;a, b&gt;</code> gives the <strong>exact same ranking</strong> as minimizing <code>||a - b||^2</code>. In production, teams pre-normalize all vectors once at index time and run <code>IndexFlatIP</code> (Inner Product) or <code>METRIC_INNER_PRODUCT</code> so queries skip division by norms completely.</p>
+<h3>B. HNSW (Hierarchical Navigable Small World)</h3>
+<p>Think of HNSW like a <strong>highway system</strong> on top of local streets:</p>
+<ul class="clean">
+<li><strong>Layer 2 (Interstate):</strong> Very few nodes, long-range jumps across the vector space.</li>
+<li><strong>Layer 1 (Arterial roads):</strong> Medium density, medium-range jumps.</li>
+<li><strong>Layer 0 (Local streets):</strong> Contains <strong>all</strong> <code>N</code> vectors with short-range links to nearest neighbors.</li>
+</ul>
+<pre><code>Layer 2:  [Entry: 42] ------------------------&gt; [19]
+               |                                  |
+Layer 1:      [42] --------&gt; [7] -------------&gt; [19] --------&gt; [88]
+               |              |                  |              |
+Layer 0:  [42]-[3]-[11]-[7]-[55]-[23]-[19]-[64]-[88]-[91]</code></pre>
+<p><strong>How a query runs:</strong></p>
+<ol class="clean">
+<li>Start at the single <code>entry_point</code> on the top layer (<code>Layer 2</code>).</li>
+<li>Do a fast <strong>greedy walk</strong> (<code>ef = 1</code>): jump to whichever neighbor is closest to <code>query</code> until no neighbor is closer.</li>
+<li>Drop down to <code>Layer 1</code> from that node and repeat greedy descent.</li>
+<li>At <code>Layer 0</code>, switch to a <strong>beam search</strong> of width <code>efSearch</code> (keep the best <code>efSearch</code> candidates in a priority queue) and return the top-<code>k</code>.</li>
+</ol>
+<p><strong>The 3 HNSW tuning knobs:</strong></p>
+<ul class="clean">
+<li><code>M</code> (typically <code>16–64</code>): Max neighbors per node on upper layers (<code>2<em>M</code> on Layer 0). Higher <code>M</code> = higher recall, more RAM (<code>N </em> 2<em>M </em> 4</code> bytes just for edges!).</li>
+<li><code>efConstruction</code> (typically <code>100–200</code>): Beam width while building the graph. Higher = better graph quality, slower indexing, zero query-time RAM cost.</li>
+<li><code>efSearch</code> (typically <code>32–256</code>): Beam width at query time. Tune this per SLA to trade latency for recall without rebuilding the index.</li>
+</ul>
+<p><strong>HNSW&#x27;s limitation:</strong> It keeps <strong>all raw vectors + graph edges in RAM</strong>. For 100M x 1536-dim vectors with <code>M=32</code>, HNSW needs <code>614 GB + 25.6 GB = ~640 GB</code> of RAM!</p>
+<h3>C. IVF-PQ (Inverted File + Product Quantization)</h3>
+<p>When vectors no longer fit in RAM, <strong>IVF-PQ</strong> solves both speed and memory:</p>
+<ol class="clean">
+<li><strong>IVF (Coarse Partitioning):</strong> Run k-means to split the vector space into <code>nlist</code> Voronoi cells (e.g., <code>nlist = 4096</code>). At query time, only probe the <code>nprobe</code> closest cells (e.g., <code>nprobe = 16</code>), cutting the search space by <code>16 / 4096 = 0.39%</code>.</li>
+<li><strong>Residual Encoding:</strong> Instead of quantizing the raw vector <code>x</code>, compute the residual <code>r = x - coarse_centroid(x)</code> so the vector is centered near zero.</li>
+<li><strong>PQ (Product Quantization):</strong> Split the <code>D</code>-dim residual (<code>1536</code>) into <code>M_sub</code> smaller subspaces (e.g., <code>M_sub = 64</code> chunks of <code>24</code> dims each). In each subspace, run k-means with <code>K_sub = 256</code> centroids (8 bits = 1 byte). Now each vector is stored as just <strong>64 bytes</strong> instead of <code>6,144</code> bytes (<code>96x</code> compression!).</li>
+</ol>
+<pre><code>1536-dim float32 residual (6,144 bytes)
+  |
+  +---&gt; Split into M=64 subspaces of 24 dims each
+  |       [sub_0] [sub_1] ... [sub_63]
+  |          |       |            |
+  |       nearest centroid ID (0..255 = 1 byte each)
+  v
+PQ Code: [ 14,   209,   ...,    77 ]   &lt;-- Only 64 bytes!</code></pre>
+<p><strong>Memory Formula:</strong></p>
+<p><code>RAM_PQ = N <em> M_subspaces </em> (bits / 8)</code></p>
+<p>For <code>N = 100,000,000</code>, <code>M_subspaces = 64</code>, <code>bits = 8</code>:</p>
+<p><code>RAM_PQ = 100M <em> 64 </em> 1 byte = 6.4 GB</code> (fits on a single cheap machine instead of a <code>614 GB</code> cluster!).</p>
+<p><strong>Fast Querying with ADC (Asymmetric Distance Computation):</strong></p>
+<p>We never decompress the 100M PQ codes! Instead, for each probed Voronoi cell, we precompute a tiny lookup table <code>dist_table[m][c]</code> of size <code>64 x 256</code> (<code>16,384</code> floats) storing the squared distance from query subspace <code>q_m</code> to centroid <code>c</code>. Then scoring any database vector is just <code>64</code> table lookups and additions:</p>
+<p><code>approx_dist = sum_{m=0..63} dist_table[m][code[m]]</code>.</p>
+<h3>D. Scalar (int8) &amp; Binary (1-bit) Quantization</h3>
+<ul class="clean">
+<li><strong>Scalar Quantization (SQ8):</strong> Maps each <code>float32</code> coordinate linearly into an <code>int8</code> (<code>-128..127</code>). <code>4x</code> RAM reduction (<code>614 GB -&gt; 153.6 GB</code>) with <code>&lt; 0.5%</code> recall loss.</li>
+<li><strong>Binary Quantization (1-bit):</strong> Keeps only the sign bit (<code>x &gt;= 0 -&gt; 1</code>, <code>x &lt; 0 -&gt; 0</code>). <code>32x</code> RAM reduction (<code>1536 bits = 192 bytes/vector -&gt; 19.2 GB</code> for 100M docs). Distance becomes <code>XOR + POPCNT</code> (CPU hardware instruction!), running 20–40x faster. Best used as a fast Stage-1 filter followed by <code>float32</code> rescoring on top-100 candidates.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/vector_indexes_scratch.py</code></strong></li>
+</ol>
+<ul class="clean">
+<li><code>l2_normalize</code>, <code>dot_product</code>, <code>l2_distance_sq</code>, <code>cosine_similarity</code>: Core metric primitives.</li>
+<li><code>FlatIndex</code>: Exact <code>O(N * D)</code> baseline.</li>
+<li><code>HNSWIndex</code>: Implements <code>_sample_level</code> using <code>int(-log(u) / ln(M))</code>, <code>_greedy_descent_single</code> for upper layers, and <code>_search_layer</code> (min-heap candidates + max-heap beam of size <code>ef</code>) for Layer 0.</li>
+<li><code>IVFPQIndex</code>: <code>train()</code> learns <code>nlist</code> coarse centroids and <code>m_sub</code> residual codebooks via k-means; <code>add()</code> stores <code>(doc_id, pq_codes)</code> in inverted lists; <code>search()</code> builds the <code>m_sub x k_sub</code> ADC lookup table per probed cell.</li>
+<li><code>run_benchmark()</code>: Compares Flat vs HNSW vs IVF-PQ on Recall@10, latency, and RAM, and prints the 100M x 1536-dim capacity projection.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/faiss_production_patterns.py</code></strong></li>
+</ol>
+<ul class="clean">
+<li><code>IndexBudget</code> and <code>recommend_faiss_factory()</code>: Production capacity planner that selects <code>&quot;Flat&quot;</code>, <code>&quot;HNSW32,Flat&quot;</code>, <code>&quot;IVF{nlist},PQ{m_sub}&quot;</code>, or 4-bit fast-scan PQ based on a server&#x27;s RAM budget.</li>
+<li><code>run_production_demo()</code>: Uses <code>faiss.IndexFlatIP</code>, <code>faiss.IndexHNSWFlat</code>, and <code>faiss.IndexIVFPQ</code> when <code>faiss</code> is installed, and falls back to our pure-Python engine otherwise.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Practical Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>&lt; 50k vectors:</strong> Just use <code>Flat</code> (<code>IndexFlatIP</code>). Exact 100% recall, zero index build time, <code>&lt; 2ms</code> latency.</li>
+<li><strong>50k – 5M vectors (fits in RAM):</strong> Use <code>HNSW</code> (<code>M=16..32</code>, <code>efConstruction=128</code>, <code>efSearch=64</code>). Best latency/recall curve.</li>
+<li><strong>10M – 1B+ vectors (RAM-bound):</strong> Use <code>IVF-PQ</code> or <code>DiskANN</code> / <code>Binary + Rescore</code>. Always retrieve <code>3x–5x</code> more candidates (<code>top-50</code> instead of <code>top-10</code>) and rescore with full-precision vectors from SSD/NVMe.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>The 614 GB RAM Trap:</strong> Proposing raw <code>float32</code> HNSW for 100M x 1536-dim vectors without calculating <code>N <em> D </em> 4</code>. Always do the back-of-the-envelope RAM math first.</li>
+<li><strong>Forgetting <code>train()</code> on IVF-PQ:</strong> Unlike Flat and HNSW, IVF-PQ requires a representative training sample (<code>30 <em> nlist</code> to <code>100 </em> nlist</code> vectors) before <code>add()</code>. If you train on biased data (e.g. only English docs before adding Japanese docs), Voronoi cells become skewed and recall collapses.</li>
+<li><strong>Post-filtering kills HNSW recall:</strong> If you filter metadata <em>after</em> HNSW returns top-10, you may get 0 matching results. Always use pre-filtering or filtered-HNSW (covered in Topic 11.04).</li>
+</ol>
+<h3>Practice Plan</h3>
+<p>Run the implementations and complete the exercise:</p>
+<pre><code>python 11_rag_and_search_systems/01_vector_indexes_hnsw_ivfpq/implementations/vector_indexes_scratch.py
+python 11_rag_and_search_systems/01_vector_indexes_hnsw_ivfpq/implementations/faiss_production_patterns.py
+# Complete TODOs in exercises/ex_01_vector_benchmark.py, then verify:
+python 11_rag_and_search_systems/01_vector_indexes_hnsw_ivfpq/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +786,682 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/faiss_production_patterns.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Production Vector DB &amp; FAISS Patterns: Flat, HNSW, IVF-PQ, and Index Tuning.
+
+Uses FAISS + NumPy when available, and falls back cleanly to our pure-Python
+from-scratch engine so you can run and inspect every pattern anywhere.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+try:
+    import faiss  # type: ignore
+    import numpy as np  # type: ignore
+
+    HAS_FAISS = True
+except ImportError:
+    HAS_FAISS = False
+
+from vector_indexes_scratch import (
+    FlatIndex,
+    HNSWIndex,
+    IVFPQIndex,
+    generate_clustered_vectors,
+    l2_normalize,
+    recall_at_k,
+)
+
+
+@dataclass
+class IndexBudget:
+    num_vectors: int
+    dim: int
+    hnsw_m: int = 32
+    pq_subspaces: int = 64
+    pq_bits: int = 8
+
+    def raw_float32_gb(self) -&gt; float:
+        return (self.num_vectors * self.dim * 4) / (1024 ** 3)
+
+    def hnsw_float32_gb(self) -&gt; float:
+        # Vectors + ~2*M edges per node (4 bytes per neighbor ID)
+        vec_bytes = self.num_vectors * self.dim * 4
+        graph_bytes = self.num_vectors * (2 * self.hnsw_m) * 4
+        return (vec_bytes + graph_bytes) / (1024 ** 3)
+
+    def ivf_pq_gb(self) -&gt; float:
+        # RAM_PQ = N * M_subspaces * (bits / 8) + 8-byte IDs
+        pq_bytes = self.num_vectors * self.pq_subspaces * (self.pq_bits / 8)
+        id_bytes = self.num_vectors * 8
+        return (pq_bytes + id_bytes) / (1024 ** 3)
+
+    def binary_1bit_gb(self) -&gt; float:
+        # 1 bit per dimension
+        return (self.num_vectors * (self.dim / 8)) / (1024 ** 3)
+
+
+def recommend_faiss_factory(num_vectors: int, dim: int, ram_limit_gb: float) -&gt; str:
+    &quot;&quot;&quot;
+    Rule-of-thumb FAISS index_factory selector used in production search systems.
+    &quot;&quot;&quot;
+    budget = IndexBudget(num_vectors=num_vectors, dim=dim)
+    if num_vectors &lt; 50_000:
+        return &quot;Flat&quot;
+    if budget.hnsw_float32_gb() &lt;= ram_limit_gb:
+        return &quot;HNSW32,Flat&quot;
+    nlist = int(4 * math.sqrt(num_vectors))
+    # Ensure dim is divisible by M_sub
+    m_sub = 64 if dim % 64 == 0 else (32 if dim % 32 == 0 else 16)
+    if budget.ivf_pq_gb() &lt;= ram_limit_gb:
+        return f&quot;IVF{nlist},PQ{m_sub}&quot;
+    return f&quot;IVF{nlist},PQ{m_sub}x4fs&quot;  # 4-bit fast-scan PQ
+
+
+def run_production_demo() -&gt; None:
+    print(f&quot;FAISS installed: {HAS_FAISS}&quot;)
+    n_docs, dim, k = 1000, 32, 10
+
+    if HAS_FAISS:
+        rng = np.random.default_rng(42)
+        docs = rng.standard_normal((n_docs, dim)).astype(&quot;float32&quot;)
+        faiss.normalize_L2(docs)
+        queries = rng.standard_normal((20, dim)).astype(&quot;float32&quot;)
+        faiss.normalize_L2(queries)
+
+        # 1. Exact Inner Product (== Cosine on L2-normalized vectors)
+        flat = faiss.IndexFlatIP(dim)
+        flat.add(docs)
+        _, exact_ids = flat.search(queries, k)
+
+        # 2. HNSW
+        hnsw = faiss.IndexHNSWFlat(dim, 16, faiss.METRIC_INNER_PRODUCT)
+        hnsw.hnsw.efConstruction = 64
+        hnsw.hnsw.efSearch = 32
+        hnsw.add(docs)
+        _, hnsw_ids = hnsw.search(queries, k)
+
+        # 3. IVF-PQ (requires training!)
+        quantizer = faiss.IndexFlatIP(dim)
+        ivfpq = faiss.IndexIVFPQ(quantizer, dim, 16, 8, 8)
+        ivfpq.train(docs)
+        ivfpq.add(docs)
+        ivfpq.nprobe = 4
+        _, pq_ids = ivfpq.search(queries, k)
+
+        hnsw_rec = np.mean([len(set(h) &amp; set(e)) / k for h, e in zip(hnsw_ids, exact_ids)])
+        pq_rec = np.mean([len(set(p) &amp; set(e)) / k for p, e in zip(pq_ids, exact_ids)])
+        print(f&quot;FAISS HNSW Recall@{k}:   {hnsw_rec:.3f}&quot;)
+        print(f&quot;FAISS IVF-PQ Recall@{k}: {pq_rec:.3f}&quot;)
+    else:
+        docs = generate_clustered_vectors(n=n_docs, dim=dim, n_clusters=16, seed=42)
+        queries = generate_clustered_vectors(n=20, dim=dim, n_clusters=16, seed=101)
+
+        flat = FlatIndex(dim)
+        flat.add(docs)
+        hnsw = HNSWIndex(dim, m=8, ef_construction=40, ef_search=32)
+        hnsw.add(docs)
+        ivfpq = IVFPQIndex(dim, nlist=16, m_sub=8, bits=4, nprobe=4)
+        ivfpq.train(docs[:400])
+        ivfpq.add(docs)
+
+        exact_res = [flat.search(q, k) for q in queries]
+        hnsw_rec = sum(recall_at_k(hnsw.search(q, k), exact_res[i], k) for i, q in enumerate(queries)) / len(queries)
+        pq_rec = sum(recall_at_k(ivfpq.search(q, k), exact_res[i], k) for i, q in enumerate(queries)) / len(queries)
+        print(f&quot;Fallback HNSW Recall@{k}:   {hnsw_rec:.3f}&quot;)
+        print(f&quot;Fallback IVF-PQ Recall@{k}: {pq_rec:.3f}&quot;)
+
+    # Capacity planning table for 100M x 1536-dim embeddings
+    budget = IndexBudget(num_vectors=100_000_000, dim=1536, hnsw_m=32, pq_subspaces=64, pq_bits=8)
+    print(&quot;\nCapacity Planning (100M docs, 1536-dim):&quot;)
+    print(f&quot;  Raw float32 : {budget.raw_float32_gb():.1f} GB&quot;)
+    print(f&quot;  HNSW (M=32) : {budget.hnsw_float32_gb():.1f} GB&quot;)
+    print(f&quot;  IVF-PQ (64B): {budget.ivf_pq_gb():.2f} GB&quot;)
+    print(f&quot;  Binary (1b) : {budget.binary_1bit_gb():.2f} GB&quot;)
+    print(f&quot;  Recommended for 32 GB RAM server: {recommend_faiss_factory(100_000_000, 1536, 32.0)}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_production_demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/vector_indexes_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+From-Scratch Vector Index Implementations: Flat, HNSW, and IVF-PQ.
+
+Pure Python (standard library only) so you can trace every single distance
+calculation, graph hop, Voronoi cell probe, and Product Quantization lookup
+table without C++ bindings hiding the mechanics.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import heapq
+import math
+import random
+import time
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Sequence, Set, Tuple
+
+
+Vector = List[float]
+
+
+# ---------------------------------------------------------------------------
+# 1. Distance &amp; Normalization Primitives
+# ---------------------------------------------------------------------------
+
+def l2_norm(v: Sequence[float]) -&gt; float:
+    return math.sqrt(sum(x * x for x in v))
+
+
+def l2_normalize(v: Sequence[float]) -&gt; Vector:
+    norm = l2_norm(v)
+    if norm == 0.0:
+        return [0.0 for _ in v]
+    return [x / norm for x in v]
+
+
+def dot_product(a: Sequence[float], b: Sequence[float]) -&gt; float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def l2_distance_sq(a: Sequence[float], b: Sequence[float]) -&gt; float:
+    return sum((x - y) * (x - y) for x, y in zip(a, b))
+
+
+def cosine_similarity(a: Sequence[float], b: Sequence[float]) -&gt; float:
+    na, nb = l2_norm(a), l2_norm(b)
+    if na == 0.0 or nb == 0.0:
+        return 0.0
+    return dot_product(a, b) / (na * nb)
+
+
+# ---------------------------------------------------------------------------
+# 2. Exact Brute-Force Index (Flat)
+# ---------------------------------------------------------------------------
+
+class FlatIndex:
+    &quot;&quot;&quot;Exact O(N * D) brute-force search using squared L2 distance.&quot;&quot;&quot;
+
+    def __init__(self, dim: int) -&gt; None:
+        self.dim = dim
+        self.vectors: List[Vector] = []
+
+    def add(self, vecs: Sequence[Vector]) -&gt; None:
+        for v in vecs:
+            if len(v) != self.dim:
+                raise ValueError(f&quot;Expected dim {self.dim}, got {len(v)}&quot;)
+            self.vectors.append(list(v))
+
+    def search(self, query: Vector, k: int = 10) -&gt; List[Tuple[int, float]]:
+        scored = [
+            (l2_distance_sq(query, v), idx)
+            for idx, v in enumerate(self.vectors)
+        ]
+        scored.sort(key=lambda pair: pair[0])
+        return [(idx, dist) for dist, idx in scored[:k]]
+
+    def ram_bytes(self) -&gt; int:
+        # float32 = 4 bytes per scalar
+        return len(self.vectors) * self.dim * 4
+
+
+# ---------------------------------------------------------------------------
+# 3. HNSW (Hierarchical Navigable Small World)
+# ---------------------------------------------------------------------------
+
+class HNSWIndex:
+    &quot;&quot;&quot;
+    Minimal, faithful HNSW index.
+
+    - M: max bi-directional links per node on upper layers (2*M on layer 0).
+    - ef_construction: beam width during index build.
+    - ef_search: beam width during query time.
+    - m_l: level multiplier = 1 / ln(M).
+    &quot;&quot;&quot;
+
+    def __init__(
+        self,
+        dim: int,
+        m: int = 8,
+        ef_construction: int = 40,
+        ef_search: int = 32,
+        seed: int = 42,
+    ) -&gt; None:
+        self.dim = dim
+        self.m = m
+        self.m_max0 = m * 2
+        self.ef_construction = ef_construction
+        self.ef_search = ef_search
+        self.m_l = 1.0 / math.log(max(m, 2))
+        self.rng = random.Random(seed)
+
+        self.vectors: List[Vector] = []
+        self.levels: List[int] = []
+        # layers[level][node_id] -&gt; list of neighbor node_ids
+        self.layers: List[Dict[int, List[int]]] = []
+        self.entry_point: Optional[int] = None
+        self.max_level: int = -1
+
+    def _sample_level(self) -&gt; int:
+        u = max(self.rng.random(), 1e-12)
+        return int(-math.log(u) * self.m_l)
+
+    def _search_layer(
+        self, query: Vector, entry_id: int, ef: int, level: int
+    ) -&gt; List[Tuple[float, int]]:
+        &quot;&quot;&quot;Greedy beam search on a single graph layer. Returns sorted (dist, id).&quot;&quot;&quot;
+        visited: Set[int] = {entry_id}
+        entry_dist = l2_distance_sq(query, self.vectors[entry_id])
+
+        # min-heap of candidates to explore: (dist, node_id)
+        candidates: List[Tuple[float, int]] = [(entry_dist, entry_id)]
+        # max-heap (negated dist) of best ef results found so far
+        best: List[Tuple[float, int]] = [(-entry_dist, entry_id)]
+
+        while candidates:
+            curr_dist, curr_id = heapq.heappop(candidates)
+            worst_best_dist = -best[0][0]
+            if curr_dist &gt; worst_best_dist and len(best) &gt;= ef:
+                break
+
+            neighbors = self.layers[level].get(curr_id, [])
+            for nb_id in neighbors:
+                if nb_id in visited:
+                    continue
+                visited.add(nb_id)
+                d = l2_distance_sq(query, self.vectors[nb_id])
+                if len(best) &lt; ef or d &lt; -best[0][0]:
+                    heapq.heappush(candidates, (d, nb_id))
+                    heapq.heappush(best, (-d, nb_id))
+                    if len(best) &gt; ef:
+                        heapq.heappop(best)
+
+        results = [(-neg_d, nid) for neg_d, nid in best]
+        results.sort(key=lambda x: x[0])
+        return results
+
+    def _greedy_descent_single(
+        self, query: Vector, entry_id: int, level: int
+    ) -&gt; int:
+        &quot;&quot;&quot;Fast 1-best greedy walk on upper layers.&quot;&quot;&quot;
+        curr = entry_id
+        curr_dist = l2_distance_sq(query, self.vectors[curr])
+        improved = True
+        while improved:
+            improved = False
+            for nb in self.layers[level].get(curr, []):
+                d = l2_distance_sq(query, self.vectors[nb])
+                if d &lt; curr_dist:
+                    curr = nb
+                    curr_dist = d
+                    improved = True
+        return curr
+
+    def add_one(self, vec: Vector) -&gt; int:
+        if len(vec) != self.dim:
+            raise ValueError(f&quot;Expected dim {self.dim}, got {len(vec)}&quot;)
+        node_id = len(self.vectors)
+        self.vectors.append(list(vec))
+        node_level = self._sample_level()
+        self.levels.append(node_level)
+
+        while len(self.layers) &lt;= node_level:
+            self.layers.append({})
+
+        for lv in range(node_level + 1):
+            self.layers[lv][node_id] = []
+
+        if self.entry_point is None:
+            self.entry_point = node_id
+            self.max_level = node_level
+            return node_id
+
+        curr_entry = self.entry_point
+        # Phase 1: greedy descent from top layer down to node_level + 1
+        for lv in range(self.max_level, node_level, -1):
+            curr_entry = self._greedy_descent_single(vec, curr_entry, lv)
+
+        # Phase 2: beam search &amp; bi-directional linking on layers [min(node_level, max_level) .. 0]
+        top_connect = min(node_level, self.max_level)
+        for lv in range(top_connect, -1, -1):
+            candidates = self._search_layer(vec, curr_entry, self.ef_construction, lv)
+            max_links = self.m_max0 if lv == 0 else self.m
+            selected = [nid for _, nid in candidates[:max_links]]
+
+            self.layers[lv][node_id] = selected
+            for nb_id in selected:
+                nb_links = self.layers[lv][nb_id]
+                nb_links.append(node_id)
+                if len(nb_links) &gt; max_links:
+                    # Prune back to closest max_links neighbors
+                    nb_vec = self.vectors[nb_id]
+                    nb_links.sort(key=lambda x: l2_distance_sq(nb_vec, self.vectors[x]))
+                    self.layers[lv][nb_id] = nb_links[:max_links]
+
+            if candidates:
+                curr_entry = candidates[0][1]
+
+        if node_level &gt; self.max_level:
+            self.max_level = node_level
+            self.entry_point = node_id
+
+        return node_id
+
+    def add(self, vecs: Sequence[Vector]) -&gt; None:
+        for v in vecs:
+            self.add_one(v)
+
+    def search(
+        self, query: Vector, k: int = 10, ef_search: Optional[int] = None
+    ) -&gt; List[Tuple[int, float]]:
+        if self.entry_point is None:
+            return []
+        ef = max(ef_search or self.ef_search, k)
+        curr_entry = self.entry_point
+        for lv in range(self.max_level, 0, -1):
+            curr_entry = self._greedy_descent_single(query, curr_entry, lv)
+        candidates = self._search_layer(query, curr_entry, ef, level=0)
+        return [(nid, dist) for dist, nid in candidates[:k]]
+
+    def ram_bytes(self) -&gt; int:
+        # Raw float32 vectors + adjacency lists (int32 = 4 bytes per edge)
+        vec_bytes = len(self.vectors) * self.dim * 4
+        edge_count = sum(
+            len(nbs) for layer in self.layers for nbs in layer.values()
+        )
+        return vec_bytes + edge_count * 4
+
+
+# ---------------------------------------------------------------------------
+# 4. IVF-PQ (Inverted File + Product Quantization)
+# ---------------------------------------------------------------------------
+
+def _kmeans(
+    points: Sequence[Vector], k: int, iters: int = 12, seed: int = 42
+) -&gt; List[Vector]:
+    &quot;&quot;&quot;Simple k-means clustering for coarse Voronoi cells and PQ codebooks.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    n = len(points)
+    k = min(k, n)
+    dim = len(points[0])
+    centroids = [list(p) for p in rng.sample(list(points), k)]
+
+    for _ in range(iters):
+        sums = [[0.0] * dim for _ in range(k)]
+        counts = [0] * k
+        for p in points:
+            best_c = min(range(k), key=lambda c: l2_distance_sq(p, centroids[c]))
+            counts[best_c] += 1
+            for d in range(dim):
+                sums[best_c][d] += p[d]
+        for c in range(k):
+            if counts[c] &gt; 0:
+                centroids[c] = [s / counts[c] for s in sums[c]]
+    return centroids
+
+
+class IVFPQIndex:
+    &quot;&quot;&quot;
+    Inverted File with Product Quantization (IVF-PQ).
+
+    1. Coarse quantizer partitions space into `nlist` Voronoi cells.
+    2. Residual vectors (x - coarse_centroid) are split into `m_sub` subspaces.
+    3. Each subspace is quantized to `k_sub = 2^bits` centroids (default 256 for 8-bit).
+    4. Search probes `nprobe` cells and computes Asymmetric Distance Computation (ADC)
+       using an O(m_sub * k_sub) lookup table per probed cell.
+    &quot;&quot;&quot;
+
+    def __init__(
+        self,
+        dim: int,
+        nlist: int = 16,
+        m_sub: int = 4,
+        bits: int = 8,
+        nprobe: int = 4,
+        seed: int = 42,
+    ) -&gt; None:
+        if dim % m_sub != 0:
+            raise ValueError(f&quot;dim ({dim}) must be divisible by m_sub ({m_sub})&quot;)
+        self.dim = dim
+        self.nlist = nlist
+        self.m_sub = m_sub
+        self.sub_dim = dim // m_sub
+        self.bits = bits
+        self.k_sub = 1 &lt;&lt; bits  # e.g. 256 for 8-bit codes
+        self.nprobe = nprobe
+        self.seed = seed
+
+        self.coarse_centroids: List[Vector] = []
+        # codebooks[subspace_idx][centroid_idx] -&gt; sub-vector of length sub_dim
+        self.codebooks: List[List[Vector]] = []
+        # inverted_lists[cell_id] -&gt; list of (doc_id, pq_codes_tuple)
+        self.inverted_lists: Dict[int, List[Tuple[int, Tuple[int, ...]]]] = {}
+        self.num_vectors = 0
+
+    def train(self, train_vecs: Sequence[Vector]) -&gt; None:
+        self.coarse_centroids = _kmeans(
+            train_vecs, self.nlist, iters=10, seed=self.seed
+        )
+        # Compute residuals: r = x - coarse_centroid(x)
+        residuals: List[Vector] = []
+        for v in train_vecs:
+            cid = min(
+                range(len(self.coarse_centroids)),
+                key=lambda c: l2_distance_sq(v, self.coarse_centroids[c]),
+            )
+            cvec = self.coarse_centroids[cid]
+            residuals.append([v[d] - cvec[d] for d in range(self.dim)])
+
+        # Train one codebook per subspace
+        self.codebooks = []
+        for m in range(self.m_sub):
+            start = m * self.sub_dim
+            end = start + self.sub_dim
+            sub_vecs = [r[start:end] for r in residuals]
+            cb = _kmeans(sub_vecs, self.k_sub, iters=8, seed=self.seed + m + 1)
+            self.codebooks.append(cb)
+
+        self.inverted_lists = {c: [] for c in range(len(self.coarse_centroids))}
+
+    def add(self, vecs: Sequence[Vector]) -&gt; None:
+        if not self.coarse_centroids:
+            raise RuntimeError(&quot;Call train() before add().&quot;)
+        for v in vecs:
+            doc_id = self.num_vectors
+            self.num_vectors += 1
+
+            cid = min(
+                range(len(self.coarse_centroids)),
+                key=lambda c: l2_distance_sq(v, self.coarse_centroids[c]),
+            )
+            cvec = self.coarse_centroids[cid]
+            res = [v[d] - cvec[d] for d in range(self.dim)]
+
+            codes: List[int] = []
+            for m in range(self.m_sub):
+                start = m * self.sub_dim
+                sub_r = res[start : start + self.sub_dim]
+                cb = self.codebooks[m]
+                best_code = min(
+                    range(len(cb)), key=lambda k: l2_distance_sq(sub_r, cb[k])
+                )
+                codes.append(best_code)
+
+            self.inverted_lists[cid].append((doc_id, tuple(codes)))
+
+    def search(
+        self, query: Vector, k: int = 10, nprobe: Optional[int] = None
+    ) -&gt; List[Tuple[int, float]]:
+        probe_count = min(nprobe or self.nprobe, len(self.coarse_centroids))
+        # Step 1: find nearest `nprobe` Voronoi cells
+        cell_dists = [
+            (l2_distance_sq(query, c), cid)
+            for cid, c in enumerate(self.coarse_centroids)
+        ]
+        cell_dists.sort(key=lambda x: x[0])
+        probed_cells = [cid for _, cid in cell_dists[:probe_count]]
+
+        # Step 2: Asymmetric Distance Computation (ADC)
+        results: List[Tuple[float, int]] = []
+        for cid in probed_cells:
+            cvec = self.coarse_centroids[cid]
+            q_res = [query[d] - cvec[d] for d in range(self.dim)]
+
+            # Precompute lookup table: dist_table[m][code] = ||q_res_m - codebook[m][code]||^2
+            dist_table: List[List[float]] = []
+            for m in range(self.m_sub):
+                start = m * self.sub_dim
+                q_sub = q_res[start : start + self.sub_dim]
+                dist_table.append(
+                    [l2_distance_sq(q_sub, centroid) for centroid in self.codebooks[m]]
+                )
+
+            for doc_id, codes in self.inverted_lists[cid]:
+                approx_dist = 0.0
+                for m, code in enumerate(codes):
+                    approx_dist += dist_table[m][code]
+                results.append((approx_dist, doc_id))
+
+        results.sort(key=lambda x: x[0])
+        return [(doc_id, dist) for dist, doc_id in results[:k]]
+
+    def ram_bytes(self) -&gt; int:
+        # RAM_PQ = N * M_subspaces * (bits / 8)
+        return int(self.num_vectors * self.m_sub * (self.bits / 8))
+
+
+# ---------------------------------------------------------------------------
+# 5. Scalar (int8) &amp; Binary (1-bit) Quantization Helpers
+# ---------------------------------------------------------------------------
+
+def binary_quantize(v: Sequence[float]) -&gt; int:
+    &quot;&quot;&quot;1-bit quantization: pack sign(v[i] &gt;= 0) into a Python integer bitmask.&quot;&quot;&quot;
+    mask = 0
+    for i, val in enumerate(v):
+        if val &gt;= 0.0:
+            mask |= (1 &lt;&lt; i)
+    return mask
+
+
+def hamming_distance(a: int, b: int) -&gt; int:
+    return (a ^ b).bit_count()
+
+
+def ram_pq_bytes(num_vectors: int, m_subspaces: int, bits: int = 8) -&gt; int:
+    &quot;&quot;&quot;Exact formula: RAM_PQ = N * M_subspaces * (bits / 8).&quot;&quot;&quot;
+    return int(num_vectors * m_subspaces * (bits / 8))
+
+
+# ---------------------------------------------------------------------------
+# 6. Synthetic Clustered Benchmark (Flat vs HNSW vs IVF-PQ)
+# ---------------------------------------------------------------------------
+
+def generate_clustered_vectors(
+    n: int = 1200, dim: int = 32, n_clusters: int = 16, seed: int = 42
+) -&gt; List[Vector]:
+    rng = random.Random(seed)
+    centers = [
+        l2_normalize([rng.gauss(0.0, 1.0) for _ in range(dim)])
+        for _ in range(n_clusters)
+    ]
+    vecs: List[Vector] = []
+    for i in range(n):
+        c = centers[i % n_clusters]
+        noisy = [c[d] + rng.gauss(0.0, 0.18) for d in range(dim)]
+        vecs.append(l2_normalize(noisy))
+    return vecs
+
+
+def recall_at_k(
+    approx: List[Tuple[int, float]], exact: List[Tuple[int, float]], k: int = 10
+) -&gt; float:
+    exact_ids = {doc_id for doc_id, _ in exact[:k]}
+    approx_ids = {doc_id for doc_id, _ in approx[:k]}
+    return len(exact_ids &amp; approx_ids) / max(len(exact_ids), 1)
+
+
+def run_benchmark() -&gt; None:
+    n_docs, dim, n_queries, k = 1200, 32, 30, 10
+    docs = generate_clustered_vectors(n=n_docs, dim=dim, n_clusters=16, seed=7)
+    queries = generate_clustered_vectors(n=n_queries, dim=dim, n_clusters=16, seed=99)
+
+    flat = FlatIndex(dim)
+    flat.add(docs)
+
+    hnsw = HNSWIndex(dim, m=8, ef_construction=40, ef_search=32)
+    hnsw.add(docs)
+
+    ivfpq = IVFPQIndex(dim, nlist=16, m_sub=8, bits=4, nprobe=4)
+    ivfpq.train(docs[:400])
+    ivfpq.add(docs)
+
+    exact_results = [flat.search(q, k=k) for q in queries]
+
+    print(f&quot;Benchmark: N={n_docs}, D={dim}, K={k}, Queries={n_queries}&quot;)
+    print(&quot;-&quot; * 68)
+    print(f&quot;{&#x27;Index&#x27;:&lt;14} | {&#x27;Recall@10&#x27;:&lt;10} | {&#x27;Avg ms/q&#x27;:&lt;10} | {&#x27;RAM (KB)&#x27;:&lt;10}&quot;)
+    print(&quot;-&quot; * 68)
+
+    for name, index in [(&quot;Flat&quot;, flat), (&quot;HNSW&quot;, hnsw), (&quot;IVF-PQ&quot;, ivfpq)]:
+        t0 = time.perf_counter()
+        recalls = []
+        for qi, q in enumerate(queries):
+            res = index.search(q, k=k)
+            recalls.append(recall_at_k(res, exact_results[qi], k=k))
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0 / n_queries
+        avg_recall = sum(recalls) / len(recalls)
+        ram_kb = index.ram_bytes() / 1024.0
+        print(f&quot;{name:&lt;14} | {avg_recall:&lt;10.3f} | {elapsed_ms:&lt;10.3f} | {ram_kb:&lt;10.2f}&quot;)
+
+    # Scale projection for 100M docs x 1536-dim
+    raw_gb = (100_000_000 * 1536 * 4) / (1024 ** 3)
+    pq_gb = ram_pq_bytes(100_000_000, m_subspaces=64, bits=8) / (1024 ** 3)
+    bin_gb = ram_pq_bytes(100_000_000, m_subspaces=1536, bits=1) / (1024 ** 3)
+    print(&quot;-&quot; * 68)
+    print(f&quot;100M x 1536-dim RAM projection:&quot;)
+    print(f&quot;  Raw float32 : {raw_gb:.1f} GB&quot;)
+    print(f&quot;  PQ (M=64,8b): {pq_gb:.2f} GB&quot;)
+    print(f&quot;  Binary (1b) : {bin_gb:.2f} GB&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_benchmark()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_11.01_0" data-ex="ex_11.01_0" data-idx="0"  /><label for="ex_11.01_0">Ex 11.1.1: Benchmark Flat, HNSW, and IVF-PQ on 100k vectors plotting Recall@10 vs P95 latency.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1474,183 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 11.1.1: Benchmark Flat, HNSW, and IVF-PQ on 100k vectors plotting Recall@10 vs P95 latency.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_vector_benchmark.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 11.1.1: Vector Index Internals, PQ RAM Budgeting &amp; Recall@10 Benchmark.
+
+Complete the 4 TODO functions below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import time
+from typing import List, Sequence, Tuple
+
+
+Vector = List[float]
+
+
+def l2_normalize(v: Sequence[float]) -&gt; Vector:
+    &quot;&quot;&quot;
+    TODO 1: Return the L2-normalized unit vector for `v`.
+    Hint:
+      1. Compute norm = sqrt(sum(x*x for x in v)).
+      2. If norm == 0.0, return [0.0] * len(v) to avoid ZeroDivisionError.
+      3. Otherwise return [x / norm for x in v].
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement l2_normalize&quot;)
+
+
+def compute_pq_ram_bytes(
+    num_vectors: int, m_subspaces: int, bits_per_code: int = 8
+) -&gt; int:
+    &quot;&quot;&quot;
+    TODO 2: Compute total RAM in bytes for Product Quantization codes.
+    Formula: RAM_PQ = N * M_subspaces * (bits / 8)
+    Example: 100,000,000 vectors, M=64 subspaces, 8 bits -&gt; 6,400,000,000 bytes (~5.96 GB).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement compute_pq_ram_bytes&quot;)
+
+
+def pq_asymmetric_distance(
+    q_residual: Sequence[float],
+    pq_codes: Sequence[int],
+    codebooks: Sequence[Sequence[Sequence[float]]],
+) -&gt; float:
+    &quot;&quot;&quot;
+    TODO 3: Compute Asymmetric Distance Computation (ADC) squared L2 distance
+    between a raw query residual vector and a PQ-compressed database vector.
+
+    Args:
+      q_residual: length D vector (query - coarse_centroid).
+      pq_codes:   length M tuple/list of centroid indices, one per subspace.
+      codebooks:  shape [M][K_sub][sub_dim] list of subspace centroids.
+
+    Hint:
+      - sub_dim = len(q_residual) // len(pq_codes)
+      - For each subspace m in range(len(pq_codes)):
+          q_sub = q_residual[m * sub_dim : (m + 1) * sub_dim]
+          centroid = codebooks[m][pq_codes[m]]
+          Add sum((a - b)**2 for a, b in zip(q_sub, centroid)) to total distance.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement pq_asymmetric_distance&quot;)
+
+
+def compute_recall_and_p95(
+    approx_lists: Sequence[Sequence[int]],
+    exact_lists: Sequence[Sequence[int]],
+    latencies_ms: Sequence[float],
+    k: int = 10,
+) -&gt; Tuple[float, float]:
+    &quot;&quot;&quot;
+    TODO 4: Return (mean_recall_at_k, p95_latency_ms).
+
+    Hint:
+      - Recall@K for one query = len(set(approx[:k]) &amp; set(exact[:k])) / len(set(exact[:k]))
+      - Sort latencies_ms ascending. Index for P95 = min(int(0.95 * len(s)), len(s) - 1).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement compute_recall_and_p95&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification for Exercise 11.1.1 (ex_01_vector_benchmark.py).
+Run: python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(
+    0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;, &quot;implementations&quot;))
+)
+
+import ex_01_vector_benchmark as ex  # noqa: E402
+from vector_indexes_scratch import (  # noqa: E402
+    FlatIndex,
+    HNSWIndex,
+    IVFPQIndex,
+    dot_product,
+    generate_clustered_vectors,
+    l2_distance_sq,
+)
+
+
+def test_l2_normalize_and_metric_equivalence() -&gt; None:
+    v = [3.0, 4.0]
+    u = ex.l2_normalize(v)
+    assert math.isclose(u[0], 0.6, rel_tol=1e-6)
+    assert math.isclose(u[1], 0.8, rel_tol=1e-6)
+    assert ex.l2_normalize([0.0, 0.0, 0.0]) == [0.0, 0.0, 0.0]
+
+    # Verify ||a - b||^2 == 2 - 2 &lt;a, b&gt; for unit vectors
+    a = ex.l2_normalize([1.0, 2.0, 3.0])
+    b = ex.l2_normalize([-1.0, 4.0, 0.5])
+    assert math.isclose(l2_distance_sq(a, b), 2.0 - 2.0 * dot_product(a, b), abs_tol=1e-6)
+    print(&quot;[PASS] l2_normalize &amp; Cosine/L2 equivalence&quot;)
+
+
+def test_pq_ram_bytes() -&gt; None:
+    ram = ex.compute_pq_ram_bytes(100_000_000, m_subspaces=64, bits_per_code=8)
+    assert ram == 6_400_000_000, f&quot;Expected 6400000000, got {ram}&quot;
+    ram_4bit = ex.compute_pq_ram_bytes(1_000, m_subspaces=16, bits_per_code=4)
+    assert ram_4bit == 8_000, f&quot;Expected 8000, got {ram_4bit}&quot;
+    print(&quot;[PASS] compute_pq_ram_bytes&quot;)
+
+
+def test_pq_asymmetric_distance() -&gt; None:
+    q_res = [1.0, 0.0, 0.0, 2.0]
+    codebooks = [
+        [[0.0, 0.0], [1.0, 1.0]],  # subspace 0
+        [[0.0, 1.0], [3.0, 2.0]],  # subspace 1
+    ]
+    # Pick centroid 1 in sub 0 -&gt; (1-1)^2 + (0-1)^2 = 1.0
+    # Pick centroid 0 in sub 1 -&gt; (0-0)^2 + (2-1)^2 = 1.0
+    dist = ex.pq_asymmetric_distance(q_res, [1, 0], codebooks)
+    assert math.isclose(dist, 2.0, abs_tol=1e-6), f&quot;Expected 2.0, got {dist}&quot;
+    print(&quot;[PASS] pq_asymmetric_distance&quot;)
+
+
+def test_recall_and_p95() -&gt; None:
+    approx = [[1, 2, 3, 99], [4, 5, 88, 77]]
+    exact = [[1, 2, 3, 4], [4, 5, 6, 7]]
+    lats = [float(i) for i in range(1, 101)]  # 1..100 ms
+    rec, p95 = ex.compute_recall_and_p95(approx, exact, lats, k=4)
+    assert math.isclose(rec, 0.625, abs_tol=1e-6), f&quot;Expected 0.625, got {rec}&quot;
+    assert p95 &gt;= 95.0, f&quot;Expected p95 &gt;= 95.0, got {p95}&quot;
+    print(&quot;[PASS] compute_recall_and_p95&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_l2_normalize_and_metric_equivalence()
+    test_pq_ram_bytes()
+    test_pq_asymmetric_distance()
+    test_recall_and_p95()
+    print(&quot;\nAll 11.01 exercises passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1776,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

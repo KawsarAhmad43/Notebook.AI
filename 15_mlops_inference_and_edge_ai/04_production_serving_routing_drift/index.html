@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Production Serving, Feature Stores, Caching, Routing &amp; Drift Ops</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\15_mlops_inference_and_edge_ai\04_production_serving_routing_drift]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,153 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>15.04 — Production Serving, Feature Stores, Caching, Routing &amp; Drift Ops</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Shipping a model to production is <strong>Day 1</strong>. Keeping latency predictable, GPU bills under control, and model accuracy intact is <strong>Day 2 through Year 5</strong>.</p>
+<p>Here is what breaks in real production systems after launch:</p>
+<ol class="clean">
+<li><strong>The Mean Latency Illusion:</strong> Your dashboard says average latency is <strong>48 ms</strong>, so you think everything is healthy. Meanwhile, <strong>P99 latency is 2,400 ms</strong> because 1 in 100 requests hits a cold cache or a 4,000-token prompt, causing 1% of your users (often your heaviest power users) to time out.</li>
+<li><strong>Runaway LLM GPU Spend:</strong> Every user query—even &quot;How do I reset my password?&quot;—is routed to a 70B model at 1,500 ms and $0.002/call, when 70% of queries are either exact/semantic repeats or trivial enough for an 8B model.</li>
+<li><strong>Silent Model Decay &amp; Train-Serve Skew:</strong> Six weeks after launch, fraud detection precision drops by 15%. No exception was thrown, HTTP status is <code>200 OK</code>, and <code>P(X)</code> might even look normal—yet <code>P(Y|X)</code> shifted because fraudsters adapted their tactics (<strong>Concept Drift</strong>).</li>
+</ol>
+<p>In this lesson, you will learn how to build <strong>Feature Stores</strong>, <strong>Semantic Caches</strong>, <strong>Small-to-Large Cascade Routers</strong>, <strong>Shadow/Canary Rollouts</strong>, <strong>P50/P95/P99 Observability</strong>, and <strong>PSI/KS Drift Monitors</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code># MISTAKE 1: Tracking only mean latency hides tail disasters
+latencies_ms = [30, 32, 29, 31, 33, 28, 30, 31, 32, 2400]
+mean_ms = sum(latencies_ms) / len(latencies_ms)  # 267.6 ms (or 48 ms at 1% tail)
+# P99 is 2,400 ms! Mean hides tail queueing, GC pauses, and long-context stalls.
+
+# MISTAKE 2: Train-Serve Skew (re-implementing feature logic in two places)
+# Offline training (pandas):
+#   df[&quot;days_since_signup&quot;] = (df[&quot;event_ts&quot;] - df[&quot;signup_ts&quot;]).dt.days
+# Online serving (Python API):
+#   days_since_signup = round((now - signup_ts).total_seconds() / 86400)  # rounding != floor!
+# Result: silent distribution shift on day 1 of serving!</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Online / Offline Feature Stores</h3>
+<p>A <strong>Feature Store</strong> (e.g., Feast, Tecton) defines each feature transformation <strong>once</strong> and serves it to two paths:</p>
+<ul class="clean">
+<li><strong>Offline Store</strong> (Parquet / BigQuery / Snowflake): Runs <strong>point-in-time joins</strong> so training rows never leak future information (no data leakage).</li>
+<li><strong>Online Store</strong> (Redis / DynamoDB): Stores the latest precomputed feature vector per <code>user_id</code> for <strong>&lt;5 ms</strong> key-value lookup at inference time.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. LLM Production Patterns: Semantic Caching &amp; Cascade Routing</h3>
+<pre><code>User Query
+   │
+   ▼
+[1. Semantic Cache] ──(cosine_sim &gt;= 0.92)──► Return cached answer (~10 ms, $0)
+   │ (cache miss)
+   ▼
+[2. Small Model (8B)] ──(confidence &gt;= 0.85)──► Stream 8B answer (~120 ms, 1x cost)
+   │ (low confidence / high entropy)
+   ▼
+[3. Large Model (70B)] ───────────────────────► Stream 70B answer (~900 ms, 10x cost)</code></pre>
+<ol class="clean">
+<li><strong>Semantic Caching:</strong> Embed the incoming prompt (e.g., with a fast 33M-param bi-encoder), search a vector index, and if <code>cosine_similarity(q, cached_q) &gt;= threshold</code> (e.g., <code>0.92</code>), return the cached response immediately.</li>
+</ol>
+<ul class="clean">
+<li><strong>Risk:</strong> False positives on subtle differences (<code>&quot;Reset password for prod&quot;</code> vs <code>&quot;Reset password for staging&quot;</code>). Always include metadata filters (tenant, user role, entity IDs) in the cache key!</li>
+</ul>
+<ol class="clean">
+<li><strong>Small-to-Large Cascade Routing:</strong> Route all cache misses to a fast 8B model first. If its output confidence (log-prob margin or verifier score) is high, return it; otherwise escalate to 70B. This routinely cuts LLM serving cost by <strong>50%-70%</strong> with near-zero quality loss.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Shadow &amp; Canary Rollouts</h3>
+<ul class="clean">
+<li><strong>Shadow Rollout:</strong> Mirror live production traffic asynchronously to <code>Model_v2</code> while still returning <code>Model_v1</code>&#x27;s response to the user. Zero user risk; measures <code>Model_v2</code> latency, error rate, and prediction agreement on real traffic.</li>
+<li><strong>Canary Rollout:</strong> Route 1% -&gt; 10% -&gt; 50% -&gt; 100% of live traffic to <code>Model_v2</code>. Automated rollback triggers if P99 latency, 5xx rate, or business KPIs regress.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. Latency Percentiles &amp; Drift Detection (PSI, KS-Test, Wasserstein)</h3>
+<ol class="clean">
+<li><strong>Latency Percentiles (P50 / P95 / P99):</strong></li>
+</ol>
+<p>Sort request latencies in a sliding window (or HDR Histogram / Prometheus buckets). <strong>P99</strong> means 99% of requests finished faster than this value. SLAs are almost always written on <strong>P95</strong> or <strong>P99</strong>, never mean.</p>
+<ol class="clean">
+<li><strong>Data Drift (<code>P(X)</code> shifts):</strong> Input feature distributions change compared to the training baseline.</li>
+</ol>
+<ul class="clean">
+<li><strong>PSI (Population Stability Index):</strong> Bin the baseline (<code>Expected%</code>) and production (<code>Actual%</code>) distributions into <code>B</code> buckets (e.g., 10 quantiles):</li>
+</ul>
+<pre><code>     PSI = sum_{i=1..B} (Actual_i% - Expected_i%) * ln(Actual_i% / Expected_i%)</code></pre>
+<p><strong>Industry rules of thumb:</strong></p>
+<ul class="clean">
+<li><code>PSI &lt; 0.10</code>: No significant drift (green).</li>
+<li><code>0.10 &lt;= PSI &lt; 0.25</code>: Moderate drift — investigate (yellow).</li>
+<li><code>PSI &gt;= 0.25</code>: Significant drift — retrain or alert (red).</li>
+<li><strong>KS-Test (Kolmogorov-Smirnov):</strong> Maximum vertical distance between two empirical CDFs (<code>D = max |F_train(x) - F_prod(x)|</code>). Great for continuous 1D features.</li>
+<li><strong>Wasserstein Distance (Earth Mover&#x27;s Distance):</strong> Measures the minimum &quot;work&quot; to transform <code>P_train</code> into <code>P_prod</code> (sensitive to how far apart shifted values are, unlike KL/PSI which blow up on zero-overlap bins).</li>
+</ul>
+<ol class="clean">
+<li><strong>Concept Drift (<code>P(Y|X)</code> shifts):</strong> The relationship between inputs <code>X</code> and true label <code>Y</code> changes—even if <code>P(X)</code> looks identical! Example: the same user income &amp; credit score <code>X</code> suddenly defaults more often during a recession. Detecting concept drift requires <strong>delayed ground-truth labels</strong> or proxy business metrics.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><a href="implementations/serving_ops_engine.py"><code>implementations/serving_ops_engine.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>LatencyTracker</code>: Computes exact P50, P95, P99 over recorded latencies.</li>
+<li><code>SemanticCache</code>: Stores <code>(embedding, response)</code> pairs and retrieves hits above a cosine-similarity threshold.</li>
+<li><code>CascadeRouter</code>: Routes queries across a cheap small model and an expensive large model based on confidence threshold, tracking cost savings.</li>
+<li><code>compute_psi()</code> &amp; <code>ks_statistic()</code>: Implements exact PSI (with epsilon smoothing for empty bins) and two-sample KS statistic.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/fastapi_serving_app.py"><code>implementations/fastapi_serving_app.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>Async FastAPI service exposing <code>/predict</code>, <code>/stream</code> (Server-Sent Events token streaming), and <code>/metrics</code> (P50/P95/P99 + live PSI drift status), ready to wrap in a <code>Dockerfile</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1: &quot;Zero data drift means our model is healthy.&quot;</strong> False! <code>P(X)</code> can stay completely stationary while <code>P(Y|X)</code> shifts (<strong>Concept Drift</strong>), silently destroying accuracy.</li>
+<li><strong>Trap 2: Using a naive semantic cache without entity/metadata keys.</strong> Two users asking <code>&quot;What is my account balance?&quot;</code> have cosine similarity <code>1.0</code>—returning User A&#x27;s cached answer to User B is a critical security/privacy bug.</li>
+<li><strong>Trap 3: Reporting mean latency in an SLA review.</strong> Tail latency (P99) governs user experience and downstream microservice timeouts.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python serving ops &amp; drift simulator:</li>
+</ol>
+<pre><code>   python 15_mlops_inference_and_edge_ai/04_production_serving_routing_drift/implementations/serving_ops_engine.py</code></pre>
+<ol class="clean">
+<li>Complete <code>exercises/ex_01_drift_and_routing.py</code> and verify:</li>
+</ol>
+<pre><code>   python 15_mlops_inference_and_edge_ai/04_production_serving_routing_drift/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +769,295 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/fastapi_serving_app.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Production Async FastAPI Serving Pattern with Latency Percentiles &amp; PSI Drift.
+
+Run (when fastapi + uvicorn are installed):
+    uvicorn fastapi_serving_app:app --host 0.0.0.0 --port 8000
+
+Endpoints:
+- POST /predict : Runs inference (or semantic cache hit), records latency &amp; feature value.
+- GET  /stream  : Async Server-Sent Events (SSE) token streaming demo.
+- GET  /metrics : Returns P50/P95/P99 latency and live PSI drift status.
+&quot;&quot;&quot;
+
+import asyncio
+import time
+from typing import AsyncGenerator
+
+from serving_ops_engine import LatencyTracker, compute_psi
+
+try:
+    from fastapi import FastAPI
+    from fastapi.responses import StreamingResponse
+    from pydantic import BaseModel
+    FASTAPI_AVAILABLE = True
+except ImportError:
+    FASTAPI_AVAILABLE = False
+
+
+# Baseline training feature distribution (e.g., normalized query length / score)
+BASELINE_FEATURE = [i / 100.0 for i in range(100)]
+LIVE_FEATURE_WINDOW: list[float] = []
+LATENCY_TRACKER = LatencyTracker()
+
+
+if FASTAPI_AVAILABLE:
+    app = FastAPI(title=&quot;MLOps Production Serving API&quot;, version=&quot;1.0.0&quot;)
+
+    class PredictRequest(BaseModel):
+        feature_val: float
+        prompt: str = &quot;hello&quot;
+
+    @app.post(&quot;/predict&quot;)
+    async def predict(req: PredictRequest) -&gt; dict[str, object]:
+        t0 = time.perf_counter()
+        # Simulate async model inference
+        await asyncio.sleep(0.005)
+        score = round(1.0 / (1.0 + pow(2.71828, -req.feature_val)), 4)
+
+        LIVE_FEATURE_WINDOW.append(req.feature_val)
+        if len(LIVE_FEATURE_WINDOW) &gt; 1000:
+            LIVE_FEATURE_WINDOW.pop(0)
+
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        LATENCY_TRACKER.record(elapsed_ms)
+        return {&quot;score&quot;: score, &quot;latency_ms&quot;: round(elapsed_ms, 2)}
+
+    async def _token_generator(prompt: str) -&gt; AsyncGenerator[str, None]:
+        for tok in [&quot;Thinking&quot;, &quot;about&quot;, prompt, &quot;...&quot;, &quot;done.&quot;]:
+            await asyncio.sleep(0.02)
+            yield f&quot;data: {tok}\n\n&quot;
+
+    @app.get(&quot;/stream&quot;)
+    async def stream(prompt: str = &quot;AI&quot;) -&gt; StreamingResponse:
+        return StreamingResponse(_token_generator(prompt), media_type=&quot;text/event-stream&quot;)
+
+    @app.get(&quot;/metrics&quot;)
+    async def metrics() -&gt; dict[str, object]:
+        psi = (
+            compute_psi(BASELINE_FEATURE, LIVE_FEATURE_WINDOW, num_bins=5)
+            if len(LIVE_FEATURE_WINDOW) &gt;= 20
+            else 0.0
+        )
+        drift_status = &quot;RED&quot; if psi &gt;= 0.25 else (&quot;YELLOW&quot; if psi &gt;= 0.10 else &quot;GREEN&quot;)
+        return {
+            &quot;latency&quot;: LATENCY_TRACKER.summary(),
+            &quot;live_samples&quot;: len(LIVE_FEATURE_WINDOW),
+            &quot;psi&quot;: psi,
+            &quot;drift_status&quot;: drift_status,
+        }
+
+
+if __name__ == &quot;__main__&quot;:
+    if not FASTAPI_AVAILABLE:
+        print(&quot;FastAPI/Pydantic not installed. Run `pip install fastapi uvicorn` to launch.&quot;)
+        print(&quot;You can run serving_ops_engine.py without external dependencies.&quot;)
+    else:
+        print(&quot;Run with: uvicorn fastapi_serving_app:app --reload&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/serving_ops_engine.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Production Serving, Caching, Cascade Routing &amp; Drift Ops Engine (Pure Python).
+
+Includes:
+1. LatencyTracker (P50, P95, P99 percentiles).
+2. SemanticCache (cosine similarity lookup).
+3. CascadeRouter (Small-to-Large model routing with cost accounting).
+4. Data Drift Detectors: PSI (Population Stability Index) &amp; Two-Sample KS Statistic.
+&quot;&quot;&quot;
+
+import math
+import random
+from dataclasses import dataclass, field
+
+
+class LatencyTracker:
+    def __init__(self) -&gt; None:
+        self.samples_ms: list[float] = []
+
+    def record(self, latency_ms: float) -&gt; None:
+        self.samples_ms.append(latency_ms)
+
+    def percentile(self, p: float) -&gt; float:
+        if not self.samples_ms:
+            return 0.0
+        s = sorted(self.samples_ms)
+        idx = min(len(s) - 1, max(0, math.ceil((p / 100.0) * len(s)) - 1))
+        return round(s[idx], 2)
+
+    def summary(self) -&gt; dict[str, float]:
+        return {
+            &quot;count&quot;: len(self.samples_ms),
+            &quot;p50_ms&quot;: self.percentile(50),
+            &quot;p95_ms&quot;: self.percentile(95),
+            &quot;p99_ms&quot;: self.percentile(99),
+        }
+
+
+def cosine_similarity(a: list[float], b: list[float]) -&gt; float:
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    if na == 0.0 or nb == 0.0:
+        return 0.0
+    return dot / (na * nb)
+
+
+@dataclass
+class SemanticCache:
+    similarity_threshold: float = 0.92
+    entries: list[tuple[list[float], str]] = field(default_factory=list)
+    hits: int = 0
+    misses: int = 0
+
+    def lookup(self, query_emb: list[float]) -&gt; str | None:
+        best_sim = -1.0
+        best_resp = None
+        for emb, resp in self.entries:
+            sim = cosine_similarity(query_emb, emb)
+            if sim &gt; best_sim:
+                best_sim = sim
+                best_resp = resp
+        if best_sim &gt;= self.similarity_threshold:
+            self.hits += 1
+            return best_resp
+        self.misses += 1
+        return None
+
+    def insert(self, query_emb: list[float], response: str) -&gt; None:
+        self.entries.append((query_emb, response))
+
+
+@dataclass
+class CascadeRouter:
+    confidence_threshold: float = 0.85
+    small_cost: float = 1.0
+    large_cost: float = 10.0
+    small_calls: int = 0
+    large_calls: int = 0
+
+    def route(self, small_confidence: float) -&gt; str:
+        &quot;&quot;&quot;Route to &#x27;small&#x27; if confident; otherwise escalate to &#x27;large&#x27; (after paying small).&quot;&quot;&quot;
+        self.small_calls += 1
+        if small_confidence &gt;= self.confidence_threshold:
+            return &quot;small&quot;
+        self.large_calls += 1
+        return &quot;large&quot;
+
+    def cost_savings_vs_all_large(self) -&gt; float:
+        total_requests = self.small_calls
+        if total_requests == 0:
+            return 0.0
+        actual_cost = self.small_calls * self.small_cost + self.large_calls * self.large_cost
+        baseline_cost = total_requests * self.large_cost
+        return round((baseline_cost - actual_cost) / baseline_cost, 4)
+
+
+def compute_psi(expected: list[float], actual: list[float], num_bins: int = 10, eps: float = 1e-4) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Population Stability Index (PSI) using quantile bins from `expected`.
+    PSI = sum((Actual% - Expected%) * ln(Actual% / Expected%))
+    &quot;&quot;&quot;
+    s_exp = sorted(expected)
+    n_exp = len(s_exp)
+    edges = [s_exp[min(n_exp - 1, int(i * n_exp / num_bins))] for i in range(num_bins)]
+    edges[0] = float(&quot;-inf&quot;)
+    edges.append(float(&quot;inf&quot;))
+
+    def bin_probs(data: list[float]) -&gt; list[float]:
+        counts = [0] * num_bins
+        for v in data:
+            for b in range(num_bins):
+                if edges[b] &lt;= v &lt; edges[b + 1]:
+                    counts[b] += 1
+                    break
+        total = len(data)
+        return [max(c / total, eps) for c in counts]
+
+    p_exp = bin_probs(expected)
+    p_act = bin_probs(actual)
+    psi = sum((a - e) * math.log(a / e) for e, a in zip(p_exp, p_act))
+    return round(psi, 4)
+
+
+def ks_statistic(sample_a: list[float], sample_b: list[float]) -&gt; float:
+    &quot;&quot;&quot;Compute the two-sample Kolmogorov-Smirnov statistic D = max |F_a(x) - F_b(x)|.&quot;&quot;&quot;
+    sa = sorted(sample_a)
+    sb = sorted(sample_b)
+    na, nb = len(sa), len(sb)
+    ia = ib = 0
+    max_d = 0.0
+    while ia &lt; na and ib &lt; nb:
+        if sa[ia] &lt;= sb[ib]:
+            ia += 1
+        else:
+            ib += 1
+        max_d = max(max_d, abs(ia / na - ib / nb))
+    return round(max_d, 4)
+
+
+def main() -&gt; None:
+    print(&quot;=== 1. Latency Percentiles (Mean vs P99) ===&quot;)
+    tracker = LatencyTracker()
+    for i in range(99):
+        tracker.record(30.0 + (i % 10))
+    tracker.record(2400.0)
+    print(&quot; &quot;, tracker.summary())
+
+    print(&quot;\n=== 2. Semantic Cache &amp; Cascade Routing ===&quot;)
+    cache = SemanticCache(similarity_threshold=0.92)
+    cache.insert([1.0, 0.0, 0.0], &quot;Cached password reset instructions.&quot;)
+    print(&quot;  Cache hit :&quot;, cache.lookup([0.99, 0.1, 0.0]))
+    print(&quot;  Cache miss:&quot;, cache.lookup([0.0, 1.0, 0.0]))
+
+    router = CascadeRouter(confidence_threshold=0.85)
+    rng = random.Random(42)
+    for _ in range(100):
+        router.route(rng.uniform(0.5, 1.0))
+    print(f&quot;  Cascade cost savings vs 100% 70B: {router.cost_savings_vs_all_large() * 100:.1f}%&quot;)
+
+    print(&quot;\n=== 3. Data Drift (PSI &amp; KS-Test) ===&quot;)
+    baseline = [rng.gauss(0.0, 1.0) for _ in range(1000)]
+    stable = [rng.gauss(0.0, 1.0) for _ in range(1000)]
+    shifted = [rng.gauss(1.2, 1.3) for _ in range(1000)]
+    print(f&quot;  Stable  -&gt; PSI={compute_psi(baseline, stable):.4f}, KS={ks_statistic(baseline, stable):.4f}&quot;)
+    print(f&quot;  Shifted -&gt; PSI={compute_psi(baseline, shifted):.4f}, KS={ks_statistic(baseline, shifted):.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_15.04_0" data-ex="ex_15.04_0" data-idx="0"  /><label for="ex_15.04_0">Ex 15.4.1: Ship a Dockerized async FastAPI service with latency percentiles and a PSI/KS drift detector.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1070,123 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 15.4.1: Ship a Dockerized async FastAPI service with latency percentiles and a PSI/KS drift detector.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_drift_and_routing.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 15.4.1 — Latency Percentiles, Semantic Cache, Cascade Routing &amp; PSI Drift.
+
+Complete the 4 functions/methods marked with TODO, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+
+
+def compute_percentile(samples: list[float], p: float) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the p-th percentile (0 &lt; p &lt;= 100) from a non-empty list of numbers
+    using nearest-rank: index = ceil((p / 100) * N) - 1 on the sorted list.
+    &quot;&quot;&quot;
+    # TODO: Implement nearest-rank percentile
+    raise NotImplementedError(&quot;Complete compute_percentile&quot;)
+
+
+def cosine_sim(a: list[float], b: list[float]) -&gt; float:
+    &quot;&quot;&quot;
+    Compute cosine similarity between two equal-length vectors.
+    Return 0.0 if either vector has zero norm.
+    &quot;&quot;&quot;
+    # TODO: Implement cosine similarity
+    raise NotImplementedError(&quot;Complete cosine_sim&quot;)
+
+
+def compute_psi_from_probs(expected_probs: list[float], actual_probs: list[float], eps: float = 1e-6) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Population Stability Index (PSI) given aligned bin probability lists:
+      PSI = sum_i (a_i - e_i) * ln(a_i / e_i)
+    Clamp each probability to at least `eps` before taking ln(a_i / e_i).
+    &quot;&quot;&quot;
+    # TODO: Implement PSI from bin probabilities
+    raise NotImplementedError(&quot;Complete compute_psi_from_probs&quot;)
+
+
+def route_cascade_cost(
+    confidences: list[float],
+    threshold: float = 0.85,
+    small_cost: float = 1.0,
+    large_cost: float = 10.0,
+) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;
+    Given a list of small-model confidence scores for N requests:
+    - Every request pays `small_cost`.
+    - Requests with confidence &lt; `threshold` escalate to the large model and ALSO pay `large_cost`.
+    Return (total_cost, savings_fraction_vs_all_large).
+    &quot;&quot;&quot;
+    # TODO: Return (total_cost, savings_fraction)
+    raise NotImplementedError(&quot;Complete route_cascade_cost&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 15.4.1.&quot;&quot;&quot;
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_drift_and_routing as ex
+
+
+class TestProductionServingExercises(unittest.TestCase):
+    def test_percentile(self) -&gt; None:
+        samples = [float(i) for i in range(1, 101)]
+        self.assertEqual(ex.compute_percentile(samples, 50), 50.0)
+        self.assertEqual(ex.compute_percentile(samples, 95), 95.0)
+        self.assertEqual(ex.compute_percentile(samples, 99), 99.0)
+
+    def test_cosine_sim(self) -&gt; None:
+        self.assertAlmostEqual(ex.cosine_sim([1.0, 0.0], [1.0, 0.0]), 1.0, places=6)
+        self.assertAlmostEqual(ex.cosine_sim([1.0, 0.0], [0.0, 1.0]), 0.0, places=6)
+        self.assertEqual(ex.cosine_sim([0.0, 0.0], [1.0, 2.0]), 0.0)
+
+    def test_psi_from_probs(self) -&gt; None:
+        # Identical distributions -&gt; PSI = 0.0
+        p = [0.25, 0.25, 0.25, 0.25]
+        self.assertAlmostEqual(ex.compute_psi_from_probs(p, p), 0.0, places=6)
+
+        # Shifted distribution -&gt; significant PSI &gt; 0.25
+        q = [0.05, 0.15, 0.30, 0.50]
+        psi = ex.compute_psi_from_probs(p, q)
+        self.assertGreater(psi, 0.25)
+
+    def test_route_cascade_cost(self) -&gt; None:
+        # 4 requests: 3 handled by small (&gt;=0.85), 1 escalated (&lt;0.85)
+        confs = [0.90, 0.95, 0.60, 0.88]
+        total, savings = ex.route_cascade_cost(confs, threshold=0.85, small_cost=1.0, large_cost=10.0)
+        # total = 4 * 1.0 + 1 * 10.0 = 14.0 vs 40.0 baseline -&gt; 65% savings
+        self.assertAlmostEqual(total, 14.0, places=5)
+        self.assertAlmostEqual(savings, 0.65, places=5)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1312,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

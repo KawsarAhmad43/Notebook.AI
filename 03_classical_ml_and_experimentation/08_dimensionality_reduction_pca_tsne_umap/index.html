@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03.08 Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=03">Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</a> <span>/</span> <span>03.08</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 03 Topics</h3>
+        <a class="side-link" href="../01_linear_and_polynomial_regression/index.html"><span class="mono-id">○ 03.01</span><span>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</span></a><a class="side-link" href="../02_logistic_and_softmax_regression/index.html"><span class="mono-id">○ 03.02</span><span>Logistic &amp; Multiclass Softmax Regression (From Scratch)</span></a><a class="side-link" href="../03_knn_and_naive_bayes/index.html"><span class="mono-id">○ 03.03</span><span>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</span></a><a class="side-link" href="../04_svm_and_kernel_trick/index.html"><span class="mono-id">○ 03.04</span><span>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</span></a><a class="side-link" href="../05_trees_rf_and_adaboost/index.html"><span class="mono-id">○ 03.05</span><span>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</span></a><a class="side-link" href="../06_gradient_boosting_gbdt/index.html"><span class="mono-id">○ 03.06</span><span>Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</span></a><a class="side-link" href="../07_clustering_kmeans_dbscan_hierarchical_gmm/index.html"><span class="mono-id">○ 03.07</span><span>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</span></a><a class="side-link current" href="../08_dimensionality_reduction_pca_tsne_umap/index.html"><span class="mono-id">○ 03.08</span><span>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</span></a><a class="side-link" href="../09_semi_supervised_and_hybrid_ml/index.html"><span class="mono-id">○ 03.09</span><span>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</span></a><a class="side-link" href="../10_validation_calibration_and_experimentation/index.html"><span class="mono-id">○ 03.10</span><span>CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=03">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 03 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 03 / Topic 03.08 &middot; 03_classical_ml_and_experimentation/08_dimensionality_reduction_pca_tsne_umap</div>
+          <h1>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Applied ML</span><span class="pill">GenAI</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../01_applied_math_and_statistical_ml/03_matrix_calculus_and_svd/index.html">01.03 Jacobians, Hessians, Conditioning &amp; SVD</a><a class="pill warn" href="../../03_classical_ml_and_experimentation/07_clustering_kmeans_dbscan_hierarchical_gmm/index.html">03.07 Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>03.08 — Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you have 1,536-dimensional text embeddings from an LLM or 784-pixel grayscale images. Storing and searching 1,536 floats per row is slow, noisy features hurt downstream models, and humans cannot see 1,536D space.</p>
+<ul class="clean">
+<li><strong>PCA</strong> compresses vectors linearly while keeping maximum variance (e.g., 1,536D $\to$ 128D for fast retrieval).</li>
+<li><strong>Fisher LDA</strong> projects data onto directions that maximize separation between known class labels.</li>
+<li><strong>t-SNE</strong> and <strong>UMAP</strong> bend high-dimensional neighborhoods down to 2D so you can visually inspect clusters, label errors, and LLM representation spaces.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Two classic mistakes break dimensionality reduction:</p>
+<ol class="clean">
+<li><strong>Running PCA without centering or scaling:</strong></li>
+</ol>
+<pre><code># Feature 0: height in meters (1.5 - 2.0), Feature 1: salary in dollars (30k - 200k)
+# Without StandardScaler, Var(salary) = 2,500,000,000 while Var(height) = 0.02
+pca = PCA(n_components=1).fit(unscaled_data)
+# Principal Component 1 is literally [0.000, 1.000] — it just copies salary!</code></pre>
+<ol class="clean">
+<li><strong>Measuring global distances in a t-SNE plot:</strong></li>
+</ol>
+<pre><code># Cluster A is at (-20, 0), Cluster B is at (+20, 0), Cluster C is at (+25, 0)
+# Mistake: claiming &quot;B is 8x closer to C than to A in the original 512D space.&quot;
+# Why it breaks: t-SNE only preserves LOCAL neighborhoods; global inter-cluster
+# distances and cluster sizes depend heavily on perplexity and random seed!</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. PCA via Covariance / SVD</h3>
+<p><strong>Goal:</strong> Find $k$ orthogonal unit vectors $v_1, \dots, v_k$ such that projecting centered data $X_c = X - \mu$ onto them preserves the <strong>maximum possible variance</strong> (equivalently, minimizes squared reconstruction error).</p>
+<ol class="clean">
+<li><strong>Center the data:</strong> $\mu = \frac{1}{N}\sum_{i=1}^N x_i$, $X_c = X - \mu$.</li>
+<li><strong>SVD equivalence:</strong> Every centered matrix factors as $X_c = U \Sigma V^T$. The columns of $V$ are the eigenvectors of the covariance matrix $C = \frac{1}{N-1} X_c^T X_c$, and the eigenvalues are $\lambda_j = \frac{\sigma_j^2}{N-1}$.</li>
+<li><strong>Power Iteration + Deflation:</strong> Pick a random unit vector $v$, repeatedly compute $v \leftarrow \frac{C v}{\|C v\|}$ until it locks onto the top eigenvector. Then subtract its contribution (<strong>Hotelling deflation</strong>): $C \leftarrow C - \lambda_1 v_1 v_1^T$, and repeat for $v_2, \dots, v_k$.</li>
+<li><strong>Project &amp; Reconstruct:</strong></li>
+</ol>
+<p>$$Z = X_c V_k, \qquad \hat{X} = Z V_k^T + \mu$$</p>
+<p><strong>Concrete 2D $\to$ 1D Example:</strong></p>
+<p>Suppose 3 centered points are $(-2, -2), (0, 0), (2, 2)$.</p>
+<ul class="clean">
+<li>Covariance $C = \begin{bmatrix} 4 &amp; 4 \\ 4 &amp; 4 \end{bmatrix}$.</li>
+<li>Top eigenvector $v_1 = [0.7071, 0.7071]^T$ with $\lambda_1 = 8$ (100% of variance!).</li>
+<li>Projections $Z = [-2.828, 0, +2.828]$, reconstruction error $= 0$.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Fisher LDA (Supervised Projection)</h3>
+<p>PCA ignores labels. Sometimes the direction of largest variance is <em>orthogonal</em> to the direction that separates classes!</p>
+<pre><code>PCA direction (max total variance) ---&gt;  /    Class 0: o o o o
+                                        /     Class 1: x x x x
+LDA direction (max class separation) -&gt; |  (projects o&#x27;s left, x&#x27;s right)</code></pre>
+<p>Fisher LDA maximizes the ratio of <strong>between-class scatter</strong> $S_B$ to <strong>within-class scatter</strong> $S_W$:</p>
+<p>$$S_W = \sum_{c} \sum_{x \in c} (x - \mu_c)(x - \mu_c)^T, \qquad S_B = \sum_{c} N_c (\mu_c - \mu)(\mu_c - \mu)^T$$</p>
+<p>The optimal projection directions are the top eigenvectors of $S_W^{-1} S_B$ (at most $C - 1$ non-zero components for $C$ classes).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. t-SNE (Local Manifold Visualization)</h3>
+<p>In 100D space, there is vastly more &quot;volume&quot; at medium distances than in 2D. If you try to map Gaussian probabilities directly to 2D, moderately distant points get crushed together (<strong>the crowding problem</strong>).</p>
+<p>t-SNE solves this in 3 steps:</p>
+<ol class="clean">
+<li><strong>High-dim Gaussian affinities ($P$):</strong> For each point $i$, convert distances to probabilities $p_{j|i} \propto \exp(-\|x_i - x_j\|^2 / 2\sigma_i^2)$. Binary search $\sigma_i$ so the entropy matches $\log(\text{perplexity})$ (effective neighborhood size, typically <code>5–50</code>). Symmetrize: $p_{ij} = \frac{p_{j|i} + p_{i|j}}{2N}$.</li>
+<li><strong>Low-dim Student-t affinities ($Q$):</strong> Use a heavy-tailed Student-t distribution ($df = 1$):</li>
+</ol>
+<p>$$q_{ij} = \frac{(1 + \|y_i - y_j\|^2)^{-1}}{\sum_{a \neq b}(1 + \|y_a - y_b\|^2)^{-1}}$$</p>
+<p>Heavy tails let moderately distant points spread out in 2D without crushing local clusters.</p>
+<ol class="clean">
+<li><strong>Gradient Descent on $KL(P \| Q)$:</strong> Minimize $\sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$ with momentum and early exaggeration ($4 \times P$ for the first 50 steps so clusters form cleanly).</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. UMAP Intuition</h3>
+<p>UMAP builds a <strong>fuzzy simplicial $k$-NN graph</strong> in high dimensions (each point connects to its $k$ nearest neighbors with smoothly decaying edge weights) and optimizes a 2D graph layout using <strong>binary cross-entropy</strong> instead of KL divergence. Because cross-entropy penalizes <em>both</em> pulling non-neighbors together and pushing neighbors apart, UMAP preserves more global topology than t-SNE and runs much faster on large datasets.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<h3><code>implementations/dim_reduction_scratch.py</code> (Zero-Dependency Pure Python)</h3>
+<ol class="clean">
+<li><strong><code>PCA</code></strong> (lines 42–117): Centers <code>X</code>, builds the $D \times D$ covariance matrix, runs <code>n_power_iters</code> of <code>C @ v</code> with Gram-Schmidt orthogonalization + Hotelling deflation for each component, and implements <code>transform</code> and <code>inverse_transform</code>.</li>
+<li><strong><code>FisherLDA</code></strong> (lines 120–178): Computes $S_W + \text{reg}\cdot I$ and $S_B$, inverts $S_W$ via Gauss-Jordan elimination (<code>invert_matrix</code>), and extracts top eigenvectors of $S_W^{-1} S_B$.</li>
+<li><strong><code>TSNE</code></strong> (lines 181–273): <code>_compute_joint_p</code> binary-searches <code>beta = 1/(2*sigma^2)</code> for every point to hit <code>log(perplexity)</code>; <code>fit_transform</code> computes Student-t <code>Q</code>, exact gradient $4\sum_j (p_{ij} - q_{ij})(y_i - y_j)(1 + \|y_i - y_j\|^2)^{-1}$, and updates <code>Y</code> with momentum + early exaggeration.</li>
+</ol>
+<h3><code>implementations/production_dim_reduction.py</code></h3>
+<p>Shows <code>PCA(n_components=0.95)</code>, <code>LinearDiscriminantAnalysis</code>, <code>TSNE(init=&quot;pca&quot;)</code> (after 50D PCA pre-compression), and <code>UMAP</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Interpreting t-SNE cluster sizes and distances:</strong> Empty space and cluster diameter in t-SNE are artifacts of perplexity, not true density or distance.</li>
+<li><strong>Data leakage with PCA/LDA:</strong> Always fit <code>StandardScaler</code> and <code>PCA</code>/<code>LDA</code> <strong>only on <code>X_train</code></strong>, then call <code>.transform(X_val)</code>. Fitting on the full dataset leaks test variance and class means.</li>
+<li><strong>t-SNE has no <code>.transform()</code> for new points:</strong> t-SNE is non-parametric (it optimizes $Y$ coordinates directly). If you need to project new streaming points, use PCA, LDA, or parametric UMAP.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python implementations/dim_reduction_scratch.py
+python exercises/ex_01_dim_reduction.py
+python exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> High-dimensional vectors are slow and noisy. Linear projections (PCA/LDA) compress cleanly; non-linear manifolds (t-SNE/UMAP) visualize local neighborhoods.</p>
+            <ul class="clean"><li>PCA via SVD of centered data: orthogonal variance directions and reconstruction error.</li><li>LDA (Linear Discriminant Analysis): supervised projection maximizing between-class / within-class scatter.</li><li>t-SNE: pairwise Gaussian affinities -&gt; Student-t affinities minimizing KL(P||Q) to avoid crowding.</li><li>UMAP intuition: fuzzy simplicial k-NN graphs preserving local &amp; broader topology.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">Z = X_centered @ V_k   (PCA projection)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> PCA compresses embeddings and speeds up search; t-SNE/UMAP debug clusters and LLM representation spaces.</p>
+            <ul class="clean"><li>Measuring Euclidean distances between far-apart clusters in a t-SNE plot (global distances are distorted).</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch SVD-PCA, Fisher LDA, and pure-Python/NumPy t-SNE gradient descent.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 03.08 Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch SVD-PCA, Fisher LDA, and pure-Python/NumPy t-SNE gradient descent.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/dim_reduction_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+03.08 - Dimensionality Reduction: PCA, Fisher LDA &amp; t-SNE (From Scratch)
+========================================================================
+Zero-dependency pure Python implementation of:
+1. PCA via covariance matrix + Power Iteration with Hotelling deflation
+   (mathematically identical to SVD of centered data X_c = U S V^T).
+2. FisherLDA (Supervised Linear Discriminant Analysis via S_W^-1 S_B).
+3. TSNE (Pairwise Gaussian P with perplexity binary search -&gt; Student-t Q
+   -&gt; momentum gradient descent on KL(P || Q)).
+
+Run:
+    python implementations/dim_reduction_scratch.py
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def mat_vec(M, v):
+    return [dot(row, v) for row in M]
+
+
+def norm2(v):
+    return math.sqrt(sum(x * x for x in v))
+
+
+def normalize(v):
+    n = norm2(v)
+    return [x / n for x in v] if n &gt; 1e-12 else list(v)
+
+
+def invert_matrix(M):
+    &quot;&quot;&quot;Gauss-Jordan elimination for small D x D symmetric/square matrices.&quot;&quot;&quot;
+    d = len(M)
+    aug = [list(M[i]) + [1.0 if i == j else 0.0 for j in range(d)] for i in range(d)]
+    for col in range(d):
+        pivot = max(range(col, d), key=lambda r: abs(aug[r][col]))
+        aug[col], aug[pivot] = aug[pivot], aug[col]
+        diag = aug[col][col]
+        if abs(diag) &lt; 1e-12:
+            diag = 1e-12
+        aug[col] = [val / diag for val in aug[col]]
+        for r in range(d):
+            if r != col:
+                factor = aug[r][col]
+                aug[r] = [aug[r][c] - factor * aug[col][c] for c in range(2 * d)]
+    return [row[d:] for row in aug]
+
+
+class PCA:
+    &quot;&quot;&quot;
+    Principal Component Analysis via Covariance Power Iteration + Deflation.
+    For centered data X_c = U S V^T, the eigenvectors of Cov = (X_c^T X_c)/(N-1)
+    are the right singular vectors V, and eigenvalues are S^2 / (N-1).
+    &quot;&quot;&quot;
+
+    def __init__(self, n_components=2, n_power_iters=100, seed=42):
+        self.n_components = n_components
+        self.n_power_iters = n_power_iters
+        self.seed = seed
+        self.mean_ = []
+        self.components_ = []  # shape (n_components, D)
+        self.explained_variance_ = []
+        self.explained_variance_ratio_ = []
+
+    def fit(self, X):
+        n = len(X)
+        d = len(X[0])
+        self.mean_ = [sum(X[i][j] for i in range(n)) / n for j in range(d)]
+        Xc = [[X[i][j] - self.mean_[j] for j in range(d)] for i in range(n)]
+
+        # Covariance matrix C = (1 / (N - 1)) * Xc^T Xc
+        denom = max(n - 1, 1)
+        cov = [[0.0] * d for _ in range(d)]
+        for row in Xc:
+            for a in range(d):
+                for b in range(a, d):
+                    cov[a][b] += row[a] * row[b]
+        for a in range(d):
+            for b in range(a, d):
+                cov[a][b] /= denom
+                cov[b][a] = cov[a][b]
+
+        total_var = sum(cov[i][i] for i in range(d))
+        rng = random.Random(self.seed)
+
+        self.components_ = []
+        self.explained_variance_ = []
+        C_work = [list(r) for r in cov]
+
+        for _ in range(self.n_components):
+            v = normalize([rng.gauss(0.0, 1.0) for _ in range(d)])
+            for _ in range(self.n_power_iters):
+                v_next = mat_vec(C_work, v)
+                # Orthogonalize against already found components for numerical stability
+                for prev in self.components_:
+                    proj = dot(v_next, prev)
+                    v_next = [v_next[j] - proj * prev[j] for j in range(d)]
+                v = normalize(v_next)
+
+            Cv = mat_vec(C_work, v)
+            eigval = max(dot(v, Cv), 0.0)
+            self.components_.append(v)
+            self.explained_variance_.append(eigval)
+
+            # Hotelling deflation: C &lt;- C - eigval * (v v^T)
+            for a in range(d):
+                for b in range(d):
+                    C_work[a][b] -= eigval * v[a] * v[b]
+
+        self.explained_variance_ratio_ = [
+            ev / total_var if total_var &gt; 0 else 0.0 for ev in self.explained_variance_
+        ]
+        return self
+
+    def transform(self, X):
+        d = len(self.mean_)
+        Z = []
+        for row in X:
+            xc = [row[j] - self.mean_[j] for j in range(d)]
+            Z.append([dot(xc, comp) for comp in self.components_])
+        return Z
+
+    def inverse_transform(self, Z):
+        d = len(self.mean_)
+        X_rec = []
+        for z in Z:
+            row = list(self.mean_)
+            for k, comp in enumerate(self.components_):
+                for j in range(d):
+                    row[j] += z[k] * comp[j]
+            X_rec.append(row)
+        return X_rec
+
+
+class FisherLDA:
+    &quot;&quot;&quot;
+    Supervised Linear Discriminant Analysis maximizing between-class scatter S_B
+    relative to within-class scatter S_W: solves S_W^-1 S_B w = lambda w.
+    &quot;&quot;&quot;
+
+    def __init__(self, n_components=1, reg=1e-4, n_power_iters=100, seed=42):
+        self.n_components = n_components
+        self.reg = reg
+        self.n_power_iters = n_power_iters
+        self.seed = seed
+        self.scalings_ = []
+        self.mean_ = []
+
+    def fit(self, X, y):
+        n = len(X)
+        d = len(X[0])
+        self.mean_ = [sum(X[i][j] for i in range(n)) / n for j in range(d)]
+        classes = sorted(set(y))
+
+        S_W = [[self.reg if i == j else 0.0 for j in range(d)] for i in range(d)]
+        S_B = [[0.0] * d for _ in range(d)]
+
+        for c in classes:
+            Xc = [X[i] for i in range(n) if y[i] == c]
+            nc = len(Xc)
+            mu_c = [sum(row[j] for row in Xc) / nc for j in range(d)]
+
+            # Within-class scatter
+            for row in Xc:
+                diff = [row[j] - mu_c[j] for j in range(d)]
+                for a in range(d):
+                    for b in range(d):
+                        S_W[a][b] += diff[a] * diff[b]
+
+            # Between-class scatter
+            mean_diff = [mu_c[j] - self.mean_[j] for j in range(d)]
+            for a in range(d):
+                for b in range(d):
+                    S_B[a][b] += nc * mean_diff[a] * mean_diff[b]
+
+        S_W_inv = invert_matrix(S_W)
+        # M = S_W^-1 @ S_B
+        M = [[sum(S_W_inv[i][k] * S_B[k][j] for k in range(d)) for j in range(d)] for i in range(d)]
+
+        rng = random.Random(self.seed)
+        self.scalings_ = []
+        M_work = [list(r) for r in M]
+        for _ in range(self.n_components):
+            w = normalize([rng.gauss(0.0, 1.0) for _ in range(d)])
+            for _ in range(self.n_power_iters):
+                w_next = mat_vec(M_work, w)
+                for prev in self.scalings_:
+                    proj = dot(w_next, prev)
+                    w_next = [w_next[j] - proj * prev[j] for j in range(d)]
+                w = normalize(w_next)
+            Mw = mat_vec(M_work, w)
+            eigval = dot(w, Mw)
+            self.scalings_.append(w)
+            for a in range(d):
+                for b in range(d):
+                    M_work[a][b] -= eigval * w[a] * w[b]
+        return self
+
+    def transform(self, X):
+        d = len(self.mean_)
+        return [[dot([row[j] - self.mean_[j] for j in range(d)], w) for w in self.scalings_] for row in X]
+
+
+class TSNE:
+    &quot;&quot;&quot;
+    2D t-SNE via gradient descent on KL(P || Q) with momentum.
+    High-dim affinities P use Gaussian kernels tuned via perplexity binary search;
+    Low-dim affinities Q use Student-t (df=1) to prevent the crowding problem.
+    &quot;&quot;&quot;
+
+    def __init__(self, perplexity=10.0, n_iter=200, lr=50.0, momentum=0.8, seed=42):
+        self.perplexity = perplexity
+        self.n_iter = n_iter
+        self.lr = lr
+        self.momentum = momentum
+        self.seed = seed
+        self.kl_history_ = []
+
+    def _compute_joint_p(self, X):
+        n = len(X)
+        # Pairwise squared distances
+        D = [[0.0] * n for _ in range(n)]
+        for i in range(n):
+            for j in range(i + 1, n):
+                d2 = sum((a - b) ** 2 for a, b in zip(X[i], X[j]))
+                D[i][j] = d2
+                D[j][i] = d2
+
+        target_H = math.log(self.perplexity)
+        P = [[0.0] * n for _ in range(n)]
+
+        for i in range(n):
+            beta_min, beta_max = 1e-6, 1e6
+            beta = 1.0
+            for _ in range(40):
+                row_p = [0.0] * n
+                sum_p = 0.0
+                for j in range(n):
+                    if i != j:
+                        val = math.exp(-min(D[i][j] * beta, 700.0))
+                        row_p[j] = val
+                        sum_p += val
+                sum_p = max(sum_p, 1e-12)
+                row_p = [v / sum_p for v in row_p]
+                H = -sum(p * math.log(p) for p in row_p if p &gt; 1e-12)
+                diff = H - target_H
+                if abs(diff) &lt; 1e-4:
+                    break
+                if diff &gt; 0:
+                    beta_min = beta
+                    beta = beta * 2.0 if beta_max &gt;= 1e5 else 0.5 * (beta + beta_max)
+                else:
+                    beta_max = beta
+                    beta = beta * 0.5 if beta_min &lt;= 1e-5 else 0.5 * (beta + beta_min)
+            P[i] = row_p
+
+        # Symmetrize: P_ij = (P_{j|i} + P_{i|j}) / (2N)
+        P_sym = [[0.0] * n for _ in range(n)]
+        for i in range(n):
+            for j in range(i + 1, n):
+                val = max((P[i][j] + P[j][i]) / (2.0 * n), 1e-12)
+                P_sym[i][j] = val
+                P_sym[j][i] = val
+        return P_sym
+
+    def fit_transform(self, X):
+        n = len(X)
+        P = self._compute_joint_p(X)
+        rng = random.Random(self.seed)
+        Y = [[rng.gauss(0.0, 1e-2), rng.gauss(0.0, 1e-2)] for _ in range(n)]
+        vel = [[0.0, 0.0] for _ in range(n)]
+        self.kl_history_ = []
+
+        for it in range(self.n_iter):
+            # Early exaggeration for first 50 iterations
+            exag = 4.0 if it &lt; 50 else 1.0
+
+            # Compute low-dim Student-t affinities Q
+            num = [[0.0] * n for _ in range(n)]
+            sum_num = 0.0
+            for i in range(n):
+                for j in range(i + 1, n):
+                    d2 = (Y[i][0] - Y[j][0]) ** 2 + (Y[i][1] - Y[j][1]) ** 2
+                    val = 1.0 / (1.0 + d2)
+                    num[i][j] = val
+                    num[j][i] = val
+                    sum_num += 2.0 * val
+
+            sum_num = max(sum_num, 1e-12)
+            Q = [[max(num[i][j] / sum_num, 1e-12) if i != j else 0.0 for j in range(n)] for i in range(n)]
+
+            # Gradient: dKL/dy_i = 4 * sum_j (exag*P_ij - Q_ij) * (y_i - y_j) * (1 + ||y_i - y_j||^2)^-1
+            grads = [[0.0, 0.0] for _ in range(n)]
+            kl = 0.0
+            for i in range(n):
+                for j in range(n):
+                    if i == j:
+                        continue
+                    p_val = exag * P[i][j]
+                    q_val = Q[i][j]
+                    kl += P[i][j] * math.log(max(P[i][j], 1e-12) / q_val)
+                    mult = 4.0 * (p_val - q_val) * num[i][j]
+                    grads[i][0] += mult * (Y[i][0] - Y[j][0])
+                    grads[i][1] += mult * (Y[i][1] - Y[j][1])
+
+            self.kl_history_.append(kl)
+            for i in range(n):
+                vel[i][0] = self.momentum * vel[i][0] - self.lr * grads[i][0]
+                vel[i][1] = self.momentum * vel[i][1] - self.lr * grads[i][1]
+                Y[i][0] += vel[i][0]
+                Y[i][1] += vel[i][1]
+
+            # Re-center embedding
+            mean_x = sum(y[0] for y in Y) / n
+            mean_y = sum(y[1] for y in Y) / n
+            for y in Y:
+                y[0] -= mean_x
+                y[1] -= mean_y
+
+        return Y
+
+
+def make_4d_clusters(n_per_class=15, seed=42):
+    rng = random.Random(seed)
+    X, y = [], []
+    centers = [[0, 0, 0, 0], [4, 4, 0.5, -0.5], [-4, 4, -0.5, 0.5]]
+    for cls_idx, c in enumerate(centers):
+        for _ in range(n_per_class):
+            X.append([c[j] + rng.gauss(0.0, 0.5) for j in range(4)])
+            y.append(cls_idx)
+    return X, y
+
+
+if __name__ == &quot;__main__&quot;:
+    X, y = make_4d_clusters(n_per_class=15, seed=42)
+
+    pca = PCA(n_components=2).fit(X)
+    Z_pca = pca.transform(X)
+    X_rec = pca.inverse_transform(Z_pca)
+    rec_mse = sum((X[i][j] - X_rec[i][j]) ** 2 for i in range(len(X)) for j in range(4)) / (len(X) * 4)
+    print(f&quot;[PCA 4D-&gt;2D] Explained Variance Ratio: {[round(r, 4) for r in pca.explained_variance_ratio_]}&quot;)
+    print(f&quot;[PCA 4D-&gt;2D] Reconstruction MSE: {rec_mse:.4f}&quot;)
+
+    lda = FisherLDA(n_components=2).fit(X, y)
+    Z_lda = lda.transform(X)
+    print(f&quot;[Fisher LDA 4D-&gt;2D] Sample projected point: {[round(v, 3) for v in Z_lda[0]]}&quot;)
+
+    tsne = TSNE(perplexity=8.0, n_iter=150, lr=40.0, seed=42)
+    Z_tsne = tsne.fit_transform(X)
+    print(f&quot;[t-SNE 4D-&gt;2D] KL Divergence: {tsne.kl_history_[0]:.4f} -&gt; {tsne.kl_history_[-1]:.4f}&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_dim_reduction.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+03.08 - Production Dimensionality Reduction (PCA, LDA, t-SNE, UMAP)
+===================================================================
+Shows industry-standard pipelines: StandardScaler -&gt; PCA / LDA / t-SNE / UMAP.
+&quot;&quot;&quot;
+
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.manifold import TSNE
+from sklearn.preprocessing import StandardScaler
+
+
+def run_production_dim_reduction():
+    X, y = load_digits(return_X_y=True)
+    X_scaled = StandardScaler().fit_transform(X)
+
+    # 1. PCA keeping 95% variance
+    pca = PCA(n_components=0.95, random_state=42)
+    Z_pca = pca.fit_transform(X_scaled)
+    print(f&quot;[PCA] 64 dims -&gt; {Z_pca.shape[1]} dims (95% variance retained)&quot;)
+
+    # 2. Supervised LDA (at most C - 1 = 9 components)
+    lda = LinearDiscriminantAnalysis(n_components=2)
+    Z_lda = lda.fit_transform(X_scaled, y)
+    print(f&quot;[LDA] Projected shape: {Z_lda.shape}&quot;)
+
+    # 3. t-SNE (compress to 50D with PCA first for speed, then 2D t-SNE)
+    X_50 = PCA(n_components=50, random_state=42).fit_transform(X_scaled)
+    tsne = TSNE(n_components=2, perplexity=30.0, init=&quot;pca&quot;, learning_rate=&quot;auto&quot;, random_state=42)
+    Z_tsne = tsne.fit_transform(X_50)
+    print(f&quot;[t-SNE] Projected shape: {Z_tsne.shape} | Final KL: {tsne.kl_divergence_:.4f}&quot;)
+
+    # 4. UMAP (optional if umap-learn is installed)
+    try:
+        import umap
+
+        reducer = umap.UMAP(n_components=2, n_neighbors=15, min_dist=0.1, random_state=42)
+        Z_umap = reducer.fit_transform(X_50)
+        print(f&quot;[UMAP] Projected shape: {Z_umap.shape}&quot;)
+    except ImportError:
+        print(&quot;[UMAP] umap-learn not installed (pip install umap-learn).&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_production_dim_reduction()
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_03.08_0" data-ex="ex_03.08_0" data-idx="0"  /><label for="ex_03.08_0">Ex 03.8.1: Implement PCA (SVD), Fisher LDA, and basic t-SNE from scratch and measure reconstruction error.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 03.08 Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 03.8.1: Implement PCA (SVD), Fisher LDA, and basic t-SNE from scratch and measure reconstruction error.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_dim_reduction.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 03.8.1: PCA, Fisher LDA &amp; t-SNE Affinities From Scratch
+================================================================
+Complete the 3 TODO functions in zero-dependency pure Python, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def pca_fit_transform(X, n_components=2, n_iters=80, seed=42):
+    &quot;&quot;&quot;
+    Implement PCA via covariance + power iteration + Hotelling deflation:
+      1. Center X by subtracting feature means.
+      2. Compute D x D covariance matrix C = (1 / (N - 1)) * X_c^T X_c.
+      3. Find top n_components eigenvectors via power iteration + deflation.
+      4. Project X_c onto the components: Z = X_c @ V_k^T.
+      5. Reconstruct X_hat = Z @ V_k + mean, and compute reconstruction MSE.
+    Return (Z, components, reconstruction_mse).
+    &quot;&quot;&quot;
+    # TODO: Implement PCA fit_transform and reconstruction MSE
+    raise NotImplementedError
+
+
+def fisher_lda_1d(X, y):
+    &quot;&quot;&quot;
+    Compute the 1D Fisher LDA projection vector w for binary classes (0 and 1):
+      w proportional to S_W^-1 (mu_1 - mu_0)
+    where S_W = sum_{c in {0,1}} sum_{x in c} (x - mu_c)(x - mu_c)^T + 1e-4 * I.
+    Normalize w to unit L2 norm and return (w, projected_1d_list).
+    Hint: Use Gauss-Jordan or a helper to invert S_W.
+    &quot;&quot;&quot;
+    # TODO: Implement 1D Fisher LDA
+    raise NotImplementedError
+
+
+def student_t_q_matrix(Y):
+    &quot;&quot;&quot;
+    Given 2D embedding coordinates Y (shape N x 2), compute the symmetric
+    t-SNE Student-t affinity matrix Q (shape N x N) with zeros on the diagonal:
+      num_ij = 1 / (1 + ||y_i - y_j||^2)  for i != j, else 0
+      Q_ij = num_ij / sum_{a != b} num_ab
+    Return Q (N x N list of lists).
+    &quot;&quot;&quot;
+    # TODO: Implement Student-t Q matrix
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 03.8.1 (ex_01_dim_reduction.py).
+Run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import ex_01_dim_reduction as ex
+
+
+def test_pca():
+    # Data lies mostly along y = 2x + small noise
+    rng = random.Random(42)
+    X = []
+    for _ in range(40):
+        t = rng.uniform(-3.0, 3.0)
+        X.append([t, 2.0 * t + rng.gauss(0, 0.05), rng.gauss(0, 0.05)])
+
+    Z, comps, rec_mse = ex.pca_fit_transform(X, n_components=1)
+    assert len(Z) == 40 and len(Z[0]) == 1
+    assert len(comps) == 1 and len(comps[0]) == 3
+    assert rec_mse &lt; 0.01, f&quot;Expected tiny reconstruction MSE on 1D line, got {rec_mse}&quot;
+    print(f&quot;[PASS] pca_fit_transform (1D reconstruction MSE={rec_mse:.6f})&quot;)
+
+
+def test_fisher_lda():
+    X = [[0.0, 0.0], [0.2, -0.1], [-0.1, 0.2], [4.0, 4.0], [4.2, 3.9], [3.9, 4.2]]
+    y = [0, 0, 0, 1, 1, 1]
+    w, proj = ex.fisher_lda_1d(X, y)
+    assert len(w) == 2 and math.isclose(sum(v * v for v in w), 1.0, rel_tol=1e-4)
+    c0_mean = sum(proj[:3]) / 3
+    c1_mean = sum(proj[3:]) / 3
+    assert abs(c1_mean - c0_mean) &gt; 4.0, &quot;Classes should be well separated after LDA&quot;
+    print(f&quot;[PASS] fisher_lda_1d (class separation={abs(c1_mean - c0_mean):.2f})&quot;)
+
+
+def test_student_t_q():
+    Y = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]]
+    Q = ex.student_t_q_matrix(Y)
+    assert len(Q) == 3 and len(Q[0]) == 3
+    assert Q[0][0] == 0.0 and Q[1][1] == 0.0
+    total = sum(Q[i][j] for i in range(3) for j in range(3))
+    assert math.isclose(total, 1.0, rel_tol=1e-6), f&quot;Q must sum to 1.0, got {total}&quot;
+    assert Q[0][1] &gt; Q[1][2], &quot;Closer points must have higher Student-t affinity&quot;
+    print(&quot;[PASS] student_t_q_matrix&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_pca()
+    test_fisher_lda()
+    test_student_t_q()
+    print(&quot;\nAll 03.08 verification checks passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/07_clustering_kmeans_dbscan_hierarchical_gmm/index.html">&larr; 03.07 Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/09_semi_supervised_and_hybrid_ml/index.html">03.09 Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "03.08";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

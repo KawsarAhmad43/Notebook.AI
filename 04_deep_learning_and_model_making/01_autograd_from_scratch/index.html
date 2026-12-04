@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Computation Graphs &amp; Reverse-Mode Autograd Engine</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (3 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\04_deep_learning_and_model_making\01_autograd_from_scratch]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,186 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (3)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>04.01 — Computation Graphs &amp; Reverse-Mode Autograd Engine</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you are training a small language model with 10 million parameters $\theta \in \mathbb{R}^{10^7}$ and a single scalar loss $L(\theta) \in \mathbb{R}$. To take one gradient descent step, you need the gradient vector $\nabla_\theta L$ — all 10 million partial derivatives $\frac{\partial L}{\partial \theta_1}, \dots, \frac{\partial L}{\partial \theta_{10^7}}$.</p>
+<p>If you tried <strong>numerical differentiation</strong> (finite differences: $\frac{L(\theta + \epsilon e_i) - L(\theta)}{\epsilon}$), you would need <strong>10,000,001 forward passes</strong> for a single optimizer step. If one forward pass takes 10 milliseconds, one training step would take <strong>27.7 hours</strong>. <strong>Forward-mode automatic differentiation</strong> has the exact same problem: it computes one column of the Jacobian per pass, so 10 million inputs still require 10 million passes.</p>
+<p><strong>Reverse-mode automatic differentiation (Autograd)</strong> flips the direction. Because a neural network loss has <strong>many inputs</strong> ($N = 10^7$ parameters) and <strong>one output</strong> ($M = 1$ scalar loss), a single forward pass records the operations into a dynamic Directed Acyclic Graph (DAG), and a single backward pass computes <strong>all 10 million partial derivatives simultaneously</strong> in roughly $2\times$ the cost of one forward pass.</p>
+<p>Understanding how this engine works under the hood is what lets you debug <code>RuntimeError: one of the variables needed for gradient computation has been modified by an inplace operation</code>, write custom PyTorch <code>autograd.Function</code> kernels, and reason about activation memory (VRAM) during training.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is the single most common bug when people write an autograd engine from scratch. Suppose <code>x = 3.0</code> is used <strong>twice</strong> in the same expression: $y = x \cdot x + x = x^2 + x$. By calculus, $\frac{dy}{dx} = 2x + 1 = 7.0$ at $x = 3.0$.</p>
+<pre><code>class BrokenValue:
+    def __init__(self, data, _children=()):
+        self.data = data
+        self.grad = 0.0
+        self._backward = lambda: None
+        self._prev = set(_children)
+
+    def __mul__(self, other):
+        out = BrokenValue(self.data * other.data, (self, other))
+        def _backward():
+            # BUG: &#x27;=&#x27; overwrites self.grad instead of &#x27;+=&#x27;!
+            self.grad = other.data * out.grad
+            other.grad = self.data * out.grad
+        out._backward = _backward
+        return out
+
+x = BrokenValue(3.0)
+y = x * x  # x appears twice as a child!
+y.grad = 1.0
+y._backward()
+print(x.grad)  # Prints 3.0 instead of 6.0!</code></pre>
+<p><strong>Why it broke:</strong> In <code>x * x</code>, <code>self</code> and <code>other</code> point to the <strong>exact same <code>BrokenValue</code> object</strong> <code>x</code>.</p>
+<ol class="clean">
+<li>First line sets <code>x.grad = 3.0 * 1.0 = 3.0</code>.</li>
+<li>Second line <strong>overwrites</strong> <code>x.grad = 3.0 * 1.0 = 3.0</code>, erasing the contribution from the left branch.</li>
+</ol>
+<p>Whenever a node in a computation graph fans out to multiple downstream consumers (residual skip connections, weight sharing, or simply <code>x * x</code>), the multivariable chain rule says you <strong>must sum</strong> the incoming gradients: <code>self.grad += ...</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>Forward vs. Reverse-Mode Complexity</h3>
+<p>Consider a function $f: \mathbb{R}^N \to \mathbb{R}^M$ with Jacobian $J \in \mathbb{R}^{M \times N}$:</p>
+<ul class="clean">
+<li><strong>Forward-mode</strong> propagates tangent vectors $\dot{x} \in \mathbb{R}^N$ forward, computing one <strong>Jacobian-Vector Product (JVP)</strong> $J \dot{x}$ per pass. Cost to get full $J$: $O(N)$ passes.</li>
+<li><strong>Reverse-mode</strong> propagates cotangent (sensitivity) vectors $\bar{y} = \frac{\partial L}{\partial y} \in \mathbb{R}^M$ backward, computing one <strong>Vector-Jacobian Product (VJP)</strong> $\bar{y}^T J$ per pass. Cost to get full $J$: $O(M)$ passes.</li>
+</ul>
+<p>In deep learning, $N \approx 10^7\text{--}10^{11}$ and $M = 1$ (scalar loss). Reverse-mode wins by 7+ orders of magnitude.</p>
+<h3>Concrete Numbers Walkthrough &amp; Dynamic DAG</h3>
+<p>Let&#x27;s trace a concrete expression with numbers:</p>
+<p>$$a = 2.0, \quad b = -3.0, \quad c = 10.0$$</p>
+<p>$$e = a \cdot b = -6.0, \quad d = e + c = 4.0, \quad L = d^2 = 16.0$$</p>
+<p>During the <strong>forward pass</strong>, every operation creates a new node storing:</p>
+<ol class="clean">
+<li><code>data</code>: the computed numerical value.</li>
+<li><code>_prev</code>: pointers to its input parent nodes.</li>
+<li><code>_backward</code>: a tiny closure knowing the local derivative rule for that one operation.</li>
+</ol>
+<pre><code>FORWARD PASS (values flow left -&gt; right, caching activations):
+  a (2.0) ──┐
+            ├─[*]─&gt; e (-6.0) ──┐
+  b (-3.0) ─┘                  ├─[+]─&gt; d (4.0) ──[**2]─&gt; L (16.0)
+                    c (10.0) ──┘
+
+BACKWARD PASS (gradients flow right -&gt; left, seeded with dL/dL = 1.0):
+  a.grad = -24.0 &lt;──┐
+                    ├─[* local: b=-3, a=2] &lt;── e.grad = 8.0 &lt;──┐
+  b.grad =  16.0 &lt;──┘                                          ├─[+ local: 1, 1] &lt;── d.grad = 8.0 &lt;──[**2 local: 2*d=8] &lt;── L.grad = 1.0
+                                               c.grad = 8.0 &lt;──┘</code></pre>
+<p>Check every number using the <strong>multivariable chain rule</strong>:</p>
+<p>$$\frac{\partial L}{\partial x} = \sum_{y \in \text{consumers}(x)} \frac{\partial L}{\partial y} \cdot \frac{\partial y}{\partial x}$$</p>
+<ol class="clean">
+<li>Seed output: $\frac{\partial L}{\partial L} = 1.0$.</li>
+<li>Across $L = d^2$: $\frac{\partial L}{\partial d} = 1.0 \cdot (2d) = 2(4.0) = 8.0$.</li>
+<li>Across $d = e + c$: addition distributes gradients equally with local derivative $1$:</li>
+</ol>
+<ul class="clean">
+<li><code>e.grad += 1.0 * 8.0 = 8.0</code></li>
+<li><code>c.grad += 1.0 * 8.0 = 8.0</code></li>
+</ul>
+<ol class="clean">
+<li>Across $e = a \cdot b$: multiplication swaps the other operand as the local derivative:</li>
+</ol>
+<ul class="clean">
+<li><code>a.grad += b.data <em> e.grad = (-3.0) </em> 8.0 = -24.0</code></li>
+<li><code>b.grad += a.data <em> e.grad = (2.0) </em> 8.0 = 16.0</code></li>
+</ul>
+<h3>Why Topological Sort Is Mandatory</h3>
+<p>Suppose node <code>x</code> feeds both <code>u = x * 2</code> and <code>v = x + 1</code>, and <code>L = u + v</code>. If we called <code>u._backward()</code> and then immediately called <code>x._backward()</code> (if <code>x</code> had parents) <strong>before</strong> <code>v._backward()</code> ran, <code>x</code>&#x27;s parents would only receive half of <code>x</code>&#x27;s gradient!</p>
+<p>To guarantee that every node&#x27;s <code>.grad</code> is <strong>completely accumulated</strong> before it pushes gradients to its inputs, we:</p>
+<ol class="clean">
+<li>Run a post-order depth-first search (DFS) from <code>L</code> to build a topological ordering <code>topo</code> (inputs first, <code>L</code> last).</li>
+<li>Set <code>L.grad = 1.0</code>.</li>
+<li>Iterate <code>for node in reversed(topo): node._backward()</code>.</li>
+</ol>
+<h3>Core Local Derivative Rules (Scalar &amp; Tensor)</h3>
+<table><thead><tr><th>Operation</th><th>Forward</th><th>Local Backward Rule (<code>out.grad</code> $\to$ inputs)</th></tr></thead><tbody><tr><td>Add</td><td>$z = x + y$</td><td>$\bar{x} \mathrel{+}= \bar{z}$, $\bar{y} \mathrel{+}= \bar{z}$</td></tr><tr><td>Multiply</td><td>$z = x \cdot y$</td><td>$\bar{x} \mathrel{+}= y \cdot \bar{z}$, $\bar{y} \mathrel{+}= x \cdot \bar{z}$</td></tr><tr><td>Power ($c$ const)</td><td>$z = x^c$</td><td>$\bar{x} \mathrel{+}= c \cdot x^{c-1} \cdot \bar{z}$</td></tr><tr><td>Exponential</td><td>$z = e^x$</td><td>$\bar{x} \mathrel{+}= z \cdot \bar{z}$</td></tr><tr><td>Natural Log</td><td>$z = \ln(x)$</td><td>$\bar{x} \mathrel{+}= \frac{1}{x} \cdot \bar{z}$</td></tr><tr><td>Tanh</td><td>$z = \tanh(x)$</td><td>$\bar{x} \mathrel{+}= (1 - z^2) \cdot \bar{z}$</td></tr><tr><td>ReLU</td><td>$z = \max(0, x)$</td><td>$\bar{x} \mathrel{+}= \mathbf{1}[x &gt; 0] \cdot \bar{z}$</td></tr><tr><td>MatMul ($A \in \mathbb{R}^{m \times k}, B \in \mathbb{R}^{k \times n}$)</td><td>$Z = A B$</td><td>$\bar{A} \mathrel{+}= \bar{Z} B^T$, $\bar{B} \mathrel{+}= A^T \bar{Z}$</td></tr></tbody></table>
+<p>Notice the shape check for MatMul:</p>
+<ul class="clean">
+<li>$Z$ has shape <code>(m, n)</code>, so $\bar{Z}$ also has shape <code>(m, n)</code>.</li>
+<li>$\bar{A}$ must have shape <code>(m, k)</code>: <code>(m, n) @ (n, k)</code> $\to$ <code>(m, k)</code>. That&#x27;s $\bar{Z} B^T$.</li>
+<li>$\bar{B}$ must have shape <code>(k, n)</code>: <code>(k, m) @ (m, n)</code> $\to$ <code>(k, n)</code>. That&#x27;s $A^T \bar{Z}$.</li>
+</ul>
+<h3>Activation Memory Footprint: Training vs. Inference</h3>
+<p>Look at the backward rules above:</p>
+<ul class="clean">
+<li>Multiplication needs <code>x.data</code> and <code>y.data</code> saved from the forward pass.</li>
+<li>MatMul needs <code>A.data</code> and <code>B.data</code> saved from the forward pass.</li>
+<li>ReLU needs the boolean mask <code>x.data &gt; 0</code> saved from the forward pass.</li>
+</ul>
+<p>During <strong>training</strong>, PyTorch must keep all these intermediate activations alive in GPU VRAM until <code>.backward()</code> consumes them. During <strong>inference</strong> (<code>with torch.no_grad():</code>), no DAG is built and no intermediate activations are saved, cutting memory usage dramatically (often by 5x–10x).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Inside <code>implementations/</code>, you have three files:</p>
+<ol class="clean">
+<li><strong><code>implementations/scalar_autograd.py</code></strong> (zero external dependencies):</li>
+</ol>
+<ul class="clean">
+<li>Defines <code>Value</code>, a scalar node holding <code>.data</code>, <code>.grad</code>, <code>._prev</code>, and <code>._backward</code>.</li>
+<li>Implements <code>+</code>, <code><em></code>, <code>-</code>, <code>/</code>, <code></em>*</code>, <code>exp()</code>, <code>log()</code>, <code>tanh()</code>, <code>relu()</code>, and <code>backward()</code>.</li>
+<li>Includes <code>Neuron</code>, <code>Layer</code>, and <code>MLP</code> classes built purely on <code>Value</code>, plus a working demo.</li>
+<li><strong>Key detail:</strong> Every <code>_backward()</code> closure uses <code>+=</code> so fan-out nodes accumulate gradients properly.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/tensor_autograd.py</code></strong> (pure Python 2D mini-Tensor, zero external dependencies):</li>
+</ol>
+<ul class="clean">
+<li>Defines <code>Tensor</code> supporting 2D matrices <code>(rows, cols)</code> and row-vector broadcasting <code>(1, cols)</code> for biases.</li>
+<li>Implements <code>matmul</code> (<code>@</code>), elementwise <code>+</code>, <code>*</code>, <code>relu()</code>, <code>tanh()</code>, <code>sum()</code>, and <code>mean()</code>.</li>
+<li><strong>Key detail:</strong> When a <code>(1, cols)</code> bias is broadcast-added to <code>(batch, cols)</code>, the backward pass sums <code>out.grad</code> along the batch axis (<code>axis=0</code>) so <code>bias.grad</code> keeps shape <code>(1, cols)</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/verify_with_pytorch.py</code></strong> (optional PyTorch cross-check):</li>
+</ol>
+<ul class="clean">
+<li>Runs the exact same expression and MLP step through both our <code>Value</code> / <code>Tensor</code> engine and <code>torch.Tensor</code> (if PyTorch is installed) to confirm gradients match to $10^{-6}$.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Forgetting <code>+=</code> in <code>_backward</code>:</strong> Overwrites gradients when a variable feeds two branches (<code>y = x * x</code>, residual connections, tied weights).</li>
+<li><strong>Forgetting <code>optimizer.zero_grad()</code>:</strong> Because autograd <em>accumulates</em> gradients (<code>+=</code>), failing to zero <code>.grad</code> between batches sums gradients across steps — useful only when intentionally doing gradient accumulation.</li>
+<li><strong>In-place operations breaking saved tensors:</strong> Modifying a tensor in-place (e.g., <code>x.relu_()</code> or <code>x += 1</code>) after it was saved for backward invalidates the cached forward activation. PyTorch tracks a <code>version_counter</code> and raises a <code>RuntimeError</code>.</li>
+<li><strong>Detaching vs. <code>no_grad()</code>:</strong> Calling <code>.detach()</code> creates a tensor sharing storage that stops gradient history at that point; <code>with torch.no_grad():</code> disables graph construction for an entire block.</li>
+</ol>
+<h3>Practice Plan</h3>
+<p>Run the implementations and complete Exercise 04.1.1:</p>
+<pre><code>python 04_deep_learning_and_model_making/01_autograd_from_scratch/implementations/scalar_autograd.py
+python 04_deep_learning_and_model_making/01_autograd_from_scratch/implementations/tensor_autograd.py
+python 04_deep_learning_and_model_making/01_autograd_from_scratch/exercises/verify_ex_01.py</code></pre>
+<p>In <code>exercises/ex_01_mlp_moons.py</code>, you will implement the missing <code>backward</code> rules and training loop to classify a synthetic <code>make_moons</code> dataset using <strong>only</strong> your from-scratch <code>Value</code> autograd engine (zero PyTorch, zero NumPy).</p></div>
           </section>
           
 
@@ -579,13 +802,589 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/scalar_autograd.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-scratch scalar Reverse-Mode Autograd engine (zero external dependencies).
+Supports +, -, *, /, **, exp, log, tanh, relu, and .backward() via topological sort.
+Includes minimal Neuron, Layer, and MLP classes built on top of Value.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+import random
+from typing import Callable, Iterable, List, Set, Tuple, Union
+
+
+Number = Union[int, float]
+
+
+class Value:
+    &quot;&quot;&quot;A scalar node in a dynamic computation graph.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        data: float,
+        _children: Tuple[&quot;Value&quot;, ...] = (),
+        _op: str = &quot;&quot;,
+        label: str = &quot;&quot;,
+    ) -&gt; None:
+        self.data: float = float(data)
+        self.grad: float = 0.0
+        self._backward: Callable[[], None] = lambda: None
+        self._prev: Set[&quot;Value&quot;] = set(_children)
+        self._op: str = _op
+        self.label: str = label
+
+    def __repr__(self) -&gt; str:
+        prefix = f&quot;{self.label}=&quot; if self.label else &quot;&quot;
+        return f&quot;Value({prefix}data={self.data:.4f}, grad={self.grad:.4f})&quot;
+
+    @staticmethod
+    def _wrap(other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        return other if isinstance(other, Value) else Value(other)
+
+    def __add__(self, other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        other = self._wrap(other)
+        out = Value(self.data + other.data, (self, other), &quot;+&quot;)
+
+        def _backward() -&gt; None:
+            # Local derivative of (a + b) w.r.t. both inputs is 1.0
+            self.grad += 1.0 * out.grad
+            other.grad += 1.0 * out.grad
+
+        out._backward = _backward
+        return out
+
+    def __radd__(self, other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        return self + other
+
+    def __mul__(self, other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        other = self._wrap(other)
+        out = Value(self.data * other.data, (self, other), &quot;*&quot;)
+
+        def _backward() -&gt; None:
+            # Always use += so fan-out nodes accumulate gradients from every branch
+            self.grad += other.data * out.grad
+            other.grad += self.data * out.grad
+
+        out._backward = _backward
+        return out
+
+    def __rmul__(self, other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        return self * other
+
+    def __neg__(self) -&gt; &quot;Value&quot;:
+        return self * -1.0
+
+    def __sub__(self, other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        return self + (-self._wrap(other))
+
+    def __rsub__(self, other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        return self._wrap(other) + (-self)
+
+    def __pow__(self, exponent: Number) -&gt; &quot;Value&quot;:
+        assert isinstance(exponent, (int, float)), &quot;Exponent must be int or float&quot;
+        out = Value(self.data ** exponent, (self,), f&quot;**{exponent}&quot;)
+
+        def _backward() -&gt; None:
+            # d/dx (x^c) = c * x^(c - 1)
+            if self.data == 0.0 and exponent &lt; 1.0:
+                local_grad = 0.0
+            else:
+                local_grad = exponent * (self.data ** (exponent - 1.0))
+            self.grad += local_grad * out.grad
+
+        out._backward = _backward
+        return out
+
+    def __truediv__(self, other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        return self * (self._wrap(other) ** -1.0)
+
+    def __rtruediv__(self, other: Union[&quot;Value&quot;, Number]) -&gt; &quot;Value&quot;:
+        return self._wrap(other) * (self ** -1.0)
+
+    def exp(self) -&gt; &quot;Value&quot;:
+        val = math.exp(self.data)
+        out = Value(val, (self,), &quot;exp&quot;)
+
+        def _backward() -&gt; None:
+            # d/dx (e^x) = e^x = out.data
+            self.grad += out.data * out.grad
+
+        out._backward = _backward
+        return out
+
+    def log(self, eps: float = 1e-12) -&gt; &quot;Value&quot;:
+        clamped = max(self.data, eps)
+        out = Value(math.log(clamped), (self,), &quot;log&quot;)
+
+        def _backward() -&gt; None:
+            # d/dx ln(x) = 1 / x
+            self.grad += (1.0 / clamped) * out.grad
+
+        out._backward = _backward
+        return out
+
+    def tanh(self) -&gt; &quot;Value&quot;:
+        t = math.tanh(self.data)
+        out = Value(t, (self,), &quot;tanh&quot;)
+
+        def _backward() -&gt; None:
+            # d/dx tanh(x) = 1 - tanh(x)^2
+            self.grad += (1.0 - t * t) * out.grad
+
+        out._backward = _backward
+        return out
+
+    def relu(self) -&gt; &quot;Value&quot;:
+        out = Value(self.data if self.data &gt; 0.0 else 0.0, (self,), &quot;ReLU&quot;)
+
+        def _backward() -&gt; None:
+            self.grad += (1.0 if self.data &gt; 0.0 else 0.0) * out.grad
+
+        out._backward = _backward
+        return out
+
+    def backward(self) -&gt; None:
+        &quot;&quot;&quot;Compute d(self)/d(node) for every ancestor node in the DAG.&quot;&quot;&quot;
+        topo: List[Value] = []
+        visited: Set[Value] = set()
+
+        def build_topo(node: Value) -&gt; None:
+            if node not in visited:
+                visited.add(node)
+                for child in node._prev:
+                    build_topo(child)
+                topo.append(node)
+
+        build_topo(self)
+
+        # Seed gradient at the root output node
+        self.grad = 1.0
+        for node in reversed(topo):
+            node._backward()
+
+
+class Neuron:
+    &quot;&quot;&quot;Single neuron: y = act(w . x + b).&quot;&quot;&quot;
+
+    def __init__(self, nin: int, nonlin: str = &quot;tanh&quot;) -&gt; None:
+        scale = (2.0 / nin) ** 0.5 if nonlin == &quot;relu&quot; else (1.0 / nin) ** 0.5
+        self.w = [Value(random.gauss(0.0, scale)) for _ in range(nin)]
+        self.b = Value(0.0)
+        self.nonlin = nonlin
+
+    def __call__(self, x: Iterable[Union[Value, float]]) -&gt; Value:
+        act = sum((wi * xi for wi, xi in zip(self.w, x)), self.b)
+        if self.nonlin == &quot;relu&quot;:
+            return act.relu()
+        if self.nonlin == &quot;tanh&quot;:
+            return act.tanh()
+        return act
+
+    def parameters(self) -&gt; List[Value]:
+        return self.w + [self.b]
+
+
+class Layer:
+    &quot;&quot;&quot;Fully connected layer of Neurons.&quot;&quot;&quot;
+
+    def __init__(self, nin: int, nout: int, nonlin: str = &quot;tanh&quot;) -&gt; None:
+        self.neurons = [Neuron(nin, nonlin=nonlin) for _ in range(nout)]
+
+    def __call__(self, x: Iterable[Union[Value, float]]) -&gt; Union[Value, List[Value]]:
+        outs = [n(x) for n in self.neurons]
+        return outs[0] if len(outs) == 1 else outs
+
+    def parameters(self) -&gt; List[Value]:
+        return [p for n in self.neurons for p in n.parameters()]
+
+
+class MLP:
+    &quot;&quot;&quot;Multi-Layer Perceptron built on scalar Value nodes.&quot;&quot;&quot;
+
+    def __init__(self, nin: int, nouts: List[int], hidden_nonlin: str = &quot;tanh&quot;) -&gt; None:
+        sizes = [nin] + nouts
+        self.layers = [
+            Layer(
+                sizes[i],
+                sizes[i + 1],
+                nonlin=hidden_nonlin if i &lt; len(nouts) - 1 else &quot;linear&quot;,
+            )
+            for i in range(len(nouts))
+        ]
+
+    def __call__(self, x: Iterable[Union[Value, float]]) -&gt; Union[Value, List[Value]]:
+        for layer in self.layers:
+            x = layer(x)
+        return x  # type: ignore[return-value]
+
+    def parameters(self) -&gt; List[Value]:
+        return [p for layer in self.layers for p in layer.parameters()]
+
+    def zero_grad(self) -&gt; None:
+        for p in self.parameters():
+            p.grad = 0.0
+
+
+def demo() -&gt; None:
+    # 1. Verify DAG fan-out and chain rule with exact numbers from notes.md
+    a = Value(2.0, label=&quot;a&quot;)
+    b = Value(-3.0, label=&quot;b&quot;)
+    c = Value(10.0, label=&quot;c&quot;)
+    e = a * b
+    d = e + c
+    loss = d ** 2
+    loss.backward()
+    print(f&quot;DAG check -&gt; a.grad={a.grad:.1f} (expected -24.0), b.grad={b.grad:.1f} (expected 16.0)&quot;)
+
+    # 2. Fan-out check: y = x * x + x at x = 3.0 -&gt; dy/dx = 2*3 + 1 = 7.0
+    x = Value(3.0, label=&quot;x&quot;)
+    y = x * x + x
+    y.backward()
+    print(f&quot;Fan-out check -&gt; x.grad={x.grad:.1f} (expected 7.0)&quot;)
+
+    # 3. Tiny MLP regression check
+    random.seed(42)
+    model = MLP(3, [4, 4, 1], hidden_nonlin=&quot;tanh&quot;)
+    xs = [[2.0, 3.0, -1.0], [3.0, -1.0, 0.5], [0.5, 1.0, 1.0], [1.0, 1.0, -1.0]]
+    ys = [1.0, -1.0, -1.0, 1.0]
+
+    for step in range(30):
+        preds = [model(xi) for xi in xs]
+        total_loss = sum(((yp - yt) ** 2 for yp, yt in zip(preds, ys)), Value(0.0))
+        model.zero_grad()
+        total_loss.backward()
+        for p in model.parameters():
+            p.data -= 0.05 * p.grad
+        if step in (0, 14, 29):
+            print(f&quot;step={step:2d} | loss={total_loss.data:.6f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/tensor_autograd.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Pure-Python 2D Mini-Tensor Autograd engine (zero external dependencies).
+Demonstrates matrix multiplication backward rules and broadcast-sum reduction
+when a (1, cols) bias is added to a (batch, cols) activation matrix.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+import random
+from typing import Callable, List, Set, Tuple
+
+
+Matrix = List[List[float]]
+
+
+def _zeros(rows: int, cols: int) -&gt; Matrix:
+    return [[0.0 for _ in range(cols)] for _ in range(rows)]
+
+
+def _shape(m: Matrix) -&gt; Tuple[int, int]:
+    return (len(m), len(m[0]) if m else 0)
+
+
+class Tensor:
+    &quot;&quot;&quot;2D matrix node with reverse-mode autograd.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        data: Matrix,
+        _children: Tuple[&quot;Tensor&quot;, ...] = (),
+        _op: str = &quot;&quot;,
+    ) -&gt; None:
+        self.data: Matrix = [[float(v) for v in row] for row in data]
+        self.shape: Tuple[int, int] = _shape(self.data)
+        self.grad: Matrix = _zeros(*self.shape)
+        self._backward: Callable[[], None] = lambda: None
+        self._prev: Set[&quot;Tensor&quot;] = set(_children)
+        self._op: str = _op
+
+    def __repr__(self) -&gt; str:
+        return f&quot;Tensor(shape={self.shape}, op=&#x27;{self._op}&#x27;)&quot;
+
+    @staticmethod
+    def randn(rows: int, cols: int, std: float = 1.0) -&gt; &quot;Tensor&quot;:
+        return Tensor([[random.gauss(0.0, std) for _ in range(cols)] for _ in range(rows)])
+
+    @staticmethod
+    def zeros(rows: int, cols: int) -&gt; &quot;Tensor&quot;:
+        return Tensor(_zeros(rows, cols))
+
+    def __add__(self, other: &quot;Tensor&quot;) -&gt; &quot;Tensor&quot;:
+        r1, c1 = self.shape
+        r2, c2 = other.shape
+        assert c1 == c2 and (r1 == r2 or r2 == 1 or r1 == 1), (
+            f&quot;Incompatible shapes for add: {self.shape} vs {other.shape}&quot;
+        )
+        rows = max(r1, r2)
+        out_data = [
+            [self.data[i if r1 &gt; 1 else 0][j] + other.data[i if r2 &gt; 1 else 0][j] for j in range(c1)]
+            for i in range(rows)
+        ]
+        out = Tensor(out_data, (self, other), &quot;+&quot;)
+
+        def _backward() -&gt; None:
+            # If a tensor was broadcast along rows (r == 1), sum gradients across batch rows
+            for i in range(rows):
+                si = i if r1 &gt; 1 else 0
+                oi = i if r2 &gt; 1 else 0
+                for j in range(c1):
+                    g = out.grad[i][j]
+                    self.grad[si][j] += g
+                    other.grad[oi][j] += g
+
+        out._backward = _backward
+        return out
+
+    def __matmul__(self, other: &quot;Tensor&quot;) -&gt; &quot;Tensor&quot;:
+        m, k1 = self.shape
+        k2, n = other.shape
+        assert k1 == k2, f&quot;Matmul shape mismatch: {self.shape} @ {other.shape}&quot;
+
+        out_data = _zeros(m, n)
+        for i in range(m):
+            for k in range(k1):
+                a_ik = self.data[i][k]
+                for j in range(n):
+                    out_data[i][j] += a_ik * other.data[k][j]
+
+        out = Tensor(out_data, (self, other), &quot;@&quot;)
+
+        def _backward() -&gt; None:
+            # dL/dA = dL/dZ @ B^T  -&gt; shape (m, n) @ (n, k) = (m, k)
+            for i in range(m):
+                for k in range(k1):
+                    acc = 0.0
+                    for j in range(n):
+                        acc += out.grad[i][j] * other.data[k][j]
+                    self.grad[i][k] += acc
+
+            # dL/dB = A^T @ dL/dZ  -&gt; shape (k, m) @ (m, n) = (k, n)
+            for k in range(k1):
+                for j in range(n):
+                    acc = 0.0
+                    for i in range(m):
+                        acc += self.data[i][k] * out.grad[i][j]
+                    other.grad[k][j] += acc
+
+        out._backward = _backward
+        return out
+
+    def relu(self) -&gt; &quot;Tensor&quot;:
+        r, c = self.shape
+        out_data = [[max(0.0, self.data[i][j]) for j in range(c)] for i in range(r)]
+        out = Tensor(out_data, (self,), &quot;ReLU&quot;)
+
+        def _backward() -&gt; None:
+            for i in range(r):
+                for j in range(c):
+                    if self.data[i][j] &gt; 0.0:
+                        self.grad[i][j] += out.grad[i][j]
+
+        out._backward = _backward
+        return out
+
+    def tanh(self) -&gt; &quot;Tensor&quot;:
+        r, c = self.shape
+        out_data = [[math.tanh(self.data[i][j]) for j in range(c)] for i in range(r)]
+        out = Tensor(out_data, (self,), &quot;tanh&quot;)
+
+        def _backward() -&gt; None:
+            for i in range(r):
+                for j in range(c):
+                    t = out.data[i][j]
+                    self.grad[i][j] += (1.0 - t * t) * out.grad[i][j]
+
+        out._backward = _backward
+        return out
+
+    def mse_loss(self, target: &quot;Tensor&quot;) -&gt; &quot;Tensor&quot;:
+        assert self.shape == target.shape, f&quot;Shape mismatch: {self.shape} vs {target.shape}&quot;
+        r, c = self.shape
+        n = r * c
+        total = 0.0
+        for i in range(r):
+            for j in range(c):
+                diff = self.data[i][j] - target.data[i][j]
+                total += diff * diff
+        out = Tensor([[total / n]], (self,), &quot;MSE&quot;)
+
+        def _backward() -&gt; None:
+            scale = (2.0 / n) * out.grad[0][0]
+            for i in range(r):
+                for j in range(c):
+                    self.grad[i][j] += scale * (self.data[i][j] - target.data[i][j])
+
+        out._backward = _backward
+        return out
+
+    def zero_grad(self) -&gt; None:
+        r, c = self.shape
+        self.grad = _zeros(r, c)
+
+    def backward(self) -&gt; None:
+        assert self.shape == (1, 1), &quot;backward() must be called on a scalar (1, 1) Tensor&quot;
+        topo: List[Tensor] = []
+        visited: Set[Tensor] = set()
+
+        def build_topo(node: Tensor) -&gt; None:
+            if node not in visited:
+                visited.add(node)
+                for child in node._prev:
+                    build_topo(child)
+                topo.append(node)
+
+        build_topo(self)
+        self.grad = [[1.0]]
+        for node in reversed(topo):
+            node._backward()
+
+
+def demo() -&gt; None:
+    random.seed(7)
+    # 2-layer MLP: (4, 2) -&gt; (4, 8) -&gt; (4, 1) on XOR
+    x = Tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
+    y = Tensor([[0.0], [1.0], [1.0], [0.0]])
+
+    w1 = Tensor.randn(2, 8, std=0.7)
+    b1 = Tensor.zeros(1, 8)
+    w2 = Tensor.randn(8, 1, std=0.5)
+    b2 = Tensor.zeros(1, 1)
+    params = [w1, b1, w2, b2]
+
+    for step in range(150):
+        h = ((x @ w1) + b1).tanh()
+        pred = (h @ w2) + b2
+        loss = pred.mse_loss(y)
+
+        for p in params:
+            p.zero_grad()
+        loss.backward()
+
+        lr = 0.2
+        for p in params:
+            r, c = p.shape
+            for i in range(r):
+                for j in range(c):
+                    p.data[i][j] -= lr * p.grad[i][j]
+
+        if step in (0, 75, 149):
+            print(f&quot;step={step:3d} | XOR MSE loss={loss.data[0][0]:.6f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/verify_with_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_3" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_3">&quot;&quot;&quot;
+Cross-checks our from-scratch Value and Tensor autograd engines against PyTorch.
+If PyTorch is not installed, prints a clear message instead of crashing.
+&quot;&quot;&quot;
+
+from scalar_autograd import Value
+from tensor_autograd import Tensor
+
+
+def main() -&gt; None:
+    try:
+        import torch
+    except ImportError:
+        print(&quot;PyTorch not installed in this environment; skipping torch cross-check.&quot;)
+        return
+
+    # 1. Scalar expression check
+    x_v = Value(-4.0)
+    z_v = 2 * x_v + 2 + x_v
+    q_v = z_v.relu() + z_v * x_v
+    h_v = (z_v * z_v).relu()
+    y_v = h_v + q_v + q_v * x_v
+    y_v.backward()
+
+    x_t = torch.tensor([-4.0], dtype=torch.float64, requires_grad=True)
+    z_t = 2 * x_t + 2 + x_t
+    q_t = z_t.relu() + z_t * x_t
+    h_t = (z_t * z_t).relu()
+    y_t = h_t + q_t + q_t * x_t
+    y_t.backward()
+
+    assert abs(y_v.data - y_t.item()) &lt; 1e-6
+    assert abs(x_v.grad - x_t.grad.item()) &lt; 1e-6
+    print(f&quot;Scalar match: val={y_v.data:.4f}, grad={x_v.grad:.4f}&quot;)
+
+    # 2. 2D MatMul + Broadcast Bias + Tanh + MSE check
+    x_data = [[1.0, -2.0], [0.5, 3.0]]
+    w_data = [[0.2, -0.4, 0.1], [0.5, 0.3, -0.2]]
+    b_data = [[0.1, -0.1, 0.2]]
+    y_data = [[0.5, 0.0, -0.5], [1.0, -1.0, 0.0]]
+
+    xt = Tensor(x_data)
+    wt = Tensor(w_data)
+    bt = Tensor(b_data)
+    yt = Tensor(y_data)
+    loss_custom = ((xt @ wt + bt).tanh()).mse_loss(yt)
+    loss_custom.backward()
+
+    xp = torch.tensor(x_data, dtype=torch.float64)
+    wp = torch.tensor(w_data, dtype=torch.float64, requires_grad=True)
+    bp = torch.tensor(b_data, dtype=torch.float64, requires_grad=True)
+    yp = torch.tensor(y_data, dtype=torch.float64)
+    loss_torch = torch.nn.functional.mse_loss(torch.tanh(xp @ wp + bp), yp)
+    loss_torch.backward()
+
+    for i in range(2):
+        for j in range(3):
+            assert abs(wt.grad[i][j] - wp.grad[i, j].item()) &lt; 1e-6
+    for j in range(3):
+        assert abs(bt.grad[0][j] - bp.grad[0, j].item()) &lt; 1e-6
+    print(&quot;Tensor MatMul + Broadcast Bias gradients match PyTorch to &lt; 1e-6!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_04.01_0" data-ex="ex_04.01_0" data-idx="0"  /><label for="ex_04.01_0">Ex 04.1.1: Train a 2-layer MLP on make_moons using your from-scratch Autograd engine (zero PyTorch).</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -600,6 +1399,245 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_mlp_moons.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 04.1.1 — Train a 2-Layer MLP on make_moons (Zero PyTorch / Zero NumPy)
+
+Your task:
+1. Complete the 4 TODOs in `StudentValue` (`__mul__`, `tanh`, `relu`, and `backward`).
+2. Complete `train_moons_mlp` to train a 2 -&gt; 8 -&gt; 1 MLP with hinge or BCE loss
+   until accuracy on the 2-moons dataset reaches &gt;= 85%.
+
+Run verification with:
+    python 04_deep_learning_and_model_making/01_autograd_from_scratch/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+import random
+from typing import Callable, List, Set, Tuple, Union
+
+
+Number = Union[int, float]
+
+
+class StudentValue:
+    &quot;&quot;&quot;Scalar autograd node for Exercise 04.1.1.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        data: float,
+        _children: Tuple[&quot;StudentValue&quot;, ...] = (),
+        _op: str = &quot;&quot;,
+    ) -&gt; None:
+        self.data = float(data)
+        self.grad = 0.0
+        self._backward: Callable[[], None] = lambda: None
+        self._prev: Set[&quot;StudentValue&quot;] = set(_children)
+        self._op = _op
+
+    @staticmethod
+    def _wrap(other: Union[&quot;StudentValue&quot;, Number]) -&gt; &quot;StudentValue&quot;:
+        return other if isinstance(other, StudentValue) else StudentValue(other)
+
+    def __add__(self, other: Union[&quot;StudentValue&quot;, Number]) -&gt; &quot;StudentValue&quot;:
+        other = self._wrap(other)
+        out = StudentValue(self.data + other.data, (self, other), &quot;+&quot;)
+
+        def _backward() -&gt; None:
+            self.grad += out.grad
+            other.grad += out.grad
+
+        out._backward = _backward
+        return out
+
+    def __radd__(self, other: Union[&quot;StudentValue&quot;, Number]) -&gt; &quot;StudentValue&quot;:
+        return self + other
+
+    def __mul__(self, other: Union[&quot;StudentValue&quot;, Number]) -&gt; &quot;StudentValue&quot;:
+        other = self._wrap(other)
+        out = StudentValue(self.data * other.data, (self, other), &quot;*&quot;)
+
+        def _backward() -&gt; None:
+            # TODO 1: Accumulate gradients into self.grad and other.grad.
+            # Hint: Remember += (not =) so fan-out nodes (like x * x) sum both branches!
+            raise NotImplementedError(&quot;Complete TODO 1 in __mul__._backward&quot;)
+
+        out._backward = _backward
+        return out
+
+    def __rmul__(self, other: Union[&quot;StudentValue&quot;, Number]) -&gt; &quot;StudentValue&quot;:
+        return self * other
+
+    def __neg__(self) -&gt; &quot;StudentValue&quot;:
+        return self * -1.0
+
+    def __sub__(self, other: Union[&quot;StudentValue&quot;, Number]) -&gt; &quot;StudentValue&quot;:
+        return self + (-self._wrap(other))
+
+    def __pow__(self, exponent: Number) -&gt; &quot;StudentValue&quot;:
+        out = StudentValue(self.data ** exponent, (self,), f&quot;**{exponent}&quot;)
+
+        def _backward() -&gt; None:
+            self.grad += (exponent * (self.data ** (exponent - 1.0))) * out.grad
+
+        out._backward = _backward
+        return out
+
+    def tanh(self) -&gt; &quot;StudentValue&quot;:
+        t = math.tanh(self.data)
+        out = StudentValue(t, (self,), &quot;tanh&quot;)
+
+        def _backward() -&gt; None:
+            # TODO 2: Implement local derivative of tanh(x): (1 - t^2) * out.grad
+            raise NotImplementedError(&quot;Complete TODO 2 in tanh._backward&quot;)
+
+        out._backward = _backward
+        return out
+
+    def relu(self) -&gt; &quot;StudentValue&quot;:
+        out = StudentValue(self.data if self.data &gt; 0.0 else 0.0, (self,), &quot;ReLU&quot;)
+
+        def _backward() -&gt; None:
+            # TODO 3: Implement local derivative of ReLU: 1 if self.data &gt; 0 else 0
+            raise NotImplementedError(&quot;Complete TODO 3 in relu._backward&quot;)
+
+        out._backward = _backward
+        return out
+
+    def backward(self) -&gt; None:
+        # TODO 4: Build topological order via post-order DFS, set self.grad = 1.0,
+        # and call node._backward() in reverse topological order.
+        raise NotImplementedError(&quot;Complete TODO 4 in backward()&quot;)
+
+
+def make_moons_pure_python(
+    n_samples: int = 80, noise: float = 0.08, seed: int = 42
+) -&gt; Tuple[List[List[float]], List[int]]:
+    &quot;&quot;&quot;Generate two interleaving half-circles with labels in {-1, +1}.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    n_outer = n_samples // 2
+    n_inner = n_samples - n_outer
+    xs: List[List[float]] = []
+    ys: List[int] = []
+
+    for i in range(n_outer):
+        angle = math.pi * i / max(n_outer - 1, 1)
+        x0 = math.cos(angle) + rng.gauss(0.0, noise)
+        x1 = math.sin(angle) + rng.gauss(0.0, noise)
+        xs.append([x0, x1])
+        ys.append(1)
+
+    for i in range(n_inner):
+        angle = math.pi * i / max(n_inner - 1, 1)
+        x0 = 1.0 - math.cos(angle) + rng.gauss(0.0, noise)
+        x1 = 1.0 - math.sin(angle) - 0.5 + rng.gauss(0.0, noise)
+        xs.append([x0, x1])
+        ys.append(-1)
+
+    return xs, ys
+
+
+def train_moons_mlp(epochs: int = 60, lr: float = 0.08) -&gt; Tuple[float, float]:
+    &quot;&quot;&quot;
+    Build and train a 2 -&gt; 8 -&gt; 1 MLP on make_moons using StudentValue.
+    Returns (final_loss, final_accuracy).
+    &quot;&quot;&quot;
+    random.seed(1337)
+    xs, ys = make_moons_pure_python(n_samples=80, noise=0.08, seed=42)
+
+    # 2 -&gt; 8 (tanh) -&gt; 1 (linear)
+    w1 = [[StudentValue(random.gauss(0.0, 0.7)) for _ in range(2)] for _ in range(8)]
+    b1 = [StudentValue(0.0) for _ in range(8)]
+    w2 = [StudentValue(random.gauss(0.0, 0.4)) for _ in range(8)]
+    b2 = StudentValue(0.0)
+    params = [w for row in w1 for w in row] + b1 + w2 + [b2]
+
+    def forward(x: List[float]) -&gt; StudentValue:
+        h = []
+        for j in range(8):
+            act = w1[j][0] * x[0] + w1[j][1] * x[1] + b1[j]
+            h.append(act.tanh())
+        out = b2
+        for j in range(8):
+            out = out + w2[j] * h[j]
+        return out
+
+    final_loss = 0.0
+    final_acc = 0.0
+
+    for epoch in range(epochs):
+        # TODO 5: Compute average SVM hinge loss: mean_i max(0, 1 - y_i * score_i)
+        # Hint: (1 + (-y * score)).relu() gives max(0, 1 - y * score)
+        # Then zero_grad all params, call loss.backward(), and update p.data -= lr * p.grad.
+        raise NotImplementedError(&quot;Complete TODO 5 in train_moons_mlp&quot;)
+
+    return final_loss, final_acc
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification tests for Exercise 04.1.1 (ex_01_mlp_moons.py).
+&quot;&quot;&quot;
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_mlp_moons import StudentValue, train_moons_mlp
+
+
+def test_fanout_and_ops() -&gt; None:
+    # Test 1: Fan-out multiplication and addition
+    x = StudentValue(3.0)
+    y = x * x + x
+    y.backward()
+    assert abs(y.data - 12.0) &lt; 1e-6, f&quot;Expected y=12.0, got {y.data}&quot;
+    assert abs(x.grad - 7.0) &lt; 1e-6, f&quot;Expected x.grad=7.0, got {x.grad} (check += in __mul__)&quot;
+
+    # Test 2: tanh + relu chain
+    a = StudentValue(0.5)
+    b = (a * 2.0).tanh().relu()
+    b.backward()
+    expected_grad = 2.0 * (1.0 - (b.data ** 2))
+    assert abs(a.grad - expected_grad) &lt; 1e-6, f&quot;Expected {expected_grad:.5f}, got {a.grad:.5f}&quot;
+
+    # Test 3: Negative relu blocks gradient
+    c = StudentValue(-2.0)
+    d = c.relu()
+    d.backward()
+    assert abs(c.grad - 0.0) &lt; 1e-6, f&quot;Expected 0.0 for negative ReLU, got {c.grad}&quot;
+    print(&quot;[PASS] StudentValue ops &amp; fan-out gradients&quot;)
+
+
+def test_moons_training() -&gt; None:
+    loss, acc = train_moons_mlp(epochs=60, lr=0.08)
+    print(f&quot;[INFO] Final moons loss={loss:.4f}, accuracy={acc * 100:.1f}%&quot;)
+    assert acc &gt;= 0.85, f&quot;Expected accuracy &gt;= 85%, got {acc * 100:.1f}%&quot;
+    print(&quot;[PASS] 2-layer MLP trained on make_moons with from-scratch Autograd!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_fanout_and_ops()
+    test_moons_training()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-pad" class="tab-panel">
@@ -611,7 +1649,7 @@ textarea.scratch {
         </div>
 
         <div class="nav-footer">
-          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/06_ab_testing_bandits_causal/index.html">&larr; 03.06 Online A/B Testing, Bandits &amp; Causal Inference</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/10_validation_calibration_and_experimentation/index.html">&larr; 03.10 CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</a>
           <a class="nav-btn" href="../../04_deep_learning_and_model_making/02_custom_architectures_and_init/index.html">04.02 Custom nn.Module Design, Activations, Init &amp; muP Scaling &rarr;</a>
         </div>
       </div>
@@ -723,6 +1761,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

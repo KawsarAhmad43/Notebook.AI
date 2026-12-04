@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>World Models (MCTS/Dreamer) &amp; Embodied Robotics (VLA/Sim-to-Real)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\09_reinforcement_learning_and_robotics\05_world_models_and_embodied_vla]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,132 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>09.05 — World Models (MCTS/Dreamer) &amp; Embodied Robotics (VLA/Sim-to-Real)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Model-free RL (DQN, PPO, SAC) reacts directly from pixels or proprioception to actions. That breaks in two real-world regimes:</p>
+<ol class="clean">
+<li><strong>Strategic lookahead</strong>: In chess, Go, or multi-step manipulation planning, reactive policies miss 5-move traps. You need a <strong>world model</strong> (known rules or a learned latent simulator) to think ahead before acting.</li>
+<li><strong>Physical robot deployment</strong>: You cannot run 50 million trial-and-error episodes on a $50,000 robot arm. Teams instead train with <strong>Imitation Learning</strong>, <strong>Vision-Language-Action (VLA)</strong> models, and <strong>Sim-to-Real</strong> domain randomization — where the central failure mode is <strong>covariate shift</strong> (compounding errors when the robot drifts slightly off the expert&#x27;s demonstration path).</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Watch how <strong>Behavior Cloning (BC)</strong> fails on a 1D lane-keeping task (<code>x_{t+1} = 1.15 * x_t + action</code>). Even a small <code>0.15</code> slope error near the center compounds exponentially over <code>T = 20</code> steps:</p>
+<pre><code># Expert steers a* = -0.6 * x (net dynamics: 1.15 - 0.6 = 0.55x -&gt; shrinks to 0)
+# BC under-steers slightly: a_bc = -0.1 * x (net dynamics: 1.15 - 0.1 = 1.05x!)
+x_expert, x_bc = 0.2, 0.2
+for t in range(25):
+    x_expert = 1.15 * x_expert + (-0.6 * x_expert)
+    x_bc     = 1.15 * x_bc     + (-0.1 * x_bc)
+print(f&quot;After 25 steps: Expert |x|={abs(x_expert):.5f}, BC |x|={abs(x_bc):.3f}&quot;)
+# Expert |x|=0.00000, BC |x|=0.677 (drifted &gt;3x off-road!)</code></pre>
+<p><strong>Why it breaks:</strong> During expert demos, <code>x</code> stayed near <code>0.0</code>, so the BC policy never saw recovery examples at <code>x = 0.5</code>. Once a tiny noise nudge pushes the robot to <code>x = 0.3</code>, it enters an out-of-distribution state where its predictions degrade further — creating <code>O(T^2 * eps)</code> compounding error.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>Model-Based RL: AlphaZero MCTS (PUCT) &amp; Dreamer RSSM</h3>
+<p><strong>Monte Carlo Tree Search (MCTS)</strong> plans by building a search tree of future states in 4 repeating phases:</p>
+<ol class="clean">
+<li><strong>Select</strong>: Start at root and pick the child maximizing <strong>PUCT</strong>:</li>
+</ol>
+<pre><code>   PUCT(s, a) = Q(s, a) + c * P(s, a) * sqrt(sum_b N(s, b)) / (1 + N(s, a))</code></pre>
+<ul class="clean">
+<li><code>Q(s, a)</code>: Mean backed-up value of taking <code>a</code> from <code>s</code> (exploitation).</li>
+<li><code>P(s, a)</code>: Policy prior probability (from a neural net or uniform <code>1 / |A|</code>).</li>
+<li><code>N(s, a)</code>: Visit count of <code>(s, a)</code> (exploration shrinks as <code>N(s, a)</code> grows).</li>
+</ul>
+<ol class="clean">
+<li><strong>Expand</strong>: When reaching an unexpanded leaf, create child nodes for legal moves.</li>
+<li><strong>Evaluate</strong>: Score the leaf with a value network <code>V(s)</code> or a fast rollout in <code>[-1, +1]</code>.</li>
+<li><strong>Backpropagate</strong>: Walk up to the root, incrementing <code>visits += 1</code> and <strong>flipping the sign of the value at every ply</strong> in 2-player zero-sum games (my win is the parent&#x27;s opponent&#x27;s loss).</li>
+</ol>
+<p><strong>Dreamer (Latent World Models)</strong>: When environment rules are unknown (e.g., Atari pixels or robot cameras), Dreamer learns a <strong>Recurrent State-Space Model (RSSM)</strong> with deterministic recurrent state <code>h_t</code> and stochastic latent <code>z_t</code>. The actor and critic then imagine thousands of 15-step rollouts <em>purely inside latent space</em> <code>(h_t, z_t)</code> without touching the real environment.</p>
+<pre><code>  Real Env (slow) ---&gt; Replay ---&gt; RSSM World Model (h_t, z_t)
+                                         |
+                               Imagine 15-step trajectories
+                                         v
+                               Actor &amp; Critic updates (fast!)</code></pre>
+<h3>Imitation Learning: DAgger, Action Chunking (ACT), Diffusion Policy</h3>
+<ul class="clean">
+<li><strong>DAgger (Dataset Aggregation)</strong>: Fixes BC covariate shift by rolling out the <em>learner&#x27;s</em> policy, recording the states <code>s_t</code> it actually drifts into, asking the expert for the corrective label <code>a<em>_t = pi_expert(s_t)</code>, and retraining on the aggregated dataset. Error drops from <code>O(T^2 </em> eps)</code> to <code>O(T * eps)</code>.</li>
+<li><strong>Action Chunking (ACT)</strong>: Instead of predicting 1 action <code>a_t</code> per step, predict a chunk of <code>k</code> future actions <code>[a_t, a_{t+1}, ..., a_{t+k-1}]</code> at once. This cuts the effective decision horizon by <code>k</code> and eliminates high-frequency jitter.</li>
+<li><strong>Diffusion Policy</strong>: Represents the action chunk as a conditional denoising diffusion process <code>p(A_t | O_t)</code>, naturally handling <strong>multimodal</strong> demonstrations (e.g., going around a mug from the left <em>or</em> the right without averaging into a collision!).</li>
+</ul>
+<h3>Vision-Language-Action (VLA) Models &amp; Sim-to-Real</h3>
+<ul class="clean">
+<li><strong>VLAs (RT-2, OpenVLA)</strong>: Take a pretrained Vision-Language Model (VLM) and discretize each of the 7 robot end-effector dimensions <code>(dx, dy, dz, droll, dpitch, dyaw, gripper)</code> into <strong>256 bins</strong>, mapping them to the least-used tokens in the LLM vocabulary. Robot control becomes next-token prediction conditioned on camera images + text instruction (<code>&quot;pick up the red bowl&quot;</code>).</li>
+<li><strong>Sim-to-Real Domain Randomization</strong>: Randomize physics friction, link masses, lighting, textures, and camera pose during simulation training so the real world looks like just another randomized sample to the policy.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/mcts_planner.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><strong><code>TicTacToe</code></strong>: Immutable board tuple <code>(0..8)</code> with <code>legal_actions()</code>, <code>step(action)</code>, and <code>winner()</code> returning <code>+1</code>, <code>-1</code>, <code>0</code> (draw), or <code>None</code>.</li>
+<li><strong><code>puct_score</code></strong>: Implements <code>child.q_value + c_puct <em> child.prior </em> sqrt(max(1, parent_visits)) / (1 + child.visits)</code>.</li>
+<li><strong><code>mcts_search</code></strong>: Runs <code>num_simulations</code> iterations. Notice <code>val_for_parent = -value</code> at the start of backpropagation: <code>node.q_value</code> is stored from the perspective of <code>node.parent</code> (the player who chose the move leading to <code>node</code>).</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/bc_vs_dagger.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li>Simulates an unstable 1D car (<code>x_{t+1} = 1.15 * x_t + a + noise</code>).</li>
+<li>Behavior Cloning trained only near <code>x = 0</code> learns an under-corrected slope and drifts off-road (<code>Mean |x| drift</code> grows large).</li>
+<li>Over 4 DAgger iterations, querying <code>expert_policy(x)</code> on the learner&#x27;s drifted states pulls the learned slope right back toward <code>-0.600</code> and slashes drift.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Trade-offs</h3>
+<ul class="clean">
+<li><strong>BC vs. RL</strong>: Start with <strong>Behavior Cloning + Action Chunking / Diffusion Policy</strong> when you have 50–500 teleoperated demos; layer <strong>offline/online RL</strong> on top only if you need superhuman speed or recovery beyond demos.</li>
+<li><strong>Discrete VLA tokens vs. Continuous Diffusion heads</strong>: Tokenized VLAs (RT-2/OpenVLA) inherit strong semantic generalization from web-scale VLMs, while continuous diffusion/flow-matching action heads (Pi0) give smoother high-frequency 50Hz dexterity.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Expecting pure Behavior Cloning to recover from unseen drift</strong>: BC assumes i.i.d. state distributions, which breaks in closed-loop control (<code>O(T^2 * eps)</code> compounding error).</li>
+<li><strong>Forgetting to flip the value sign during MCTS backpropagation</strong>: In 2-player zero-sum games, forgetting <code>val = -val</code> at each parent step makes the opponent pick moves that <em>help</em> you win.</li>
+<li><strong>Averaging multimodal expert demos with MSE</strong>: If an expert goes left 50% of the time and right 50% of the time around an obstacle, an MSE BC policy predicts the mean (straight into the obstacle!). Diffusion Policy or GMM heads solve this.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run both implementations:</li>
+</ol>
+<pre><code>   python 09_reinforcement_learning_and_robotics/05_world_models_and_embodied_vla/implementations/mcts_planner.py
+   python 09_reinforcement_learning_and_robotics/05_world_models_and_embodied_vla/implementations/bc_vs_dagger.py</code></pre>
+<ol class="clean">
+<li>Complete the TODOs in <code>exercises/ex_01_mcts_puct.py</code> and verify:</li>
+</ol>
+<pre><code>   python 09_reinforcement_learning_and_robotics/05_world_models_and_embodied_vla/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +748,269 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/bc_vs_dagger.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+09.05 — Imitation Learning: Behavior Cloning (Covariate Shift) vs. DAgger
+
+Pure-Python 1D lane-keeping demo:
+  - State `x`: lateral offset from road center (target x = 0.0).
+  - Transition: `x_{t+1} = 1.15 * x_t + action + noise` (unstable drift if uncorrected!).
+  - Expert policy: `a* = -0.6 * x` (pulls car smoothly back toward 0).
+  - Crucial twist: Expert demonstrations start near `x = 0` (|x| &lt;= 0.2), so a
+    Behavior Cloning (BC) model trained only on expert states sees almost no
+    off-center states, learns an under-corrected slope, and drifts off-road!
+  - DAgger rolls out the learner, queries the expert on the learner&#x27;s visited
+    states, aggregates the dataset, and eliminates covariate shift.
+&quot;&quot;&quot;
+
+import random
+from typing import List, Tuple
+
+
+def expert_policy(x: float) -&gt; float:
+    return -0.6 * x
+
+
+def step_env(x: float, action: float, rng: random.Random, noise_std: float = 0.05) -&gt; float:
+    return 1.15 * x + action + rng.gauss(0.0, noise_std)
+
+
+def fit_linear_policy(data: List[Tuple[float, float]]) -&gt; float:
+    &quot;&quot;&quot;Least-squares fit for `action = w * x` (no intercept).&quot;&quot;&quot;
+    num = sum(x * a for x, a in data)
+    den = sum(x * x for x, _ in data) + 1e-8
+    return num / den
+
+
+def evaluate_policy(w: float, episodes: int = 20, horizon: int = 30, seed: int = 0) -&gt; float:
+    rng = random.Random(seed)
+    total_abs_err = 0.0
+    for _ in range(episodes):
+        x = rng.uniform(-0.2, 0.2)
+        for _ in range(horizon):
+            a = w * x
+            x = step_env(x, a, rng, noise_std=0.08)
+            total_abs_err += abs(x)
+    return total_abs_err / (episodes * horizon)
+
+
+def main() -&gt; None:
+    rng = random.Random(42)
+    # 1. Expert-only dataset: expert keeps |x| small, and suppose BC has a slight
+    #    capacity/regularization bias or noisy labels near 0 -&gt; under-steers!
+    expert_data: List[Tuple[float, float]] = []
+    for _ in range(10):
+        x = rng.uniform(-0.1, 0.1)
+        for _ in range(20):
+            # Slight human demonstration noise near center causes BC to underfit slope
+            a_noisy = expert_policy(x) + rng.gauss(0.0, 0.06)
+            expert_data.append((x, a_noisy))
+            x = step_env(x, expert_policy(x), rng, noise_std=0.02)
+
+    w_bc = fit_linear_policy(expert_data)
+    bc_err = evaluate_policy(w_bc)
+    print(f&quot;Behavior Cloning: learned slope w={w_bc:+.3f} (expert=-0.600) | Mean |x| drift={bc_err:.3f}&quot;)
+
+    # 2. DAgger: roll out learner, query expert on learner&#x27;s drifted states, aggregate!
+    dagger_data = list(expert_data)
+    w_dagger = w_bc
+    for it in range(1, 5):
+        for _ in range(5):
+            x = rng.uniform(-0.2, 0.2)
+            for _ in range(20):
+                dagger_data.append((x, expert_policy(x)))
+                x = step_env(x, w_dagger * x, rng, noise_std=0.08)
+        w_dagger = fit_linear_policy(dagger_data)
+        err = evaluate_policy(w_dagger)
+        print(f&quot;DAgger iter {it}:    learned slope w={w_dagger:+.3f} | Mean |x| drift={err:.3f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/mcts_planner.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+09.05 — Model-Based RL: AlphaZero-style MCTS with PUCT on Tic-Tac-Toe
+
+Pure Python implementation of the 4-phase MCTS loop:
+  1. Select: descend tree maximizing PUCT(s, a) = Q(s, a) + c * P(s, a) * sqrt(N_parent) / (1 + N(s, a))
+  2. Expand: create child nodes for all legal moves at a leaf
+  3. Evaluate: score leaf (terminal outcome or heuristic/rollout value in [-1, 1])
+  4. Backpropagate: walk up to root, flipping value sign at each 2-player turn
+&quot;&quot;&quot;
+
+import math
+import random
+from typing import Dict, List, Optional, Tuple
+
+
+class TicTacToe:
+    &quot;&quot;&quot;Zero-sum 3x3 board game. Player +1 (X) vs Player -1 (O).&quot;&quot;&quot;
+
+    WIN_LINES = [
+        (0, 1, 2), (3, 4, 5), (6, 7, 8),
+        (0, 3, 6), (1, 4, 7), (2, 5, 8),
+        (0, 4, 8), (2, 4, 6),
+    ]
+
+    def __init__(self, board: Optional[Tuple[int, ...]] = None, player: int = 1) -&gt; None:
+        self.board = board if board is not None else (0,) * 9
+        self.player = player  # +1 or -1 (player to move)
+
+    def legal_actions(self) -&gt; List[int]:
+        return [i for i, v in enumerate(self.board) if v == 0]
+
+    def step(self, action: int) -&gt; &quot;TicTacToe&quot;:
+        assert self.board[action] == 0, f&quot;Illegal move {action}&quot;
+        b = list(self.board)
+        b[action] = self.player
+        return TicTacToe(tuple(b), -self.player)
+
+    def winner(self) -&gt; Optional[int]:
+        for a, b, c in self.WIN_LINES:
+            s = self.board[a] + self.board[b] + self.board[c]
+            if s == 3:
+                return 1
+            if s == -3:
+                return -1
+        if 0 not in self.board:
+            return 0  # draw
+        return None
+
+
+class MCTSNode:
+    def __init__(
+        self,
+        state: TicTacToe,
+        parent: Optional[&quot;MCTSNode&quot;] = None,
+        prior: float = 1.0,
+    ) -&gt; None:
+        self.state = state
+        self.parent = parent
+        self.prior = prior
+        self.visits = 0
+        self.value_sum = 0.0
+        self.children: Dict[int, MCTSNode] = {}
+
+    @property
+    def q_value(self) -&gt; float:
+        # Value from the perspective of the PARENT who chose this node&#x27;s action.
+        return 0.0 if self.visits == 0 else self.value_sum / self.visits
+
+    def is_expanded(self) -&gt; bool:
+        return len(self.children) &gt; 0
+
+
+def puct_score(parent_visits: int, child: MCTSNode, c_puct: float = 1.4) -&gt; float:
+    &quot;&quot;&quot;AlphaZero PUCT: Q(s, a) + c * P(s, a) * sqrt(sum_b N(s, b)) / (1 + N(s, a)).&quot;&quot;&quot;
+    exploration = c_puct * child.prior * math.sqrt(max(1, parent_visits)) / (1 + child.visits)
+    return child.q_value + exploration
+
+
+def random_rollout_value(state: TicTacToe, rng: random.Random) -&gt; float:
+    &quot;&quot;&quot;Estimate value from `state.player`&#x27;s perspective via random playout.&quot;&quot;&quot;
+    curr = state
+    while True:
+        w = curr.winner()
+        if w is not None:
+            if w == 0:
+                return 0.0
+            return 1.0 if w == state.player else -1.0
+        curr = curr.step(rng.choice(curr.legal_actions()))
+
+
+def mcts_search(
+    root_state: TicTacToe,
+    num_simulations: int = 200,
+    c_puct: float = 1.4,
+    seed: int = 42,
+) -&gt; int:
+    &quot;&quot;&quot;Run MCTS from `root_state` and return the most-visited legal action.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    root = MCTSNode(root_state)
+
+    # Expand root with uniform priors
+    legal = root_state.legal_actions()
+    for a in legal:
+        root.children[a] = MCTSNode(root_state.step(a), parent=root, prior=1.0 / len(legal))
+
+    for _ in range(num_simulations):
+        node = root
+        # 1. Select
+        while node.is_expanded() and node.state.winner() is None:
+            _, node = max(
+                node.children.items(),
+                key=lambda kv: puct_score(node.visits, kv[1], c_puct=c_puct),
+            )
+
+        # 2. Expand &amp; Evaluate
+        w = node.state.winner()
+        if w is not None:
+            # Terminal value from `node.state.player` perspective
+            value = 0.0 if w == 0 else (1.0 if w == node.state.player else -1.0)
+        else:
+            actions = node.state.legal_actions()
+            for a in actions:
+                node.children[a] = MCTSNode(node.state.step(a), parent=node, prior=1.0 / len(actions))
+            value = random_rollout_value(node.state, rng)
+
+        # 3. Backpropagate: flip sign each step because child&#x27;s value is opponent&#x27;s loss
+        curr: Optional[MCTSNode] = node
+        val_for_parent = -value
+        while curr is not None:
+            curr.visits += 1
+            curr.value_sum += val_for_parent
+            val_for_parent = -val_for_parent
+            curr = curr.parent
+
+    best_action = max(root.children.items(), key=lambda kv: kv[1].visits)[0]
+    return best_action
+
+
+def main() -&gt; None:
+    # Threat scenario: X has (0, 1), O must block at 2!
+    board = (
+        1,  1,  0,
+        0, -1,  0,
+        0,  0,  0,
+    )
+    state = TicTacToe(board=board, player=-1)
+    action = mcts_search(state, num_simulations=300)
+    print(f&quot;O chooses action {action} (expected 2 to block X&#x27;s immediate win)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_09.05_0" data-ex="ex_09.05_0" data-idx="0"  /><label for="ex_09.05_0">Ex 09.5.1: Implement an MCTS solver with UCB/PUCT rollouts for a deterministic board game.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1023,171 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 09.5.1: Implement an MCTS solver with UCB/PUCT rollouts for a deterministic board game.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_mcts_puct.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Ex 09.5.1: Implement an MCTS solver with PUCT selection and zero-sum backpropagation.
+
+Complete the TODOs below, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import os
+import random
+import sys
+from typing import Dict, Optional, Tuple
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;, &quot;implementations&quot;)))
+from mcts_planner import TicTacToe, random_rollout_value  # noqa: E402
+
+
+class MCTSNode:
+    def __init__(
+        self,
+        state: TicTacToe,
+        parent: Optional[&quot;MCTSNode&quot;] = None,
+        prior: float = 1.0,
+    ) -&gt; None:
+        self.state = state
+        self.parent = parent
+        self.prior = prior
+        self.visits = 0
+        self.value_sum = 0.0
+        self.children: Dict[int, MCTSNode] = {}
+
+    @property
+    def q_value(self) -&gt; float:
+        return 0.0 if self.visits == 0 else self.value_sum / self.visits
+
+    def select_child(self, c_puct: float = 1.4) -&gt; Tuple[int, &quot;MCTSNode&quot;]:
+        &quot;&quot;&quot;
+        Return `(action, child_node)` maximizing `puct_score(self.visits, child, c_puct)`.
+        &quot;&quot;&quot;
+        raise NotImplementedError(&quot;Implement MCTSNode.select_child&quot;)
+
+
+def puct_score(parent_visits: int, child: MCTSNode, c_puct: float = 1.4) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the AlphaZero PUCT score:
+      Q(s, a) + c_puct * P(s, a) * sqrt(max(1, parent_visits)) / (1 + N(s, a))
+
+    Hint:
+      `Q(s, a)` is `child.q_value`, `P(s, a)` is `child.prior`, and `N(s, a)` is `child.visits`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement puct_score&quot;)
+
+
+def backpropagate(leaf: MCTSNode, leaf_value_for_leaf_player: float) -&gt; None:
+    &quot;&quot;&quot;
+    Walk from `leaf` up to the root (`curr.parent`), incrementing `curr.visits += 1`
+    and adding the alternating-sign value to `curr.value_sum`.
+
+    Hint:
+      Remember that `child.q_value` is evaluated by `child.parent` (who just moved
+      to reach `child`). So at `leaf`, the value for `leaf.parent` is
+      `-leaf_value_for_leaf_player`. Flip the sign at every step up the tree!
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement backpropagate&quot;)
+
+
+def mcts_search(
+    root_state: TicTacToe,
+    num_simulations: int = 300,
+    c_puct: float = 1.4,
+    seed: int = 42,
+) -&gt; int:
+    &quot;&quot;&quot;
+    Run `num_simulations` MCTS iterations from `root_state` and return the
+    most-visited legal action.
+
+    TODO:
+      1. Create `root = MCTSNode(root_state)` and expand its legal actions with uniform priors.
+      2. For each simulation:
+         - Select down while `node.children` is non-empty and `node.state.winner() is None`.
+         - If terminal (`w is not None`), compute `value` (+1 if w == node.state.player, -1 if opponent, 0 if draw).
+         - Else expand `node.children` with uniform priors and evaluate with `random_rollout_value(node.state, rng)`.
+         - Call `backpropagate(node, value)`.
+      3. Return the action in `root.children` with the highest `visits`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement mcts_search&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Ex 09.5.1: MCTS with PUCT on Tic-Tac-Toe.&quot;&quot;&quot;
+
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;, &quot;implementations&quot;)))
+
+from mcts_planner import TicTacToe  # noqa: E402
+from ex_01_mcts_puct import MCTSNode, backpropagate, mcts_search, puct_score  # noqa: E402
+
+
+def test_puct_score() -&gt; None:
+    child = MCTSNode(TicTacToe(), prior=0.5)
+    child.visits = 3
+    child.value_sum = 1.5  # Q = 0.5
+    score = puct_score(parent_visits=16, child=child, c_puct=2.0)
+    # 0.5 + 2.0 * 0.5 * sqrt(16) / (1 + 3) = 0.5 + 1.0 * 4 / 4 = 1.5
+    assert abs(score - 1.5) &lt; 1e-6, f&quot;Expected 1.5, got {score}&quot;
+
+
+def test_backpropagate_sign_flip() -&gt; None:
+    root = MCTSNode(TicTacToe())
+    child = MCTSNode(TicTacToe().step(0), parent=root)
+    grandchild = MCTSNode(child.state.step(1), parent=child)
+
+    # Leaf player won (+1.0) -&gt; parent (`child`&#x27;s player) lost (-1.0) -&gt; root&#x27;s parent (+1.0)
+    backpropagate(grandchild, leaf_value_for_leaf_player=1.0)
+    assert grandchild.visits == 1 and abs(grandchild.value_sum - (-1.0)) &lt; 1e-6
+    assert child.visits == 1 and abs(child.value_sum - 1.0) &lt; 1e-6
+    assert root.visits == 1 and abs(root.value_sum - (-1.0)) &lt; 1e-6
+
+
+def test_mcts_tactical_moves() -&gt; None:
+    # 1. Immediate win for X (+1) at index 2
+    win_board = (
+        1,  1,  0,
+       -1, -1,  0,
+        0,  0,  0,
+    )
+    assert mcts_search(TicTacToe(win_board, player=1), num_simulations=200) == 2
+
+    # 2. Immediate block for O (-1) at index 2
+    block_board = (
+        1,  1,  0,
+        0, -1,  0,
+        0,  0,  0,
+    )
+    assert mcts_search(TicTacToe(block_board, player=-1), num_simulations=300) == 2
+
+
+if __name__ == &quot;__main__&quot;:
+    test_puct_score()
+    test_backpropagate_sign_flip()
+    test_mcts_tactical_moves()
+    print(&quot;All 09.05 verification tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1313,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

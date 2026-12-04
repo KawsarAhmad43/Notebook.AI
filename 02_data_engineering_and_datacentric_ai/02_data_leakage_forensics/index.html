@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Data Leakage Forensics (Preprocessing, Temporal, Group, Proxy)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\02_data_engineering_and_datacentric_ai\02_data_leakage_forensics]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,161 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>02.02 — Data Leakage Forensics (Preprocessing, Temporal, Group, Proxy)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You build a fraud detection model. On your offline validation set, it scores <strong>0.99 ROC-AUC</strong>. You ship it to production on Monday—and by Tuesday, it performs no better than a <strong>0.52</strong> coin flip.</p>
+<p>This is the single most common failure mode in applied ML: <strong>data leakage</strong>. Information from the target label, from the future, or from the test distribution sneaks into your training features or validation split. The model learns a shortcut that exists only in your historical table and vanishes the moment a live user clicks &quot;Pay&quot;.</p>
+<p>In this lesson, you will learn how to spot and eliminate the <strong>4 classic leakage archetypes</strong>:</p>
+<ol class="clean">
+<li>Preprocessing leakage</li>
+<li>Temporal leakage</li>
+<li>Group leakage</li>
+<li>Proxy-target leakage</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at this 9-line script. It looks completely normal to beginners, yet it hides <strong>three</strong> separate leaks:</p>
+<pre><code># BUG 1 (Proxy): &#x27;refund_issued&#x27; only happens AFTER fraud is discovered!
+# BUG 2 (Preprocessing): Scaler sees test-set mean &amp; std before splitting!
+X_scaled = StandardScaler().fit_transform(df[[&quot;amount&quot;, &quot;refund_issued&quot;]])
+
+# BUG 3 (Group + Temporal): Random split puts the same user&#x27;s future
+# transactions in train and past transactions in test!
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, df[&quot;is_fraud&quot;], test_size=0.2)
+model.fit(X_train, y_train)
+print(&quot;Offline AUC:&quot;, roc_auc_score(y_test, model.predict_proba(X_test)[:, 1]))  # -&gt; 0.99!</code></pre>
+<p><strong>Why it fails in production:</strong></p>
+<ul class="clean">
+<li>At inference time (<code>t = now</code>), <code>refund_issued</code> is always <code>0</code> because the transaction just happened.</li>
+<li>The scaler has never seen live test statistics in advance.</li>
+<li>Live users are unseen or strictly in the future, not interleaved randomly with yesterday&#x27;s labels.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>The Causal Invariant</h3>
+<p>Every production feature vector at prediction time $t$ must obey one iron rule:</p>
+<p>$$\text{features}(t) \text{ may depend ONLY on events with timestamp } \le t$$</p>
+<p>And every validation split must mirror how the model will be tested in production.</p>
+<pre><code>TIMELINE &amp; GROUP BOUNDARY
+=======================================================================
+  Train Window (t &lt;= T_split)        |  Test Window (t &gt; T_split)
+  Users: {U1, U2, U3}                |  Users: {U4, U5}  (disjoint!)
+                                     |
+  1. Drop proxy cols (refund_issued) |  1. Drop proxy cols
+  2. Fit Scaler / Imputer HERE ONLY  |  2. .transform() ONLY (no fit!)
+  3. Compute rolling features &lt;= t   |  3. Compute rolling features &lt;= t
+=======================================================================</code></pre>
+<h3>The 4 Leakage Archetypes Explained</h3>
+<ol class="clean">
+<li><strong>Preprocessing Leakage:</strong></li>
+</ol>
+<ul class="clean">
+<li><strong>What happens:</strong> You fit <code>StandardScaler</code>, <code>SimpleImputer</code>, <code>QuantileTransformer</code>, or <code>TfidfVectorizer</code> on <code>X_all</code> before splitting into train/val.</li>
+<li><strong>Why it matters:</strong> Test-set outliers, missingness patterns, or rare vocabulary tokens shift the training mean/variance/IDF weights. Worse, inside K-Fold CV, every fold peeks at the validation fold&#x27;s distribution.</li>
+<li><strong>Fix:</strong> Always wrap preprocessing inside a <code>Pipeline</code> and call <code>.fit()</code> <strong>only</strong> on <code>X_train</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong>Temporal Leakage:</strong></li>
+</ol>
+<ul class="clean">
+<li><strong>What happens:</strong> You compute a feature like <code>user_total_tx_count</code> using <code>GROUP BY user_id</code> over the <em>entire</em> table, or you use random <code>KFold</code> on time-stamped events.</li>
+<li><strong>Why it matters:</strong> A transaction on Monday gets a feature value that includes fraud committed on Friday.</li>
+<li><strong>Fix:</strong> Split strictly by time (<code>train_t &lt;= T_split &lt; test_t</code>) or use <code>TimeSeriesSplit</code>, and compute historical aggregates using only rows with <code>ts &lt; current_ts</code> (point-in-time).</li>
+</ul>
+<ol class="clean">
+<li><strong>Group Leakage:</strong></li>
+</ol>
+<ul class="clean">
+<li><strong>What happens:</strong> One user (or patient, or device) has 20 rows in the dataset. Random splitting puts 15 rows in train and 5 rows in test.</li>
+<li><strong>Why it matters:</strong> If a user has a distinct spending habit or device fingerprint, the model memorizes <em>that user</em> instead of learning general fraud patterns. On brand-new users in production, accuracy crashes.</li>
+<li><strong>Fix:</strong> Split by <code>group_id</code> (<code>GroupKFold</code> / <code>GroupShuffleSplit</code>) so <strong>zero</strong> entities appear in both train and test.</li>
+</ul>
+<ol class="clean">
+<li><strong>Proxy-Target Leakage:</strong></li>
+</ol>
+<ul class="clean">
+<li><strong>What happens:</strong> A column in your warehouse table is populated <em>after</em> the outcome occurs—for example <code>refund_issued</code>, <code>chargeback_code</code>, <code>manual_review_notes</code>, or <code>account_closed_at</code>.</li>
+<li><strong>Why it matters:</strong> In historical dumps, those columns correlate 95%+ with <code>is_fraud</code>. In live serving, they are always <code>NULL</code> or <code>0</code>.</li>
+<li><strong>Fix:</strong> Audit every column&#x27;s <strong>timestamp of availability</strong>. Ask: <em>&quot;Is this exact value guaranteed to exist in the database 10 milliseconds before the prediction is made?&quot;</em></li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<h3>1. <code>implementations/leakage_forensics_scratch.py</code> (Pure Python, Zero Dependencies)</h3>
+<p>Simulates a realistic multi-user, time-stamped transaction dataset with all 4 leaks baked in:</p>
+<ul class="clean">
+<li><code>build_synthetic_transactions()</code> creates events with <code>tx_id</code>, <code>user_id</code>, <code>timestamp</code>, <code>amount</code>, <code>refund_issued</code> (proxy), and <code>user_all_time_fraud_count</code> (temporal leak).</li>
+<li><code>run_leaky_pipeline()</code> scales globally, keeps proxy + future features, and splits randomly—achieving artificially inflated accuracy (~0.98+).</li>
+<li><code>run_clean_pipeline()</code> isolates and fixes each leak one by one:</li>
+</ul>
+<ol class="clean">
+<li>Drops proxy columns (<code>refund_issued</code>).</li>
+<li>Computes causal <code>user_past_tx_count</code> strictly from <code>ts &lt; current_ts</code>.</li>
+<li>Splits by time AND enforces disjoint <code>user_id</code>s between train and test.</li>
+<li>Fits mean/std normalization <strong>only</strong> on <code>X_train</code> and applies it to <code>X_test</code>.</li>
+</ol>
+<h3>2. <code>implementations/leak_free_sklearn_pipeline.py</code> (Production Pattern)</h3>
+<p>Shows how senior ML teams enforce leak-free preprocessing in scikit-learn:</p>
+<ul class="clean">
+<li>Uses <code>ColumnTransformer</code> + <code>Pipeline</code> so imputation, scaling, and one-hot encoding are fitted strictly inside each CV fold.</li>
+<li>Uses <code>GroupKFold</code> (or time-ordered split) so shared <code>user_id</code>s never cross the train/validation boundary.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Trade-offs</h3>
+<ul class="clean">
+<li><strong>Pure Time Split vs. Group Split:</strong> If your product mostly serves <em>new</em> users, use a <strong>Group + Time</strong> split (train on past users, test on future unseen users). If your product mostly serves <em>repeat</em> users (e.g., personalized recommendations), use a strict <strong>Time Split</strong> (<code>t &lt;= T</code> vs <code>t &gt; T</code>) so repeat history is allowed, <em>provided</em> all features at time <code>t</code> only use events <code>&lt;= t</code>.</li>
+<li><strong>Feature Stores:</strong> Production teams use Feature Stores (Feast, Tecton) specifically to enforce point-in-time correctness between offline training and online serving.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;My CV score is 0.99, so the model is ready.&quot;</strong> — Red flag. In real-world tabular ML (fraud, CTR, churn), a near-perfect score almost always means a leak. Always inspect top feature importances first!</li>
+<li><strong>Global TF-IDF / PCA / Oversampling before CV:</strong> Fitting <em>any</em> data-dependent transform (even unsupervised PCA or SMOTE) before splitting leaks validation distribution into training.</li>
+<li><strong>Deduplicating after splitting:</strong> If duplicate rows exist and you split first, identical rows end up in both train and test. Always deduplicate <em>before</em> splitting.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python leakage forensics experiment:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/02_data_leakage_forensics/implementations/leakage_forensics_scratch.py</code></pre>
+<ol class="clean">
+<li>(Optional, if <code>scikit-learn</code> and <code>numpy</code> are installed) Run the production pipeline:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/02_data_leakage_forensics/implementations/leak_free_sklearn_pipeline.py</code></pre>
+<ol class="clean">
+<li>Complete the audit exercise in <code>exercises/ex_01_leakage_audit.py</code> and verify it:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/02_data_leakage_forensics/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +777,312 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/leak_free_sklearn_pipeline.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Production-standard leak-free sklearn ColumnTransformer + GroupKFold pipeline.
+
+Requires:
+    pip install numpy pandas scikit-learn
+
+Usage:
+    python leak_free_sklearn_pipeline.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+try:
+    import numpy as np
+    import pandas as pd
+    from sklearn.compose import ColumnTransformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import GroupKFold, cross_val_score
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+except ImportError as exc:
+    raise SystemExit(
+        &quot;Missing optional production dependencies. Install them with:\n&quot;
+        &quot;  pip install numpy pandas scikit-learn\n&quot;
+        f&quot;Original error: {exc}&quot;
+    ) from exc
+
+
+def build_leak_free_pipeline(numeric_cols: list[str], categorical_cols: list[str]) -&gt; Pipeline:
+    &quot;&quot;&quot;Wrap all data-dependent preprocessing inside a Pipeline so CV never leaks.&quot;&quot;&quot;
+    numeric_pipe = Pipeline(
+        steps=[
+            (&quot;imputer&quot;, SimpleImputer(strategy=&quot;median&quot;)),
+            (&quot;scaler&quot;, StandardScaler()),
+        ]
+    )
+    categorical_pipe = Pipeline(
+        steps=[
+            (&quot;imputer&quot;, SimpleImputer(strategy=&quot;most_frequent&quot;)),
+            (&quot;onehot&quot;, OneHotEncoder(handle_unknown=&quot;ignore&quot;)),
+        ]
+    )
+    preprocessor = ColumnTransformer(
+        transformers=[
+            (&quot;num&quot;, numeric_pipe, numeric_cols),
+            (&quot;cat&quot;, categorical_pipe, categorical_cols),
+        ],
+        remainder=&quot;drop&quot;,  # automatically drops proxy/ID columns not explicitly listed
+    )
+    return Pipeline(
+        steps=[
+            (&quot;prep&quot;, preprocessor),
+            (&quot;clf&quot;, LogisticRegression(max_iter=500, class_weight=&quot;balanced&quot;)),
+        ]
+    )
+
+
+def main() -&gt; None:
+    rng = np.random.default_rng(42)
+    n = 2000
+    df = pd.DataFrame(
+        {
+            &quot;user_id&quot;: rng.integers(0, 200, size=n),
+            &quot;amount&quot;: rng.lognormal(mean=3.5, sigma=1.0, size=n),
+            &quot;past_tx_count&quot;: rng.integers(0, 50, size=n).astype(float),
+            &quot;country&quot;: rng.choice([&quot;US&quot;, &quot;UK&quot;, &quot;DE&quot;, &quot;CA&quot;], size=n),
+            # Proxy column intentionally excluded from numeric_cols
+            &quot;refund_issued&quot;: rng.integers(0, 2, size=n),
+        }
+    )
+    # Inject 5% missingness
+    df.loc[rng.random(n) &lt; 0.05, &quot;amount&quot;] = np.nan
+    y = ((df[&quot;amount&quot;].fillna(30.0) &gt; 80.0) &amp; (rng.random(n) &lt; 0.4)).astype(int)
+
+    pipe = build_leak_free_pipeline(
+        numeric_cols=[&quot;amount&quot;, &quot;past_tx_count&quot;],
+        categorical_cols=[&quot;country&quot;],
+    )
+
+    # GroupKFold guarantees zero user_id overlap between train and val folds
+    gkf = GroupKFold(n_splits=5)
+    aucs = cross_val_score(
+        pipe,
+        df,
+        y,
+        cv=gkf.split(df, y, groups=df[&quot;user_id&quot;]),
+        scoring=&quot;roc_auc&quot;,
+    )
+    print(f&quot;Leak-free GroupKFold ROC-AUC: {aucs.mean():.4f} +/- {aucs.std():.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/leakage_forensics_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;From-scratch Data Leakage Forensics (pure Python).
+
+Demonstrates all 4 leakage archetypes on a synthetic transaction dataset:
+1. Proxy-target leakage (&#x27;refund_issued&#x27; populated post-outcome)
+2. Temporal leakage (&#x27;user_future_fraud_rate&#x27; computed over all timestamps)
+3. Group leakage (same user_id in train and test)
+4. Preprocessing leakage (global mean/std computed before split)
+
+Shows how the leaky pipeline hits ~0.99 accuracy offline while failing
+completely on clean live data, and how fixing all 4 leaks yields an honest score.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import random
+from typing import Any
+
+
+def generate_transactions(n_users: int = 120, tx_per_user: int = 15, seed: int = 42) -&gt; list[dict[str, Any]]:
+    &quot;&quot;&quot;Create time-ordered user transactions with subtle fraud signal + 2 leaky columns.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    rows: list[dict[str, Any]] = []
+
+    for uid in range(n_users):
+        # Each user has a latent risk baseline
+        user_risk = 0.35 if uid % 5 == 0 else 0.04
+        for step in range(tx_per_user):
+            ts = step * 10 + rng.randint(0, 5)
+            amount = round(rng.expovariate(1 / (120.0 if user_risk &gt; 0.2 else 45.0)), 2)
+            # True causal signal: high amount + high-risk user slightly increases fraud prob
+            prob = min(0.85, user_risk + (0.25 if amount &gt; 150.0 else 0.02))
+            is_fraud = 1 if rng.random() &lt; prob else 0
+            # Proxy-target leak: refund_issued only happens AFTER fraud is caught
+            refund_issued = 1 if (is_fraud == 1 and rng.random() &lt; 0.92) else 0
+
+            rows.append(
+                {
+                    &quot;user_id&quot;: uid,
+                    &quot;ts&quot;: ts,
+                    &quot;amount&quot;: amount,
+                    &quot;refund_issued&quot;: refund_issued,
+                    &quot;is_fraud&quot;: is_fraud,
+                }
+            )
+
+    # Inject Temporal Leak: global per-user fraud count computed over ALL timestamps
+    total_fraud_by_user: dict[int, int] = {}
+    for r in rows:
+        total_fraud_by_user[r[&quot;user_id&quot;]] = total_fraud_by_user.get(r[&quot;user_id&quot;], 0) + r[&quot;is_fraud&quot;]
+    for r in rows:
+        r[&quot;leaky_user_total_frauds&quot;] = total_fraud_by_user[r[&quot;user_id&quot;]]
+
+    return rows
+
+
+def fit_zscore_params(values: list[float]) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Fit mean and std on a single split.&quot;&quot;&quot;
+    mean = sum(values) / len(values)
+    var = sum((v - mean) ** 2 for v in values) / max(1, len(values))
+    std = math.sqrt(var) or 1.0
+    return mean, std
+
+
+def sigmoid(z: float) -&gt; float:
+    z = max(-30.0, min(30.0, z))
+    return 1.0 / (1.0 + math.exp(-z))
+
+
+def train_logistic_gd(X: list[list[float]], y: list[int], lr: float = 0.2, epochs: int = 80) -&gt; tuple[list[float], float]:
+    &quot;&quot;&quot;Minimal pure-Python logistic regression via gradient descent.&quot;&quot;&quot;
+    d = len(X[0])
+    w = [0.0] * d
+    b = 0.0
+    n = len(X)
+
+    for _ in range(epochs):
+        gw = [0.0] * d
+        gb = 0.0
+        for xi, yi in zip(X, y):
+            p = sigmoid(sum(wj * xij for wj, xij in zip(w, xi)) + b)
+            err = p - yi
+            for j in range(d):
+                gw[j] += err * xi[j]
+            gb += err
+        for j in range(d):
+            w[j] -= lr * (gw[j] / n)
+        b -= lr * (gb / n)
+    return w, b
+
+
+def evaluate_accuracy(X: list[list[float]], y: list[int], w: list[float], b: float) -&gt; float:
+    correct = 0
+    for xi, yi in zip(X, y):
+        pred = 1 if sigmoid(sum(wj * xij for wj, xij in zip(w, xi)) + b) &gt;= 0.5 else 0
+        if pred == yi:
+            correct += 1
+    return correct / len(y)
+
+
+def run_leaky_pipeline(rows: list[dict[str, Any]]) -&gt; None:
+    &quot;&quot;&quot;Deliberately broken pipeline with all 4 leaks.&quot;&quot;&quot;
+    rng = random.Random(0)
+    shuffled = list(rows)
+    rng.shuffle(shuffled)
+
+    # LEAK 4: Global preprocessing before splitting
+    amt_mean, amt_std = fit_zscore_params([r[&quot;amount&quot;] for r in shuffled])
+    # LEAK 1 (refund_issued) + LEAK 2 (leaky_user_total_frauds)
+    X_all = [
+        [
+            (r[&quot;amount&quot;] - amt_mean) / amt_std,
+            float(r[&quot;refund_issued&quot;]),
+            float(r[&quot;leaky_user_total_frauds&quot;]),
+        ]
+        for r in shuffled
+    ]
+    y_all = [r[&quot;is_fraud&quot;] for r in shuffled]
+
+    # LEAK 3: Random split ignores user_id groups and timestamps
+    split = int(0.8 * len(shuffled))
+    w, b = train_logistic_gd(X_all[:split], y_all[:split])
+    offline_acc = evaluate_accuracy(X_all[split:], y_all[split:], w, b)
+
+    # Simulate live production: refund_issued=0 at inference, future fraud count unknown (0)
+    X_live = [[(r[&quot;amount&quot;] - amt_mean) / amt_std, 0.0, 0.0] for r in shuffled[split:]]
+    live_acc = evaluate_accuracy(X_live, y_all[split:], w, b)
+
+    print(f&quot;[LEAKY] Offline Val Accuracy: {offline_acc:.3f} | Live Prod Accuracy: {live_acc:.3f}&quot;)
+
+
+def build_causal_past_tx_count(rows: list[dict[str, Any]]) -&gt; dict[tuple[int, int], int]:
+    &quot;&quot;&quot;Compute strictly causal feature: how many PRIOR transactions user had before ts.&quot;&quot;&quot;
+    by_user: dict[int, list[dict[str, Any]]] = {}
+    for r in rows:
+        by_user.setdefault(r[&quot;user_id&quot;], []).append(r)
+
+    past_counts: dict[tuple[int, int], int] = {}
+    for uid, ur in by_user.items():
+        ur.sort(key=lambda x: x[&quot;ts&quot;])
+        for idx, r in enumerate(ur):
+            past_counts[(uid, r[&quot;ts&quot;])] = idx  # strictly events &lt; current ts
+    return past_counts
+
+
+def run_leak_free_pipeline(rows: list[dict[str, Any]]) -&gt; None:
+    &quot;&quot;&quot;Clean pipeline: no proxy cols, causal features, group+time split, train-only scaler.&quot;&quot;&quot;
+    past_counts = build_causal_past_tx_count(rows)
+
+    # Group + Time split: train on users 0..95 and ts &lt; 100; test on unseen users 96..119 and ts &gt;= 100
+    train_rows = [r for r in rows if r[&quot;user_id&quot;] &lt; 96 and r[&quot;ts&quot;] &lt; 100]
+    test_rows = [r for r in rows if r[&quot;user_id&quot;] &gt;= 96 and r[&quot;ts&quot;] &gt;= 100]
+
+    # Fit normalization ONLY on train_rows
+    amt_mean, amt_std = fit_zscore_params([r[&quot;amount&quot;] for r in train_rows])
+    cnt_mean, cnt_std = fit_zscore_params([float(past_counts[(r[&quot;user_id&quot;], r[&quot;ts&quot;])]) for r in train_rows])
+
+    def featurize(subset: list[dict[str, Any]]) -&gt; tuple[list[list[float]], list[int]]:
+        X = [
+            [
+                (r[&quot;amount&quot;] - amt_mean) / amt_std,
+                (past_counts[(r[&quot;user_id&quot;], r[&quot;ts&quot;])] - cnt_mean) / cnt_std,
+            ]
+            for r in subset
+        ]
+        y = [r[&quot;is_fraud&quot;] for r in subset]
+        return X, y
+
+    X_train, y_train = featurize(train_rows)
+    X_test, y_test = featurize(test_rows)
+
+    w, b = train_logistic_gd(X_train, y_train)
+    honest_acc = evaluate_accuracy(X_test, y_test, w, b)
+    print(f&quot;[CLEAN] Honest Val Accuracy : {honest_acc:.3f} (matches live production!)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    dataset = generate_transactions()
+    run_leaky_pipeline(dataset)
+    run_leak_free_pipeline(dataset)
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_02.02_0" data-ex="ex_02.02_0" data-idx="0"  /><label for="ex_02.02_0">Ex 02.2.1: Audit a provided &#x27;99% AUC&#x27; fraud script with 4 hidden leaks, isolate each root cause, and fix it.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1095,144 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 02.2.1: Audit a provided &#x27;99% AUC&#x27; fraud script with 4 hidden leaks, isolate each root cause, and fix it.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_leakage_audit.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 02.2.1: Leakage Forensics &amp; Clean Feature/Split Builder.
+
+Scenario:
+    A colleague&#x27;s fraud dataset has 4 hidden leaks:
+    1. Proxy column: &#x27;refund_issued&#x27; (only known post-outcome).
+    2. Temporal leak: &#x27;user_all_time_fraud_sum&#x27; (peeks at future rows).
+    3. Group leak: same &#x27;user_id&#x27; appears in both train and test.
+    4. Preprocessing leak: scaler fitted on all rows instead of train only.
+
+Your task:
+    Implement `clean_and_split(...)` to eliminate all 4 leaks and return
+    leak-free train/test feature matrices and labels.
+
+Run verification:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+
+PROXY_COLUMNS = {&quot;refund_issued&quot;, &quot;chargeback_code&quot;}
+TEMPORAL_LEAK_COLUMNS = {&quot;user_all_time_fraud_sum&quot;}
+
+
+def clean_and_split(
+    rows: list[dict[str, Any]],
+    split_ts: int,
+    test_user_ids: set[int],
+) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;Fix all 4 leaks and return clean train/test splits.
+
+    TODO:
+        1. Causal Feature Engineering:
+           For each user, sort their rows by `ts` ascending and compute
+           `past_tx_count` = number of transactions for that user with `ts &lt; current_ts`
+           (i.e. 0 for the user&#x27;s first transaction, 1 for the second, etc.).
+        2. Group + Temporal Split:
+           - `train_rows`: rows where `r[&quot;ts&quot;] &lt; split_ts` AND `r[&quot;user_id&quot;] not in test_user_ids`.
+           - `test_rows`: rows where `r[&quot;ts&quot;] &gt;= split_ts` AND `r[&quot;user_id&quot;] in test_user_ids`.
+           (This guarantees zero temporal overlap AND zero shared user_ids.)
+        3. Drop Proxy &amp; Temporal Leak Columns:
+           Only use features `[&quot;amount&quot;, &quot;past_tx_count&quot;]`.
+        4. Train-Only Scaling (Z-score):
+           Compute `mean` and `std` of `amount` ONLY from `train_rows`.
+           (If `std == 0`, use `1.0`.)
+           Transform both `train_rows` and `test_rows` using train&#x27;s `(mean, std)`.
+
+        Return a dict with:
+            - &quot;X_train&quot;: list[list[float]]  (each row: [scaled_amount, past_tx_count])
+            - &quot;y_train&quot;: list[int]
+            - &quot;X_test&quot;: list[list[float]]
+            - &quot;y_test&quot;: list[int]
+            - &quot;train_mean&quot;: float
+            - &quot;train_std&quot;: float
+            - &quot;train_users&quot;: set[int]
+            - &quot;test_users&quot;: set[int]
+
+    Hint:
+        Group rows by `user_id` first to compute `past_tx_count` in O(N log N).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO in clean_and_split&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 02.2.1.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from ex_01_leakage_audit import clean_and_split
+
+
+def test_leak_free_split() -&gt; None:
+    rows = [
+        # Train users (1, 2) before split_ts=50
+        {&quot;user_id&quot;: 1, &quot;ts&quot;: 10, &quot;amount&quot;: 100.0, &quot;refund_issued&quot;: 1, &quot;user_all_time_fraud_sum&quot;: 2, &quot;is_fraud&quot;: 1},
+        {&quot;user_id&quot;: 1, &quot;ts&quot;: 20, &quot;amount&quot;: 200.0, &quot;refund_issued&quot;: 0, &quot;user_all_time_fraud_sum&quot;: 2, &quot;is_fraud&quot;: 0},
+        {&quot;user_id&quot;: 2, &quot;ts&quot;: 30, &quot;amount&quot;: 300.0, &quot;refund_issued&quot;: 1, &quot;user_all_time_fraud_sum&quot;: 1, &quot;is_fraud&quot;: 1},
+        # User 1 after split_ts=50 -&gt; must be excluded from test (group invariant) and train (time invariant)
+        {&quot;user_id&quot;: 1, &quot;ts&quot;: 60, &quot;amount&quot;: 999.0, &quot;refund_issued&quot;: 1, &quot;user_all_time_fraud_sum&quot;: 2, &quot;is_fraud&quot;: 1},
+        # Test user (3) before and after split_ts=50
+        {&quot;user_id&quot;: 3, &quot;ts&quot;: 40, &quot;amount&quot;: 50.0, &quot;refund_issued&quot;: 0, &quot;user_all_time_fraud_sum&quot;: 1, &quot;is_fraud&quot;: 0},
+        {&quot;user_id&quot;: 3, &quot;ts&quot;: 70, &quot;amount&quot;: 500.0, &quot;refund_issued&quot;: 1, &quot;user_all_time_fraud_sum&quot;: 1, &quot;is_fraud&quot;: 1},
+    ]
+
+    out = clean_and_split(rows, split_ts=50, test_user_ids={3})
+
+    # 1. Group disjointness
+    assert out[&quot;train_users&quot;].isdisjoint(out[&quot;test_users&quot;]), &quot;Group leak: train and test share user_ids!&quot;
+    assert out[&quot;train_users&quot;] == {1, 2}
+    assert out[&quot;test_users&quot;] == {3}
+
+    # 2. Train-only scaling: train amounts are [100, 200, 300] -&gt; mean=200, std=sqrt(20000/3)
+    expected_mean = 200.0
+    expected_std = math.sqrt(((100 - 200) ** 2 + 0 + (300 - 200) ** 2) / 3)
+    assert abs(out[&quot;train_mean&quot;] - expected_mean) &lt; 1e-6, f&quot;Preprocessing leak! Expected mean {expected_mean}, got {out[&#x27;train_mean&#x27;]}&quot;
+    assert abs(out[&quot;train_std&quot;] - expected_std) &lt; 1e-6, f&quot;Preprocessing leak! Expected std {expected_std}, got {out[&#x27;train_std&#x27;]}&quot;
+
+    # 3. Feature count (only 2 clean features, no proxy/temporal leak columns)
+    assert len(out[&quot;X_train&quot;]) == 3
+    assert len(out[&quot;X_test&quot;]) == 1
+    assert len(out[&quot;X_train&quot;][0]) == 2, &quot;Expected exactly 2 features: [scaled_amount, past_tx_count]&quot;
+
+    # 4. Causal past_tx_count for user 3 at ts=70 should be 1 (since user 3 had 1 prior tx at ts=40)
+    assert out[&quot;X_test&quot;][0][1] == 1.0, f&quot;Expected past_tx_count=1.0 for user 3 at ts=70, got {out[&#x27;X_test&#x27;][0][1]}&quot;
+    assert out[&quot;y_test&quot;] == [1]
+
+    print(&quot;PASS: All 02.02 leakage forensics checks passed!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_leak_free_split()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1358,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

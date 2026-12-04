@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -513,7 +567,7 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">14.01</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
                 <h3><a href="./01_tabular_xai_shap_lime/index.html">Tabular XAI: Permutation Traps, PDP/ICE, LIME &amp; TreeSHAP</a></h3>
@@ -533,7 +587,7 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">14.02</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
                 <h3><a href="./02_vision_xai_gradcam_ig/index.html">Deep Learning XAI: Grad-CAM, Integrated Gradients &amp; Attention Rollout</a></h3>
@@ -553,7 +607,7 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">14.03</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
                 <h3><a href="./03_mechanistic_interpretability/index.html">Mechanistic Interpretability (Superposition, SAEs &amp; Logit Lens)</a></h3>
@@ -573,7 +627,7 @@ textarea.scratch {
                 <div class="meta-row" style="margin-top:0;">
                   <span class="mono-id">14.04</span>
                   <span class="pill not_started">Not Started</span>
-                  <span class="pill blueprint">Not Prepared Yet</span>
+                  <span class="pill prepared">Prepared</span>
                   
                 </div>
                 <h3><a href="./04_fairness_security_redteaming/index.html">Algorithmic Fairness, AI Security &amp; Agent Red-Teaming</a></h3>

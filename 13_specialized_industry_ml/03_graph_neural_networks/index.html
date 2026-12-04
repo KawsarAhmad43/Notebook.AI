@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Graph Neural Networks (GCN, GraphSAGE, GAT)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\13_specialized_industry_ml\03_graph_neural_networks]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,149 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>13.03 — Graph Neural Networks (GCN, GraphSAGE, GAT)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you work on payment fraud at Stripe or PayPal. A fraudster creates 15 new accounts using slightly different names, normal-looking transaction amounts, and clean email domains. If you inspect <strong>each account in isolation</strong> as a row in a tabular dataset (XGBoost / MLP), every single account looks legitimate.</p>
+<p>Now look at the <strong>relationships (edges)</strong> between accounts: 12 of those 15 accounts logged in from the same device fingerprint or transferred money to each other in a tight ring. Flat tabular models are blind to that topology unless you hand-engineer brittle SQL aggregations.</p>
+<p>In this lesson, you will learn how <strong>Graph Neural Networks (GNNs)</strong> pass messages along edges to turn neighborhood structure into learned embeddings—comparing <strong>GCN</strong>, <strong>GraphSAGE</strong>, and <strong>GAT</strong>, understanding <strong>over-smoothing</strong> and <strong>heterogeneous graphs</strong>, and seeing why billion-edge production systems require <strong>neighbor sampling</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Suppose you have a 3-node line graph <code>0 -- 1 -- 2</code> where node <code>0</code> is a known fraudster (<code>feat = [1.0]</code>), and nodes <code>1</code> and <code>2</code> look clean (<code>feat = [0.0]</code>):</p>
+<pre><code># Tabular-only model sees each node&#x27;s own feature vector independently:
+feats = [[1.0], [0.0], [0.0]]  # only node 0 has a fraud flag
+
+# Node 1 is directly connected to Node 0, and Node 2 is 2 hops away.
+# Tabular classifier predicts on feats[1] = [0.0] and feats[2] = [0.0]:
+# It treats Node 1 and Node 2 identically to completely isolated clean users!
+
+# Even worse: if you try full-batch GCN on a 100-million-node graph:
+# A_norm @ X requires storing the full (100M x 100M) adjacency or full-graph
+# activations in GPU VRAM -&gt; immediate Out-Of-Memory (OOM) crash!</code></pre>
+<p><strong>Why it broke:</strong> Two separate failures happen here:</p>
+<ol class="clean">
+<li>Tabular models ignore <strong>graph topology</strong> (who connects to whom).</li>
+<li>Naive full-batch GCNs try to load the entire graph into GPU memory at once, which crashes on real-world graphs with millions or billions of edges.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. The Message-Passing Blueprint</h3>
+<p>Every GNN layer updates each node <code>v</code> by collecting (&quot;aggregating&quot;) vectors from its neighbors <code>N(v)</code> and combining them with <code>v</code>&#x27;s own vector:</p>
+<pre><code>  Neighbors N(v) = {u1, u2, u3}
+     h_u1^(l)   h_u2^(l)   h_u3^(l)
+        \         |         /
+         v        v        v
+       [  AGGREGATE(neighbors)  ]
+                  |
+                  v  m_v^(l)
+       [ UPDATE(h_v^(l), m_v^(l)) ]  ---&gt;  h_v^(l+1) = sigma(W * ...)</code></pre>
+<p>The general update equation is:</p>
+<pre><code>h_v^(l+1) = sigma( W * AGG({ h_u^(l) : u in N(v) U {v} }) )</code></pre>
+<p>One GNN layer sees <strong>1-hop</strong> neighbors. Two GNN layers see <strong>2-hop</strong> neighbors (friends of friends).</p>
+<h3>B. GCN vs GraphSAGE vs GAT</h3>
+<ol class="clean">
+<li><strong>GCN (Graph Convolutional Network):</strong></li>
+</ol>
+<p>Adds self-loops (<code>A_hat = A + I</code>) and normalizes symmetrically by node degrees (<code>deg_hat[i] = len(N(i)) + 1</code>):</p>
+<pre><code>   H^(l+1) = sigma( D^{-1/2} A_hat D^{-1/2} H^(l) W )</code></pre>
+<p><em>Concrete example:</em> If node <code>0</code> (degree 1, <code>deg_hat=2</code>) connects to hub node <code>1</code> (degree 2, <code>deg_hat=3</code>), the edge weight is <code>1 / sqrt(2 <em> 3) = 0.408</code>. Dividing by <code>sqrt(deg_i </em> deg_j)</code> prevents high-degree hubs from exploding activation magnitudes.</p>
+<p><em>Limitation:</em> <strong>Transductive</strong> and <strong>full-batch</strong>—hard to scale to billion-edge graphs or unseen nodes without recomputing the full matrix.</p>
+<ol class="clean">
+<li><strong>GraphSAGE (Sample and Aggregate):</strong></li>
+</ol>
+<p>Instead of normalizing the whole graph, GraphSAGE <strong>samples</strong> a fixed number <code>k</code> of neighbors per hop (e.g., <code>k=10</code> at hop 1, <code>k=5</code> at hop 2) and <strong>concatenates</strong> the node&#x27;s own vector with its sampled neighbor mean:</p>
+<pre><code>   h_v^(l+1) = sigma( W * [ h_v^(l) || mean_{u in S(v)} h_u^(l) ] )</code></pre>
+<p><em>Why industry loves it:</em></p>
+<ul class="clean">
+<li><strong>Mini-batchable:</strong> Each target node only pulls <code>10 * 5 = 50</code> nodes instead of the whole graph.</li>
+<li><strong>Inductive:</strong> Can score brand-new accounts/transactions immediately using their features and edges without retraining.</li>
+</ul>
+<ol class="clean">
+<li><strong>GAT (Graph Attention Network):</strong></li>
+</ol>
+<p>Not all neighbors are equally informative (e.g., a shared device is stronger fraud signal than a random P2P transfer). GAT learns <strong>attention weights</strong> <code>alpha_{ij}</code> over neighbors:</p>
+<pre><code>   e_{ij}     = LeakyReLU( a_self^T (W h_i) + a_neigh^T (W h_j) )
+   alpha_{ij} = softmax_j( e_{ij} )   over j in N(i) U {i}
+   h_i^(l+1)  = sigma( sum_j alpha_{ij} W h_j )</code></pre>
+<h3>C. Over-Smoothing &amp; Heterogeneous Graphs</h3>
+<ul class="clean">
+<li><strong>Over-Smoothing:</strong> If you stack 10 or 30 GNN layers, every node&#x27;s receptive field covers almost the entire connected component. Repeated averaging acts like a low-pass filter, and <strong>all node embeddings converge to nearly the same vector</strong> (average pairwise cosine similarity -&gt; <code>1.0</code>). In practice, most production GNNs use <strong>2 to 3 layers</strong> plus residual/skip connections.</li>
+<li><strong>Heterogeneous Graphs:</strong> Real industry graphs have multiple node types (<code>User</code>, <code>Device</code>, <code>Merchant</code>, <code>Card</code>) and edge types (<code>USES_DEVICE</code>, <code>PAID_AT</code>). <strong>Hetero-GNNs (R-GCN, HGT)</strong> learn a separate weight matrix <code>W_r</code> per relation type <code>r</code> before aggregating across relations.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/gnn_fraud_scratch.py</code> (Pure Python):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>build_fraud_ring_graph</code>: Creates 120 nodes (40 fraudsters, 80 legitimate) with noisy 4-dim tabular features and dense intra-class fraud-ring edges.</li>
+<li><code>gcn_propagate</code>: Computes <code>D^{-1/2} (A + I) D^{-1/2} X</code> explicitly node-by-node.</li>
+<li><code>graphsage_concat_features</code>: Concatenates <code>[h_v || mean(N(v))]</code> (defaulting to zeros for isolated nodes), then trains a logistic classifier on 2-hop GraphSAGE features vs tabular-only features.</li>
+<li><code>average_pairwise_cosine</code>: Shows cosine similarity climbing toward <code>1.0</code> as GCN propagation steps increase from <code>0</code> to <code>30</code> (over-smoothing).</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/gnn_pytorch.py</code> (Production PyTorch):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>GCNLayer</code>: Implements <code>adj_norm @ self.linear(x)</code> for <code>(N, in_dim) -&gt; (N, out_dim)</code>.</li>
+<li><code>GraphSAGELayer</code> &amp; <code>sample_neighbors</code>: Concatenates <code>x</code> and <code>adj_row_norm @ x</code> into <code>(N, 2 * in_dim)</code> and projects via <code>nn.Linear</code>; <code>sample_neighbors</code> caps per-node fan-out at <code>k</code>.</li>
+<li><code>GATLayer</code>: Computes decomposed attention logits <code>e_self + e_neigh</code>, applies <code>LeakyReLU</code>, masks non-edges with <code>-1e9</code>, and applies <code>F.softmax(e, dim=-1) @ h</code>.</li>
+<li><code>__main__</code>: Trains a 2-layer <code>GraphSAGEClassifier</code> vs a <code>Tabular MLP</code> on the synthetic fraud ring.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Depth:</strong> Stick to <strong>2–3 GNN layers</strong>. If you need longer-range context, add <strong>skip/residual connections</strong> or <strong>Jumping Knowledge (JK-Net)</strong> rather than stacking 10 layers.</li>
+<li><strong>Scale:</strong> Use <strong>GraphSAGE neighbor sampling</strong> (or PinSAGE random-walk sampling) for any graph above ~1M edges. Full-batch GCN will OOM.</li>
+<li><strong>Feature Engineering Still Matters:</strong> GNNs amplify good node/edge features; combining GBDT tabular features + GNN graph embeddings often beats either alone.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Training full-batch GCN on billion-edge graphs:</strong> Always explain mini-batch neighbor sampling (<code>O(k^L)</code> nodes per target) and <strong>neighborhood explosion</strong> (why <code>k</code> must stay small, e.g., <code>[15, 10]</code>, for <code>L=2</code>).</li>
+<li><strong>Transductive Leakage:</strong> In node classification, if you compute normalization statistics or edge-based features using <strong>test-set labels</strong> or future edges (in temporal transaction graphs, using tomorrow&#x27;s edges to predict today&#x27;s fraud!), you leak the future. Always filter edges by timestamp <code>&lt;= t</code>.</li>
+<li><strong>Ignoring Cold-Start / Isolated Nodes:</strong> Always handle degree-0 nodes cleanly (default neighbor mean to zero vector or rely on self-loop <code>h_v</code>).</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python fraud ring &amp; over-smoothing demo:</li>
+</ol>
+<pre><code>   python 13_specialized_industry_ml/03_graph_neural_networks/implementations/gnn_fraud_scratch.py</code></pre>
+<ol class="clean">
+<li>Complete all 5 functions in <code>exercises/ex_01_gnn_message_passing.py</code>.</li>
+<li>Run the automated verification suite:</li>
+</ol>
+<pre><code>   python 13_specialized_industry_ml/03_graph_neural_networks/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +765,393 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/gnn_fraud_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Pure-Python Graph Neural Networks (GCN, GraphSAGE) &amp; Over-Smoothing Demo
+=======================================================================
+Demonstrates on a synthetic Payment Fraud Ring graph:
+1. Why a Tabular-Only classifier fails when individual node features are noisy.
+2. How 2-layer GraphSAGE message passing (self + mean(neighbors)) captures
+   fraud-ring topology and beats the tabular baseline.
+3. Why stacking too many GNN layers causes Over-Smoothing (node embeddings
+   converge toward identical vectors).
+
+Runs with Python 3.12 standard library only.
+&quot;&quot;&quot;
+
+import math
+import random
+from typing import Dict, List, Sequence, Tuple
+
+
+def dot(a: Sequence[float], b: Sequence[float]) -&gt; float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def sigmoid(x: float) -&gt; float:
+    if x &gt;= 0:
+        z = math.exp(-x)
+        return 1.0 / (1.0 + z)
+    z = math.exp(x)
+    return z / (1.0 + z)
+
+
+def cosine_sim(a: Sequence[float], b: Sequence[float]) -&gt; float:
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(x * x for x in b))
+    if na &lt; 1e-12 or nb &lt; 1e-12:
+        return 0.0
+    return dot(a, b) / (na * nb)
+
+
+def build_fraud_ring_graph(
+    n_nodes: int = 120, seed: int = 42
+) -&gt; Tuple[Dict[int, List[int]], List[List[float]], List[int]]:
+    &quot;&quot;&quot;
+    Creates a synthetic payment network:
+    - Nodes 0..39 are fraudsters (label=1); nodes 40..119 are legitimate (label=0).
+    - Local node features (4-dim) are intentionally noisy/weak so a tabular-only
+      model cannot separate classes well, EXCEPT fraudsters share devices/IPs
+      densely with other fraudsters (plus a subtle ring-seed feature).
+    &quot;&quot;&quot;
+    rng = random.Random(seed)
+    labels = [1 if i &lt; 40 else 0 for i in range(n_nodes)]
+    adj: Dict[int, List[int]] = {i: [] for i in range(n_nodes)}
+
+    for u in range(n_nodes):
+        for v in range(u + 1, n_nodes):
+            same_class = labels[u] == labels[v]
+            # High intra-class edge probability (fraud rings), low cross-class
+            p_edge = 0.18 if same_class else 0.015
+            if rng.random() &lt; p_edge:
+                adj[u].append(v)
+                adj[v].append(u)
+
+    # Weak local features: ~25% of fraudsters have a flagged-device signal,
+    # while most look normal on their own.
+    feats: List[List[float]] = []
+    for i in range(n_nodes):
+        f0 = rng.gauss(0.3 if labels[i] == 1 else 0.0, 1.0)
+        f1 = rng.gauss(0.0, 1.0)
+        f2 = 1.0 if (labels[i] == 1 and rng.random() &lt; 0.25) else 0.0
+        f3 = rng.gauss(0.0, 1.0)
+        feats.append([f0, f1, f2, f3])
+
+    return adj, feats, labels
+
+
+def gcn_propagate(
+    adj: Dict[int, List[int]], feats: List[List[float]]
+) -&gt; List[List[float]]:
+    &quot;&quot;&quot;
+    One step of symmetric normalized GCN propagation without weights:
+        X&#x27; = D^{-1/2} (A + I) D^{-1/2} X
+    &quot;&quot;&quot;
+    n = len(feats)
+    d = len(feats[0])
+    deg = [len(adj[i]) + 1 for i in range(n)]  # +1 for self-loop
+    out = [[0.0] * d for _ in range(n)]
+    for i in range(n):
+        neighbors = adj[i] + [i]
+        for j in neighbors:
+            coeff = 1.0 / math.sqrt(deg[i] * deg[j])
+            for k in range(d):
+                out[i][k] += coeff * feats[j][k]
+    return out
+
+
+def graphsage_concat_features(
+    adj: Dict[int, List[int]], feats: List[List[float]]
+) -&gt; List[List[float]]:
+    &quot;&quot;&quot;
+    GraphSAGE mean aggregator: for each node v, concatenate [h_v || mean(h_u for u in N(v))].
+    If node v has no neighbors, neighbor mean defaults to zeros.
+    &quot;&quot;&quot;
+    n = len(feats)
+    d = len(feats[0])
+    out: List[List[float]] = []
+    for v in range(n):
+        neighs = adj[v]
+        if not neighs:
+            mean_n = [0.0] * d
+        else:
+            mean_n = [0.0] * d
+            for u in neighs:
+                for k in range(d):
+                    mean_n[k] += feats[u][k]
+            inv = 1.0 / len(neighs)
+            mean_n = [x * inv for x in mean_n]
+        out.append(list(feats[v]) + mean_n)
+    return out
+
+
+def train_logistic(
+    X: List[List[float]],
+    y: List[int],
+    train_idx: List[int],
+    epochs: int = 200,
+    lr: float = 0.1,
+    l2: float = 1e-3,
+) -&gt; Tuple[List[float], float]:
+    d = len(X[0])
+    w = [0.0] * d
+    b = 0.0
+    for _ in range(epochs):
+        for i in train_idx:
+            p = sigmoid(dot(w, X[i]) + b)
+            err = p - y[i]
+            for k in range(d):
+                w[k] -= lr * (err * X[i][k] + l2 * w[k])
+            b -= lr * err
+    return w, b
+
+
+def eval_accuracy(
+    X: List[List[float]], y: List[int], idx: List[int], w: List[float], b: float
+) -&gt; float:
+    correct = 0
+    for i in idx:
+        pred = 1 if sigmoid(dot(w, X[i]) + b) &gt;= 0.5 else 0
+        if pred == y[i]:
+            correct += 1
+    return correct / len(idx)
+
+
+def average_pairwise_cosine(feats: List[List[float]], sample_n: int = 40) -&gt; float:
+    total = 0.0
+    count = 0
+    for i in range(sample_n):
+        for j in range(i + 1, sample_n):
+            total += cosine_sim(feats[i], feats[j])
+            count += 1
+    return total / count
+
+
+def main() -&gt; None:
+    adj, feats, labels = build_fraud_ring_graph(n_nodes=120, seed=42)
+    rng = random.Random(7)
+    indices = list(range(len(labels)))
+    rng.shuffle(indices)
+    train_idx = indices[:72]
+    test_idx = indices[72:]
+
+    # 1. Tabular-only baseline (ignores graph edges completely)
+    w_tab, b_tab = train_logistic(feats, labels, train_idx)
+    acc_tab = eval_accuracy(feats, labels, test_idx, w_tab, b_tab)
+
+    # 2. 2-hop GraphSAGE message-passing features
+    hop1 = graphsage_concat_features(adj, feats)
+    hop2 = graphsage_concat_features(adj, hop1)
+    w_sage, b_sage = train_logistic(hop2, labels, train_idx, epochs=250, lr=0.08)
+    acc_sage = eval_accuracy(hop2, labels, test_idx, w_sage, b_sage)
+
+    print(&quot;=== Fraud Ring Classification (Test Accuracy) ===&quot;)
+    print(f&quot;Tabular-Only Baseline : {acc_tab:.3f}&quot;)
+    print(f&quot;2-Hop GraphSAGE       : {acc_sage:.3f}&quot;)
+
+    # 3. Over-smoothing demonstration
+    print(&quot;\n=== Over-Smoothing Demo (Avg Pairwise Cosine Sim) ===&quot;)
+    h = feats
+    for layer in (0, 1, 2, 10, 30):
+        if layer &gt; 0:
+            steps = layer - (0 if layer == 1 else (1 if layer == 2 else (2 if layer == 10 else 10)))
+            for _ in range(steps):
+                h = gcn_propagate(adj, h)
+        print(f&quot;After {layer:2d} GCN propagations: avg cosine sim = {average_pairwise_cosine(h):.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/gnn_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Production-Pattern PyTorch GNNs: GCN, GraphSAGE (with Neighbor Sampling) &amp; GAT
+=============================================================================
+Covers:
+1. GCNLayer: Symmetric normalized adjacency D^{-1/2} (A + I) D^{-1/2} X W.
+2. GraphSAGELayer: Inductive [h_v || mean(h_u)] projection + mini-batch neighbor
+   sampling for billion-edge scalability.
+3. GATLayer: Multi-head / single-head attention-weighted neighbor aggregation.
+4. Comparison: 2-layer GraphSAGE vs Tabular MLP on a synthetic fraud ring.
+&quot;&quot;&quot;
+
+from typing import Dict, List
+import random
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class GCNLayer(nn.Module):
+    &quot;&quot;&quot;Full-batch GCN layer: H&#x27; = D^{-1/2} A_hat D^{-1/2} H W.&quot;&quot;&quot;
+
+    def __init__(self, in_dim: int, out_dim: int):
+        super().__init__()
+        self.linear = nn.Linear(in_dim, out_dim, bias=True)
+
+    def forward(self, x: torch.Tensor, adj_norm: torch.Tensor) -&gt; torch.Tensor:
+        # x: (N, in_dim), adj_norm: (N, N)
+        support = self.linear(x)  # (N, out_dim)
+        return adj_norm @ support  # (N, out_dim)
+
+
+class GraphSAGELayer(nn.Module):
+    &quot;&quot;&quot;Inductive GraphSAGE layer: h_v&#x27; = W [h_v || mean_{u in S(v)} h_u].&quot;&quot;&quot;
+
+    def __init__(self, in_dim: int, out_dim: int):
+        super().__init__()
+        self.linear = nn.Linear(in_dim * 2, out_dim, bias=True)
+
+    def forward(self, x: torch.Tensor, adj_row_norm: torch.Tensor) -&gt; torch.Tensor:
+        # adj_row_norm: (N, N) row-normalized adjacency (without self-loop)
+        neigh_mean = adj_row_norm @ x  # (N, in_dim)
+        combined = torch.cat([x, neigh_mean], dim=-1)  # (N, 2 * in_dim)
+        return self.linear(combined)
+
+
+class GATLayer(nn.Module):
+    &quot;&quot;&quot;Graph Attention Network layer (single-head for clarity).&quot;&quot;&quot;
+
+    def __init__(self, in_dim: int, out_dim: int, negative_slope: float = 0.2):
+        super().__init__()
+        self.W = nn.Linear(in_dim, out_dim, bias=False)
+        self.a_self = nn.Parameter(torch.empty(out_dim, 1))
+        self.a_neigh = nn.Parameter(torch.empty(out_dim, 1))
+        nn.init.xavier_uniform_(self.a_self)
+        nn.init.xavier_uniform_(self.a_neigh)
+        self.leaky_relu = nn.LeakyReLU(negative_slope)
+
+    def forward(self, x: torch.Tensor, adj_with_self: torch.Tensor) -&gt; torch.Tensor:
+        # x: (N, in_dim), adj_with_self: (N, N) binary mask (1 if edge or self-loop)
+        h = self.W(x)  # (N, out_dim)
+        # Decompose a^T [h_i || h_j] = (h_i @ a_self) + (h_j @ a_neigh)^T
+        e_self = h @ self.a_self  # (N, 1)
+        e_neigh = (h @ self.a_neigh).T  # (1, N)
+        e = self.leaky_relu(e_self + e_neigh)  # (N, N)
+
+        # Mask non-edges to -inf before softmax
+        e = e.masked_fill(adj_with_self == 0, -1e9)
+        alpha = F.softmax(e, dim=-1)  # (N, N)
+        return alpha @ h  # (N, out_dim)
+
+
+def sample_neighbors(
+    adj_list: Dict[int, List[int]], node_ids: List[int], k: int, seed: int = 0
+) -&gt; Dict[int, List[int]]:
+    &quot;&quot;&quot;
+    Inductive mini-batch neighbor sampling (GraphSAGE).
+    Bounds computation per node to O(k) regardless of max node degree!
+    &quot;&quot;&quot;
+    rng = random.Random(seed)
+    sampled: Dict[int, List[int]] = {}
+    for v in node_ids:
+        neighs = adj_list.get(v, [])
+        if len(neighs) &lt;= k:
+            sampled[v] = list(neighs)
+        else:
+            sampled[v] = rng.sample(neighs, k)
+    return sampled
+
+
+class GraphSAGEClassifier(nn.Module):
+    def __init__(self, in_dim: int, hidden_dim: int, num_classes: int = 2):
+        super().__init__()
+        self.sage1 = GraphSAGELayer(in_dim, hidden_dim)
+        self.sage2 = GraphSAGELayer(hidden_dim, num_classes)
+
+    def forward(self, x: torch.Tensor, adj_row_norm: torch.Tensor) -&gt; torch.Tensor:
+        h = F.relu(self.sage1(x, adj_row_norm))
+        h = F.dropout(h, p=0.3, training=self.training)
+        return self.sage2(h, adj_row_norm)
+
+
+if __name__ == &quot;__main__&quot;:
+    torch.manual_seed(42)
+    n_nodes, in_dim = 120, 4
+    labels = torch.tensor([1 if i &lt; 40 else 0 for i in range(n_nodes)])
+
+    # Build adjacency matrix with strong intra-class fraud rings
+    adj = torch.zeros(n_nodes, n_nodes)
+    for u in range(n_nodes):
+        for v in range(u + 1, n_nodes):
+            p = 0.20 if labels[u] == labels[v] else 0.015
+            if torch.rand(1).item() &lt; p:
+                adj[u, v] = 1.0
+                adj[v, u] = 1.0
+
+    # Row-normalize adjacency for GraphSAGE mean aggregation
+    deg = adj.sum(dim=1, keepdim=True).clamp(min=1.0)
+    adj_row_norm = adj / deg
+
+    # Weak noisy node features
+    x = torch.randn(n_nodes, in_dim)
+    x[:40, 0] += 0.3
+
+    perm = torch.randperm(n_nodes)
+    train_mask = perm[:72]
+    test_mask = perm[72:]
+
+    # Tabular MLP baseline
+    mlp = nn.Sequential(nn.Linear(in_dim, 16), nn.ReLU(), nn.Linear(16, 2))
+    opt_mlp = torch.optim.Adam(mlp.parameters(), lr=0.02)
+    for _ in range(150):
+        opt_mlp.zero_grad()
+        loss = F.cross_entropy(mlp(x)[train_mask], labels[train_mask])
+        loss.backward()
+        opt_mlp.step()
+    mlp_acc = (mlp(x)[test_mask].argmax(-1) == labels[test_mask]).float().mean().item()
+
+    # 2-layer GraphSAGE
+    gnn = GraphSAGEClassifier(in_dim, hidden_dim=16, num_classes=2)
+    opt_gnn = torch.optim.Adam(gnn.parameters(), lr=0.02, weight_decay=5e-4)
+    for _ in range(150):
+        gnn.train()
+        opt_gnn.zero_grad()
+        logits = gnn(x, adj_row_norm)
+        loss = F.cross_entropy(logits[train_mask], labels[train_mask])
+        loss.backward()
+        opt_gnn.step()
+
+    gnn.eval()
+    with torch.no_grad():
+        gnn_acc = (
+            (gnn(x, adj_row_norm)[test_mask].argmax(-1) == labels[test_mask])
+            .float()
+            .mean()
+            .item()
+        )
+    print(f&quot;Tabular MLP Test Acc : {mlp_acc:.3f}&quot;)
+    print(f&quot;2-Layer GraphSAGE Acc: {gnn_acc:.3f}&quot;)
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_13.03_0" data-ex="ex_13.03_0" data-idx="0"  /><label for="ex_13.03_0">Ex 13.3.1: Build a 2-layer GraphSAGE/GAT fraud classifier in PyTorch and outperform tabular-only baselines.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1164,186 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 13.3.1: Build a 2-layer GraphSAGE/GAT fraud classifier in PyTorch and outperform tabular-only baselines.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_gnn_message_passing.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 13.03: GNN Message Passing (GCN, GraphSAGE, GAT &amp; Over-Smoothing)
+==========================================================================
+Complete the 5 TODO functions below using pure Python.
+Run `python verify_ex_01.py` from this folder to check your work.
+&quot;&quot;&quot;
+
+import math
+import random
+from typing import Dict, List, Sequence
+
+
+def gcn_normalized_propagate(
+    adj: Dict[int, List[int]], node_feats: Sequence[Sequence[float]]
+) -&gt; List[List[float]]:
+    &quot;&quot;&quot;
+    Perform one step of symmetric normalized GCN propagation (with self-loops):
+        X&#x27;_i = sum_{j in N(i) U {i}} (1 / sqrt(deg_hat(i) * deg_hat(j))) * X_j
+    where deg_hat(u) = len(adj[u]) + 1 (counting self-loop).
+
+    Note: `adj[i]` contains neighbor IDs (without self-loop).
+    &quot;&quot;&quot;
+    # TODO: Implement gcn_normalized_propagate
+    raise NotImplementedError
+
+
+def graphsage_mean_aggregate(
+    adj: Dict[int, List[int]], node_feats: Sequence[Sequence[float]]
+) -&gt; List[List[float]]:
+    &quot;&quot;&quot;
+    For each node v, return `[h_v || mean_{u in N(v)} h_u]` (length 2 * D).
+    If node v has no neighbors (`adj[v]` is empty), use a zero vector of length D
+    for the neighbor mean.
+    &quot;&quot;&quot;
+    # TODO: Implement graphsage_mean_aggregate
+    raise NotImplementedError
+
+
+def gat_attention_weights(
+    h_i: Sequence[float],
+    neighbor_feats: Sequence[Sequence[float]],
+    a_self: Sequence[float],
+    a_neigh: Sequence[float],
+    negative_slope: float = 0.2,
+) -&gt; List[float]:
+    &quot;&quot;&quot;
+    Compute GAT attention weights alpha_{ij} from node i to each j in `neighbor_feats`:
+      1. For each neighbor vector h_j:
+           raw = dot(a_self, h_i) + dot(a_neigh, h_j)
+           e_{ij} = raw if raw &gt;= 0 else negative_slope * raw   (LeakyReLU)
+      2. Apply numerically stable softmax across all neighbors j:
+           m = max(e)
+           exps = [math.exp(val - m) for val in e]
+           alpha = [v / sum(exps) for v in exps]
+      3. Return `alpha` (sums to 1.0). Return [] if `neighbor_feats` is empty.
+    &quot;&quot;&quot;
+    # TODO: Implement gat_attention_weights
+    raise NotImplementedError
+
+
+def sample_neighbors(
+    adj: Dict[int, List[int]], node_id: int, k: int, rng: random.Random
+) -&gt; List[int]:
+    &quot;&quot;&quot;
+    Inductive GraphSAGE neighbor sampling:
+      - If `len(adj[node_id]) &lt;= k`, return a copy of `adj[node_id]`.
+      - Otherwise, return `rng.sample(adj[node_id], k)` (k unique neighbors).
+    &quot;&quot;&quot;
+    # TODO: Implement sample_neighbors
+    raise NotImplementedError
+
+
+def measure_oversmoothing(node_feats: Sequence[Sequence[float]]) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the average pairwise cosine similarity across all pairs (i &lt; j)
+    of nodes in `node_feats`.
+    Return 0.0 if fewer than 2 nodes exist.
+    &quot;&quot;&quot;
+    # TODO: Implement measure_oversmoothing
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 13.03 (Graph Neural Networks).&quot;&quot;&quot;
+
+import math
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_gnn_message_passing as ex
+
+
+def test_gcn_normalized_propagate() -&gt; None:
+    # Line graph 0 -- 1 -- 2
+    adj = {0: [1], 1: [0, 2], 2: [1]}
+    feats = [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]]
+    out = ex.gcn_normalized_propagate(adj, feats)
+    # deg_hat: [2, 3, 2]
+    # Node 0: 1/sqrt(2*2)*[1,0] + 1/sqrt(2*3)*[0,1] = [0.5, 1/sqrt(6)]
+    assert math.isclose(out[0][0], 0.5, rel_tol=1e-6)
+    assert math.isclose(out[0][1], 1.0 / math.sqrt(6.0), rel_tol=1e-6)
+    # Node 1: 1/sqrt(6)*[1,0] + 1/3*[0,1]
+    assert math.isclose(out[1][0], 1.0 / math.sqrt(6.0), rel_tol=1e-6)
+    assert math.isclose(out[1][1], 1.0 / 3.0, rel_tol=1e-6)
+
+
+def test_graphsage_mean_aggregate() -&gt; None:
+    adj = {0: [1, 2], 1: [0], 2: []}
+    feats = [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]
+    out = ex.graphsage_mean_aggregate(adj, feats)
+    # Node 0: self [1, 2] + mean([3,4],[5,6])=[4,5] -&gt; [1, 2, 4, 5]
+    assert out[0] == [1.0, 2.0, 4.0, 5.0]
+    # Isolated node 2: self [5, 6] + zeros [0, 0] -&gt; [5, 6, 0, 0]
+    assert out[2] == [5.0, 6.0, 0.0, 0.0]
+
+
+def test_gat_attention_weights() -&gt; None:
+    h_i = [1.0, 0.0]
+    neighbors = [[2.0, 0.0], [-1.0, 0.0]]
+    a_self = [1.0, 0.0]
+    a_neigh = [1.0, 0.0]
+    # e0 = LeakyReLU(1 + 2) = 3.0; e1 = LeakyReLU(1 - 1) = 0.0
+    alpha = ex.gat_attention_weights(h_i, neighbors, a_self, a_neigh, negative_slope=0.2)
+    assert len(alpha) == 2
+    assert math.isclose(sum(alpha), 1.0, rel_tol=1e-6)
+    exp0 = math.exp(3.0) / (math.exp(3.0) + 1.0)
+    assert math.isclose(alpha[0], exp0, rel_tol=1e-6)
+    assert ex.gat_attention_weights(h_i, [], a_self, a_neigh) == []
+
+
+def test_sample_neighbors() -&gt; None:
+    adj = {0: [1, 2, 3, 4, 5], 1: [0]}
+    rng = random.Random(42)
+    s0 = ex.sample_neighbors(adj, 0, k=3, rng=rng)
+    assert len(s0) == 3 and len(set(s0)) == 3
+    assert set(s0).issubset(set(adj[0]))
+    s1 = ex.sample_neighbors(adj, 1, k=3, rng=rng)
+    assert s1 == [0]
+
+
+def test_measure_oversmoothing() -&gt; None:
+    identical = [[1.0, 2.0], [1.0, 2.0], [2.0, 4.0]]
+    assert math.isclose(ex.measure_oversmoothing(identical), 1.0, rel_tol=1e-6)
+    orthogonal = [[1.0, 0.0], [0.0, 1.0]]
+    assert math.isclose(ex.measure_oversmoothing(orthogonal), 0.0, abs_tol=1e-6)
+
+
+if __name__ == &quot;__main__&quot;:
+    tests = [
+        test_gcn_normalized_propagate,
+        test_graphsage_mean_aggregate,
+        test_gat_attention_weights,
+        test_sample_neighbors,
+        test_measure_oversmoothing,
+    ]
+    for fn in tests:
+        fn()
+        print(f&quot;[PASS] {fn.__name__}&quot;)
+    print(&quot;\nAll 13.03 verification tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1469,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

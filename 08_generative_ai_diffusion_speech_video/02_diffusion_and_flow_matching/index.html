@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Diffusion Models (DDPM, DDIM, LDM, CFG &amp; Flow Matching)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\08_generative_ai_diffusion_speech_video\02_diffusion_and_flow_matching]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,170 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>08.02 — Diffusion Models (DDPM, DDIM, LDM, CFG &amp; Flow Matching)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>VAEs blur fine details because pixel-level MSE averages over uncertain futures; GANs produce sharp images but suffer mode collapse when modeling diverse scenes. How do systems like Stable Diffusion, Midjourney, Imagen, Flux, and Sora generate photorealistic, high-diversity images and video from text?</p>
+<p>Instead of jumping from pure Gaussian noise to a 1024x1024 image in one forward pass, <strong>Diffusion Models</strong> break generation into many small, tractable denoising steps. <strong>Latent Diffusion (LDM)</strong> runs those steps inside a compressed 8x VAE latent space. <strong>Classifier-Free Guidance (CFG)</strong> steers generation tightly toward your prompt. And <strong>Rectified Flow Matching</strong> straightens the curved denoising path so models like Flux and SD3 generate crisp images in 4–20 steps instead of 1,000.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here are two bugs that immediately ruin diffusion sampling in practice: cranking CFG weight <code>w</code> too high (<code>w &gt; 12</code>), or forgetting to broadcast <code>alpha_bar_t</code> when noising a batch.</p>
+<pre><code>import torch
+
+eps_uncond = torch.tensor([0.10, -0.20])
+eps_cond   = torch.tensor([0.60,  0.40])
+
+# BROKEN: CFG scale w=25.0 amplifies the difference by 25x!
+w = 25.0
+eps_hat = eps_uncond + w * (eps_cond - eps_uncond)
+print(&quot;Overshot noise:&quot;, eps_hat)  # tensor([12.60, 14.80]) -&gt; std &gt;&gt; 1.0!</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<p>The denoiser expects latent values and predicted noise to have roughly unit variance (<code>std ~ 1.0</code>). When <code>w = 25.0</code>, the extrapolated step <code>eps_uncond + w * (eps_cond - eps_uncond)</code> pushes the latent far outside the <code>[-3, +3]</code> Gaussian range. Clamping or decoding that blown-up latent produces <strong>oversaturated, neon, &quot;fried&quot; artifacts</strong> with crushed blacks and blown highlights.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Closed-Form Forward Noising (DDPM)</h3>
+<p>Given a clean sample <code>x_0</code> (either pixels or VAE latents <code>[B, C, H, W]</code>), we define a small noise schedule <code>beta_1, ..., beta_T</code> (e.g., <code>beta_1 = 1e-4</code> to <code>beta_T = 0.02</code> for <code>T = 1000</code>). Let:</p>
+<pre><code>alpha_t     = 1 - beta_t
+alpha_bar_t = prod_{s=1}^{t} alpha_s    (cumulative signal survival)</code></pre>
+<p>Because sums of Gaussians are Gaussian, we do <strong>not</strong> need to loop <code>t</code> times during training. We jump directly to any step <code>t</code> in <code>O(1)</code>:</p>
+<pre><code>x_t = sqrt(alpha_bar_t) * x_0 + sqrt(1 - alpha_bar_t) * eps,    eps ~ N(0, I)</code></pre>
+<p>Notice the variance preservation: <code>(sqrt(alpha_bar_t))^2 + (sqrt(1 - alpha_bar_t))^2 = 1</code>.</p>
+<p>Let&#x27;s check concrete numbers for <code>T = 1000</code>:</p>
+<ul class="clean">
+<li><code>t = 0</code>: <code>alpha_bar_0 ~ 0.9999</code> -&gt; <code>x_0</code> is 99.99% signal, 0.01% noise.</li>
+<li><code>t = 500</code>: <code>alpha_bar_500 ~ 0.08</code> -&gt; <code>x_500 = 0.28 <em> x_0 + 0.96 </em> eps</code> (mostly noise).</li>
+<li><code>t = 999</code>: <code>alpha_bar_999 ~ 0.00004</code> -&gt; <code>x_999 ~ 0.006 <em> x_0 + 1.0 </em> eps</code> (pure <code>N(0, I)</code>).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Noise (<code>eps</code>) vs. <code>v</code>-Prediction</h3>
+<p>A denoising network <code>f_theta(x_t, t)</code> can predict:</p>
+<ol class="clean">
+<li><strong><code>eps</code>-prediction (DDPM default):</strong> Predict the added noise <code>eps</code>. Loss = <code>||eps - eps_theta(x_t, t)||^2</code>.</li>
+</ol>
+<ul class="clean">
+<li><em>Limitation:</em> Near <code>t = T</code> (<code>alpha_bar -&gt; 0</code>), recovering <code>x_0 = (x_t - sqrt(1 - alpha_bar) * eps_hat) / sqrt(alpha_bar)</code> divides by tiny <code>sqrt(alpha_bar)</code>, amplifying tiny errors.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>v</code>-prediction (Imagen / SD 2.1 / SVD):</strong> Predict the velocity <code>v</code>:</li>
+</ol>
+<pre><code>   v = sqrt(alpha_bar_t) * eps - sqrt(1 - alpha_bar_t) * x_0</code></pre>
+<p>At <code>t = 0</code> (<code>alpha_bar = 1</code>), <code>v = eps</code>. At <code>t = T</code> (<code>alpha_bar = 0</code>), <code>v = -x_0</code>. The target smoothly transitions between predicting noise and predicting <code>-x_0</code>, keeping gradients balanced at all noise levels.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. DDPM Stochastic vs. DDIM Deterministic Sampling</h3>
+<ul class="clean">
+<li><strong>DDPM Reverse Step (<code>1000</code> steps):</strong> Estimates the mean <code>mu_theta(x_t, t)</code> and adds fresh random noise <code>sigma_t * z</code> at every step. High quality, but slow (1,000 neural network forward passes).</li>
+<li><strong>DDIM (Denoising Diffusion Implicit Models):</strong> Treats denoising as a deterministic ODE. From <code>(x_t, eps_hat)</code>, it first estimates the clean image:</li>
+</ul>
+<pre><code>  x0_hat = (x_t - sqrt(1 - alpha_bar_t) * eps_hat) / sqrt(alpha_bar_t)</code></pre>
+<p>Then it jumps directly to any earlier timestep <code>t_prev</code> (e.g., <code>1000 -&gt; 980 -&gt; 960 -&gt; ... -&gt; 0</code>, just 50 steps):</p>
+<pre><code>  x_{t_prev} = sqrt(alpha_bar_{t_prev}) * x0_hat + sqrt(1 - alpha_bar_{t_prev}) * eps_hat</code></pre>
+<p>Because DDIM is deterministic (with <code>eta = 0</code>), the same initial noise <code>x_T</code> always produces the same image, and you can even invert a real image back to <code>x_T</code> for editing.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. Latent Diffusion, UNet vs. DiT, Cross-Attention &amp; LoRA</h3>
+<pre><code>Text Prompt (&quot;a red fox&quot;) ---&gt; [CLIP / T5 Text Encoder] ---&gt; Text Tokens [B, 77, D_txt]
+                                                                    | (K, V)
+Noise z_T [B, 4, 64, 64] ---&gt; [UNet or DiT Denoiser] &lt;--------------+ Cross-Attention
+                                 | (repeats 20-50 steps)
+                                 v
+Clean Latent z_0 [B, 4, 64, 64] ---&gt; [Frozen VAE Decoder] ---&gt; Image [B, 3, 512, 512]</code></pre>
+<ul class="clean">
+<li><strong>UNet:</strong> Multi-scale conv blocks with residual connections + spatial self-attention + cross-attention (<code>Q</code> from image features <code>[B, H*W, D]</code>, <code>K, V</code> from text tokens <code>[B, 77, D_txt]</code>).</li>
+<li><strong>DiT (Diffusion Transformer — SD3, Flux, Sora):</strong> Patchifies the latent <code>[B, 4, 64, 64]</code> into <code>2x2</code> patches (<code>1024</code> tokens) and processes them with standard Transformer blocks. Timestep <code>t</code> and pooled text embeddings inject scale/shift/gate parameters via <strong>AdaLN-Zero</strong> (Adaptive LayerNorm). DiT scales much more cleanly with compute than UNets.</li>
+<li><strong>Diffusion LoRA:</strong> Freezes the base UNet/DiT weights <code>W</code> and injects low-rank adapters <code>W + (alpha / r) * B @ A</code> (<code>r = 4..32</code>) onto the attention projections (<code>W_q, W_k, W_v, W_o</code>), allowing fast style/character fine-tuning in 15–50 MB checkpoints.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>E. Classifier-Free Guidance (CFG)</h3>
+<p>During training, we randomly drop the text conditioning <code>c</code> to a null token <code>&quot;&quot;</code> 10–15% of the time so the same model learns both <code>eps_cond = f(x_t, t, c)</code> and <code>eps_uncond = f(x_t, t, &quot;&quot;)</code>.</p>
+<p>At inference, we run both (batched together as <code>2 * B</code>) and extrapolate away from the unconditional prediction:</p>
+<pre><code>eps_hat = eps_uncond + w * (eps_cond - eps_uncond)</code></pre>
+<ul class="clean">
+<li><code>w = 1.0</code>: Standard conditional sampling (often ignores subtle prompt details).</li>
+<li><code>w = 5.0 - 7.5</code>: Sweet spot for sharp prompt adherence.</li>
+<li><code>w &gt; 12.0</code>: Oversaturated, fried colors.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>F. Rectified Flow Matching (Straight Paths in 4–20 Steps)</h3>
+<p>DDPM follows curved probability-flow paths because <code>sqrt(alpha_bar_t)</code> and <code>sqrt(1 - alpha_bar_t)</code> trace a quarter-circle arc. Curved paths require small step sizes.</p>
+<p><strong>Rectified Flow Matching</strong> defines a straight line between pure noise <code>x_0 ~ N(0, I)</code> and data <code>x_1 ~ p_data</code> for continuous time <code>t in [0, 1]</code>:</p>
+<pre><code>Interpolation:   x_t = (1 - t) * x_0 + t * x_1
+Target Velocity: v*  = d(x_t)/dt = x_1 - x_0
+Loss:            E_{t, x_0, x_1} [ || v_theta(x_t, t) - (x_1 - x_0) ||^2 ]</code></pre>
+<p>At inference, start at <code>x_0 ~ N(0, I)</code> and integrate with simple Euler steps (<code>dt = 1 / N_steps</code>):</p>
+<pre><code>x_{t + dt} = x_t + dt * v_theta(x_t, t)</code></pre>
+<p>Because trajectories are nearly straight lines, Euler integration stays accurate even with <strong>4 to 20 steps</strong> instead of 1,000!</p>
+<pre><code>DDPM (curved path, needs ~50-1000 steps):     Flow Matching (straight path, 4-20 steps):
+  Noise o ~~~                                   Noise o ---------------------&gt; Data *
+             ~~~                                           (constant velocity v = x_1 - x_0)
+                ~~~&gt; Data *</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/ddpm_from_scratch.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>cosine_or_linear_schedule(T)</code>: Builds <code>beta</code>, <code>alpha</code>, and <code>alpha_bar</code> tensors of shape <code>[T]</code>.</li>
+<li><code>q_sample(x_0, t, alpha_bar, noise)</code>: Computes closed-form <code>x_t = sqrt(alpha_bar_t) <em> x_0 + sqrt(1 - alpha_bar_t) </em> eps</code> with proper <code>[B, 1]</code> broadcasting.</li>
+<li><code>ddpm_sample</code> and <code>ddim_sample</code>: Implements both the 100-step stochastic reverse loop and a 20-step deterministic DDIM sampler on a 2D spiral/ring manifold.</li>
+<li><code>eps_to_v</code> / <code>v_to_eps_and_x0</code>: Shows exact conversion between <code>eps</code>-prediction and <code>v</code>-prediction.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/flow_matching_cfg.py</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li><code>ConditionalFlowMLP</code>: Sinusoidal time embedding + class embedding (<code>num_classes + 1</code>, where the extra index is the null/unconditional token for CFG).</li>
+<li><code>flow_matching_loss</code>: Samples <code>t ~ Uniform(0, 1)</code>, builds <code>x_t = (1 - t) <em> x_0 + t </em> x_1</code>, and trains against <code>v_target = x_1 - x_0</code> with 15% label dropout.</li>
+<li><code>euler_cfg_sample</code>: Integrates <code>x_{t+dt} = x_t + dt * v_cfg</code> at 20 steps vs 100 steps and prints distribution statistics (mean/std/nearest-mode distance) to compare sample quality.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs at a Glance</h3>
+<table><thead><tr><th>Method</th><th>Training Target</th><th>Typical Inference Steps</th><th>Conditioning</th><th>Used In</th></tr></thead><tbody><tr><td><strong>DDPM</strong></td><td><code>eps</code></td><td>250 – 1,000</td><td>Cross-Attn</td><td>Early diffusion</td></tr><tr><td><strong>DDIM</strong></td><td><code>eps</code> or <code>v</code></td><td>20 – 50</td><td>CFG</td><td>SD 1.5, SDXL</td></tr><tr><td><strong>Rectified Flow</strong></td><td><code>v = x_1 - x_0</code></td><td>4 – 28</td><td>CFG / Guidance-distilled</td><td><strong>SD3, Flux, Sora, Veo</strong></td></tr></tbody></table>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Setting CFG weight <code>w &gt; 12</code>:</strong> Causes oversaturated, fried artifacts because the extrapolated vector exceeds unit variance. (Fix: keep <code>w</code> in <code>3.5–7.5</code>, or use CFG rescaling / dynamic thresholding).</li>
+<li><strong>Batching CFG incorrectly:</strong> Running conditional and unconditional passes with different initial noise <code>x_T</code> or different timesteps <code>t</code>. Both branches must share the exact same <code>x_t</code> and <code>t</code>.</li>
+<li><strong>Confusing <code>t</code> convention in Flow Matching:</strong> Some papers define <code>t=0</code> as noise and <code>t=1</code> as data (<code>x_t = (1-t)x_0 + t x_1</code>, <code>v = x_1 - x_0</code>), while others (like SD3) define <code>t=0</code> as data and <code>t=1</code> as noise (<code>x_t = (1-t)x_0 + t eps</code>, <code>v = eps - x_0</code>). Always check which direction <code>dt</code> integrates!</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference scripts:</li>
+</ol>
+<pre><code>   python 08_generative_ai_diffusion_speech_video/02_diffusion_and_flow_matching/implementations/ddpm_from_scratch.py
+   python 08_generative_ai_diffusion_speech_video/02_diffusion_and_flow_matching/implementations/flow_matching_cfg.py</code></pre>
+<ol class="clean">
+<li>Complete the TODOs in <code>exercises/ex_01_ddpm_and_flow.py</code> and verify with:</li>
+</ol>
+<pre><code>   python 08_generative_ai_diffusion_speech_video/02_diffusion_and_flow_matching/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +786,388 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/ddpm_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-scratch DDPM + DDIM + v-prediction on a 2D ring manifold in PyTorch.
+
+Demonstrates:
+1. Closed-form forward noising q_sample(x_0, t, eps).
+2. v-prediction conversion helpers.
+3. Stochastic DDPM reverse sampling vs deterministic DDIM strided sampling.
+&quot;&quot;&quot;
+
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def make_2d_ring(n: int = 1024, radius: float = 2.0, seed: int = 0) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Generate 2D points on a noisy ring of given radius.&quot;&quot;&quot;
+    g = torch.Generator().manual_seed(seed)
+    angles = torch.rand(n, generator=g) * 2.0 * math.pi
+    pts = torch.stack([torch.cos(angles), torch.sin(angles)], dim=-1) * radius
+    pts = pts + 0.08 * torch.randn(pts.shape, generator=g)
+    return pts
+
+
+def linear_beta_schedule(
+    T: int = 100, beta_start: float = 1e-4, beta_end: float = 0.05
+) -&gt; dict[str, torch.Tensor]:
+    betas = torch.linspace(beta_start, beta_end, T)
+    alphas = 1.0 - betas
+    alpha_bars = torch.cumprod(alphas, dim=0)
+    return {&quot;betas&quot;: betas, &quot;alphas&quot;: alphas, &quot;alpha_bars&quot;: alpha_bars}
+
+
+def q_sample(
+    x_0: torch.Tensor,
+    t: torch.Tensor,
+    alpha_bars: torch.Tensor,
+    noise: torch.Tensor | None = None,
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    Closed-form forward process:
+      x_t = sqrt(alpha_bar_t) * x_0 + sqrt(1 - alpha_bar_t) * eps
+    &quot;&quot;&quot;
+    if noise is None:
+        noise = torch.randn_like(x_0)
+    ab_t = alpha_bars[t].view(-1, 1)  # broadcast [B, 1] against [B, D]
+    x_t = torch.sqrt(ab_t) * x_0 + torch.sqrt(1.0 - ab_t) * noise
+    return x_t, noise
+
+
+def eps_to_v(x_0: torch.Tensor, eps: torch.Tensor, ab_t: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Convert (x_0, eps) into velocity v = sqrt(ab) * eps - sqrt(1 - ab) * x_0.&quot;&quot;&quot;
+    return torch.sqrt(ab_t) * eps - torch.sqrt(1.0 - ab_t) * x_0
+
+
+def v_to_eps_and_x0(
+    x_t: torch.Tensor, v: torch.Tensor, ab_t: torch.Tensor
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;Recover (eps, x_0) from noisy x_t and predicted velocity v.&quot;&quot;&quot;
+    sqrt_ab = torch.sqrt(ab_t)
+    sqrt_one_minus_ab = torch.sqrt(1.0 - ab_t)
+    x_0 = sqrt_ab * x_t - sqrt_one_minus_ab * v
+    eps = sqrt_ab * v + sqrt_one_minus_ab * x_t
+    return eps, x_0
+
+
+class SinusoidalTimeEmb(nn.Module):
+    def __init__(self, dim: int = 32) -&gt; None:
+        super().__init__()
+        self.dim = dim
+
+    def forward(self, t: torch.Tensor) -&gt; torch.Tensor:
+        half = self.dim // 2
+        freqs = torch.exp(
+            -math.log(10000.0) * torch.arange(half, device=t.device).float() / half
+        )
+        args = t.float().unsqueeze(-1) * freqs.unsqueeze(0)
+        return torch.cat([torch.sin(args), torch.cos(args)], dim=-1)
+
+
+class TinyDenoiser(nn.Module):
+    &quot;&quot;&quot;MLP epsilon-predictor for 2D points.&quot;&quot;&quot;
+
+    def __init__(self, time_dim: int = 32, hidden: int = 128) -&gt; None:
+        super().__init__()
+        self.time_emb = SinusoidalTimeEmb(time_dim)
+        self.net = nn.Sequential(
+            nn.Linear(2 + time_dim, hidden),
+            nn.SiLU(),
+            nn.Linear(hidden, hidden),
+            nn.SiLU(),
+            nn.Linear(hidden, 2),
+        )
+
+    def forward(self, x_t: torch.Tensor, t: torch.Tensor) -&gt; torch.Tensor:
+        te = self.time_emb(t)
+        return self.net(torch.cat([x_t, te], dim=-1))
+
+
+@torch.no_grad()
+def ddpm_sample(
+    model: nn.Module,
+    n_samples: int,
+    schedule: dict[str, torch.Tensor],
+    device: str = &quot;cpu&quot;,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Full T-step stochastic DDPM reverse sampling.&quot;&quot;&quot;
+    betas = schedule[&quot;betas&quot;].to(device)
+    alphas = schedule[&quot;alphas&quot;].to(device)
+    alpha_bars = schedule[&quot;alpha_bars&quot;].to(device)
+    T = len(betas)
+
+    x = torch.randn(n_samples, 2, device=device)
+    for t_idx in reversed(range(T)):
+        t = torch.full((n_samples,), t_idx, device=device, dtype=torch.long)
+        eps_hat = model(x, t)
+
+        alpha_t = alphas[t_idx]
+        ab_t = alpha_bars[t_idx]
+        beta_t = betas[t_idx]
+
+        mean = (1.0 / torch.sqrt(alpha_t)) * (
+            x - (beta_t / torch.sqrt(1.0 - ab_t)) * eps_hat
+        )
+        if t_idx &gt; 0:
+            x = mean + torch.sqrt(beta_t) * torch.randn_like(x)
+        else:
+            x = mean
+    return x
+
+
+@torch.no_grad()
+def ddim_sample(
+    model: nn.Module,
+    n_samples: int,
+    schedule: dict[str, torch.Tensor],
+    num_steps: int = 20,
+    eta: float = 0.0,
+    device: str = &quot;cpu&quot;,
+    x_init: torch.Tensor | None = None,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Deterministic (eta=0) strided DDIM sampler.&quot;&quot;&quot;
+    alpha_bars = schedule[&quot;alpha_bars&quot;].to(device)
+    T = len(alpha_bars)
+    timesteps = torch.linspace(T - 1, 0, num_steps, dtype=torch.long, device=device)
+
+    x = torch.randn(n_samples, 2, device=device) if x_init is None else x_init.clone()
+    for i, t_idx in enumerate(timesteps):
+        t = torch.full((n_samples,), int(t_idx), device=device, dtype=torch.long)
+        eps_hat = model(x, t)
+
+        ab_t = alpha_bars[t_idx]
+        x0_hat = (x - torch.sqrt(1.0 - ab_t) * eps_hat) / torch.sqrt(ab_t)
+
+        if i == len(timesteps) - 1:
+            x = x0_hat
+            break
+
+        t_prev = timesteps[i + 1]
+        ab_prev = alpha_bars[t_prev]
+        sigma = (
+            eta
+            * torch.sqrt((1.0 - ab_prev) / (1.0 - ab_t))
+            * torch.sqrt(1.0 - ab_t / ab_prev)
+        )
+        dir_xt = torch.sqrt(torch.clamp(1.0 - ab_prev - sigma ** 2, min=0.0)) * eps_hat
+        noise = sigma * torch.randn_like(x) if eta &gt; 0 else 0.0
+        x = torch.sqrt(ab_prev) * x0_hat + dir_xt + noise
+    return x
+
+
+def main() -&gt; None:
+    device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+    torch.manual_seed(42)
+
+    T = 100
+    schedule = linear_beta_schedule(T=T)
+    alpha_bars = schedule[&quot;alpha_bars&quot;].to(device)
+    data = make_2d_ring(n=1024, radius=2.0).to(device)
+
+    model = TinyDenoiser().to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-3)
+
+    for step in range(1, 301):
+        idx = torch.randint(0, len(data), (128,), device=device)
+        x_0 = data[idx]
+        t = torch.randint(0, T, (128,), device=device)
+        x_t, eps = q_sample(x_0, t, alpha_bars)
+
+        eps_hat = model(x_t, t)
+        loss = F.mse_loss(eps_hat, eps)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+
+        if step % 100 == 0:
+            print(f&quot;Step {step:03d} | DDPM eps-loss = {loss.item():.4f}&quot;)
+
+    samples_ddpm = ddpm_sample(model, 512, schedule, device=device)
+    samples_ddim = ddim_sample(model, 512, schedule, num_steps=20, eta=0.0, device=device)
+    print(f&quot;DDPM (100 steps) radius mean={samples_ddpm.norm(dim=-1).mean():.2f} (target 2.00)&quot;)
+    print(f&quot;DDIM ( 20 steps) radius mean={samples_ddim.norm(dim=-1).mean():.2f} (target 2.00)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/flow_matching_cfg.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Rectified Flow Matching + Classifier-Free Guidance (CFG) in PyTorch.
+
+Demonstrates:
+1. Straight-line interpolation: x_t = (1 - t) * x_0 + t * x_1  (t in [0, 1])
+2. Constant velocity target: v* = x_1 - x_0
+3. Class conditioning with 15% label dropout for Classifier-Free Guidance (CFG)
+4. Euler ODE sampling comparing 20 steps vs 100 steps.
+&quot;&quot;&quot;
+
+import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def make_two_clusters(n: int = 1024, seed: int = 7) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;Create 2 labeled 2D clusters: class 0 at (-2, 0), class 1 at (+2, 0).&quot;&quot;&quot;
+    g = torch.Generator().manual_seed(seed)
+    labels = torch.randint(0, 2, (n,), generator=g)
+    centers = torch.tensor([[-2.0, 0.0], [2.0, 0.0]])
+    pts = centers[labels] + 0.25 * torch.randn(n, 2, generator=g)
+    return pts, labels
+
+
+class ConditionalFlowMLP(nn.Module):
+    &quot;&quot;&quot;Velocity network v_theta(x_t, t, c) with a null class token for CFG.&quot;&quot;&quot;
+
+    def __init__(self, num_classes: int = 2, hidden: int = 128) -&gt; None:
+        super().__init__()
+        self.null_class = num_classes
+        self.class_emb = nn.Embedding(num_classes + 1, 16)
+        self.net = nn.Sequential(
+            nn.Linear(2 + 16 + 16, hidden),
+            nn.SiLU(),
+            nn.Linear(hidden, hidden),
+            nn.SiLU(),
+            nn.Linear(hidden, 2),
+        )
+
+    @staticmethod
+    def time_features(t: torch.Tensor) -&gt; torch.Tensor:
+        freqs = torch.exp(
+            -math.log(1000.0) * torch.arange(8, device=t.device).float() / 8.0
+        )
+        args = t.view(-1, 1) * freqs.view(1, -1) * 2.0 * math.pi
+        return torch.cat([torch.sin(args), torch.cos(args)], dim=-1)
+
+    def forward(
+        self, x_t: torch.Tensor, t: torch.Tensor, labels: torch.Tensor
+    ) -&gt; torch.Tensor:
+        te = self.time_features(t)
+        ce = self.class_emb(labels)
+        return self.net(torch.cat([x_t, te, ce], dim=-1))
+
+
+def flow_matching_loss(
+    model: ConditionalFlowMLP,
+    x_1: torch.Tensor,
+    labels: torch.Tensor,
+    drop_prob: float = 0.15,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    Rectified Flow Matching loss:
+      x_0 ~ N(0, I)  (noise at t=0)
+      x_1 ~ p_data   (data at t=1)
+      x_t = (1 - t) * x_0 + t * x_1
+      v*  = x_1 - x_0
+    &quot;&quot;&quot;
+    b = x_1.size(0)
+    x_0 = torch.randn_like(x_1)
+    t = torch.rand(b, device=x_1.device)
+
+    t_view = t.view(-1, 1)
+    x_t = (1.0 - t_view) * x_0 + t_view * x_1
+    v_target = x_1 - x_0
+
+    # Randomly replace class labels with null_class for CFG training
+    drop_mask = torch.rand(b, device=x_1.device) &lt; drop_prob
+    cond_labels = torch.where(drop_mask, model.null_class, labels)
+
+    v_pred = model(x_t, t, cond_labels)
+    return F.mse_loss(v_pred, v_target)
+
+
+@torch.no_grad()
+def euler_cfg_sample(
+    model: ConditionalFlowMLP,
+    n_samples: int,
+    target_class: int,
+    num_steps: int = 20,
+    cfg_weight: float = 3.0,
+    device: str = &quot;cpu&quot;,
+    x_init: torch.Tensor | None = None,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Integrate dx/dt = v_cfg(x_t, t, c) from t=0 (noise) to t=1 (data).&quot;&quot;&quot;
+    model.eval()
+    x = torch.randn(n_samples, 2, device=device) if x_init is None else x_init.clone()
+    dt = 1.0 / num_steps
+
+    cond = torch.full((n_samples,), target_class, device=device, dtype=torch.long)
+    uncond = torch.full((n_samples,), model.null_class, device=device, dtype=torch.long)
+
+    for step in range(num_steps):
+        t = torch.full((n_samples,), step * dt, device=device)
+        v_uncond = model(x, t, uncond)
+        v_cond = model(x, t, cond)
+        v_cfg = v_uncond + cfg_weight * (v_cond - v_uncond)
+        x = x + dt * v_cfg
+    return x
+
+
+def main() -&gt; None:
+    device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+    torch.manual_seed(0)
+
+    data, labels = make_two_clusters(n=1024)
+    data, labels = data.to(device), labels.to(device)
+
+    model = ConditionalFlowMLP(num_classes=2).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-3)
+
+    for step in range(1, 301):
+        idx = torch.randint(0, len(data), (128,), device=device)
+        loss = flow_matching_loss(model, data[idx], labels[idx], drop_prob=0.15)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        if step % 100 == 0:
+            print(f&quot;Step {step:03d} | Flow Matching loss = {loss.item():.4f}&quot;)
+
+    x_init = torch.randn(256, 2, device=device)
+    for steps in (20, 100):
+        c0 = euler_cfg_sample(model, 256, target_class=0, num_steps=steps, cfg_weight=3.0, device=device, x_init=x_init)
+        c1 = euler_cfg_sample(model, 256, target_class=1, num_steps=steps, cfg_weight=3.0, device=device, x_init=x_init)
+        print(
+            f&quot;Steps={steps:3d} | class 0 mean=({c0[:,0].mean():+.2f}, {c0[:,1].mean():+.2f}) &quot;
+            f&quot;| class 1 mean=({c1[:,0].mean():+.2f}, {c1[:,1].mean():+.2f})&quot;
+        )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_08.02_0" data-ex="ex_08.02_0" data-idx="0"  /><label for="ex_08.02_0">Ex 08.2.1: Implement DDPM and Flow Matching from scratch in PyTorch and compare sample quality at 20 vs 100 steps.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1180,163 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 08.2.1: Implement DDPM and Flow Matching from scratch in PyTorch and compare sample quality at 20 vs 100 steps.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_ddpm_and_flow.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 08.2.1: DDPM Forward Noising, DDIM Step, Flow Matching &amp; CFG
+
+Complete the 4 TODOs below, then run:
+    python 08_generative_ai_diffusion_speech_video/02_diffusion_and_flow_matching/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import torch
+import torch.nn.functional as F
+
+
+def q_sample(
+    x_0: torch.Tensor,
+    t: torch.Tensor,
+    alpha_bars: torch.Tensor,
+    noise: torch.Tensor,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 1: Closed-form DDPM forward noising.
+      x_t = sqrt(alpha_bar_t) * x_0 + sqrt(1 - alpha_bar_t) * noise
+    Hint:
+      - alpha_bars[t] has shape [B]. Reshape to [B, 1] (or broadcastable to x_0.shape)
+        before multiplying with x_0 and noise.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 1: implement q_sample&quot;)
+
+
+def ddim_step(
+    x_t: torch.Tensor,
+    eps_hat: torch.Tensor,
+    ab_t: torch.Tensor,
+    ab_prev: torch.Tensor,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 2: Deterministic DDIM step (eta=0) from t to t_prev.
+    Hint:
+      1. Estimate clean sample: x0_hat = (x_t - sqrt(1 - ab_t) * eps_hat) / sqrt(ab_t)
+      2. Compute next state:   x_prev = sqrt(ab_prev) * x0_hat + sqrt(1 - ab_prev) * eps_hat
+      3. Return x_prev.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 2: implement ddim_step&quot;)
+
+
+def flow_matching_target_and_xt(
+    x_0: torch.Tensor, x_1: torch.Tensor, t: torch.Tensor
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    TODO 3: Rectified Flow Matching interpolation and velocity target.
+    x_0 is noise at t=0, x_1 is data at t=1. t has shape [B].
+    Return (x_t, v_target).
+    Hint:
+      - Reshape t to [B, 1] (or broadcast to x_0.ndim).
+      - x_t = (1 - t) * x_0 + t * x_1
+      - v_target = x_1 - x_0
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 3: implement flow_matching_target_and_xt&quot;)
+
+
+def apply_cfg(
+    pred_uncond: torch.Tensor, pred_cond: torch.Tensor, w: float
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    TODO 4: Classifier-Free Guidance extrapolation:
+      eps_hat = eps_uncond + w * (eps_cond - eps_uncond)
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;TODO 4: implement apply_cfg&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Automated verification for Exercise 08.2.1 (DDPM &amp; Flow Matching).&quot;&quot;&quot;
+
+import torch
+from ex_01_ddpm_and_flow import (
+    q_sample,
+    ddim_step,
+    flow_matching_target_and_xt,
+    apply_cfg,
+)
+
+
+def test_q_sample() -&gt; None:
+    torch.manual_seed(0)
+    B, D = 1000, 4
+    x_0 = torch.ones(B, D) * 3.0
+    noise = torch.randn(B, D)
+    alpha_bars = torch.tensor([0.9999, 0.5, 0.0001])
+
+    # At t=0 -&gt; almost x_0
+    x_t0 = q_sample(x_0, torch.zeros(B, dtype=torch.long), alpha_bars, noise)
+    assert torch.allclose(x_t0.mean(), torch.tensor(3.0), atol=0.05)
+
+    # At t=2 -&gt; almost pure noise (mean ~ 0, std ~ 1)
+    x_t2 = q_sample(x_0, torch.full((B,), 2, dtype=torch.long), alpha_bars, noise)
+    assert abs(x_t2.mean().item()) &lt; 0.12
+    assert abs(x_t2.std().item() - 1.0) &lt; 0.1
+    print(&quot;[PASS] test_q_sample&quot;)
+
+
+def test_ddim_step_exact_recovery() -&gt; None:
+    # If eps_hat is exact, DDIM must recover x_0 at ab_prev=1.0
+    x_0 = torch.tensor([[1.5, -2.0]])
+    eps = torch.tensor([[0.4, 0.7]])
+    ab_t = torch.tensor(0.36)
+    ab_prev = torch.tensor(1.0)
+    x_t = torch.sqrt(ab_t) * x_0 + torch.sqrt(1.0 - ab_t) * eps
+
+    x_prev = ddim_step(x_t, eps, ab_t, ab_prev)
+    assert torch.allclose(x_prev, x_0, atol=1e-5), f&quot;Expected {x_0}, got {x_prev}&quot;
+    print(&quot;[PASS] test_ddim_step_exact_recovery&quot;)
+
+
+def test_flow_matching() -&gt; None:
+    x_0 = torch.zeros(3, 2)
+    x_1 = torch.ones(3, 2) * 4.0
+    t = torch.tensor([0.0, 0.5, 1.0])
+    x_t, v_target = flow_matching_target_and_xt(x_0, x_1, t)
+    assert torch.allclose(x_t[0], x_0[0])
+    assert torch.allclose(x_t[1], torch.ones(2) * 2.0)
+    assert torch.allclose(x_t[2], x_1[2])
+    assert torch.allclose(v_target, torch.ones(3, 2) * 4.0)
+    print(&quot;[PASS] test_flow_matching&quot;)
+
+
+def test_cfg_boundaries() -&gt; None:
+    u = torch.tensor([1.0, 2.0])
+    c = torch.tensor([3.0, 6.0])
+    assert torch.allclose(apply_cfg(u, c, w=0.0), u)
+    assert torch.allclose(apply_cfg(u, c, w=1.0), c)
+    assert torch.allclose(apply_cfg(u, c, w=2.0), torch.tensor([5.0, 10.0]))
+    print(&quot;[PASS] test_cfg_boundaries&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_q_sample()
+    test_ddim_step_exact_recovery()
+    test_flow_matching()
+    test_cfg_boundaries()
+    print(&quot;All Ex 08.2.1 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1462,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

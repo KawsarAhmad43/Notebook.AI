@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Full FT vs CPT vs LoRA/QLoRA/DoRA &amp; Model Merging</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\10_llm_finetuning_and_alignment\02_lora_qlora_dora_merging]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,155 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>10.02 — Full FT vs CPT vs LoRA/QLoRA/DoRA &amp; Model Merging</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Your team wants to adapt Llama-3-70B for medical coding on a single 48 GB A6000 GPU. You try standard AdamW Full Fine-Tuning and hit an instant <strong>Out-Of-Memory (OOM)</strong> crash before step 1 even starts:</p>
+<ul class="clean">
+<li>70B parameters in BF16 = <strong>140 GB</strong> just for model weights.</li>
+<li>Gradients in BF16 = <strong>140 GB</strong>.</li>
+<li>AdamW states (FP32 master weights + <code>m</code> + <code>v</code>) = <strong>840 GB</strong>.</li>
+<li>Total before activations: <strong>~1.1 TB of VRAM</strong>.</li>
+</ul>
+<p>Even if you had a cluster of 16x H100s, storing 10 different 140 GB customer-specific checkpoints in production would cost thousands of dollars per month and blow up your serving cluster&#x27;s memory.</p>
+<p>In this lesson you will master:</p>
+<ul class="clean">
+<li>When to choose <strong>RAG</strong> vs <strong>LoRA SFT</strong> vs <strong>Continued Pre-Training (CPT)</strong> vs <strong>Full Fine-Tuning</strong>.</li>
+<li>How <strong>LoRA</strong> freezes $W_0$ and learns tiny low-rank factors $B A$ with zero inference latency after merging.</li>
+<li>How <strong>QLoRA</strong> squeezes 70B weights into ~35 GB using <strong>4-bit NormalFloat (NF4)</strong>, <strong>Double Quantization</strong>, and <strong>Paged Optimizers</strong>.</li>
+<li>How <strong>DoRA</strong> decouples magnitude and direction, and how <strong>SLERP / TIES / DARE</strong> merge multiple fine-tuned models without retraining.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Two common LoRA bugs happen silently: (1) initializing both $A$ and $B$ randomly so the model&#x27;s initial outputs are corrupted at step 0, or (2) forgetting to freeze $W_0$ / target only <code>q_proj</code> and <code>v_proj</code>.</p>
+<pre><code># BROKEN LoRA INITIALIZATION
+class BrokenLoRALinear(nn.Module):
+    def __init__(self, d_in, d_out, r=8):
+        super().__init__()
+        self.base = nn.Linear(d_in, d_out, bias=False)
+        # Bug 1: Forgot self.base.weight.requires_grad_(False) -&gt; Full FT VRAM!
+        self.A = nn.Parameter(torch.randn(r, d_in) * 0.02)
+        # Bug 2: B initialized randomly instead of zeros!
+        self.B = nn.Parameter(torch.randn(d_out, r) * 0.02)
+
+    def forward(self, x):
+        # At step 0, B @ A != 0, injecting random noise into every layer!
+        return self.base(x) + (x @ self.A.T @ self.B.T)</code></pre>
+<p><strong>Exact failure:</strong></p>
+<ul class="clean">
+<li>Because <code>B</code> is non-zero at initialization, <code>B @ A</code> perturbs the pretrained hidden states across all 32–80 transformer layers before a single gradient step, destroying pretrained knowledge.</li>
+<li>Because <code>self.base.weight.requires_grad_(False)</code> was omitted, PyTorch allocates full <code>grad</code> tensors and AdamW momentum/variance states for $W_0$, defeating the entire memory savings of LoRA.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Decision Matrix: RAG vs LoRA SFT vs CPT vs Full FT</h3>
+<table><thead><tr><th>Method</th><th>What It Changes</th><th>Best For</th><th>When NOT to Use</th></tr></thead><tbody><tr><td><strong>RAG</strong></td><td>Context window only</td><td>Fresh facts, private docs, citations</td><td>Teaching new style, format, or reasoning patterns</td></tr><tr><td><strong>LoRA / QLoRA SFT</strong></td><td>&lt;1% of weights ($B A$)</td><td>Style, JSON/tool format, domain chat, multi-tenant adapters</td><td>Absorbing millions of raw tokens of new domain knowledge</td></tr><tr><td><strong>Continued Pre-Training (CPT)</strong></td><td>All weights on raw text</td><td>Deep domain shift (legal, genomics, new programming language)</td><td>Small instruction datasets (&lt;10k examples)</td></tr><tr><td><strong>Full Fine-Tuning</strong></td><td>100% of weights</td><td>Frontier alignment, max capability when you have 8x+ H100s</td><td>Tight VRAM budgets or many per-customer variants</td></tr></tbody></table>
+<h3>B. LoRA Forward Math, Parameter Count &amp; Merging</h3>
+<p>A standard linear layer computes $y = x W_0^T$ where $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$.</p>
+<p>Instead of updating all $d_{\text{in}} \times d_{\text{out}}$ numbers, LoRA freezes $W_0$ and adds a low-rank bypass of rank $r \ll \min(d_{\text{in}}, d_{\text{out}})$:</p>
+<p>$$W = W_0 + \frac{\alpha}{r} B A$$</p>
+<p>where:</p>
+<ul class="clean">
+<li>$A \in \mathbb{R}^{r \times d_{\text{in}}}$ initialized with $A \sim \mathcal{N}(0, \sigma^2)$ (Kaiming uniform in PEFT).</li>
+<li>$B \in \mathbb{R}^{d_{\text{out}} \times r}$ initialized to <strong>all zeros</strong> ($B = 0$), so $\Delta W = 0$ at step 0.</li>
+<li>$\alpha$ is a constant scaling factor (commonly $\alpha = 2r$). Dividing by $r$ keeps the update magnitude roughly invariant when you change $r$.</li>
+</ul>
+<pre><code>               x  [batch, d_in]
+              /                \
+             v                  v
+    [Frozen W0]             [Trainable A]  (r x d_in)
+    (d_out x d_in)               |
+             |                   v
+             |              [Trainable B]  (d_out x r)
+             |                   |  * (alpha / r)
+              \                 /
+               v               v
+              (+) ---------&gt; y  [batch, d_out]</code></pre>
+<p><strong>Concrete numbers:</strong> For a Llama-3-8B MLP projection (<code>d_in = 4096</code>, <code>d_out = 14336</code>) with <code>r = 16</code>:</p>
+<ul class="clean">
+<li>Full matrix: $4096 \times 14336 = 58{,}720{,}256$ parameters.</li>
+<li>LoRA factors: $r \cdot (d_{\text{in}} + d_{\text{out}}) = 16 \cdot (4096 + 14336) = 294{,}912$ parameters (<strong>0.5%</strong> of full!).</li>
+</ul>
+<p><strong>Zero-overhead serving:</strong> Once training finishes, compute $W_{\text{merged}} = W_0 + \frac{\alpha}{r} B A$ once offline and discard $A$ and $B$. Inference runs a single matrix multiply with <strong>zero extra latency</strong>.</p>
+<h3>C. QLoRA: 4-Bit NormalFloat (NF4), Double Quantization &amp; Paged Optimizers</h3>
+<p>QLoRA makes 65B/70B fine-tuning fit on a single 48 GB GPU via three tricks:</p>
+<ol class="clean">
+<li><strong>4-bit NormalFloat (NF4):</strong> Pretrained neural weights follow a zero-mean normal distribution. Uniform 4-bit integers waste bins on extreme tails; NF4 places its 16 quantization levels at exact quantiles of $\mathcal{N}(0, 1)$ so every bin holds an equal expected number of weights. Weights are stored in 4-bit NF4 and dequantized on the fly to BF16 inside the forward/backward matmul.</li>
+<li><strong>Double Quantization:</strong> Each block of 64 weights needs a 32-bit <code>absmax</code> scale factor (costing $32 / 64 = 0.5$ bits per weight). Double quantization quantizes those <code>absmax</code> scales to FP8 in blocks of 256, cutting scale overhead to $0.127$ bits/weight.</li>
+<li><strong>Paged Optimizers:</strong> Uses NVIDIA unified memory to page optimizer states (<code>m</code>, <code>v</code>) to CPU RAM automatically during occasional activation memory spikes (e.g., a sudden long sequence), preventing OOM crashes.</li>
+</ol>
+<h3>D. DoRA &amp; Model Merging (SLERP, TIES, DARE)</h3>
+<ul class="clean">
+<li><strong>DoRA (Weight-Decomposed LoRA):</strong> Standard LoRA couples weight magnitude and direction updates. DoRA decomposes $W = m \cdot \frac{W_0 + \Delta W}{\|W_0 + \Delta W\|_c}$ where $m \in \mathbb{R}^{d_{\text{out}} \times 1}$ is a trainable magnitude vector and column normalization isolates direction. It consistently closes the accuracy gap between LoRA and Full FT at low ranks.</li>
+<li><strong>SLERP (Spherical Linear Interpolation):</strong> Interpolates two fine-tuned models along the hypersphere arc rather than a straight line, preserving weight norms.</li>
+<li><strong>TIES-Merging:</strong> Given multiple task deltas $\tau_k = W_k - W_{\text{base}}$, TIES (1) <strong>Trims</strong> small noisy deltas, (2) <strong>Elects</strong> the majority sign per parameter to resolve interference, and (3) <strong>Merges</strong> only deltas agreeing with the elected sign.</li>
+<li><strong>DARE:</strong> Randomly drops 90–99% of delta parameters and rescales survivors by $1 / (1 - p)$ before merging, further reducing task interference.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/lora_from_scratch.py</code></strong> (pure Python, zero dependencies):</li>
+</ol>
+<ul class="clean">
+<li><code>LoRALinear</code>: stores frozen <code>W0 [d_out, d_in]</code>, <code>A [r, d_in]</code>, and zero-initialized <code>B [d_out, r]</code>. <code>sgd_step()</code> computes exact analytical gradients <code>grad_B = grad_out^T @ (x @ A^T)</code> and <code>grad_A = (grad_out @ B)^T @ x</code> without touching <code>W0</code>. <code>merge_weights()</code> folds <code>(alpha / r) * (B @ A)</code> into <code>W0</code>.</li>
+<li><code>quantize_nf4_block</code> / <code>dequantize_nf4_block</code>: maps weights to the 16 exact <code>NF4_QUANTILES</code> levels and measures reconstruction RMSE.</li>
+<li><code>slerp_vectors</code> and <code>ties_merge</code>: implements spherical interpolation and Trim-Elect-Merge on task vectors.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/lora_qlora_pytorch_peft.py</code></strong> (PyTorch + PEFT pattern):</li>
+</ol>
+<ul class="clean">
+<li><code>PyTorchLoRALinear</code> &amp; <code>PyTorchDoRALinear</code>: production <code>nn.Module</code> implementations with <code>torch.no_grad()</code> merging and <code>&lt; 1e-6</code> output parity check.</li>
+<li><code>build_production_qlora_configs</code>: shows the exact <code>BitsAndBytesConfig</code> (NF4 + double quant + BF16 compute) and <code>LoraConfig</code> targeting all 7 linear projections (<code>q_proj</code>, <code>k_proj</code>, <code>v_proj</code>, <code>o_proj</code>, <code>gate_proj</code>, <code>up_proj</code>, <code>down_proj</code>).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1: Targeting only <code>q_proj</code> and <code>v_proj</code>.</strong> The original LoRA paper only adapted attention <code>q_proj</code>/<code>v_proj</code>, but modern empirical results (QLoRA paper) show you <strong>must</strong> target all linear layers including MLP projections (<code>gate_proj</code>, <code>up_proj</code>, <code>down_proj</code>) to match Full FT quality.</li>
+<li><strong>Trap 2: Serving unmerged LoRA in high-throughput production.</strong> Unmerged adapters add an extra matmul per layer. If you only serve one model, always merge! Keep adapters unmerged <em>only</em> when serving dozens of per-tenant adapters simultaneously (e.g., vLLM / Punica SGMV kernels).</li>
+<li><strong>Trap 3: Confusing <code>r</code> and <code>lora_alpha</code>.</strong> Setting <code>r = 64</code> with <code>lora_alpha = 16</code> scales updates down by <code>1/4</code>, often underfitting. Standard practice is <code>lora_alpha = 2 * r</code> (or use <code>rsLoRA</code> which scales by $\alpha / \sqrt{r}$ for high ranks).</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python LoRA, NF4, and merging demo:</li>
+</ol>
+<pre><code>   python 10_llm_finetuning_and_alignment/02_lora_qlora_dora_merging/implementations/lora_from_scratch.py</code></pre>
+<ol class="clean">
+<li>Complete the 4 TODOs in <code>exercises/ex_01_lora_linear.py</code> (<code>__init__</code>, <code>forward</code>, <code>sgd_step</code>, <code>merge</code>).</li>
+<li>Verify <code>&lt; 1e-6</code> post-merge parity and frozen <code>W0</code>:</li>
+</ol>
+<pre><code>   python 10_llm_finetuning_and_alignment/02_lora_qlora_dora_merging/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +771,404 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/lora_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-Scratch LoRA, DoRA, NF4 Quantization &amp; Model Merging (Pure Python)
+-----------------------------------------------------------------------
+Zero external dependencies. Demonstrates:
+1. LoRALinear: W = W_0 + (alpha / r) * (B @ A), with B=0 init, frozen W_0,
+   analytical backward pass for A and B, and zero-overhead weight merging.
+2. DoRALinear: Magnitude/direction decoupling m * (W_0 + dW) / ||W_0 + dW||_c.
+3. NF4 (4-bit NormalFloat) quantile table quantization &amp; dequantization error.
+4. SLERP &amp; TIES-style task-vector merging on weight deltas.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import random
+from typing import List, Tuple
+
+
+# 16-level NormalFloat (NF4) quantiles from Dettmers et al. (QLoRA, 2023)
+NF4_QUANTILES: List[float] = [
+    -1.0,
+    -0.6961928009986877,
+    -0.5250730514526367,
+    -0.39491748809814454,
+    -0.28444138169288635,
+    -0.18477343022823334,
+    -0.09105003625154495,
+    0.0,
+    0.07958029955625534,
+    0.16093020141124725,
+    0.24611230170726776,
+    0.33791524171829224,
+    0.44070982933044434,
+    0.5626170039176941,
+    0.7229568362236023,
+    1.0,
+]
+
+
+def matmul(a: List[List[float]], b: List[List[float]]) -&gt; List[List[float]]:
+    rows, inner, cols = len(a), len(a[0]), len(b[0])
+    out = [[0.0] * cols for _ in range(rows)]
+    for i in range(rows):
+        for k in range(inner):
+            aik = a[i][k]
+            if aik == 0.0:
+                continue
+            for j in range(cols):
+                out[i][j] += aik * b[k][j]
+    return out
+
+
+def transpose(m: List[List[float]]) -&gt; List[List[float]]:
+    return [[m[r][c] for r in range(len(m))] for c in range(len(m[0]))]
+
+
+class LoRALinear:
+    &quot;&quot;&quot;
+    Linear layer y = x @ W^T + (alpha / r) * (x @ A^T @ B^T)
+    Shapes:
+      W0: [d_out, d_in] (frozen)
+      A:  [r, d_in]     (trainable, initialized ~ N(0, 1/sqrt(r)))
+      B:  [d_out, r]    (trainable, initialized to 0 so delta_W == 0 at step 0)
+    &quot;&quot;&quot;
+
+    def __init__(self, d_in: int, d_out: int, rank: int = 4, alpha: float = 8.0, seed: int = 42) -&gt; None:
+        self.d_in = d_in
+        self.d_out = d_out
+        self.rank = rank
+        self.alpha = alpha
+        self.scale = alpha / rank
+        self.merged = False
+
+        rng = random.Random(seed)
+        self.W0 = [[rng.gauss(0.0, 0.2) for _ in range(d_in)] for _ in range(d_out)]
+        self.A = [[rng.gauss(0.0, 1.0 / math.sqrt(rank)) for _ in range(d_in)] for _ in range(rank)]
+        self.B = [[0.0 for _ in range(rank)] for _ in range(d_out)]
+
+    def trainable_param_count(self) -&gt; int:
+        return self.rank * (self.d_in + self.d_out)
+
+    def frozen_param_count(self) -&gt; int:
+        return self.d_in * self.d_out
+
+    def forward(self, x: List[List[float]]) -&gt; List[List[float]]:
+        &quot;&quot;&quot;x: [batch, d_in] -&gt; [batch, d_out]&quot;&quot;&quot;
+        base = matmul(x, transpose(self.W0))
+        if self.merged:
+            return base
+        # Low-rank path: (x @ A^T) @ B^T * scale
+        xa = matmul(x, transpose(self.A))        # [batch, r]
+        xab = matmul(xa, transpose(self.B))      # [batch, d_out]
+        return [
+            [base[i][j] + self.scale * xab[i][j] for j in range(self.d_out)]
+            for i in range(len(x))
+        ]
+
+    def sgd_step(self, x: List[List[float]], grad_out: List[List[float]], lr: float) -&gt; None:
+        &quot;&quot;&quot;
+        Analytical backward pass updating ONLY A and B (W0 stays frozen).
+        Given dL/dy = grad_out [batch, d_out]:
+          h = x @ A^T                         [batch, r]
+          dL/dB = scale * (grad_out^T @ h)    [d_out, r]
+          dL/dh = scale * (grad_out @ B)      [batch, r]
+          dL/dA = dL/dh^T @ x                 [r, d_in]
+        &quot;&quot;&quot;
+        if self.merged:
+            raise RuntimeError(&quot;Cannot train after merging weights!&quot;)
+
+        h = matmul(x, transpose(self.A))
+        grad_B = matmul(transpose(grad_out), h)
+        grad_h = matmul(grad_out, self.B)
+        grad_A = matmul(transpose(grad_h), x)
+
+        for i in range(self.d_out):
+            for j in range(self.rank):
+                self.B[i][j] -= lr * self.scale * grad_B[i][j]
+        for i in range(self.rank):
+            for j in range(self.d_in):
+                self.A[i][j] -= lr * self.scale * grad_A[i][j]
+
+    def merge_weights(self) -&gt; None:
+        &quot;&quot;&quot;Fold (alpha / r) * (B @ A) directly into W0 for zero-overhead inference.&quot;&quot;&quot;
+        if self.merged:
+            return
+        ba = matmul(self.B, self.A)  # [d_out, d_in]
+        for i in range(self.d_out):
+            for j in range(self.d_in):
+                self.W0[i][j] += self.scale * ba[i][j]
+        self.merged = True
+
+
+def quantize_nf4_block(weights: List[float]) -&gt; Tuple[List[int], float]:
+    &quot;&quot;&quot;
+    Quantizes a block of weights to 4-bit NF4 indices [0..15] + absmax scale.
+    In QLoRA, absmax scales themselves are quantized to FP8 (Double Quantization).
+    &quot;&quot;&quot;
+    absmax = max(abs(w) for w in weights) or 1.0
+    indices: List[int] = []
+    for w in weights:
+        normed = w / absmax
+        best_idx = min(range(16), key=lambda idx: abs(NF4_QUANTILES[idx] - normed))
+        indices.append(best_idx)
+    return indices, absmax
+
+
+def dequantize_nf4_block(indices: List[int], absmax: float) -&gt; List[float]:
+    return [NF4_QUANTILES[idx] * absmax for idx in indices]
+
+
+def slerp_vectors(v0: List[float], v1: List[float], t: float) -&gt; List[float]:
+    &quot;&quot;&quot;Spherical Linear Interpolation (SLERP) between two flattened weight vectors.&quot;&quot;&quot;
+    norm0 = math.sqrt(sum(x * x for x in v0)) + 1e-12
+    norm1 = math.sqrt(sum(x * x for x in v1)) + 1e-12
+    u0 = [x / norm0 for x in v0]
+    u1 = [x / norm1 for x in v1]
+    dot = max(-1.0, min(1.0, sum(a * b for a, b in zip(u0, u1))))
+    omega = math.acos(dot)
+    if abs(omega) &lt; 1e-6:
+        return [(1.0 - t) * a + t * b for a, b in zip(v0, v1)]
+    sin_omega = math.sin(omega)
+    c0 = math.sin((1.0 - t) * omega) / sin_omega
+    c1 = math.sin(t * omega) / sin_omega
+    return [c0 * a + c1 * b for a, b in zip(v0, v1)]
+
+
+def ties_merge(task_vectors: List[List[float]], trim_fraction: float = 0.5) -&gt; List[float]:
+    &quot;&quot;&quot;
+    TIES-Merging (Trim, Elect Sign, Disjoint Merge) on task deltas (W_ft - W_base):
+      1. Trim small-magnitude deltas below `trim_fraction` quantile per task.
+      2. Elect majority sign per parameter across tasks.
+      3. Average only the deltas that agree with the elected sign.
+    &quot;&quot;&quot;
+    num_params = len(task_vectors[0])
+    trimmed: List[List[float]] = []
+    for vec in task_vectors:
+        mags = sorted(abs(x) for x in vec)
+        thresh = mags[int(len(mags) * trim_fraction)]
+        trimmed.append([x if abs(x) &gt;= thresh else 0.0 for x in vec])
+
+    merged = [0.0] * num_params
+    for p in range(num_params):
+        vals = [vec[p] for vec in trimmed if vec[p] != 0.0]
+        if not vals:
+            continue
+        sign_sum = sum(vals)
+        elected_sign = 1.0 if sign_sum &gt;= 0.0 else -1.0
+        agreeing = [v for v in vals if (v &gt; 0 and elected_sign &gt; 0) or (v &lt; 0 and elected_sign &lt; 0)]
+        merged[p] = sum(agreeing) / len(agreeing) if agreeing else 0.0
+    return merged
+
+
+def demo() -&gt; None:
+    layer = LoRALinear(d_in=16, d_out=8, rank=2, alpha=4.0)
+    print(f&quot;Frozen W0 params: {layer.frozen_param_count()}, Trainable LoRA params: {layer.trainable_param_count()}&quot;)
+
+    x = [[0.5, -0.3] * 8, [-0.2, 0.7] * 8]
+    target = [[1.0] * 8, [-1.0] * 8]
+
+    # Train LoRA adapters for 40 steps
+    for _ in range(40):
+        pred = layer.forward(x)
+        grad_out = [
+            [2.0 * (pred[i][j] - target[i][j]) / (2 * 8) for j in range(8)]
+            for i in range(2)
+        ]
+        layer.sgd_step(x, grad_out, lr=0.2)
+
+    pre_merge = layer.forward(x)
+    layer.merge_weights()
+    post_merge = layer.forward(x)
+    max_diff = max(abs(pre_merge[i][j] - post_merge[i][j]) for i in range(2) for j in range(8))
+    print(f&quot;Max |pre_merge - post_merge|: {max_diff:.2e}&quot;)
+    assert max_diff &lt; 1e-12
+
+    # NF4 quantization check
+    rng = random.Random(0)
+    block = [rng.gauss(0.0, 0.5) for _ in range(64)]
+    q_idx, absmax = quantize_nf4_block(block)
+    recon = dequantize_nf4_block(q_idx, absmax)
+    rmse = math.sqrt(sum((a - b) ** 2 for a, b in zip(block, recon)) / len(block))
+    print(f&quot;NF4 4-bit block quantization RMSE: {rmse:.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/lora_qlora_pytorch_peft.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Production PyTorch LoRA, DoRA &amp; HuggingFace PEFT QLoRA Configuration
+-------------------------------------------------------------------
+Shows:
+1. Clean `nn.Module` implementation of `LoRALinear` with `.merge()` and
+   output parity assertion (&lt;1e-6).
+2. `DoRALinear` (Weight-Decomposed Low-Rank Adaptation) separating magnitude `m`
+   from normalized direction `(W_0 + dW) / ||W_0 + dW||_c`.
+3. Production `BitsAndBytesConfig` (NF4 + Double Quant) + `LoraConfig` targeting
+   all attention AND MLP linear projections.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+except ImportError:
+    torch = None
+    nn = object  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
+
+
+class PyTorchLoRALinear(nn.Module if torch is not None else object):
+    &quot;&quot;&quot;Drop-in replacement for nn.Linear with frozen base weight + trainable B @ A.&quot;&quot;&quot;
+
+    def __init__(self, in_features: int, out_features: int, r: int = 8, lora_alpha: float = 16.0) -&gt; None:
+        super().__init__()
+        self.base = nn.Linear(in_features, out_features, bias=False)
+        self.base.weight.requires_grad_(False)
+
+        self.r = r
+        self.scaling = lora_alpha / r
+        self.lora_A = nn.Parameter(torch.empty(r, in_features))
+        self.lora_B = nn.Parameter(torch.zeros(out_features, r))
+        nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+        self.merged = False
+
+    def forward(self, x: &quot;torch.Tensor&quot;) -&gt; &quot;torch.Tensor&quot;:
+        if self.merged:
+            return self.base(x)
+        base_out = self.base(x)
+        lora_out = F.linear(F.linear(x, self.lora_A), self.lora_B) * self.scaling
+        return base_out + lora_out
+
+    @torch.no_grad()
+    def merge(self) -&gt; None:
+        if self.merged:
+            return
+        # W_merged = W_0 + (alpha / r) * (B @ A)
+        self.base.weight.add_((self.lora_B @ self.lora_A) * self.scaling)
+        self.merged = True
+
+
+class PyTorchDoRALinear(nn.Module if torch is not None else object):
+    &quot;&quot;&quot;
+    DoRA (Liu et al., 2024): decouples magnitude vector `m` [out_features, 1]
+    from the normalized directional matrix `(W_0 + scale * B @ A) / ||...||_col`.
+    &quot;&quot;&quot;
+
+    def __init__(self, in_features: int, out_features: int, r: int = 8, lora_alpha: float = 16.0) -&gt; None:
+        super().__init__()
+        self.base = nn.Linear(in_features, out_features, bias=False)
+        self.base.weight.requires_grad_(False)
+        self.scaling = lora_alpha / r
+        self.lora_A = nn.Parameter(torch.empty(r, in_features))
+        self.lora_B = nn.Parameter(torch.zeros(out_features, r))
+        nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+        # Initialize magnitude to match initial row norms of W_0
+        self.m = nn.Parameter(self.base.weight.norm(p=2, dim=1, keepdim=True).clone())
+
+    def forward(self, x: &quot;torch.Tensor&quot;) -&gt; &quot;torch.Tensor&quot;:
+        adapted_w = self.base.weight + (self.lora_B @ self.lora_A) * self.scaling
+        col_norm = adapted_w.norm(p=2, dim=1, keepdim=True).clamp(min=1e-8)
+        directional = adapted_w / col_norm
+        effective_w = self.m * directional
+        return F.linear(x, effective_w)
+
+
+def build_production_qlora_configs() -&gt; dict:
+    &quot;&quot;&quot;
+    Reference configuration for QLoRA on a 7B-70B Llama/Qwen model using
+    HuggingFace `transformers` + `peft` + `bitsandbytes`.
+    &quot;&quot;&quot;
+    return {
+        &quot;bnb_config&quot;: {
+            &quot;load_in_4bit&quot;: True,
+            &quot;bnb_4bit_quant_type&quot;: &quot;nf4&quot;,
+            &quot;bnb_4bit_use_double_quant&quot;: True,
+            &quot;bnb_4bit_compute_dtype&quot;: &quot;bfloat16&quot;,
+        },
+        &quot;lora_config&quot;: {
+            &quot;r&quot;: 16,
+            &quot;lora_alpha&quot;: 32,
+            &quot;lora_dropout&quot;: 0.05,
+            &quot;bias&quot;: &quot;none&quot;,
+            &quot;task_type&quot;: &quot;CAUSAL_LM&quot;,
+            # Target ALL linear layers (Attention + MLP), not just q_proj/v_proj!
+            &quot;target_modules&quot;: [
+                &quot;q_proj&quot;, &quot;k_proj&quot;, &quot;v_proj&quot;, &quot;o_proj&quot;,
+                &quot;gate_proj&quot;, &quot;up_proj&quot;, &quot;down_proj&quot;,
+            ],
+        },
+        &quot;optimizer&quot;: &quot;paged_adamw_8bit&quot;,
+    }
+
+
+def demo_pytorch() -&gt; None:
+    if torch is None:
+        print(&quot;PyTorch not installed. Reference QLoRA config:&quot;)
+        print(build_production_qlora_configs())
+        return
+
+    torch.manual_seed(7)
+    layer = PyTorchLoRALinear(32, 16, r=4, lora_alpha=8.0)
+    opt = torch.optim.AdamW([p for p in layer.parameters() if p.requires_grad], lr=1e-2)
+    x = torch.randn(4, 32)
+    target = torch.randn(4, 16)
+
+    for _ in range(30):
+        opt.zero_grad()
+        loss = F.mse_loss(layer(x), target)
+        loss.backward()
+        opt.step()
+
+    with torch.no_grad():
+        pre = layer(x)
+        layer.merge()
+        post = layer(x)
+        diff = (pre - post).abs().max().item()
+        assert diff &lt; 1e-6, f&quot;Parity failed: {diff}&quot;
+        print(f&quot;PyTorch LoRA merge parity max diff: {diff:.2e} (&lt; 1e-6)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo_pytorch()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_10.02_0" data-ex="ex_10.02_0" data-idx="0"  /><label for="ex_10.02_0">Ex 10.2.1: Implement LoRALinear from scratch, train it, merge weights, and assert output parity (&lt;1e-6).</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1181,185 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 10.2.1: Implement LoRALinear from scratch, train it, merge weights, and assert output parity (&lt;1e-6).</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_lora_linear.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 10.2.1: Implement LoRALinear From Scratch &amp; Verify Merge Parity
+-------------------------------------------------------------------------
+Your task:
+Complete `StudentLoRALinear` below:
+1. `__init__`: Initialize `W0` [d_out, d_in] (frozen), `A` [r, d_in] (~ N(0, 1/sqrt(r))),
+   and `B` [d_out, r] (all zeros).
+2. `forward(x)`: Return `x @ W0^T + (alpha / r) * (x @ A^T @ B^T)` when unmerged,
+   or `x @ W0^T` when `self.merged == True`.
+3. `sgd_step(x, grad_out, lr)`: Update ONLY `A` and `B` using analytical gradients
+   (do NOT modify `W0`).
+4. `merge()`: Fold `(alpha / r) * (B @ A)` into `W0` and set `self.merged = True`.
+
+Run `python exercises/verify_ex_01.py` to test:
+- Parameter count matches `r * (d_in + d_out)`.
+- At initialization (step 0), LoRA delta is exactly zero (`B = 0`).
+- Training reduces MSE loss while `W0` stays untouched.
+- Post-merge outputs match pre-merge outputs within `&lt; 1e-6`.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+import os
+import random
+import sys
+from typing import List
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;)))
+from implementations.lora_from_scratch import matmul, transpose  # noqa: E402
+
+
+class StudentLoRALinear:
+    def __init__(
+        self,
+        d_in: int,
+        d_out: int,
+        rank: int = 4,
+        alpha: float = 8.0,
+        seed: int = 42,
+    ) -&gt; None:
+        self.d_in = d_in
+        self.d_out = d_out
+        self.rank = rank
+        self.alpha = alpha
+        self.scale = alpha / rank
+        self.merged = False
+
+        rng = random.Random(seed)
+        self.W0: List[List[float]] = [
+            [rng.gauss(0.0, 0.2) for _ in range(d_in)] for _ in range(d_out)
+        ]
+
+        # TODO 1: Initialize self.A [rank, d_in] with Gauss(0, 1/sqrt(rank))
+        # and self.B [d_out, rank] with all zeros (0.0).
+        self.A: List[List[float]] = []
+        self.B: List[List[float]] = []
+        raise NotImplementedError(&quot;TODO 1: Initialize A and B&quot;)
+
+    def forward(self, x: List[List[float]]) -&gt; List[List[float]]:
+        &quot;&quot;&quot;
+        x has shape [batch, d_in]. Returns shape [batch, d_out].
+        Hint: `base = matmul(x, transpose(self.W0))`
+        If `self.merged` is True, return `base` directly.
+        Otherwise add `self.scale * ((x @ A^T) @ B^T)`.
+        &quot;&quot;&quot;
+        # TODO 2: Implement forward pass
+        raise NotImplementedError(&quot;TODO 2: Implement forward&quot;)
+
+    def sgd_step(self, x: List[List[float]], grad_out: List[List[float]], lr: float) -&gt; None:
+        &quot;&quot;&quot;
+        Update ONLY self.A and self.B. Never touch self.W0 here!
+        Formulas:
+          h = x @ A^T                         # [batch, rank]
+          grad_B = grad_out^T @ h             # [d_out, rank]
+          grad_h = grad_out @ B               # [batch, rank]
+          grad_A = grad_h^T @ x               # [rank, d_in]
+        Update:
+          B -= lr * scale * grad_B
+          A -= lr * scale * grad_A
+        &quot;&quot;&quot;
+        # TODO 3: Implement analytical SGD update for A and B
+        raise NotImplementedError(&quot;TODO 3: Implement sgd_step&quot;)
+
+    def merge(self) -&gt; None:
+        &quot;&quot;&quot;
+        Fold `(alpha / r) * (B @ A)` into `self.W0` and set `self.merged = True`.
+        &quot;&quot;&quot;
+        # TODO 4: Implement weight merging
+        raise NotImplementedError(&quot;TODO 4: Implement merge&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification Suite for Exercise 10.2.1: LoRALinear &amp; Merge Parity
+Run: python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import copy
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), &quot;..&quot;)))
+from exercises.ex_01_lora_linear import StudentLoRALinear  # noqa: E402
+from implementations.lora_from_scratch import matmul, transpose  # noqa: E402
+
+
+def test_init_and_param_counts() -&gt; None:
+    layer = StudentLoRALinear(d_in=16, d_out=8, rank=2, alpha=4.0)
+    assert len(layer.A) == 2 and len(layer.A[0]) == 16, &quot;A must have shape [r, d_in]&quot;
+    assert len(layer.B) == 8 and len(layer.B[0]) == 2, &quot;B must have shape [d_out, r]&quot;
+    assert all(val == 0.0 for row in layer.B for val in row), &quot;B must be initialized to 0.0&quot;
+
+    x = [[0.3] * 16]
+    out_lora = layer.forward(x)
+    out_base = matmul(x, transpose(layer.W0))
+    diff = max(abs(a - b) for r1, r2 in zip(out_lora, out_base) for a, b in zip(r1, r2))
+    assert diff &lt; 1e-12, &quot;At step 0 (B=0), LoRA output must equal base W0 output&quot;
+    print(&quot;[PASS] test_init_and_param_counts&quot;)
+
+
+def test_training_and_merge_parity() -&gt; None:
+    layer = StudentLoRALinear(d_in=12, d_out=6, rank=3, alpha=6.0, seed=9)
+    w0_snapshot = copy.deepcopy(layer.W0)
+
+    x = [[0.4, -0.2] * 6, [-0.5, 0.6] * 6]
+    target = [[1.0] * 6, [-1.0] * 6]
+
+    def mse(pred):
+        return sum((pred[i][j] - target[i][j]) ** 2 for i in range(2) for j in range(6)) / 12.0
+
+    initial_loss = mse(layer.forward(x))
+    for _ in range(50):
+        pred = layer.forward(x)
+        grad_out = [
+            [2.0 * (pred[i][j] - target[i][j]) / 12.0 for j in range(6)]
+            for i in range(2)
+        ]
+        layer.sgd_step(x, grad_out, lr=0.25)
+
+    final_loss = mse(layer.forward(x))
+    assert final_loss &lt; initial_loss * 0.2, f&quot;LoRA failed to learn: {initial_loss:.4f} -&gt; {final_loss:.4f}&quot;
+    assert layer.W0 == w0_snapshot, &quot;W0 must stay frozen during LoRA training!&quot;
+
+    pre_merge = layer.forward(x)
+    layer.merge()
+    assert layer.merged is True, &quot;merge() must set self.merged = True&quot;
+    post_merge = layer.forward(x)
+
+    max_diff = max(abs(pre_merge[i][j] - post_merge[i][j]) for i in range(2) for j in range(6))
+    assert max_diff &lt; 1e-6, f&quot;Post-merge parity failed: max_diff={max_diff:.2e}&quot;
+    print(f&quot;[PASS] test_training_and_merge_parity (loss {initial_loss:.3f} -&gt; {final_loss:.3f}, parity={max_diff:.2e})&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_init_and_param_counts()
+    test_training_and_merge_parity()
+    print(&quot;\nAll 10.02 verification checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1485,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

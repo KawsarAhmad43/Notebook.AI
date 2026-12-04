@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Coding Agents, Browser/GUI Agents &amp; Pass^k Trajectory Evals</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\12_agentic_ai_and_autonomous_systems\05_coding_browser_agents_and_evals]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,108 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>12.05 — Coding Agents, Browser/GUI Agents &amp; Pass^k Trajectory Evals</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>A team demos a coding agent on stage: <em>&quot;Look, it fixed a bug in 1 attempt!&quot;</em> They deploy it to CI/CD. Within a week, engineers turn it off because 40% of the time it breaks unrelated files, hallucinates line numbers, or crashes whenever GitHub&#x27;s API times out.</p>
+<p>Why did the demo look great while production failed? Because demos measure <strong>Pass@1</strong> (or <strong>Pass@k</strong>, &quot;did it work <em>at least once</em> in $k$ tries?&quot;), whereas production workflows require <strong>Pass^k</strong> (&quot;does it succeed <em>every single time</em> across $k$ independent runs?&quot;).</p>
+<p>In this topic, you will learn the core mechanics of <strong>Coding Agents</strong> (AST repo maps + surgical diffs), <strong>Browser Agents</strong> (accessibility tree grounding), and <strong>Pass^k Trajectory Evals</strong> with fault injection.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Suppose an agent has a per-run success rate of <code>0.80</code> (80% Pass@1):</p>
+<pre><code>p_single_run = 0.80
+pass_at_3 = 1 - (1 - p_single_run) ** 3   # 1 - 0.008 = 0.992 (99.2%!)
+pass_pow_3 = p_single_run ** 3            # 0.80^3    = 0.512 (51.2%!)</code></pre>
+<p>Look at that gap:</p>
+<ul class="clean">
+<li><strong>Pass@3 = 99.2%:</strong> Looks like a miracle in a benchmark table.</li>
+<li><strong>Pass^3 = 51.2%:</strong> If a user runs the agent 3 times on Monday, it fails at least once nearly half the time!</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Coding Agents: AST Maps &amp; Surgical Patches</h3>
+<ol class="clean">
+<li><strong>Repo Mapping (AST / LSP):</strong> Never stuff 50 full source files into the prompt. Parse files with Python&#x27;s <code>ast</code> (or tree-sitter/LSP) to build a compact symbol index:</li>
+</ol>
+<p><code>math_utils.py: def add(a, b) [L1]</code></p>
+<p>The agent only opens the exact 30 lines it needs.</p>
+<ol class="clean">
+<li><strong>Surgical Patch Diffs:</strong> Instead of asking the LLM to rewrite a 400-line file (which causes accidental deletions), require an exact <code>target_line -&gt; replacement_line</code> patch and reject ambiguous matches.</li>
+<li><strong>Test-Driven Self-Repair:</strong> Run <code>pytest</code> inside a sandboxed container after every patch; feed the failing assertion back to the agent.</li>
+</ol>
+<h3>B. Browser / Computer-Use Agents: Accessibility Trees</h3>
+<p>Raw HTML for a modern web page is 100,000+ tokens of <code>&lt;div&gt;</code> wrappers and CSS classes. Production browser agents extract the <strong>DOM Accessibility Tree</strong> (or pair it with VLM screenshot grounding):</p>
+<pre><code>Raw HTML (50,000 tokens)  ──►  Accessibility Tree (40 tokens):
+                                 [1] textbox &#x27;Search repo&#x27;
+                                 [2] button  &#x27;Run Tests&#x27;</code></pre>
+<p>After every click or type action, the agent <strong>verifies</strong> the new DOM state before proceeding.</p>
+<h3>C. Trajectory Evals: Pass@k vs Pass^k &amp; Fault Injection</h3>
+<p>$$\text{Pass}^k = P(\text{all } k \text{ independent runs succeed})$$</p>
+<p>To test production readiness, evaluate across a multi-category suite (e.g., 15 coding, browser, and SQL scenarios) while <strong>injecting real-world faults</strong> (<code>API_TIMEOUT</code>, <code>MALFORMED_JSON</code>) on 20% of tool calls:</p>
+<ul class="clean">
+<li>Track <strong>Pass^3</strong> (consistency SLA), <strong>Pass@3</strong> (capability ceiling), <strong>completion rate</strong>, and <strong>avg tokens/task</strong>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Open <code>implementations/trajectory_evals_and_agents.py</code>:</p>
+<ul class="clean">
+<li><strong><code>build_ast_repo_map</code> (lines 21–34):</strong> Uses <code>ast.parse</code> to extract function signatures, argument names, and line numbers without loading function bodies.</li>
+<li><strong><code>apply_surgical_patch</code> (lines 37–43):</strong> Enforces that the target snippet exists and is unique (<code>count == 1</code>) before patching.</li>
+<li><strong><code>extract_accessibility_tree</code> (lines 50–59):</strong> Filters DOM nodes down to interactive elements with numeric ref IDs.</li>
+<li><strong><code>simulate_agent_trial</code> &amp; <code>evaluate_pass_metrics</code> (lines 95–155):</strong> Runs 15 scenarios $\times$ $k=3$ trials with 20% fault injection, comparing an agent <em>without</em> self-repair vs <em>with</em> self-repair across <code>Pass@3</code>, <code>Pass^3</code>, <code>completion_rate</code>, and <code>avg_tokens_per_task</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Trade-offs &amp; Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Pass@k for offline search, Pass^k for live automation:</strong> Use Pass@k when a human or verifier picks the best of $k$ candidates (e.g., offline code synthesis). Use Pass^k when the agent executes autonomously in production.</li>
+<li><strong>Sandbox everything:</strong> Coding agents must run in ephemeral containers (Docker/Firecracker) with no host network or secret access.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap:</strong> Reporting only Pass@1 or Pass@5 on an enterprise agent benchmark. A flaky agent with 75% Pass@1 has <code>0.75^5 = 23.7%</code> Pass^5—unusable for automated workflows.</li>
+<li><strong>Trap:</strong> Evaluating agents only on happy-path mock tools. Without fault injection (timeouts, 429 rate limits, malformed responses), you never test the agent&#x27;s recovery loop.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the reference implementation:</li>
+</ol>
+<pre><code>   cd 12_agentic_ai_and_autonomous_systems/05_coding_browser_agents_and_evals
+   python implementations/trajectory_evals_and_agents.py</code></pre>
+<ol class="clean">
+<li>Complete both TODOs in <code>exercises/ex_01_passk_benchmark.py</code> and verify:</li>
+</ol>
+<pre><code>   python exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +724,232 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/trajectory_evals_and_agents.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+12.05 Implementation: Coding/Browser Agent Patterns &amp; Pass^k Trajectory Evals
+Pure Python (zero external dependencies).
+
+Demonstrates:
+1. AST Repo Mapper &amp; surgical patch verification (Coding Agent pattern).
+2. Accessibility Tree grounding (Browser Agent pattern).
+3. 15-scenario Trajectory Evaluator with fault injection measuring Pass@3,
+   Pass^3 (consistency SLA), completion rate, and token cost/task.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import ast
+import random
+from dataclasses import dataclass, field
+from typing import Callable, Dict, List, Optional, Tuple
+
+
+# ---------------------------------------------------------------------------
+# Part 1: Coding Agent Pattern (AST Repo Map + Surgical Patch)
+# ---------------------------------------------------------------------------
+
+def build_ast_repo_map(files: Dict[str, str]) -&gt; Dict[str, List[str]]:
+    &quot;&quot;&quot;Extract top-level classes and functions via Python AST (no full file dump).&quot;&quot;&quot;
+    repo_map: Dict[str, List[str]] = {}
+    for fname, src in files.items():
+        tree = ast.parse(src)
+        symbols: List[str] = []
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                args = [a.arg for a in node.args.args]
+                symbols.append(f&quot;def {node.name}({&#x27;, &#x27;.join(args)}) [L{node.lineno}]&quot;)
+            elif isinstance(node, ast.ClassDef):
+                symbols.append(f&quot;class {node.name} [L{node.lineno}]&quot;)
+        repo_map[fname] = symbols
+    return repo_map
+
+
+def apply_surgical_patch(source: str, target_line: str, replacement_line: str) -&gt; str:
+    &quot;&quot;&quot;Replace an exact target snippet instead of rewriting the whole file.&quot;&quot;&quot;
+    if target_line not in source:
+        raise ValueError(f&quot;Patch target not found: {target_line!r}&quot;)
+    if source.count(target_line) &gt; 1:
+        raise ValueError(f&quot;Ambiguous patch target (matches &gt;1 location): {target_line!r}&quot;)
+    return source.replace(target_line, replacement_line, 1)
+
+
+# ---------------------------------------------------------------------------
+# Part 2: Browser Agent Pattern (Compact Accessibility Tree)
+# ---------------------------------------------------------------------------
+
+def extract_accessibility_tree(dom_nodes: List[Dict[str, str]]) -&gt; str:
+    &quot;&quot;&quot;
+    Convert verbose DOM into compact interactive elements with numeric ref IDs:
+      [1] button &quot;Submit Order&quot;
+      [2] textbox &quot;Promo Code&quot;
+    &quot;&quot;&quot;
+    lines = []
+    for idx, node in enumerate(dom_nodes, start=1):
+        if node.get(&quot;interactive&quot;):
+            lines.append(f&quot;[{idx}] {node[&#x27;role&#x27;]} {node[&#x27;label&#x27;]!r}&quot;)
+    return &quot;\n&quot;.join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Part 3: 15-Scenario Trajectory Evaluator with Fault Injection
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Scenario:
+    scenario_id: str
+    category: str  # &quot;coding&quot; | &quot;browser&quot; | &quot;sql&quot;
+    difficulty: str  # &quot;easy&quot; | &quot;hard&quot;
+    base_success_prob: float
+    expected_tokens: int
+
+
+@dataclass
+class RunTrace:
+    scenario_id: str
+    trial: int
+    succeeded: bool
+    tokens_used: int
+    fault_injected: Optional[str]
+
+
+def make_15_scenarios() -&gt; List[Scenario]:
+    specs = [
+        (&quot;S01&quot;, &quot;coding&quot;, &quot;easy&quot;, 0.96, 1200),
+        (&quot;S02&quot;, &quot;coding&quot;, &quot;easy&quot;, 0.95, 1300),
+        (&quot;S03&quot;, &quot;coding&quot;, &quot;hard&quot;, 0.85, 2400),
+        (&quot;S04&quot;, &quot;coding&quot;, &quot;hard&quot;, 0.82, 2600),
+        (&quot;S05&quot;, &quot;coding&quot;, &quot;easy&quot;, 0.94, 1100),
+        (&quot;S06&quot;, &quot;browser&quot;, &quot;easy&quot;, 0.92, 1500),
+        (&quot;S07&quot;, &quot;browser&quot;, &quot;hard&quot;, 0.78, 2800),
+        (&quot;S08&quot;, &quot;browser&quot;, &quot;easy&quot;, 0.95, 1400),
+        (&quot;S09&quot;, &quot;browser&quot;, &quot;hard&quot;, 0.80, 2900),
+        (&quot;S10&quot;, &quot;browser&quot;, &quot;easy&quot;, 0.91, 1600),
+        (&quot;S11&quot;, &quot;sql&quot;, &quot;easy&quot;, 0.97, 900),
+        (&quot;S12&quot;, &quot;sql&quot;, &quot;easy&quot;, 0.96, 950),
+        (&quot;S13&quot;, &quot;sql&quot;, &quot;hard&quot;, 0.84, 2100),
+        (&quot;S14&quot;, &quot;sql&quot;, &quot;hard&quot;, 0.86, 2200),
+        (&quot;S15&quot;, &quot;sql&quot;, &quot;easy&quot;, 0.95, 1000),
+    ]
+    return [Scenario(*s) for s in specs]
+
+
+def simulate_agent_trial(
+    scenario: Scenario,
+    trial: int,
+    rng: random.Random,
+    fault_rate: float = 0.20,
+    has_self_repair: bool = True,
+) -&gt; RunTrace:
+    &quot;&quot;&quot;
+    Simulates running an agent on `scenario` with injected tool faults
+    (TimeoutError or MalformedToolResponse).
+    &quot;&quot;&quot;
+    fault: Optional[str] = None
+    tokens = scenario.expected_tokens
+    p_ok = scenario.base_success_prob
+
+    if rng.random() &lt; fault_rate:
+        fault = rng.choice([&quot;API_TIMEOUT&quot;, &quot;MALFORMED_JSON&quot;])
+        tokens += 450  # retry / repair overhead
+        if not has_self_repair:
+            return RunTrace(scenario.scenario_id, trial, False, tokens, fault)
+        p_ok *= 0.88  # slight degradation even with self-repair
+
+    succeeded = rng.random() &lt; p_ok
+    return RunTrace(scenario.scenario_id, trial, succeeded, tokens, fault)
+
+
+def evaluate_pass_metrics(
+    scenarios: List[Scenario],
+    k: int = 3,
+    seed: int = 42,
+    has_self_repair: bool = True,
+) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;
+    Compute:
+      - pass_at_k: fraction of scenarios where AT LEAST 1 of k runs succeeded.
+      - pass_pow_k (Pass^k): fraction of scenarios where ALL k runs succeeded.
+      - completion_rate: overall trial success rate.
+      - avg_tokens_per_task: mean tokens across all trials.
+    &quot;&quot;&quot;
+    rng = random.Random(seed)
+    pass_at_k_hits = 0
+    pass_pow_k_hits = 0
+    total_trials = 0
+    total_successes = 0
+    total_tokens = 0
+
+    for sc in scenarios:
+        outcomes: List[bool] = []
+        for trial in range(1, k + 1):
+            trace = simulate_agent_trial(sc, trial, rng, has_self_repair=has_self_repair)
+            outcomes.append(trace.succeeded)
+            total_trials += 1
+            total_successes += int(trace.succeeded)
+            total_tokens += trace.tokens_used
+
+        if any(outcomes):
+            pass_at_k_hits += 1
+        if all(outcomes):
+            pass_pow_k_hits += 1
+
+    n = len(scenarios)
+    return {
+        f&quot;Pass@{k}&quot;: round(pass_at_k_hits / n, 4),
+        f&quot;Pass^{k}&quot;: round(pass_pow_k_hits / n, 4),
+        &quot;completion_rate&quot;: round(total_successes / total_trials, 4),
+        &quot;avg_tokens_per_task&quot;: round(total_tokens / total_trials, 1),
+    }
+
+
+def main() -&gt; None:
+    print(&quot;=== 1. Coding Agent AST Repo Map &amp; Surgical Patch ===&quot;)
+    sample_repo = {
+        &quot;math_utils.py&quot;: &quot;def add(a, b):\n    return a - b  # bug!\n&quot;,
+    }
+    print(&quot;AST Map:&quot;, build_ast_repo_map(sample_repo))
+    patched = apply_surgical_patch(sample_repo[&quot;math_utils.py&quot;], &quot;return a - b  # bug!&quot;, &quot;return a + b&quot;)
+    print(&quot;Patched code:\n&quot; + patched.strip())
+
+    print(&quot;\n=== 2. Browser Agent Accessibility Tree ===&quot;)
+    dom = [
+        {&quot;role&quot;: &quot;div&quot;, &quot;label&quot;: &quot;wrapper&quot;, &quot;interactive&quot;: False},
+        {&quot;role&quot;: &quot;textbox&quot;, &quot;label&quot;: &quot;Search repo&quot;, &quot;interactive&quot;: True},
+        {&quot;role&quot;: &quot;button&quot;, &quot;label&quot;: &quot;Run Tests&quot;, &quot;interactive&quot;: True},
+    ]
+    print(extract_accessibility_tree(dom))
+
+    print(&quot;\n=== 3. 15-Scenario Benchmark (k=3, Fault Injection=20%) ===&quot;)
+    scenarios = make_15_scenarios()
+    no_repair = evaluate_pass_metrics(scenarios, k=3, seed=7, has_self_repair=False)
+    with_repair = evaluate_pass_metrics(scenarios, k=3, seed=7, has_self_repair=True)
+    print(&quot;Without self-repair:&quot;, no_repair)
+    print(&quot;With self-repair   :&quot;, with_repair)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_12.05_0" data-ex="ex_12.05_0" data-idx="0"  /><label for="ex_12.05_0">Ex 12.5.1: Build a 15-scenario agent benchmark with fault injection tracking completion rate, Pass^3, and token cost.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +962,132 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 12.5.1: Build a 15-scenario agent benchmark with fault injection tracking completion rate, Pass^3, and token cost.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_passk_benchmark.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 12.5.1: 15-Scenario Agent Benchmark with Fault Injection &amp; Pass^3
+
+Complete the TODOs below and run `python exercises/verify_ex_01.py`.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from typing import Callable, Dict, List
+
+
+@dataclass
+class EvalScenario:
+    scenario_id: str
+    base_prob: float
+    base_tokens: int
+
+
+@dataclass
+class TrialOutcome:
+    scenario_id: str
+    succeeded: bool
+    tokens_used: int
+    fault_injected: bool
+
+
+def compute_pass_metrics(trials_by_scenario: Dict[str, List[TrialOutcome]], k: int = 3) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;
+    TODO 1:
+    Given a dict mapping `scenario_id -&gt; list of k TrialOutcome objects`, compute:
+      - &quot;pass_at_k&quot;: fraction of scenarios where at least 1 of the k trials succeeded
+      - &quot;pass_pow_k&quot;: fraction of scenarios where ALL k trials succeeded (Pass^k)
+      - &quot;completion_rate&quot;: total successful trials / total trials
+      - &quot;avg_tokens&quot;: total tokens / total trials
+    Validate that each scenario has `k` trials; raise ValueError otherwise.
+    &quot;&quot;&quot;
+    # TODO: replace with your implementation
+    raise NotImplementedError(&quot;Implement compute_pass_metrics&quot;)
+
+
+def run_benchmark(
+    scenarios: List[EvalScenario],
+    agent_step_fn: Callable[[EvalScenario, bool, random.Random], TrialOutcome],
+    k: int = 3,
+    fault_prob: float = 0.2,
+    seed: int = 42,
+) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;
+    TODO 2:
+    Run `k` independent trials for each scenario in `scenarios`:
+      - Using `rng = random.Random(seed)`, decide `inject_fault = rng.random() &lt; fault_prob`
+      - Call `agent_step_fn(scenario, inject_fault, rng)` to get a `TrialOutcome`
+      - Collect all outcomes per scenario and return `compute_pass_metrics(..., k=k)`.
+    &quot;&quot;&quot;
+    # TODO: replace with your implementation
+    raise NotImplementedError(&quot;Implement run_benchmark&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 12.5.1.&quot;&quot;&quot;
+
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_passk_benchmark import EvalScenario, TrialOutcome, compute_pass_metrics, run_benchmark
+
+
+def test_compute_pass_metrics() -&gt; None:
+    data = {
+        &quot;S1&quot;: [TrialOutcome(&quot;S1&quot;, True, 100, False), TrialOutcome(&quot;S1&quot;, True, 100, False), TrialOutcome(&quot;S1&quot;, True, 100, False)],
+        &quot;S2&quot;: [TrialOutcome(&quot;S2&quot;, True, 200, True), TrialOutcome(&quot;S2&quot;, False, 200, True), TrialOutcome(&quot;S2&quot;, False, 200, False)],
+        &quot;S3&quot;: [TrialOutcome(&quot;S3&quot;, False, 300, False), TrialOutcome(&quot;S3&quot;, False, 300, False), TrialOutcome(&quot;S3&quot;, False, 300, False)],
+    }
+    m = compute_pass_metrics(data, k=3)
+    # Pass@3: S1 and S2 succeeded at least once -&gt; 2/3
+    assert abs(m[&quot;pass_at_k&quot;] - (2 / 3)) &lt; 1e-6, f&quot;Expected 2/3, got {m[&#x27;pass_at_k&#x27;]}&quot;
+    # Pass^3: only S1 succeeded all 3 times -&gt; 1/3
+    assert abs(m[&quot;pass_pow_k&quot;] - (1 / 3)) &lt; 1e-6, f&quot;Expected 1/3, got {m[&#x27;pass_pow_k&#x27;]}&quot;
+    # completion_rate: 4 / 9
+    assert abs(m[&quot;completion_rate&quot;] - (4 / 9)) &lt; 1e-6
+    # avg_tokens: (300 + 600 + 900) / 9 = 200.0
+    assert abs(m[&quot;avg_tokens&quot;] - 200.0) &lt; 1e-6
+    print(&quot;[PASS] compute_pass_metrics&quot;)
+
+
+def test_run_benchmark_15_scenarios() -&gt; None:
+    scenarios = [EvalScenario(f&quot;S{i:02d}&quot;, base_prob=0.9, base_tokens=1000) for i in range(1, 16)]
+
+    def mock_agent(sc: EvalScenario, inject_fault: bool, rng: random.Random) -&gt; TrialOutcome:
+        tokens = sc.base_tokens + (400 if inject_fault else 0)
+        p = sc.base_prob * (0.85 if inject_fault else 1.0)
+        return TrialOutcome(sc.scenario_id, rng.random() &lt; p, tokens, inject_fault)
+
+    res = run_benchmark(scenarios, mock_agent, k=3, fault_prob=0.2, seed=123)
+    assert 0.0 &lt;= res[&quot;pass_pow_k&quot;] &lt;= res[&quot;pass_at_k&quot;] &lt;= 1.0
+    assert res[&quot;avg_tokens&quot;] &gt; 1000.0
+    print(f&quot;[PASS] run_benchmark (15 scenarios, Pass@3={res[&#x27;pass_at_k&#x27;]:.2f}, Pass^3={res[&#x27;pass_pow_k&#x27;]:.2f})&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_compute_pass_metrics()
+    test_run_benchmark_15_scenarios()
+    print(&quot;\nAll Exercise 12.5.1 checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1213,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

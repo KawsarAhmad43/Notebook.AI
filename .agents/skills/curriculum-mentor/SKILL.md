@@ -1,8 +1,8 @@
 ---
 name: curriculum-mentor
 description: >-
-  Intelligent AI/ML mentoring engine for d:\Learning\AIML across all 17 phases,
-  73 topics, prerequisite DAG, active-recall reviews, Pencilic Studio UI, and 8 career paths.
+  Intelligent AI/ML mentoring engine for d:\Learning\AIML across all 18 phases,
+  82 topics, prerequisite DAG, active-recall reviews, Pencilic Studio UI, and 8 career paths.
   Use on any learning, topic preparation, exercise verification, gap analysis,
   or progression command.
 ---

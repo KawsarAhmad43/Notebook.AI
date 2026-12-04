@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>3D Vision: Point Clouds, Camera Geometry, NeRF &amp; 3D Gaussian Splatting</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\05_computer_vision_and_transfer_learning\05_3d_vision_nerf_gaussian_splatting]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,169 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>05.05 — 3D Vision: Point Clouds, Camera Geometry, NeRF &amp; 3D Gaussian Splatting</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>You are building a perception stack for an autonomous vehicle that fuses LiDAR 3D points <code>(X, Y, Z)</code> with front-camera RGB pixels <code>(u, v)</code>. You load the camera pose from your dataset (<code>camera_to_world</code> matrix), multiply the 3D LiDAR points by it, divide by <code>Z</code>, and project them onto the image—only to find all cars projected upside-down, off-screen, or with negative depth!</p>
+<p>Meanwhile, your team wants to reconstruct photorealistic 3D driving scenes from multi-view video. NeRF renders beautiful views but crawls at <code>0.1 FPS</code> (10 seconds per frame) because it queries a neural MLP 128 times per pixel. <strong>3D Gaussian Splatting (3DGS)</strong> flips the script: it stores explicit 3D anisotropic Gaussians and rasterizes them in tiles at <strong>100+ FPS</strong>.</p>
+<p>In this lesson, you will master:</p>
+<ul class="clean">
+<li><strong>Pinhole Camera Geometry:</strong> Intrinsics <code>K</code>, extrinsics <code>T_w2c</code> vs <code>T_c2w</code>, and why matrix inversion direction matters.</li>
+<li><strong>Point Clouds (PointNet++ / Voxels):</strong> How LiDAR/depth sensors represent 3D space without a regular 2D grid.</li>
+<li><strong>NeRF Volumetric Ray-Marching:</strong> The alpha-compositing integral <code>C(r) = sum T_i (1 - exp(-sigma_i * delta_i)) c_i</code>.</li>
+<li><strong>3D Gaussian Splatting:</strong> Explicit anisotropic covariance (<code>Sigma = R S S^T R^T</code>), differentiable splatting, and why it renders 1000x faster than NeRF.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Watch what happens when you pass a <code>camera_to_world</code> (<code>T_c2w</code>) pose directly into 3D-to-2D projection without inverting it to <code>world_to_camera</code> (<code>T_w2c</code>):</p>
+<pre><code>import torch
+
+# Camera is located at world position (0, 0, -5), looking along +Z
+T_c2w = torch.eye(4)
+T_c2w[:3, 3] = torch.tensor([0.0, 0.0, -5.0])  # Camera center in world coords
+
+# A 3D point sitting at the world origin (0, 0, 0) — 5 meters IN FRONT of the camera!
+P_world = torch.tensor([0.0, 0.0, 0.0, 1.0])
+
+# BUG: Multiplying by T_c2w instead of T_w2c = inv(T_c2w)
+P_cam_wrong = T_c2w @ P_world
+print(&quot;Wrong Z_cam:&quot;, P_cam_wrong[2].item())  # -5.0 (looks like it&#x27;s BEHIND the camera!)
+
+# FIX: Invert T_c2w -&gt; T_w2c
+T_w2c = torch.linalg.inv(T_c2w)
+P_cam_right = T_w2c @ P_world
+print(&quot;Right Z_cam:&quot;, P_cam_right[2].item())  # +5.0 (5 meters in front of camera)</code></pre>
+<p><strong>Why it broke:</strong></p>
+<p><code>T_c2w</code> maps a point <em>from</em> camera coordinates <em>to</em> world coordinates. To project a world point onto the camera&#x27;s image sensor, you need the inverse transform <code>T_w2c = T_c2w^{-1}</code>! Notice that for a rigid <code>[R | t]</code> matrix, <code>T_w2c = [R^T | -R^T t]</code>, which is faster and more numerically stable than a generic <code>4x4</code> inverse.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Pinhole Camera Projection (<code>3D -&gt; 2D</code>)</h3>
+<pre><code>World Point P_w (X_w, Y_w, Z_w, 1)
+   |
+   |  Extrinsics T_w2c = [R | t]   (3x4)
+   v
+Camera Point P_c (X_c, Y_c, Z_c)
+   |
+   |  Intrinsics K = [[fx,  0, cx],
+   |                  [ 0, fy, cy],
+   |                  [ 0,  0,  1]]
+   v
+Homogeneous Pixel:  [u&#x27;, v&#x27;, w&#x27;]^T = K @ P_c
+   |
+   |  Perspective Divide (divide by Z_c = w&#x27;)
+   v
+Pixel Coordinates:  u = fx * (X_c / Z_c) + cx
+                    v = fy * (Y_c / Z_c) + cy</code></pre>
+<p><strong>Concrete example:</strong></p>
+<p>Suppose <code>fx = fy = 500</code>, <code>cx = 320</code>, <code>cy = 240</code> (a <code>640x480</code> camera), and <code>P_c = (1.0, -0.5, 5.0)</code>.</p>
+<ul class="clean">
+<li><code>u = 500 * (1.0 / 5.0) + 320 = 100 + 320 = 420</code></li>
+<li><code>v = 500 * (-0.5 / 5.0) + 240 = -50 + 240 = 190</code></li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Point Clouds: PointNet++ &amp; Voxel Grids</h3>
+<p>LiDAR returns an unordered set of <code>N</code> points <code>(N, 3)</code> (or <code>(N, 4)</code> with intensity).</p>
+<ul class="clean">
+<li><strong>PointNet / PointNet++:</strong> Since point order must not matter (permutation invariance), PointNet applies a shared MLP to every point independently, then aggregates with <strong>max-pooling</strong> across points. PointNet++ adds hierarchical Farthest Point Sampling (FPS) + local ball-query neighborhoods.</li>
+<li><strong>Voxel Grids (Sparse 3D Convs):</strong> Discretize 3D space into <code>(X, Y, Z)</code> voxels (e.g., <code>0.1m</code> cubes) and run <strong>sparse 3D convolutions</strong> only on occupied voxels (avoiding 95% empty-air compute).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. NeRF vs. 3D Gaussian Splatting (3DGS)</h3>
+<p><strong>1. NeRF (Implicit Neural Volume):</strong></p>
+<p>For every pixel, cast a ray <code>r(t) = o + t * d</code>, sample <code>M=64..128</code> 3D points along the ray, and query an MLP <code>(x, y, z, dir) -&gt; (RGB c_i, density sigma_i)</code>.</p>
+<p>Then composite colors front-to-back:</p>
+<pre><code>alpha_i = 1 - exp(-sigma_i * delta_i)        (opacity of step i)
+T_i     = prod_{j &lt; i} (1 - alpha_j)         (transmittance: light surviving to step i)
+C(r)    = sum_i T_i * alpha_i * c_i</code></pre>
+<p><em>Bottleneck:</em> Rendering a <code>1080p</code> frame (<code>2M</code> pixels x <code>128</code> samples = <code>256M</code> MLP forward passes) takes seconds.</p>
+<p><strong>2. 3D Gaussian Splatting (Explicit Primitives):</strong></p>
+<p>Instead of an MLP, represent the scene as a cloud of <code>N</code> explicit 3D ellipsoids (Gaussians), each storing:</p>
+<ul class="clean">
+<li>Position <code>mu</code> <code>(3,)</code></li>
+<li>Anisotropic Covariance <code>Sigma = R S S^T R^T</code> (quaternion <code>q</code> + 3D scale <code>s</code>)</li>
+<li>Opacity <code>alpha</code> + View-dependent color (Spherical Harmonics)</li>
+</ul>
+<p>During rendering, project all 3D Gaussians onto the 2D screen, sort by depth per <code>16x16</code> screen tile, and alpha-blend in CUDA—achieving <strong>100+ FPS</strong> with full differentiability!</p>
+<p>In 2D (for learning the exact math), an anisotropic Gaussian with center <code>mu = (mx, my)</code>, scales <code>(sx, sy)</code>, and rotation <code>theta</code> has covariance:</p>
+<pre><code>R = [[cos(theta), -sin(theta)],
+     [sin(theta),  cos(theta)]]
+S = diag(sx, sy)
+Sigma = R @ S @ S^T @ R^T
+
+G(p) = exp(-0.5 * (p - mu)^T @ Sigma^{-1} @ (p - mu))</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><a href="implementations/pinhole_and_volume_rendering.py"><code>implementations/pinhole_and_volume_rendering.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>invert_se3(T)</code>: Clean rigid <code>[R^T | -R^T t]</code> inverse without <code>torch.linalg.inv</code>.</li>
+<li><code>project_world_to_pixel(points_w, K, T_w2c)</code>: Projects <code>(N, 3)</code> world points to <code>(N, 2)</code> pixels + valid-depth mask <code>(Z_cam &gt; 0)</code>.</li>
+<li><code>volume_render_rays(rgb, sigma, deltas)</code>: Implements NeRF&#x27;s <code>T_i <em> alpha_i </em> c_i</code> compositing using <code>torch.cumprod</code>.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/gaussian_splat_2d_fitter.py"><code>implementations/gaussian_splat_2d_fitter.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>GaussianSplat2D</code>: Parameterizes <code>K</code> 2D Gaussians (<code>mu</code>, <code>log_scale</code>, <code>theta</code>, <code>color</code>, <code>logit_alpha</code>).</li>
+<li><code>forward(grid_xy)</code>: Builds <code>2x2</code> covariance matrices <code>Sigma = R S^2 R^T</code>, evaluates Mahalanobis distance across all pixels <code>(H, W)</code>, and alpha-composites Gaussians onto the canvas.</li>
+<li><code>fit_target_image()</code>: Optimizes the Gaussians with Adam to reconstruct a synthetic target pattern.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trap: &quot;Confusing <code>T_c2w</code> and <code>T_w2c</code> (or OpenCV vs OpenGL camera axes).&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> Always check two things: (a) does the dataset store <code>camera_to_world</code> (NeRF/Blender) or <code>world_to_camera</code> (COLMAP/OpenCV)? And (b) is <code>+Z</code> forward (OpenCV) or <code>-Z</code> forward (OpenGL/Blender)?</li>
+</ul>
+<ol class="clean">
+<li><strong>Trap: &quot;Why does 3DGS use <code>R S S^T R^T</code> instead of learning the 6 entries of <code>Sigma</code> directly?&quot;</strong></li>
+</ol>
+<ul class="clean">
+<li><em>Reality:</em> A covariance matrix must be <strong>symmetric positive semi-definite (PSD)</strong>. Gradient descent on raw matrix entries easily breaks PSD-ness (producing negative variances and NaNs). Factorizing <code>Sigma = R S S^T R^T</code> with <code>S = diag(exp(log_s))</code> guarantees PSD for <em>any</em> gradient step!</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run both implementation scripts:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/05_3d_vision_nerf_gaussian_splatting/implementations/pinhole_and_volume_rendering.py
+   python 05_computer_vision_and_transfer_learning/05_3d_vision_nerf_gaussian_splatting/implementations/gaussian_splat_2d_fitter.py</code></pre>
+<ol class="clean">
+<li>Complete <code>exercises/ex_01_gaussian_splat_2d.py</code> and verify with:</li>
+</ol>
+<pre><code>   python 05_computer_vision_and_transfer_learning/05_3d_vision_nerf_gaussian_splatting/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +785,209 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/gaussian_splat_2d_fitter.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Differentiable 2D Anisotropic Gaussian Splatting Fitter in PyTorch.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class GaussianSplat2D(nn.Module):
+    &quot;&quot;&quot;
+    Represents an image as K explicit 2D anisotropic Gaussians with
+    Sigma_k = R(theta_k) S(s_k) S(s_k)^T R(theta_k)^T.
+    &quot;&quot;&quot;
+
+    def __init__(self, num_gaussians: int = 32) -&gt; None:
+        super().__init__()
+        self.mu = nn.Parameter(torch.rand(num_gaussians, 2) * 2.0 - 1.0)  # [-1, 1]
+        self.log_scale = nn.Parameter(torch.full((num_gaussians, 2), -2.2))
+        self.theta = nn.Parameter(torch.zeros(num_gaussians))
+        self.color = nn.Parameter(torch.rand(num_gaussians, 3))
+        self.logit_alpha = nn.Parameter(torch.zeros(num_gaussians))
+
+    def forward(self, grid_xy: torch.Tensor) -&gt; torch.Tensor:
+        &quot;&quot;&quot;
+        Render Gaussians onto a (H, W, 2) coordinate grid in [-1, 1]^2.
+        Returns: (H, W, 3) RGB image in [0, 1].
+        &quot;&quot;&quot;
+        h, w, _ = grid_xy.shape
+        k = self.mu.shape[0]
+
+        scales = torch.exp(self.log_scale).clamp(min=1e-3, max=1.0)  # (K, 2)
+        cos_t = torch.cos(self.theta)
+        sin_t = torch.sin(self.theta)
+
+        # Build 2x2 rotation matrices R: (K, 2, 2)
+        R = torch.stack(
+            [
+                torch.stack([cos_t, -sin_t], dim=-1),
+                torch.stack([sin_t, cos_t], dim=-1),
+            ],
+            dim=-2,
+        )
+        # Sigma = R @ diag(s^2) @ R^T  -&gt;  inv(Sigma) = R @ diag(1 / s^2) @ R^T
+        inv_var = 1.0 / (scales ** 2 + 1e-6)  # (K, 2)
+        inv_sigma = R @ (inv_var.unsqueeze(-1) * R.transpose(-1, -2))  # (K, 2, 2)
+
+        # Difference (H, W, K, 2)
+        diff = grid_xy.unsqueeze(2) - self.mu.view(1, 1, k, 2)
+        # Mahalanobis distance: d^T inv_sigma d
+        mahal = torch.einsum(&quot;hwki,kij,hwkj-&gt;hwk&quot;, diff, inv_sigma, diff)
+        gauss = torch.exp(-0.5 * mahal)  # (H, W, K)
+
+        alpha = torch.sigmoid(self.logit_alpha).view(1, 1, k) * gauss  # (H, W, K)
+        rgb = torch.sigmoid(self.color).view(1, 1, k, 3)
+
+        # Soft additive/alpha-normalized splatting for clean 2D fitting
+        weights = alpha / (alpha.sum(dim=-1, keepdim=True) + 1e-5)
+        canvas = (weights.unsqueeze(-1) * rgb).sum(dim=2)
+        return canvas.clamp(0.0, 1.0)
+
+
+def fit_target_image() -&gt; None:
+    torch.manual_seed(42)
+    h, w = 32, 32
+    ys = torch.linspace(-1.0, 1.0, h)
+    xs = torch.linspace(-1.0, 1.0, w)
+    yy, xx = torch.meshgrid(ys, xs, indexing=&quot;ij&quot;)
+    grid_xy = torch.stack([xx, yy], dim=-1)  # (H, W, 2)
+
+    # Synthetic target: colorful diagonal circle + square
+    target = torch.zeros(h, w, 3)
+    dist = torch.sqrt((xx + 0.3) ** 2 + (yy + 0.2) ** 2)
+    target[dist &lt; 0.45] = torch.tensor([0.9, 0.2, 0.3])
+    box = (xx &gt; 0.1) &amp; (xx &lt; 0.7) &amp; (yy &gt; 0.0) &amp; (yy &lt; 0.6)
+    target[box] = torch.tensor([0.2, 0.7, 0.9])
+
+    model = GaussianSplat2D(num_gaussians=24)
+    opt = torch.optim.Adam(model.parameters(), lr=0.05)
+
+    for step in range(150):
+        opt.zero_grad()
+        pred = model(grid_xy)
+        loss = F.mse_loss(pred, target)
+        loss.backward()
+        opt.step()
+        if step in (0, 75, 149):
+            print(f&quot;Step {step:3d} | MSE={loss.item():.5f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    fit_target_image()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pinhole_and_volume_rendering.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Pinhole 3D-to-2D Camera Projection and NeRF Volumetric Ray-Marching.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+
+
+def invert_se3(T: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Exact rigid-body inverse of a (4, 4) SE(3) matrix: [R^T | -R^T t].&quot;&quot;&quot;
+    R = T[:3, :3]
+    t = T[:3, 3:4]
+    T_inv = torch.eye(4, dtype=T.dtype, device=T.device)
+    T_inv[:3, :3] = R.T
+    T_inv[:3, 3:4] = -R.T @ t
+    return T_inv
+
+
+def project_world_to_pixel(
+    points_w: torch.Tensor, K: torch.Tensor, T_w2c: torch.Tensor
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    Project (N, 3) world points onto pixel coordinates using intrinsics K (3, 3)
+    and world-to-camera extrinsics T_w2c (4, 4).
+    Returns:
+        pixels: (N, 2) (u, v)
+        valid_mask: (N,) boolean mask where Z_cam &gt; 1e-4
+    &quot;&quot;&quot;
+    n = points_w.shape[0]
+    ones = torch.ones((n, 1), dtype=points_w.dtype, device=points_w.device)
+    pts_hom = torch.cat([points_w, ones], dim=-1)  # (N, 4)
+
+    pts_cam = (T_w2c @ pts_hom.T).T[:, :3]  # (N, 3)
+    z = pts_cam[:, 2:3]
+    valid_mask = (z[:, 0] &gt; 1e-4)
+
+    uv_hom = (K @ pts_cam.T).T  # (N, 3)
+    pixels = uv_hom[:, :2] / z.clamp(min=1e-4)
+    return pixels, valid_mask
+
+
+def volume_render_rays(
+    rgb: torch.Tensor, sigma: torch.Tensor, deltas: torch.Tensor
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    NeRF volumetric ray-marching compositing:
+      C(r) = sum_i T_i * (1 - exp(-sigma_i * delta_i)) * c_i
+    Args:
+        rgb: (R, M, 3) predicted colors along R rays with M samples each
+        sigma: (R, M) predicted volume densities (&gt;= 0)
+        deltas: (R, M) step distances between adjacent samples
+    Returns:
+        comp_rgb: (R, 3) rendered pixel colors
+        weights: (R, M) compositing weights T_i * alpha_i
+    &quot;&quot;&quot;
+    alpha = 1.0 - torch.exp(-sigma * deltas)  # (R, M)
+    # Transmittance T_i = prod_{j &lt; i} (1 - alpha_j), starting with T_0 = 1
+    ones = torch.ones((alpha.shape[0], 1), dtype=alpha.dtype, device=alpha.device)
+    transmittance = torch.cumprod(torch.cat([ones, 1.0 - alpha + 1e-10], dim=-1), dim=-1)[:, :-1]
+    weights = transmittance * alpha  # (R, M)
+    comp_rgb = torch.sum(weights.unsqueeze(-1) * rgb, dim=1)  # (R, 3)
+    return comp_rgb, weights
+
+
+if __name__ == &quot;__main__&quot;:
+    K = torch.tensor([[500.0, 0.0, 320.0], [0.0, 500.0, 240.0], [0.0, 0.0, 1.0]])
+    T_c2w = torch.eye(4)
+    T_c2w[:3, 3] = torch.tensor([0.0, 0.0, -5.0])
+    T_w2c = invert_se3(T_c2w)
+
+    pts = torch.tensor([[0.0, 0.0, 0.0], [1.0, -0.5, 0.0]])
+    px, valid = project_world_to_pixel(pts, K, T_w2c)
+    print(&quot;Projected pixels:&quot;, px, &quot;Valid:&quot;, valid)
+
+    rgb = torch.rand(4, 64, 3)
+    sigma = torch.rand(4, 64) * 2.0
+    deltas = torch.full((4, 64), 0.05)
+    rendered, _ = volume_render_rays(rgb, sigma, deltas)
+    print(&quot;NeRF rendered ray colors shape:&quot;, rendered.shape)
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_05.05_0" data-ex="ex_05.05_0" data-idx="0"  /><label for="ex_05.05_0">Ex 05.5.1: Fit a set of 2D anisotropic Gaussians via differentiable splatting in PyTorch to reconstruct an image.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1000,127 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 05.5.1: Fit a set of 2D anisotropic Gaussians via differentiable splatting in PyTorch to reconstruct an image.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_gaussian_splat_2d.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 05.5.1: Pinhole 3D-to-2D Projection &amp; Differentiable 2D Gaussian Splatting.
+
+Complete the TODOs below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+
+
+def project_world_to_pixel(
+    points_w: torch.Tensor, K: torch.Tensor, T_c2w: torch.Tensor
+) -&gt; tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;
+    TODO 1: Given (N, 3) world points, (3, 3) intrinsics K, and (4, 4) camera-to-world
+    extrinsics T_c2w:
+      1. Invert T_c2w to get T_w2c!
+      2. Transform points_w (homogeneous) to camera coordinates (X_c, Y_c, Z_c).
+      3. Project via K and divide by Z_c to get (N, 2) pixel coordinates.
+      4. Return (pixels, valid_mask) where valid_mask is (Z_c &gt; 1e-4).
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement project_world_to_pixel&quot;)
+
+
+class GaussianSplat2D(nn.Module):
+    &quot;&quot;&quot;
+    TODO 2: Implement differentiable 2D anisotropic Gaussian splatting.
+      - Store learnable parameters: mu (K, 2), log_scale (K, 2), theta (K,),
+        color (K, 3), logit_alpha (K,).
+      - In forward(grid_xy) where grid_xy has shape (H, W, 2):
+        1. Compute scales = exp(log_scale).clamp(min=1e-3, max=1.0).
+        2. Build 2x2 rotation matrix R from theta and compute
+           inv_sigma = R @ diag(1 / scales^2) @ R^T.
+        3. Compute Mahalanobis distance d^T inv_sigma d for every pixel &amp; Gaussian.
+        4. Evaluate gauss = exp(-0.5 * mahal), alpha = sigmoid(logit_alpha) * gauss,
+           and blend sigmoid(color) across K Gaussians to return (H, W, 3) in [0, 1].
+    &quot;&quot;&quot;
+
+    def __init__(self, num_gaussians: int = 24) -&gt; None:
+        super().__init__()
+        raise NotImplementedError(&quot;Initialize GaussianSplat2D parameters&quot;)
+
+    def forward(self, grid_xy: torch.Tensor) -&gt; torch.Tensor:
+        raise NotImplementedError(&quot;Implement GaussianSplat2D forward&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 05.5.1 (Pinhole Projection + 2D Gaussian Splatting).&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import torch
+import torch.nn.functional as F
+
+from ex_01_gaussian_splat_2d import GaussianSplat2D, project_world_to_pixel
+
+
+def run_tests() -&gt; None:
+    # 1. Pinhole projection test (verifies T_c2w inversion)
+    K = torch.tensor([[500.0, 0.0, 320.0], [0.0, 500.0, 240.0], [0.0, 0.0, 1.0]])
+    T_c2w = torch.eye(4)
+    T_c2w[:3, 3] = torch.tensor([0.0, 0.0, -5.0])
+
+    pts = torch.tensor([[1.0, -0.5, 0.0], [0.0, 0.0, -10.0]])  # 2nd point is behind camera
+    pixels, valid = project_world_to_pixel(pts, K, T_c2w)
+    assert pixels.shape == (2, 2)
+    assert valid.tolist() == [True, False], f&quot;Expected [True, False], got {valid.tolist()}&quot;
+    assert torch.allclose(pixels[0], torch.tensor([420.0, 190.0]), atol=1e-4), (
+        f&quot;Expected [420.0, 190.0], got {pixels[0]}&quot;
+    )
+
+    # 2. Differentiable 2D Gaussian Splatting fit test
+    torch.manual_seed(7)
+    h, w = 24, 24
+    ys = torch.linspace(-1.0, 1.0, h)
+    xs = torch.linspace(-1.0, 1.0, w)
+    yy, xx = torch.meshgrid(ys, xs, indexing=&quot;ij&quot;)
+    grid_xy = torch.stack([xx, yy], dim=-1)
+
+    target = torch.zeros(h, w, 3)
+    mask = (xx ** 2 + yy ** 2) &lt; 0.35
+    target[mask] = torch.tensor([0.85, 0.25, 0.45])
+
+    model = GaussianSplat2D(num_gaussians=16)
+    opt = torch.optim.Adam(model.parameters(), lr=0.06)
+    for _ in range(120):
+        opt.zero_grad()
+        pred = model(grid_xy)
+        loss = F.mse_loss(pred, target)
+        loss.backward()
+        opt.step()
+
+    final_mse = loss.item()
+    assert final_mse &lt; 0.02, f&quot;2D Gaussian Splatting did not converge: MSE={final_mse:.4f}&quot;
+    print(f&quot;ALL TESTS PASSED for Ex 05.5.1! (Final 2DGS MSE={final_mse:.5f})&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1246,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

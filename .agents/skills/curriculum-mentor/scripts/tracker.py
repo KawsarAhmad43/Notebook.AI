@@ -22,6 +22,9 @@ def today_iso():
 def load_data():
     curriculum = json.loads(CURRICULUM_PATH.read_text(encoding="utf-8"))
     progress = json.loads(PROGRESS_PATH.read_text(encoding="utf-8"))
+    started = progress.setdefault("started_paths", {})
+    active = progress.get("active_career_path", "full_stack")
+    started.setdefault(active, today_iso())
     return curriculum, progress
 
 
@@ -323,6 +326,7 @@ def cmd_career(curriculum, progress, track_id):
     if track_id not in curriculum["career_paths"]:
         raise SystemExit(f"Unknown career path '{track_id}'. Choices: {', '.join(curriculum['career_paths'].keys())}")
     progress["active_career_path"] = track_id
+    progress.setdefault("started_paths", {}).setdefault(track_id, today_iso())
     track_topics = get_track_topics(curriculum, track_id)
     cur_tid = progress["current_topic"]
     in_track = any(t["id"] == cur_tid for _, t in track_topics)
@@ -338,6 +342,43 @@ def cmd_career(curriculum, progress, track_id):
                 break
     save_progress(curriculum, progress)
     print(f"Switched career path -> {track_id}; current topic: {progress['current_topic']}")
+
+
+def verify_topic_exercises(curriculum, progress, topic_id):
+    """Execute verify_*.py suites for a topic and record verification status."""
+    phase, topic = find_topic(curriculum, topic_id)
+    if not topic:
+        return False, f"Unknown topic id: {topic_id}"
+    ex_dir = ROOT / phase["folder"] / topic["folder"] / "exercises"
+    verifiers = sorted(ex_dir.glob("verify_*.py")) if ex_dir.exists() else []
+    if not verifiers:
+        return False, "No verify_*.py script found in exercises/."
+
+    logs = []
+    all_passed = True
+    for vf in verifiers:
+        try:
+            res = subprocess.run(
+                [sys.executable, vf.name],
+                cwd=str(ex_dir),
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            out = (res.stdout + "\n" + res.stderr).strip()
+            logs.append(f"$ python {vf.name} (exit={res.returncode})\n{out}")
+            if res.returncode != 0:
+                all_passed = False
+        except subprocess.TimeoutExpired:
+            all_passed = False
+            logs.append(f"$ python {vf.name} (TIMEOUT after 15s)")
+
+    tstate = progress["topics"][topic_id]
+    tstate["verified"] = all_passed
+    if all_passed:
+        tstate["exercises_done"] = list(range(len(topic["exercises"])))
+    save_progress(curriculum, progress, render=True)
+    return all_passed, "\n\n".join(logs)
 
 
 def cmd_review_due(curriculum, progress):

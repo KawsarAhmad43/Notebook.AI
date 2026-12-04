@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03.07 Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=03">Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</a> <span>/</span> <span>03.07</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 03 Topics</h3>
+        <a class="side-link" href="../01_linear_and_polynomial_regression/index.html"><span class="mono-id">○ 03.01</span><span>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</span></a><a class="side-link" href="../02_logistic_and_softmax_regression/index.html"><span class="mono-id">○ 03.02</span><span>Logistic &amp; Multiclass Softmax Regression (From Scratch)</span></a><a class="side-link" href="../03_knn_and_naive_bayes/index.html"><span class="mono-id">○ 03.03</span><span>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</span></a><a class="side-link" href="../04_svm_and_kernel_trick/index.html"><span class="mono-id">○ 03.04</span><span>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</span></a><a class="side-link" href="../05_trees_rf_and_adaboost/index.html"><span class="mono-id">○ 03.05</span><span>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</span></a><a class="side-link" href="../06_gradient_boosting_gbdt/index.html"><span class="mono-id">○ 03.06</span><span>Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</span></a><a class="side-link current" href="../07_clustering_kmeans_dbscan_hierarchical_gmm/index.html"><span class="mono-id">○ 03.07</span><span>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</span></a><a class="side-link" href="../08_dimensionality_reduction_pca_tsne_umap/index.html"><span class="mono-id">○ 03.08</span><span>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</span></a><a class="side-link" href="../09_semi_supervised_and_hybrid_ml/index.html"><span class="mono-id">○ 03.09</span><span>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</span></a><a class="side-link" href="../10_validation_calibration_and_experimentation/index.html"><span class="mono-id">○ 03.10</span><span>CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=03">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 03 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 03 / Topic 03.07 &middot; 03_classical_ml_and_experimentation/07_clustering_kmeans_dbscan_hierarchical_gmm</div>
+          <h1>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Applied ML</span><span class="pill">GenAI</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../01_applied_math_and_statistical_ml/03_matrix_calculus_and_svd/index.html">01.03 Jacobians, Hessians, Conditioning &amp; SVD</a><a class="pill warn" href="../../03_classical_ml_and_experimentation/03_knn_and_naive_bayes/index.html">03.03 k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>03.07 — Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you run an e-commerce platform with 500,000 users and zero labels. You want to discover natural user groups (bargain hunters, enterprise buyers, weekend browsers, or bots).</p>
+<ul class="clean">
+<li>If your groups are round blobs, <strong>K-Means++</strong> finds them in milliseconds.</li>
+<li>If your groups are nested hierarchies (taxonomy of products or genes), <strong>Agglomerative Hierarchical Clustering</strong> builds a full tree (dendrogram) so you can slice at any granularity.</li>
+<li>If your data has crescent shapes, rings, or noisy bot outliers, K-Means splits crescents in half — <strong>DBSCAN</strong> follows arbitrary density shapes and marks outliers as <code>-1</code>.</li>
+<li>If clusters overlap softly or stretch into tilted ellipses, <strong>Gaussian Mixture Models (GMM-EM)</strong> give you calibrated probabilities instead of hard cutoffs.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Two classic mistakes destroy clustering in production:</p>
+<ol class="clean">
+<li><strong>Running K-Means on unscaled features:</strong></li>
+</ol>
+<pre><code># Feature 0: annual_income ($20,000 - $200,000)
+# Feature 1: age (18 - 80)
+users = [[25000, 22], [26000, 65], [150000, 23], [151000, 66]]
+km = KMeansPlusPlus(k=2).fit(users)
+# Income differences (~125,000^2) completely drown out age differences (~43^2).
+# K-Means ignores age 100% unless you StandardScale first!</code></pre>
+<ol class="clean">
+<li><strong>Running K-Means on crescent moons or outliers:</strong></li>
+</ol>
+<pre><code># Crescent moons + one outlier at [4.0, 4.0]
+km = KMeansPlusPlus(k=2).fit(moons_with_outlier)
+# K-Means draws a straight Voronoi line cutting both moons in half,
+# AND forces the outlier [4.0, 4.0] into one of the clusters (pulling its centroid).</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. K-Means++ &amp; Lloyd&#x27;s Algorithm</h3>
+<p><strong>Goal:</strong> Partition $N$ points into $K$ spherical clusters by minimizing <strong>Inertia</strong> (sum of squared distances to each point&#x27;s assigned centroid):</p>
+<p>$$\text{Inertia} = \sum_{i=1}^{N} \|x_i - \mu_{c(i)}\|^2$$</p>
+<p>Why <strong>K-Means++</strong> instead of random centroids? Random init can place two centroids inside the same dense blob, trapping Lloyd&#x27;s algorithm in a bad local minimum.</p>
+<p><strong>K-Means++ Init:</strong></p>
+<ol class="clean">
+<li>Pick centroid $\mu_1$ uniformly at random from $X$.</li>
+<li>For every point $x$, compute $D(x)^2 = \min_{c \in \text{chosen}} \|x - c\|^2$.</li>
+<li>Pick the next centroid with probability $\frac{D(x)^2}{\sum_{z} D(z)^2}$ — points far away from existing centroids are much more likely to be picked.</li>
+</ol>
+<p><strong>Concrete 4-Point Loop:</strong></p>
+<p>Suppose $X = [0, 2, 10, 12]$ (1D) and initial centroids are $\mu_1 = 0, \mu_2 = 10$:</p>
+<ul class="clean">
+<li><strong>Assign:</strong> $0, 2 \to$ Cluster 0; $10, 12 \to$ Cluster 1.</li>
+<li><strong>Update:</strong> $\mu_1 = \frac{0+2}{2} = 1.0$, $\mu_2 = \frac{10+12}{2} = 11.0$.</li>
+<li><strong>Re-assign:</strong> assignments do not change $\implies$ converged! Inertia $= (0-1)^2 + (2-1)^2 + (10-11)^2 + (12-11)^2 = 4.0$.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Agglomerative Hierarchical Clustering</h3>
+<p>Start with $N$ singleton clusters (every point is its own cluster). Repeatedly merge the two closest clusters until $K$ clusters remain.</p>
+<p>How do you measure distance between two clusters $A$ and $B$?</p>
+<ul class="clean">
+<li><strong>Single Linkage:</strong> $\min_{a \in A, b \in B} d(a, b)$ — follows chains/moons, but sensitive to noise bridges.</li>
+<li><strong>Complete Linkage:</strong> $\max_{a \in A, b \in B} d(a, b)$ — produces tight, compact spheres.</li>
+<li><strong>Average Linkage (UPGMA):</strong> $\frac{1}{|A||B|}\sum_{a \in A, b \in B} d(a, b)$ — balanced middle ground.</li>
+</ul>
+<pre><code>Dendrogram (merge distances on vertical axis):
+  d=3.5 |         +-------+
+        |         |       |
+  d=1.2 |     +---+---+   |
+        |     |       |   |
+  d=0.4 |   +-+-+     |   |
+        |   A   B     C   D   &lt;-- cut at d=2.0 gives 2 clusters: {A,B,C} and {D}</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. DBSCAN (Density-Based Spatial Clustering)</h3>
+<p>Instead of centroids, DBSCAN defines clusters as <strong>dense neighborhoods separated by empty space</strong>:</p>
+<ul class="clean">
+<li><strong>$\varepsilon$ (<code>eps</code>):</strong> Neighborhood radius around a point.</li>
+<li><strong><code>min_samples</code>:</strong> Minimum points inside radius $\varepsilon$ (including the point itself) to be a <strong>Core Point</strong>.</li>
+<li><strong>Border Point:</strong> Fewer than <code>min_samples</code> neighbors, but sits within $\varepsilon$ of a Core Point.</li>
+<li><strong>Noise Point (<code>-1</code>):</strong> Neither Core nor Border.</li>
+</ul>
+<pre><code>  * * * *         (Core points: &gt;= min_samples inside eps circle)
+ * * * * *  ---   (Border point: inside a core point&#x27;s circle)
+                   x   (Noise point: isolated, labeled -1)</code></pre>
+<p>Any two Core Points within $\varepsilon$ of each other belong to the same cluster, so DBSCAN effortlessly traces crescent moons, rings, and arbitrary shapes while isolating outliers.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. 2D Gaussian Mixture Models (GMM) via EM</h3>
+<p>K-Means assumes every cluster is a hard-edged circle of equal size. <strong>GMM</strong> models data as a weighted sum of $K$ elliptical Gaussian distributions with mixing weights $\pi_k$, means $\mu_k$, and covariance matrices $\Sigma_k$.</p>
+<p><strong>Expectation-Maximization (EM) Loop:</strong></p>
+<ol class="clean">
+<li><strong>E-Step (Soft Responsibilities):</strong> For each point $x_n$ and cluster $k$, compute the probability that cluster $k$ generated $x_n$:</li>
+</ol>
+<p>$$\gamma_{nk} = \frac{\pi_k \, \mathcal{N}(x_n \mid \mu_k, \Sigma_k)}{\sum_{j=1}^{K} \pi_j \, \mathcal{N}(x_n \mid \mu_j, \Sigma_j)}$$</p>
+<ol class="clean">
+<li><strong>M-Step (Weighted Updates):</strong> Let $N_k = \sum_{n=1}^{N} \gamma_{nk}$:</li>
+</ol>
+<p>$$\pi_k = \frac{N_k}{N}, \qquad \mu_k = \frac{1}{N_k}\sum_{n=1}^{N} \gamma_{nk} x_n, \qquad \Sigma_k = \frac{1}{N_k}\sum_{n=1}^{N} \gamma_{nk}(x_n - \mu_k)(x_n - \mu_k)^T + \epsilon I$$</p>
+<p>(Adding $\epsilon I$, e.g. <code>1e-5</code>, prevents a singular covariance matrix if a cluster collapses onto 1 point.)</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<h3><code>implementations/clustering_scratch.py</code> (Zero-Dependency Pure Python)</h3>
+<ol class="clean">
+<li><strong><code>KMeansPlusPlus</code></strong> (lines 22–88): <code>_init_centroids</code> implements $D^2$ weighted sampling; <code>fit</code> alternates assignment + centroid averaging until centroid shift $&lt; \text{tol}$.</li>
+<li><strong><code>AgglomerativeClustering</code></strong> (lines 91–145): Precomputes the $N \times N$ Euclidean distance matrix, then merges the closest pair of active clusters according to <code>single</code>, <code>complete</code>, or <code>average</code> linkage and logs <code>merge_history_</code>.</li>
+<li><strong><code>DBSCAN</code></strong> (lines 148–190): <code>_region_query</code> finds all points within <code>eps^2</code>; <code>fit</code> uses a BFS queue to expand every Core Point&#x27;s density-reachable neighborhood and tags isolated points as <code>-1</code>.</li>
+<li><strong><code>GMM2D</code></strong> (lines 193–275): <code>_gaussian_2d_pdf</code> evaluates the exact 2D multivariate Gaussian density using closed-form $2\times 2$ determinant and inverse; <code>fit</code> initializes with <code>KMeansPlusPlus</code> and runs E-step / M-step until log-likelihood converges.</li>
+</ol>
+<h3><code>implementations/production_clustering.py</code></h3>
+<p>Shows <code>StandardScaler</code> + <code>KMeans</code>, <code>AgglomerativeClustering</code>, <code>DBSCAN</code>, and <code>GaussianMixture</code> with <code>silhouette_score</code> and <code>BIC</code>/<code>AIC</code> for choosing $K$.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<table><thead><tr><th>Algorithm</th><th>Shape Assumption</th><th>Handles Outliers?</th><th>Time Complexity</th><th>Best Industry Use</th></tr></thead><tbody><tr><td><strong>K-Means++</strong></td><td>Equal-variance spheres</td><td>No</td><td>$O(N K D \cdot \text{iters})$</td><td>Large-scale vector quantization, customer segments</td></tr><tr><td><strong>Hierarchical</strong></td><td>Arbitrary (via linkage)</td><td>Partially</td><td>$O(N^2 \text{ to } N^3)$</td><td>Small-to-medium taxonomies ($N &lt; 10\text{k}$)</td></tr><tr><td><strong>DBSCAN</strong></td><td>Arbitrary density</td><td>Yes (<code>-1</code>)</td><td>$O(N^2)$ or $O(N \log N)$ with KD-tree</td><td>Spatial/geo clustering, fraud outlier isolation</td></tr><tr><td><strong>GMM-EM</strong></td><td>Tilted ellipses (soft)</td><td>Softly (low density)</td><td>$O(N K D^2 \cdot \text{iters})$</td><td>Soft topic/embedding assignment, density estimation</td></tr></tbody></table>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Forgetting feature scaling:</strong> Euclidean distance in K-Means, Hierarchical, and DBSCAN is scale-sensitive. Always <code>StandardScaler</code> first unless features share units.</li>
+<li><strong>Choosing $K$ in GMM with log-likelihood alone:</strong> Adding more Gaussians <em>always</em> increases training log-likelihood. Use <strong>BIC</strong> ($\text{BIC} = -2 \ln L + p \ln N$) or <strong>AIC</strong> to penalize extra parameters.</li>
+<li><strong>DBSCAN in high dimensions:</strong> In 100+ dimensions, Euclidean distances concentrate (curse of dimensionality), making a single <code>eps</code> fail. Reduce dimensions with PCA/UMAP or use cosine distance first.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python implementations/clustering_scratch.py
+python exercises/ex_01_clustering.py
+python exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> Unlabeled data groups differently depending on shape: spherical (K-Means), nested trees (Hierarchical), arbitrary density (DBSCAN), or soft elliptical probabilities (GMM-EM).</p>
+            <ul class="clean"><li>K-Means++ smart initialization &amp; inertia.</li><li>Agglomerative Hierarchical Clustering (single/complete/average linkage &amp; dendrograms).</li><li>DBSCAN (eps, min_samples, core/border/noise points) handling crescents &amp; outliers.</li><li>Gaussian Mixture Models via Expectation-Maximization (soft E-step responsibilities, M-step covariance updates).</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">gamma_nk = pi_k N(x_n | mu_k, Sigma_k) / sum_j pi_j N(x_n | mu_j, Sigma_j)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Used for customer segmentation, embedding topic clustering, fraud outlier isolation, and vector quantization.</p>
+            <ul class="clean"><li>Running K-Means on crescent/ring clusters where DBSCAN succeeds, or forgetting to scale features before distance clustering.</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch K-Means++, Agglomerative Hierarchical Clustering, DBSCAN, and 2D GMM-EM.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 03.07 Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch K-Means++, Agglomerative Hierarchical Clustering, DBSCAN, and 2D GMM-EM.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/clustering_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+03.07 - Clustering: K-Means++, Hierarchical, DBSCAN &amp; 2D GMM-EM (From Scratch)
+==============================================================================
+Zero-dependency pure Python implementation of 4 core clustering algorithms:
+1. KMeansPlusPlus (D^2 weighted initialization + Lloyd&#x27;s loop + inertia)
+2. AgglomerativeClustering (single, complete, average linkage + merge history)
+3. DBSCAN (eps, min_samples, core/border/noise=-1 via BFS expansion)
+4. GMM2D (2D Gaussian Mixture Model via Expectation-Maximization)
+
+Run:
+    python implementations/clustering_scratch.py
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def sq_dist(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+def euclid_dist(a, b):
+    return math.sqrt(sq_dist(a, b))
+
+
+class KMeansPlusPlus:
+    &quot;&quot;&quot;K-Means with D^2 weighted K-Means++ initialization.&quot;&quot;&quot;
+
+    def __init__(self, k=3, max_iter=100, tol=1e-6, seed=42):
+        self.k = k
+        self.max_iter = max_iter
+        self.tol = tol
+        self.seed = seed
+        self.centroids = []
+        self.labels_ = []
+        self.inertia_ = 0.0
+
+    def _init_centroids(self, X):
+        rng = random.Random(self.seed)
+        centroids = [list(rng.choice(X))]
+        for _ in range(1, self.k):
+            dists = [min(sq_dist(x, c) for c in centroids) for x in X]
+            total = sum(dists)
+            if total == 0:
+                centroids.append(list(rng.choice(X)))
+                continue
+            r = rng.uniform(0.0, total)
+            cum = 0.0
+            chosen = X[-1]
+            for x, d in zip(X, dists):
+                cum += d
+                if cum &gt;= r:
+                    chosen = x
+                    break
+            centroids.append(list(chosen))
+        return centroids
+
+    def fit(self, X):
+        dim = len(X[0])
+        self.centroids = self._init_centroids(X)
+        labels = [0] * len(X)
+
+        for _ in range(self.max_iter):
+            # Assignment step
+            new_labels = []
+            inertia = 0.0
+            for x in X:
+                best_c, best_d = 0, float(&quot;inf&quot;)
+                for idx, c in enumerate(self.centroids):
+                    d = sq_dist(x, c)
+                    if d &lt; best_d:
+                        best_d = d
+                        best_c = idx
+                new_labels.append(best_c)
+                inertia += best_d
+
+            # Update step
+            new_centroids = [[0.0] * dim for _ in range(self.k)]
+            counts = [0] * self.k
+            for x, lbl in zip(X, new_labels):
+                counts[lbl] += 1
+                for j in range(dim):
+                    new_centroids[lbl][j] += x[j]
+
+            for c_idx in range(self.k):
+                if counts[c_idx] &gt; 0:
+                    new_centroids[c_idx] = [v / counts[c_idx] for v in new_centroids[c_idx]]
+                else:
+                    new_centroids[c_idx] = list(self.centroids[c_idx])
+
+            shift = sum(euclid_dist(a, b) for a, b in zip(self.centroids, new_centroids))
+            self.centroids = new_centroids
+            labels = new_labels
+            self.inertia_ = inertia
+            if shift &lt; self.tol:
+                break
+
+        self.labels_ = labels
+        return self
+
+
+class AgglomerativeClustering:
+    &quot;&quot;&quot;Bottom-up hierarchical clustering supporting single, complete, and average linkage.&quot;&quot;&quot;
+
+    def __init__(self, n_clusters=2, linkage=&quot;average&quot;):
+        if linkage not in (&quot;single&quot;, &quot;complete&quot;, &quot;average&quot;):
+            raise ValueError(&quot;linkage must be &#x27;single&#x27;, &#x27;complete&#x27;, or &#x27;average&#x27;&quot;)
+        self.n_clusters = n_clusters
+        self.linkage = linkage
+        self.labels_ = []
+        self.merge_history_ = []  # list of (cluster_a, cluster_b, distance, new_size)
+
+    def fit(self, X):
+        n = len(X)
+        # Precompute pairwise Euclidean distances
+        dist_mat = [[0.0] * n for _ in range(n)]
+        for i in range(n):
+            for j in range(i + 1, n):
+                d = euclid_dist(X[i], X[j])
+                dist_mat[i][j] = d
+                dist_mat[j][i] = d
+
+        # Active clusters: id -&gt; list of point indices
+        clusters = {i: [i] for i in range(n)}
+        self.merge_history_ = []
+
+        def cluster_distance(pts_a, pts_b):
+            if self.linkage == &quot;single&quot;:
+                return min(dist_mat[i][j] for i in pts_a for j in pts_b)
+            if self.linkage == &quot;complete&quot;:
+                return max(dist_mat[i][j] for i in pts_a for j in pts_b)
+            # average linkage (UPGMA)
+            total = sum(dist_mat[i][j] for i in pts_a for j in pts_b)
+            return total / (len(pts_a) * len(pts_b))
+
+        next_id = n
+        while len(clusters) &gt; self.n_clusters:
+            ids = list(clusters.keys())
+            best_pair = None
+            best_d = float(&quot;inf&quot;)
+            for idx_a in range(len(ids)):
+                for idx_b in range(idx_a + 1, len(ids)):
+                    ca, cb = ids[idx_a], ids[idx_b]
+                    d = cluster_distance(clusters[ca], clusters[cb])
+                    if d &lt; best_d:
+                        best_d = d
+                        best_pair = (ca, cb)
+
+            ca, cb = best_pair
+            merged = clusters.pop(ca) + clusters.pop(cb)
+            clusters[next_id] = merged
+            self.merge_history_.append((ca, cb, best_d, len(merged)))
+            next_id += 1
+
+        self.labels_ = [-1] * n
+        for cluster_idx, pts in enumerate(clusters.values()):
+            for p in pts:
+                self.labels_[p] = cluster_idx
+        return self
+
+
+class DBSCAN:
+    &quot;&quot;&quot;Density-Based Spatial Clustering of Applications with Noise.&quot;&quot;&quot;
+
+    def __init__(self, eps=0.5, min_samples=5):
+        self.eps = eps
+        self.min_samples = min_samples
+        self.labels_ = []
+
+    def _region_query(self, X, idx):
+        eps_sq = self.eps ** 2
+        return [j for j, xj in enumerate(X) if sq_dist(X[idx], xj) &lt;= eps_sq]
+
+    def fit(self, X):
+        n = len(X)
+        UNVISITED = -99
+        NOISE = -1
+        labels = [UNVISITED] * n
+        cluster_id = 0
+
+        for i in range(n):
+            if labels[i] != UNVISITED:
+                continue
+            neighbors = self._region_query(X, i)
+            if len(neighbors) &lt; self.min_samples:
+                labels[i] = NOISE
+                continue
+
+            # Expand density-reachable cluster
+            labels[i] = cluster_id
+            queue = list(neighbors)
+            head = 0
+            while head &lt; len(queue):
+                q = queue[head]
+                head += 1
+                if labels[q] == NOISE:
+                    labels[q] = cluster_id
+                if labels[q] != UNVISITED:
+                    continue
+                labels[q] = cluster_id
+                q_neighbors = self._region_query(X, q)
+                if len(q_neighbors) &gt;= self.min_samples:
+                    queue.extend(q_neighbors)
+
+            cluster_id += 1
+
+        self.labels_ = labels
+        return self
+
+
+class GMM2D:
+    &quot;&quot;&quot;
+    2D Gaussian Mixture Model trained with Expectation-Maximization (EM).
+    Uses closed-form 2x2 determinant and inverse so zero NumPy is required.
+    &quot;&quot;&quot;
+
+    def __init__(self, k=2, max_iter=100, tol=1e-5, reg_covar=1e-5, seed=42):
+        self.k = k
+        self.max_iter = max_iter
+        self.tol = tol
+        self.reg_covar = reg_covar
+        self.seed = seed
+        self.weights_ = []
+        self.means_ = []
+        self.covs_ = []
+        self.responsibilities_ = []
+        self.log_likelihoods_ = []
+
+    @staticmethod
+    def _gaussian_2d_pdf(x, mu, cov):
+        dx = x[0] - mu[0]
+        dy = x[1] - mu[1]
+        a, b = cov[0][0], cov[0][1]
+        c, d = cov[1][0], cov[1][1]
+        det = a * d - b * c
+        if det &lt;= 1e-18:
+            det = 1e-18
+        inv_det = 1.0 / det
+        # Inverse of [[a, b], [c, d]] is (1/det) * [[d, -b], [-c, a]]
+        quad = inv_det * (d * dx * dx - (b + c) * dx * dy + a * dy * dy)
+        norm = 1.0 / (2.0 * math.pi * math.sqrt(det))
+        return norm * math.exp(-0.5 * min(quad, 700.0))
+
+    def fit(self, X):
+        n = len(X)
+        # Initialize means with KMeans++ for stability
+        km = KMeansPlusPlus(k=self.k, max_iter=15, seed=self.seed).fit(X)
+        self.means_ = [list(m) for m in km.centroids]
+        self.weights_ = [1.0 / self.k] * self.k
+        self.covs_ = [[[1.0, 0.0], [0.0, 1.0]] for _ in range(self.k)]
+        self.log_likelihoods_ = []
+
+        prev_ll = -float(&quot;inf&quot;)
+        for _ in range(self.max_iter):
+            # E-step: compute responsibilities gamma_nk
+            resp = [[0.0] * self.k for _ in range(n)]
+            ll = 0.0
+            for i, x in enumerate(X):
+                weighted = [
+                    self.weights_[j] * self._gaussian_2d_pdf(x, self.means_[j], self.covs_[j])
+                    for j in range(self.k)
+                ]
+                denom = sum(weighted)
+                if denom &lt;= 1e-300:
+                    for j in range(self.k):
+                        resp[i][j] = 1.0 / self.k
+                    ll += math.log(1e-300)
+                else:
+                    for j in range(self.k):
+                        resp[i][j] = weighted[j] / denom
+                    ll += math.log(denom)
+
+            self.responsibilities_ = resp
+            self.log_likelihoods_.append(ll)
+            if abs(ll - prev_ll) &lt; self.tol:
+                break
+            prev_ll = ll
+
+            # M-step: update weights, means, and 2x2 covariances
+            for j in range(self.k):
+                nk = sum(resp[i][j] for i in range(n))
+                nk_safe = max(nk, 1e-8)
+                self.weights_[j] = nk / n
+                mx = sum(resp[i][j] * X[i][0] for i in range(n)) / nk_safe
+                my = sum(resp[i][j] * X[i][1] for i in range(n)) / nk_safe
+                self.means_[j] = [mx, my]
+
+                c00 = sum(resp[i][j] * (X[i][0] - mx) ** 2 for i in range(n)) / nk_safe
+                c01 = sum(resp[i][j] * (X[i][0] - mx) * (X[i][1] - my) for i in range(n)) / nk_safe
+                c11 = sum(resp[i][j] * (X[i][1] - my) ** 2 for i in range(n)) / nk_safe
+                self.covs_[j] = [
+                    [c00 + self.reg_covar, c01],
+                    [c01, c11 + self.reg_covar],
+                ]
+
+        return self
+
+    def predict(self, X):
+        preds = []
+        for x in X:
+            scores = [
+                self.weights_[j] * self._gaussian_2d_pdf(x, self.means_[j], self.covs_[j])
+                for j in range(self.k)
+            ]
+            preds.append(max(range(self.k), key=lambda j: scores[j]))
+        return preds
+
+
+def make_blobs_and_moons(seed=42):
+    rng = random.Random(seed)
+    # 2 elliptical blobs + 1 outlier
+    blobs = []
+    for _ in range(30):
+        blobs.append([rng.gauss(0.0, 0.35), rng.gauss(0.0, 0.8)])
+    for _ in range(30):
+        blobs.append([rng.gauss(3.5, 0.4), rng.gauss(3.5, 0.3)])
+
+    # 2 crescent moons
+    moons = []
+    for i in range(40):
+        t = math.pi * i / 39.0
+        moons.append([math.cos(t) + rng.gauss(0, 0.05), math.sin(t) + rng.gauss(0, 0.05)])
+    for i in range(40):
+        t = math.pi * i / 39.0
+        moons.append([1.0 - math.cos(t) + rng.gauss(0, 0.05), 0.5 - math.sin(t) + rng.gauss(0, 0.05)])
+    moons.append([4.0, 4.0])  # clear outlier
+    return blobs, moons
+
+
+if __name__ == &quot;__main__&quot;:
+    blobs, moons = make_blobs_and_moons()
+
+    km = KMeansPlusPlus(k=2, seed=42).fit(blobs)
+    print(f&quot;[K-Means++] Blobs inertia: {km.inertia_:.2f} | Centroids: {[[round(v, 2) for v in c] for c in km.centroids]}&quot;)
+
+    agg = AgglomerativeClustering(n_clusters=2, linkage=&quot;average&quot;).fit(blobs)
+    print(f&quot;[Agglomerative] Total merges: {len(agg.merge_history_)} | Last merge dist: {agg.merge_history_[-1][2]:.3f}&quot;)
+
+    gmm = GMM2D(k=2, seed=42).fit(blobs)
+    print(f&quot;[2D GMM-EM] Converged in {len(gmm.log_likelihoods_)} iters | Final LL: {gmm.log_likelihoods_[-1]:.2f}&quot;)
+    print(f&quot;            Weights: {[round(w, 3) for w in gmm.weights_]}&quot;)
+
+    km_moons = KMeansPlusPlus(k=2, seed=42).fit(moons)
+    db_moons = DBSCAN(eps=0.35, min_samples=4).fit(moons)
+    n_clusters_db = len({l for l in db_moons.labels_ if l &gt;= 0})
+    n_noise_db = sum(1 for l in db_moons.labels_ if l == -1)
+    print(f&quot;[DBSCAN on Moons+Outlier] Found {n_clusters_db} clusters, {n_noise_db} noise point(s)&quot;)
+    print(f&quot;  Outlier label in DBSCAN: {db_moons.labels_[-1]} (expected -1)&quot;)
+    print(f&quot;  Outlier label in KMeans: {km_moons.labels_[-1]} (forced into a cluster!)&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_clustering.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+03.07 - Production Clustering Patterns (Scikit-Learn)
+=====================================================
+Demonstrates feature scaling before distance clustering, Silhouette Score
+selection, and BIC selection for Gaussian Mixture Models.
+&quot;&quot;&quot;
+
+from sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans
+from sklearn.datasets import make_moons
+from sklearn.metrics import silhouette_score
+from sklearn.mixture import GaussianMixture
+from sklearn.preprocessing import StandardScaler
+
+
+def run_production_clustering():
+    X_raw, _ = make_moons(n_samples=400, noise=0.07, random_state=42)
+    X = StandardScaler().fit_transform(X_raw)
+
+    # 1. K-Means (fails on crescent moons)
+    km = KMeans(n_clusters=2, init=&quot;k-means++&quot;, n_init=&quot;auto&quot;, random_state=42).fit(X)
+    print(f&quot;[K-Means++] Silhouette on Moons: {silhouette_score(X, km.labels_):.3f}&quot;)
+
+    # 2. Agglomerative Clustering (single linkage can chain along moons)
+    agg = AgglomerativeClustering(n_clusters=2, linkage=&quot;single&quot;).fit(X)
+    print(f&quot;[Agglomerative Single] Silhouette: {silhouette_score(X, agg.labels_):.3f}&quot;)
+
+    # 3. DBSCAN (handles arbitrary density shapes + noise)
+    db = DBSCAN(eps=0.3, min_samples=5).fit(X)
+    n_clusters = len(set(db.labels_) - {-1})
+    print(f&quot;[DBSCAN] Clusters found: {n_clusters} | Noise points: {(db.labels_ == -1).sum()}&quot;)
+
+    # 4. GMM with BIC model selection
+    for k in [2, 4]:
+        gmm = GaussianMixture(n_components=k, covariance_type=&quot;full&quot;, random_state=42).fit(X)
+        print(f&quot;[GMM k={k}] BIC: {gmm.bic(X):.1f} | AIC: {gmm.aic(X):.1f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_production_clustering()
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_03.07_0" data-ex="ex_03.07_0" data-idx="0"  /><label for="ex_03.07_0">Ex 03.7.1: Implement K-Means++, DBSCAN, Hierarchical Clustering, and GMM-EM from scratch and compare on blobs vs moons.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 03.07 Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 03.7.1: Implement K-Means++, DBSCAN, Hierarchical Clustering, and GMM-EM from scratch and compare on blobs vs moons.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_clustering.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 03.7.1: Clustering Algorithms From Scratch
+===================================================
+Complete the 3 TODO functions in zero-dependency pure Python, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def sq_dist(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+def kmeans_pp_init(X, k, seed=42):
+    &quot;&quot;&quot;
+    Initialize k centroids using K-Means++ (D^2 weighted sampling):
+      1. Pick centroids[0] uniformly at random from X using rng = random.Random(seed).
+      2. For each remaining centroid 1..k-1:
+           - For each point x in X, compute D(x)^2 = min_{c in centroids} sq_dist(x, c).
+           - Sample the next centroid with probability proportional to D(x)^2.
+    Return a list of k centroid lists.
+    &quot;&quot;&quot;
+    # TODO: Implement K-Means++ initialization
+    raise NotImplementedError
+
+
+def dbscan_cluster(X, eps, min_samples):
+    &quot;&quot;&quot;
+    Implement DBSCAN returning a list of integer labels of length len(X):
+      - Noise points have label -1.
+      - Clusters are labeled 0, 1, 2, ...
+      - A point p is a core point if count(q in X : sq_dist(p, q) &lt;= eps^2) &gt;= min_samples.
+    Hint: Use a queue (BFS) to expand density-reachable points from each core point.
+    &quot;&quot;&quot;
+    # TODO: Implement DBSCAN
+    raise NotImplementedError
+
+
+def gmm_e_step_2d(X, weights, means, covs):
+    &quot;&quot;&quot;
+    Compute the E-step responsibility matrix gamma (shape N x K) for a 2D GMM:
+      gamma[n][k] = weights[k] * N(X[n] | means[k], covs[k]) / sum_j(weights[j] * N(X[n] | means[j], covs[j]))
+    where each covs[k] is a 2x2 matrix [[a, b], [c, d]].
+    Return (responsibilities, total_log_likelihood).
+    &quot;&quot;&quot;
+    # TODO: Implement 2D Gaussian PDF and E-step responsibilities
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 03.7.1 (ex_01_clustering.py).
+Run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import ex_01_clustering as ex
+
+
+def test_kmeans_pp():
+    X = [[0.0, 0.0], [0.1, 0.0], [10.0, 10.0], [10.1, 10.0]]
+    centroids = ex.kmeans_pp_init(X, k=2, seed=42)
+    assert len(centroids) == 2
+    # One centroid should be near (0,0) and the other near (10,10)
+    xs = sorted(c[0] for c in centroids)
+    assert xs[0] &lt; 1.0 and xs[1] &gt; 9.0, f&quot;Expected well-separated centroids, got {centroids}&quot;
+    print(&quot;[PASS] kmeans_pp_init&quot;)
+
+
+def test_dbscan_moons_and_outlier():
+    # Two separated dense clusters + 1 outlier
+    X = [[0.0, 0.0], [0.2, 0.0], [0.0, 0.2], [0.2, 0.2]] + \
+        [[5.0, 5.0], [5.2, 5.0], [5.0, 5.2], [5.2, 5.2]] + \
+        [[20.0, 20.0]]
+    labels = ex.dbscan_cluster(X, eps=0.35, min_samples=3)
+    assert len(labels) == len(X)
+    assert labels[-1] == -1, f&quot;Expected outlier label -1, got {labels[-1]}&quot;
+    assert len(set(labels[:4])) == 1 and labels[0] &gt;= 0
+    assert len(set(labels[4:8])) == 1 and labels[4] &gt;= 0
+    assert labels[0] != labels[4]
+    print(&quot;[PASS] dbscan_cluster&quot;)
+
+
+def test_gmm_e_step():
+    X = [[0.0, 0.0], [10.0, 10.0]]
+    weights = [0.5, 0.5]
+    means = [[0.0, 0.0], [10.0, 10.0]]
+    covs = [[[1.0, 0.0], [0.0, 1.0]], [[1.0, 0.0], [0.0, 1.0]]]
+    resp, ll = ex.gmm_e_step_2d(X, weights, means, covs)
+    assert len(resp) == 2 and len(resp[0]) == 2
+    assert resp[0][0] &gt; 0.999 and resp[1][1] &gt; 0.999
+    assert math.isfinite(ll)
+    print(f&quot;[PASS] gmm_e_step_2d (LL={ll:.3f})&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_kmeans_pp()
+    test_dbscan_moons_and_outlier()
+    test_gmm_e_step()
+    print(&quot;\nAll 03.07 verification checks passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/06_gradient_boosting_gbdt/index.html">&larr; 03.06 Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/08_dimensionality_reduction_pca_tsne_umap/index.html">03.08 Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch) &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "03.07";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

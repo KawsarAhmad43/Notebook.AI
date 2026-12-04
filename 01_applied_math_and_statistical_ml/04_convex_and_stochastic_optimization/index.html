@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Optimization Dynamics, Lagrange Duals &amp; Bayesian HPO (TPE)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\01_applied_math_and_statistical_ml\04_convex_and_stochastic_optimization]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,103 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>01.04 — Optimization Dynamics, Lagrange Duals &amp; Bayesian HPO (TPE)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Training models efficiently requires understanding two things:</p>
+<ol class="clean">
+<li><strong>Parameter Optimization:</strong> Why vanilla gradient descent oscillates in steep ravines and stalls on saddle points, while Momentum and Adam glide through them.</li>
+<li><strong>Hyperparameter Optimization (HPO):</strong> Why blind Grid Search over 8 hyperparameters burns 20x more GPU hours than <strong>Tree-structured Parzen Estimators (TPE / Optuna)</strong> paired with early stopping (<strong>ASHA / MedianPruner</strong>).</li>
+</ol>
+<p><strong>Real ML Problem:</strong> You have 4 hyperparameters (<code>lr</code>, <code>weight_decay</code>, <code>dropout</code>, <code>label_smoothing</code>) and a budget of 35 training runs. Grid search with 3 values per axis requires <code>3^4 = 81</code> full runs (and 8 axes would need <code>6,561</code> runs!). Meanwhile, your inner optimizer is stuck zig-zagging across a ravine with condition number <code>kappa = 500</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code># Ravine: f(x, y) = 0.05 * x^2 + 25.0 * y^2  (steep along y, flat along x)
+x, y = 8.0, 0.5
+lr = 0.045  # just above stability limit 2 / 50 = 0.04
+
+for step in range(10):
+    gx, gy = 0.1 * x, 50.0 * y
+    x -= lr * gx
+    y -= lr * gy
+# y diverges: 0.5 -&gt; -0.625 -&gt; +0.781 -&gt; ... -&gt; +inf!
+# If you lower lr to 0.01 to keep y stable, x barely moves toward 0!</code></pre>
+<p><strong>Why it broke:</strong> A single global learning rate cannot simultaneously be small enough for the steep axis (<code>curvature = 50</code>) and large enough for the flat axis (<code>curvature = 0.1</code>).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Saddle Points vs Local Minima in High Dimensions</h3>
+<p>In 1D, a zero-gradient point is usually a minimum or maximum. In <code>d = 1,000,000</code> dimensions, a critical point is only a local minimum if <strong>all</strong> <code>1,000,000</code> Hessian eigenvalues are positive (<code>~ (1/2)^d</code> probability!). Almost all zero-gradient points in deep learning are <strong>saddle points</strong> (positive curvature in some directions, negative in others).</p>
+<ul class="clean">
+<li><strong>Momentum</strong> accumulates velocity <code>v = beta * v + grad</code>, canceling out high-frequency zig-zags in steep ravines while accelerating down flat valleys.</li>
+<li><strong>Adam</strong> divides each parameter&#x27;s update by its own running RMS gradient magnitude <code>sqrt(v_hat)</code>, giving flat directions a larger effective step size and steep directions a smaller one.</li>
+</ul>
+<h3>B. Lagrangian Multipliers &amp; KKT Intuition</h3>
+<p>Constrained optimization (<code>minimize f(x)</code> subject to <code>g_i(x) &lt;= 0</code>) converts constraints into penalties:</p>
+<pre><code>L(x, lambda) = f(x) + sum_i lambda_i g_i(x),   with lambda_i &gt;= 0</code></pre>
+<p><strong>KKT Complementary Slackness:</strong> At the optimum <code>x<em></code>, </em><em><code>lambda_i </em> g_i(x<em>) = 0</code></em>* for every constraint:</p>
+<ul class="clean">
+<li>Either the constraint is <strong>inactive</strong> (<code>g_i(x*) &lt; 0</code>), so the multiplier is zero (<code>lambda_i = 0</code>, constraint has no effect),</li>
+<li>Or the constraint is <strong>active</strong> (<code>g_i(x*) = 0</code>), and <code>lambda_i &gt; 0</code> pushes back against <code>f(x)</code> (this is why only Support Vectors sitting on the margin have non-zero <code>alpha_i</code> in SVMs!).</li>
+</ul>
+<h3>C. Grid vs Random vs TPE (Optuna) + MedianPruner</h3>
+<ul class="clean">
+<li><strong>Grid Search:</strong> Wastes budget testing identical values of unimportant hyperparameters (<code>3^4 = 81</code> runs only tests 3 distinct values of <code>lr</code>).</li>
+<li><strong>Random Search:</strong> Tests <code>N</code> distinct values of every hyperparameter simultaneously.</li>
+<li><strong>TPE (Tree-structured Parzen Estimator):</strong> Splits past trials into <strong>good</strong> <code>l(x)</code> (top <code>gamma = 25%</code>) and <strong>bad</strong> <code>g(x)</code> (bottom <code>75%</code>), fits Kernel Density Estimates to both, and picks the next candidate maximizing <strong><code>l(x) / g(x)</code></strong> (proportional to Expected Improvement).</li>
+<li><strong>MedianPruner / ASHA:</strong> Checks intermediate validation loss at epochs 2 and 5. If a trial is worse than the median of previous trials at that epoch, kill it immediately and save the GPU hours!</li>
+</ul>
+<pre><code>  All past trials sorted by val_loss
+  [ Top 25% -&gt; fit KDE l(x) ]   [ Bottom 75% -&gt; fit KDE g(x) ]
+               \                        /
+                +---&gt; pick x maximizing l(x) / g(x)</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/optimization_and_tpe.py</code>)</h2>
+<ol class="clean">
+<li><code>demo_ravine_optimizers()</code>: Runs 80 steps of Vanilla GD, Momentum (<code>beta=0.9</code>), and Adam on <code>0.05 x^2 + 25 y^2</code> (<code>kappa = 500</code>), showing Adam reaching near-zero loss while Vanilla GD stalls.</li>
+<li><code>demo_kkt_intuition()</code>: Verifies <code>lambda<em> </em> g(x*) = 0</code> on both an active (<code>x &lt;= 2</code>) and inactive (<code>x &lt;= 6</code>) constraint for <code>f(x) = (x - 4)^2</code>.</li>
+<li><code>tpe_suggest()</code> &amp; <code>should_prune_median()</code>: Pure-Python 1D KDE per hyperparameter dimension maximizing <code>prod_d l_d(x_d) / g_d(x_d)</code> paired with early stopping at epochs 2 and 5.</li>
+<li><code>demo_tpe_vs_random()</code>: Benchmarks 35 trials of Random Search (<code>350</code> epochs) vs TPE + MedianPruner, achieving lower validation loss in roughly half the total epochs.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<ul class="clean">
+<li><strong>Interview Trap:</strong> &quot;Should I run Grid Search over 8 hyperparameters?&quot; <strong>Never.</strong> Use Random Search or TPE (Optuna) with log-uniform priors for learning rates/weight decay, plus ASHA/MedianPruner.</li>
+<li><strong>Pruning Trap:</strong> Don&#x27;t prune at epoch 1 on models with learning-rate warmup or cosine schedules where slow-start configs look bad early but win at the end—set a warmup grace period (<code>n_warmup_steps</code>).</li>
+<li><strong>Large-Scale LLM Reality:</strong> Full HPO is too expensive for 70B models; frontier labs use <strong>muP (Maximal Update Parametrization)</strong> to transfer optimal hyperparameters from a 100M proxy model to 70B.</li>
+</ul>
+<p><strong>Run &amp; Verify:</strong></p>
+<pre><code>python 01_applied_math_and_statistical_ml/04_convex_and_stochastic_optimization/implementations/optimization_and_tpe.py
+python 01_applied_math_and_statistical_ml/04_convex_and_stochastic_optimization/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +719,278 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/optimization_and_tpe.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+01.04 — Optimization Dynamics, Lagrange Duals &amp; Bayesian HPO / TPE (Pure Python)
+
+Demonstrates:
+1. Saddle point &amp; ill-conditioned ravine: Vanilla GD vs Momentum vs Adam.
+2. Lagrangian &amp; KKT complementary slackness on a constrained quadratic problem.
+3. From-scratch Tree-structured Parzen Estimator (TPE) + MedianPruner vs Random Search
+   on a multi-hyperparameter ML training surrogate.
+&quot;&quot;&quot;
+
+import math
+import random
+import statistics
+
+
+# ---------------------------------------------------------------------------
+# 1. Part A: Optimization Landscapes (Ravine &amp; Saddle Point)
+# ---------------------------------------------------------------------------
+
+def ravine_loss_and_grad(x: float, y: float) -&gt; tuple[float, tuple[float, float]]:
+    &quot;&quot;&quot;f(x, y) = 0.05 * x^2 + 25.0 * y^2  (condition number kappa = 500).&quot;&quot;&quot;
+    loss = 0.05 * x * x + 25.0 * y * y
+    return loss, (0.1 * x, 50.0 * y)
+
+
+def demo_ravine_optimizers() -&gt; None:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART A: Ill-Conditioned Ravine (kappa = 500): GD vs Momentum vs Adam&quot;)
+    print(&quot;=&quot; * 65)
+    start = (8.0, 0.5)
+    steps = 80
+
+    # 1. Vanilla GD (lr=0.038 is right below 2/50 = 0.04 stability limit!)
+    x, y = start
+    lr_gd = 0.038
+    for _ in range(steps):
+        _, (gx, gy) = ravine_loss_and_grad(x, y)
+        x -= lr_gd * gx
+        y -= lr_gd * gy
+    loss_gd, _ = ravine_loss_and_grad(x, y)
+
+    # 2. GD + Momentum (beta=0.9)
+    x_m, y_m = start
+    vx, vy = 0.0, 0.0
+    lr_mom, beta = 0.015, 0.9
+    for _ in range(steps):
+        _, (gx, gy) = ravine_loss_and_grad(x_m, y_m)
+        vx = beta * vx + gx
+        vy = beta * vy + gy
+        x_m -= lr_mom * vx
+        y_m -= lr_mom * vy
+    loss_mom, _ = ravine_loss_and_grad(x_m, y_m)
+
+    # 3. Adam (per-coordinate adaptive scaling)
+    x_a, y_a = start
+    mx, my, vx_a, vy_a = 0.0, 0.0, 0.0, 0.0
+    lr_adam, b1, b2, eps = 0.15, 0.9, 0.999, 1e-8
+    for t in range(1, steps + 1):
+        _, (gx, gy) = ravine_loss_and_grad(x_a, y_a)
+        mx = b1 * mx + (1.0 - b1) * gx
+        my = b1 * my + (1.0 - b1) * gy
+        vx_a = b2 * vx_a + (1.0 - b2) * gx * gx
+        vy_a = b2 * vy_a + (1.0 - b2) * gy * gy
+        mx_hat = mx / (1.0 - b1 ** t)
+        my_hat = my / (1.0 - b1 ** t)
+        vx_hat = vx_a / (1.0 - b2 ** t)
+        vy_hat = vy_a / (1.0 - b2 ** t)
+        x_a -= lr_adam * mx_hat / (math.sqrt(vx_hat) + eps)
+        y_a -= lr_adam * my_hat / (math.sqrt(vy_hat) + eps)
+    loss_adam, _ = ravine_loss_and_grad(x_a, y_a)
+
+    print(f&quot;After {steps} steps from {start}:&quot;)
+    print(f&quot;  Vanilla GD (lr=0.038):  loss = {loss_gd:.5f} at ({x:.3f}, {y:.3f})&quot;)
+    print(f&quot;  Momentum   (beta=0.9):  loss = {loss_mom:.5f} at ({x_m:.3f}, {y_m:.3f})&quot;)
+    print(f&quot;  Adam       (lr=0.15):   loss = {loss_adam:.5f} at ({x_a:.3f}, {y_a:.3f})\n&quot;)
+
+
+# ---------------------------------------------------------------------------
+# 2. Part B: Lagrangian &amp; KKT Complementary Slackness
+# ---------------------------------------------------------------------------
+
+def demo_kkt_intuition() -&gt; None:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART B: KKT Complementary Slackness (Constrained Optimization)&quot;)
+    print(&quot;=&quot; * 65)
+    # Minimize f(x) = (x - 4)^2 subject to g(x) = x - 2 &lt;= 0 (so x &lt;= 2).
+    # Unconstrained min is x=4 (infeasible). Active constraint pins x* = 2.
+    # Stationarity: df/dx + lambda * dg/dx = 2(x - 4) + lambda * 1 = 0 =&gt; lambda* = 4.
+    x_star = 2.0
+    lambda_star = 4.0
+    g_val = x_star - 2.0
+    print(f&quot;Active constraint: x*={x_star}, g(x*)={g_val:.1f}, lambda*={lambda_star:.1f}&quot;)
+    print(f&quot;Complementary slackness lambda*g(x*) = {lambda_star * g_val:.1f} (must be 0!)&quot;)
+
+    # If constraint were x &lt;= 6 (inactive at x=4), then g(4) = -2 &lt; 0 =&gt; lambda* = 0.
+    print(&quot;Inactive constraint (x &lt;= 6): x*=4.0, g(4)=-2.0 &lt; 0 =&gt; lambda*=0.0\n&quot;)
+
+
+# ---------------------------------------------------------------------------
+# 3. Part C: From-Scratch TPE (Tree-structured Parzen Estimator) + MedianPruner
+# ---------------------------------------------------------------------------
+
+def kde_density(x: float, samples: list[float], bandwidth: float) -&gt; float:
+    &quot;&quot;&quot;1D Gaussian Kernel Density Estimate.&quot;&quot;&quot;
+    inv_bw = 1.0 / max(bandwidth, 1e-6)
+    norm = inv_bw / math.sqrt(2.0 * math.pi)
+    total = 0.0
+    for s in samples:
+        z = (x - s) * inv_bw
+        total += math.exp(-0.5 * z * z)
+    return total / len(samples) * norm
+
+
+def tpe_suggest(
+    trials: list[tuple[list[float], float]],
+    bounds: list[tuple[float, float]],
+    rng: random.Random,
+    gamma: float = 0.25,
+    n_startup: int = 8,
+    n_candidates: int = 40,
+) -&gt; list[float]:
+    &quot;&quot;&quot;
+    Propose next hyperparameter vector x maximizing l(x) / g(x):
+      - l(x): KDE over top gamma fraction of completed trials
+      - g(x): KDE over remaining (1 - gamma) trials
+    &quot;&quot;&quot;
+    if len(trials) &lt; n_startup:
+        return [rng.uniform(lo, hi) for lo, hi in bounds]
+
+    sorted_trials = sorted(trials, key=lambda t: t[1])
+    n_good = max(2, int(math.ceil(gamma * len(sorted_trials))))
+    good_params = [t[0] for t in sorted_trials[:n_good]]
+    bad_params = [t[0] for t in sorted_trials[n_good:]]
+    if not bad_params:
+        return [rng.uniform(lo, hi) for lo, hi in bounds]
+
+    dim = len(bounds)
+    # Propose per-dimension candidates and score via product of 1D KDE ratios
+    best_x: list[float] = []
+    best_ei_score = -1.0
+
+    for _ in range(n_candidates):
+        cand = []
+        ei_ratio = 1.0
+        for d_idx, (lo, hi) in enumerate(bounds):
+            good_d = [p[d_idx] for p in good_params]
+            bad_d = [p[d_idx] for p in bad_params]
+            bw_good = max(0.05 * (hi - lo), statistics.pstdev(good_d) * 1.06)
+            bw_bad = max(0.05 * (hi - lo), statistics.pstdev(bad_d) * 1.06)
+
+            # Sample candidate from one of the good KDE components 70% of the time
+            if rng.random() &lt; 0.7:
+                center = rng.choice(good_d)
+                val = min(hi, max(lo, rng.gauss(center, bw_good)))
+            else:
+                val = rng.uniform(lo, hi)
+            cand.append(val)
+
+            l_val = kde_density(val, good_d, bw_good) + 1e-12
+            g_val = kde_density(val, bad_d, bw_bad) + 1e-12
+            ei_ratio *= l_val / g_val
+
+        if ei_ratio &gt; best_ei_score:
+            best_ei_score = ei_ratio
+            best_x = cand
+
+    return best_x
+
+
+def should_prune_median(
+    step: int, current_loss: float, history_by_step: dict[int, list[float]]
+) -&gt; bool:
+    &quot;&quot;&quot;Prune trial if its intermediate loss is worse than the median of prior trials.&quot;&quot;&quot;
+    past = history_by_step.get(step, [])
+    if len(past) &lt; 5:
+        return False
+    return current_loss &gt; statistics.median(past)
+
+
+def simulate_training_curve(params: list[float], n_epochs: int = 10) -&gt; list[float]:
+    &quot;&quot;&quot;
+    Surrogate 4-hyperparameter ML training objective:
+      params = [log10_lr, log10_wd, dropout, label_smooth]
+      Optimum near: [-3.0, -4.0, 0.2, 0.1] -&gt; final val loss ~ 0.15
+    &quot;&quot;&quot;
+    lr, wd, drop, ls = params
+    base_loss = (
+        0.8 * ((lr + 3.0) ** 2)
+        + 0.3 * ((wd + 4.0) ** 2)
+        + 1.5 * ((drop - 0.2) ** 2)
+        + 1.0 * ((ls - 0.1) ** 2)
+        + 0.15
+    )
+    # Exponentially decaying curve toward base_loss
+    return [base_loss + 1.5 * math.exp(-0.45 * (ep + 1)) for ep in range(n_epochs)]
+
+
+def demo_tpe_vs_random() -&gt; None:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART C: Random Search vs TPE + MedianPruner (4 Hyperparameters)&quot;)
+    print(&quot;=&quot; * 65)
+    bounds = [(-5.0, -1.0), (-6.0, -1.0), (0.0, 0.6), (0.0, 0.3)]
+    n_trials = 35
+    n_epochs = 10
+
+    # 1. Random Search (full epochs every trial)
+    rng_rand = random.Random(42)
+    best_rand = float(&quot;inf&quot;)
+    rand_epochs_used = 0
+    for _ in range(n_trials):
+        p = [rng_rand.uniform(lo, hi) for lo, hi in bounds]
+        curve = simulate_training_curve(p, n_epochs=n_epochs)
+        rand_epochs_used += n_epochs
+        best_rand = min(best_rand, curve[-1])
+
+    # 2. TPE + MedianPruner
+    rng_tpe = random.Random(42)
+    completed_trials: list[tuple[list[float], float]] = []
+    history_by_step: dict[int, list[float]] = {ep: [] for ep in range(n_epochs)}
+    best_tpe = float(&quot;inf&quot;)
+    tpe_epochs_used = 0
+    pruned_count = 0
+
+    for _ in range(n_trials):
+        p = tpe_suggest(completed_trials, bounds, rng_tpe)
+        curve = simulate_training_curve(p, n_epochs=n_epochs)
+        pruned = False
+        for ep, loss_val in enumerate(curve):
+            tpe_epochs_used += 1
+            history_by_step[ep].append(loss_val)
+            if ep in (2, 5) and should_prune_median(ep, loss_val, history_by_step):
+                pruned = True
+                pruned_count += 1
+                break
+        if not pruned:
+            final_loss = curve[-1]
+            completed_trials.append((p, final_loss))
+            best_tpe = min(best_tpe, final_loss)
+
+    print(f&quot;Random Search:     best val_loss = {best_rand:.4f}, epochs used = {rand_epochs_used}&quot;)
+    print(
+        f&quot;TPE + MedianPrune: best val_loss = {best_tpe:.4f}, epochs used = {tpe_epochs_used} &quot;
+        f&quot;({pruned_count}/{n_trials} trials pruned early!)&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    demo_ravine_optimizers()
+    demo_kkt_intuition()
+    demo_tpe_vs_random()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_01.04_0" data-ex="ex_01.04_0" data-idx="0"  /><label for="ex_01.04_0">Ex 01.4.1: Benchmark Random Search vs TPE (Optuna) with MedianPruner on a multi-hyperparameter objective.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1003,162 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 01.4.1: Benchmark Random Search vs TPE (Optuna) with MedianPruner on a multi-hyperparameter objective.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_opt_tpe.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 01.4.1 — Momentum, KKT Slackness, TPE Sampler &amp; MedianPruner
+
+Fill in the 4 functions marked with TODO.
+Run verification with:
+    python 01_applied_math_and_statistical_ml/04_convex_and_stochastic_optimization/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import random
+import statistics
+
+
+def gd_with_momentum_step(
+    params: list[float],
+    grads: list[float],
+    velocity: list[float],
+    lr: float,
+    beta: float = 0.9,
+) -&gt; tuple[list[float], list[float]]:
+    &quot;&quot;&quot;
+    Perform one step of classical momentum GD:
+        v_new[i] = beta * velocity[i] + grads[i]
+        p_new[i] = params[i] - lr * v_new[i]
+    Returns:
+        (p_new, v_new)
+    &quot;&quot;&quot;
+    # TODO: Implement momentum update step
+    raise NotImplementedError
+
+
+def check_kkt_complementary_slackness(
+    g_vals: list[float], lambdas: list[float], tol: float = 1e-6
+) -&gt; bool:
+    &quot;&quot;&quot;
+    Check KKT feasibility and complementary slackness for inequality constraints g_i(x) &lt;= 0:
+      1. Primal feasibility: g_i &lt;= tol for all i
+      2. Dual feasibility:   lambda_i &gt;= -tol for all i
+      3. Complementary slackness: |lambda_i * g_i| &lt;= tol for all i
+    &quot;&quot;&quot;
+    # TODO: Implement KKT check
+    raise NotImplementedError
+
+
+def should_prune_median(
+    step: int, current_loss: float, history_by_step: dict[int, list[float]]
+) -&gt; bool:
+    &quot;&quot;&quot;
+    Return True if len(history_by_step.get(step, [])) &gt;= 4 AND
+    current_loss &gt; statistics.median(history_by_step[step]).
+    &quot;&quot;&quot;
+    # TODO: Implement MedianPruner logic
+    raise NotImplementedError
+
+
+def tpe_suggest_1d(
+    trials: list[tuple[float, float]],
+    low: float,
+    high: float,
+    rng: random.Random,
+    gamma: float = 0.25,
+    n_candidates: int = 40,
+) -&gt; float:
+    &quot;&quot;&quot;
+    1D Tree-structured Parzen Estimator (TPE) suggestion:
+      - If len(trials) &lt; 6, return rng.uniform(low, high).
+      - Sort trials by loss ascending; split into top n_good = max(2, int(ceil(gamma * N)))
+        and bad = remaining trials.
+      - Fit 1D Gaussian KDEs l(x) on good_x and g(x) on bad_x.
+      - Evaluate n_candidates points (mix of sampling near good_x and uniform) and
+        return the candidate maximizing l(x) / (g(x) + 1e-12).
+    &quot;&quot;&quot;
+    # TODO: Implement 1D TPE suggestion
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 01.4.1 (ex_01_opt_tpe.py).
+Run:
+    python 01_applied_math_and_statistical_ml/04_convex_and_stochastic_optimization/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_opt_tpe as ex  # noqa: E402
+
+
+def test_momentum_step() -&gt; None:
+    p, v = ex.gd_with_momentum_step([1.0, -2.0], [0.5, -1.0], [0.2, 0.4], lr=0.1, beta=0.9)
+    # v_new = [0.9*0.2 + 0.5, 0.9*0.4 - 1.0] = [0.68, -0.64]
+    # p_new = [1.0 - 0.068, -2.0 + 0.064] = [0.932, -1.936]
+    assert abs(v[0] - 0.68) &lt; 1e-9 and abs(v[1] - (-0.64)) &lt; 1e-9
+    assert abs(p[0] - 0.932) &lt; 1e-9 and abs(p[1] - (-1.936)) &lt; 1e-9
+
+
+def test_kkt_check() -&gt; None:
+    assert ex.check_kkt_complementary_slackness([0.0, -1.5], [3.0, 0.0]) is True
+    assert ex.check_kkt_complementary_slackness([-1.5], [2.0]) is False
+    assert ex.check_kkt_complementary_slackness([0.5], [0.0]) is False
+    assert ex.check_kkt_complementary_slackness([0.0], [-1.0]) is False
+
+
+def test_median_pruner() -&gt; None:
+    hist = {2: [0.5, 0.6, 0.7, 0.8]}  # median = 0.65
+    assert ex.should_prune_median(2, 0.9, hist) is True
+    assert ex.should_prune_median(2, 0.4, hist) is False
+    assert ex.should_prune_median(1, 9.9, hist) is False
+
+
+def test_tpe_converges_to_optimum() -&gt; None:
+    # Objective: f(x) = (x - 2.0)^2 on [-5, 5]
+    rng = random.Random(77)
+    trials: list[tuple[float, float]] = []
+    for _ in range(30):
+        x = ex.tpe_suggest_1d(trials, low=-5.0, high=5.0, rng=rng)
+        loss = (x - 2.0) ** 2
+        trials.append((x, loss))
+
+    best_loss = min(t[1] for t in trials)
+    assert best_loss &lt; 0.05, f&quot;Expected TPE to find near-optimal loss &lt; 0.05, got {best_loss:.4f}&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    tests = [
+        (&quot;Momentum Step&quot;, test_momentum_step),
+        (&quot;KKT Complementary Slackness&quot;, test_kkt_check),
+        (&quot;MedianPruner&quot;, test_median_pruner),
+        (&quot;1D TPE Convergence&quot;, test_tpe_converges_to_optimum),
+    ]
+    for name, fn in tests:
+        fn()
+        print(f&quot;[PASS] {name}&quot;)
+    print(&quot;\nAll 01.04 verification checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1284,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

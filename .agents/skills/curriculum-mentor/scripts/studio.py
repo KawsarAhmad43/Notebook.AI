@@ -114,6 +114,12 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"ok": True, "active_career_path": track_id})
                 return
 
+            if parsed.path == "/api/verify":
+                tid = data.get("topic_id")
+                passed, output = tracker.verify_topic_exercises(curriculum, progress, tid)
+                self._send_json(200, {"ok": True, "topic_id": tid, "passed": passed, "output": output})
+                return
+
         self._send_json(404, {"ok": False, "error": "Unknown endpoint"})
 
 

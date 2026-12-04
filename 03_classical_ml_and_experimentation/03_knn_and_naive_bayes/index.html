@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03.03 k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=03">Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</a> <span>/</span> <span>03.03</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 03 Topics</h3>
+        <a class="side-link" href="../01_linear_and_polynomial_regression/index.html"><span class="mono-id">○ 03.01</span><span>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</span></a><a class="side-link" href="../02_logistic_and_softmax_regression/index.html"><span class="mono-id">○ 03.02</span><span>Logistic &amp; Multiclass Softmax Regression (From Scratch)</span></a><a class="side-link current" href="../03_knn_and_naive_bayes/index.html"><span class="mono-id">○ 03.03</span><span>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</span></a><a class="side-link" href="../04_svm_and_kernel_trick/index.html"><span class="mono-id">○ 03.04</span><span>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</span></a><a class="side-link" href="../05_trees_rf_and_adaboost/index.html"><span class="mono-id">○ 03.05</span><span>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</span></a><a class="side-link" href="../06_gradient_boosting_gbdt/index.html"><span class="mono-id">○ 03.06</span><span>Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</span></a><a class="side-link" href="../07_clustering_kmeans_dbscan_hierarchical_gmm/index.html"><span class="mono-id">○ 03.07</span><span>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</span></a><a class="side-link" href="../08_dimensionality_reduction_pca_tsne_umap/index.html"><span class="mono-id">○ 03.08</span><span>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</span></a><a class="side-link" href="../09_semi_supervised_and_hybrid_ml/index.html"><span class="mono-id">○ 03.09</span><span>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</span></a><a class="side-link" href="../10_validation_calibration_and_experimentation/index.html"><span class="mono-id">○ 03.10</span><span>CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=03">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 03 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 03 / Topic 03.03 &middot; 03_classical_ml_and_experimentation/03_knn_and_naive_bayes</div>
+          <h1>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Applied ML</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../01_applied_math_and_statistical_ml/01_probability_mle_map_bayes/index.html">01.01 Distributions, MLE vs MAP &amp; Bayesian Updating</a><a class="pill warn" href="../../00_engineering_gpu_foundation/02_numpy_vectorization_strides/index.html">00.02 NumPy Memory Layout, Strides, Broadcasting &amp; einsum</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>03.03 — k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you need two very different tools in your ML toolkit:</p>
+<ol class="clean">
+<li><strong>A similarity lookup model:</strong> Given a new user&#x27;s movie ratings, find the <code>k = 5</code> most similar users and average their scores. Zero training time!</li>
+<li><strong>An ultra-fast spam filter:</strong> Given a 500-word email, decide in microseconds whether it is <code>spam</code> or <code>ham</code> using word counts.</li>
+</ol>
+<p>Two classic bugs hit newcomers on these models:</p>
+<ul class="clean">
+<li>On <strong>k-NN</strong>, forgetting to scale features lets a column like <code>annual_salary</code> (<code>50,000</code>) completely drown out <code>years_experience</code> (<code>5</code>), so neighbors are chosen only by salary.</li>
+<li>On <strong>Naive Bayes</strong>, multiplying 500 word probabilities together (<code>0.01 <em> 0.02 </em> ...</code>) underflows 64-bit floats straight to <code>0.0</code>, and a single unseen word multiplies the entire score by <code>0.0</code>!</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at what happens when you multiply raw word probabilities in Naive Bayes on a 500-word email:</p>
+<pre><code># Suppose each word in a 500-word email has P(word | spam) = 0.002
+prob = 1.0
+for _ in range(500):
+    prob *= 0.002
+print(prob)  # Prints: 0.0  (64-bit float underflow! 0.002^500 &lt; 1e-324)</code></pre>
+<p><strong>Why it broke:</strong> IEEE-754 64-bit floats cannot represent positive numbers smaller than <code>~5e-324</code>. Multiplying 500 small probabilities turns both <code>spam</code> and <code>ham</code> into <code>0.0</code>, making classification random.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. k-Nearest Neighbors (k-NN)</h3>
+<p>k-NN is a <strong>lazy learner</strong>: <code>fit(X, y)</code> just memorizes the dataset. All work happens at <code>predict(x)</code>:</p>
+<ol class="clean">
+<li>Compute the distance from query <code>x</code> to all <code>N</code> training points.</li>
+<li>Sort and pick the <code>k</code> closest points.</li>
+<li><strong>Classification:</strong> Majority vote (or weighted vote by <code>1 / distance</code>).</li>
+<li><strong>Regression:</strong> Average target value of the <code>k</code> neighbors.</li>
+</ol>
+<p>#### Three Distance Metrics:</p>
+<ul class="clean">
+<li><strong>Euclidean (<code>L2</code>):</strong> <code>sqrt(sum((a_j - b_j)^2))</code> — straight-line distance. Sensitive to scale!</li>
+<li><strong>Manhattan (<code>L1</code>):</strong> <code>sum(|a_j - b_j|)</code> — grid/city-block distance. More robust to outliers.</li>
+<li><strong>Cosine Distance:</strong> <code>1 - (a . b) / (||a|| * ||b||)</code> — measures angle, ignores document length (great for text/embeddings).</li>
+</ul>
+<p>#### Bias-Variance &amp; Curse of Dimensionality</p>
+<ul class="clean">
+<li><strong><code>k = 1</code>:</strong> Memorizes every noisy point (low bias, high variance / overfitting).</li>
+<li><strong><code>k = N</code>:</strong> Always predicts the global majority class (high bias, underfitting).</li>
+<li><strong>Curse of Dimensionality:</strong> In 1,000 dimensions, almost every point is nearly equidistant from every other point, so &quot;nearest&quot; stops meaning &quot;similar&quot;. For fast lookup in low dimensions (<code>d &lt;= 20</code>), spatial trees like <strong>KD-Trees</strong> partition space along one axis at a time (<code>O(log N)</code> average lookup instead of <code>O(N)</code>).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Naive Bayes: Bayes&#x27; Theorem in Log-Space</h3>
+<p>Bayes&#x27; Theorem flips <code>P(x | y)</code> into <code>P(y | x)</code>:</p>
+<p><code>P(y | x) = P(y) * P(x | y) / P(x)</code></p>
+<p>Since <code>P(x)</code> is the same for every class, we drop it. The <strong>&quot;Naive&quot; assumption</strong> says features are conditionally independent given class <code>y</code>:</p>
+<p><code>P(x_1, x_2, ..., x_d | y) = P(x_1 | y) <em> P(x_2 | y) </em> ... * P(x_d | y)</code></p>
+<p>Take <code>log()</code> of both sides so multiplication turns into <strong>addition</strong> (no underflow!):</p>
+<p><code>log P(y | x)  propto  log P(y) + sum_{j=1..d} log P(x_j | y)</code></p>
+<p>#### 1. Gaussian Naive Bayes (Continuous Features)</p>
+<p>Assumes each feature <code>j</code> in class <code>c</code> follows a Bell Curve <code>Normal(mu_{c,j}, var_{c,j})</code>:</p>
+<pre><code>log P(x_j | c) = -0.5 * log(2 * pi * var_{c,j}) - (x_j - mu_{c,j})^2 / (2 * var_{c,j})</code></pre>
+<p>We add a tiny <code>var_smoothing</code> to <code>var_{c,j}</code> so zero-variance features never divide by zero.</p>
+<p>#### 2. Multinomial Naive Bayes (Word Counts) + Laplace Smoothing</p>
+<p>Suppose <code>spam</code> emails have 100 total words, <code>&quot;free&quot;</code> appears 10 times, and <code>&quot;blockchain&quot;</code> appears <code>0</code> times.</p>
+<ul class="clean">
+<li>Without smoothing: <code>P(&quot;blockchain&quot; | spam) = 0 / 100 = 0</code>, so <code>log(0) = -inf</code>! One unseen word kills the entire email&#x27;s probability.</li>
+<li>With <strong>Laplace smoothing (<code>+ alpha</code>, usually <code>alpha = 1.0</code>)</strong> across vocabulary size <code>V</code>:</li>
+</ul>
+<p><code>P(word_j | c) = (count(word_j, c) + alpha) / (total_words_in_c + alpha * V)</code></p>
+<p>Now <code>P(&quot;blockchain&quot; | spam) = (0 + 1) / (100 + V) &gt; 0</code>. Every word has a finite log-probability!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ol class="clean">
+<li><a href="implementations/knn_nb_scratch.py"><code>implementations/knn_nb_scratch.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>KNNClassifier</code> &amp; <code>KNNRegressor</code> compute distances using <code>euclidean_distance</code>, <code>manhattan_distance</code>, or <code>cosine_distance</code>, sort pairs, slice <code>[:self.k]</code>, and aggregate uniformly or via <code>1 / (d + 1e-9)</code>.</li>
+<li><code>GaussianNaiveBayes</code> computes per-class means and variances + <code>var_smoothing * max(global_vars)</code> and sums log-Gaussian PDFs in <code>_joint_log_likelihood</code>.</li>
+<li><code>MultinomialNaiveBayes</code> precomputes <code>log_priors[c]</code> and <code>log_feature_probs[c][j] = log((cnt + alpha) / (total + alpha <em> d))</code>, then multiplies <code>count </em> lfp[j]</code> in log-space.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/production_knn_nb.py"><code>implementations/production_knn_nb.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>Pairs <code>StandardScaler()</code> with <code>KNeighborsClassifier</code> and <code>CountVectorizer()</code> with <code>MultinomialNB(alpha=1.0)</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Use Cases</h3>
+<ul class="clean">
+<li><strong>Multinomial Naive Bayes:</strong> Ultra-fast baseline for spam filtering, support-ticket routing, and toxicity pre-filtering. Trains in a single pass (<code>O(N * d)</code>).</li>
+<li><strong>k-NN:</strong> Anomaly detection (distance to <code>k</code>-th neighbor) and vector similarity search (via approximate nearest neighbors like FAISS/HNSW in production).</li>
+</ul>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;Why do we add logs in Naive Bayes instead of multiplying probabilities?&quot;</strong> Multiplying probabilities <code>&lt; 1</code> across hundreds of features underflows 64-bit floats to <code>0.0</code>.</li>
+<li><strong>&quot;What happens if a test email contains a word never seen in training?&quot;</strong> Without Laplace smoothing (<code>alpha &gt; 0</code>), <code>P(word | c) = 0</code>, wiping out the class score.</li>
+<li><strong>&quot;Why is k-NN slow at inference?&quot;</strong> <code>O(N * d)</code> per query because it scans all training points (unless indexed with KD-Tree in low dimensions or ANN/HNSW in high dimensions).</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 03_classical_ml_and_experimentation/03_knn_and_naive_bayes/implementations/knn_nb_scratch.py
+python 03_classical_ml_and_experimentation/03_knn_and_naive_bayes/exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> k-NN predicts by similarity to nearby examples (zero training, lazy lookup); Naive Bayes uses Bayes&#x27; theorem with conditional independence for ultra-fast probabilistic classification.</p>
+            <ul class="clean"><li>k-NN: Euclidean/Manhattan/Cosine distances, curse of dimensionality, KD-Tree spatial partitioning intuition, k bias-variance.</li><li>Gaussian Naive Bayes (per-class mean/variance likelihoods).</li><li>Multinomial Naive Bayes with Laplace (+1) smoothing in log-space to prevent zero-probability underflow.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">log P(y|x) propto log P(y) + sum_j log P(x_j | y)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Multinomial Naive Bayes is an ultra-fast baseline for spam/text routing; k-NN powers similarity search and anomaly scoring.</p>
+            <ul class="clean"><li>Multiplying raw probabilities in Naive Bayes instead of summing log-probabilities (underflows to 0.0 on 500 words).</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch k-NN Classifier/Regressor, Gaussian NB, and Multinomial NB with Laplace smoothing.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 03.03 k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch k-NN Classifier/Regressor, Gaussian NB, and Multinomial NB with Laplace smoothing.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/knn_nb_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+03.03 - k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian / Multinomial) From Scratch
+Zero-dependency pure Python implementations using only `math` and `random`.
+&quot;&quot;&quot;
+
+import math
+import random
+from collections import Counter
+
+
+def euclidean_distance(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+
+def manhattan_distance(a, b):
+    return sum(abs(x - y) for x, y in zip(a, b))
+
+
+def cosine_distance(a, b):
+    dot_ab = sum(x * y for x, y in zip(a, b))
+    norm_a = math.sqrt(sum(x * x for x in a))
+    norm_b = math.sqrt(sum(y * y for y in b))
+    if norm_a &lt; 1e-12 or norm_b &lt; 1e-12:
+        return 1.0
+    sim = dot_ab / (norm_a * norm_b)
+    return 1.0 - max(-1.0, min(1.0, sim))
+
+
+DISTANCE_METRICS = {
+    &quot;euclidean&quot;: euclidean_distance,
+    &quot;manhattan&quot;: manhattan_distance,
+    &quot;cosine&quot;: cosine_distance,
+}
+
+
+class KNNClassifier:
+    &quot;&quot;&quot;Lazy k-Nearest Neighbors classifier supporting uniform or inverse-distance weights.&quot;&quot;&quot;
+
+    def __init__(self, k=5, metric=&quot;euclidean&quot;, weights=&quot;uniform&quot;):
+        if metric not in DISTANCE_METRICS:
+            raise ValueError(f&quot;Unsupported metric: {metric}&quot;)
+        self.k = k
+        self.metric = metric
+        self.weights = weights
+        self._dist_fn = DISTANCE_METRICS[metric]
+        self.X_train = []
+        self.y_train = []
+
+    def fit(self, X, y):
+        # Lazy learner: simply store training data
+        self.X_train = [row[:] for row in X]
+        self.y_train = list(y)
+        return self
+
+    def _predict_one(self, x):
+        dists = [
+            (self._dist_fn(x, x_tr), y_tr)
+            for x_tr, y_tr in zip(self.X_train, self.y_train)
+        ]
+        dists.sort(key=lambda pair: pair[0])
+        k_nearest = dists[: self.k]
+
+        if self.weights == &quot;uniform&quot;:
+            counts = Counter(label for _, label in k_nearest)
+            return counts.most_common(1)[0][0]
+
+        # Distance-weighted voting: closer neighbors get higher weight
+        scores = {}
+        for d, label in k_nearest:
+            w = 1.0 / (d + 1e-9)
+            scores[label] = scores.get(label, 0.0) + w
+        return max(scores.items(), key=lambda kv: kv[1])[0]
+
+    def predict(self, X):
+        return [self._predict_one(row) for row in X]
+
+
+class KNNRegressor:
+    &quot;&quot;&quot;Lazy k-Nearest Neighbors regressor (mean or distance-weighted mean).&quot;&quot;&quot;
+
+    def __init__(self, k=5, metric=&quot;euclidean&quot;, weights=&quot;uniform&quot;):
+        self.k = k
+        self.metric = metric
+        self.weights = weights
+        self._dist_fn = DISTANCE_METRICS[metric]
+        self.X_train = []
+        self.y_train = []
+
+    def fit(self, X, y):
+        self.X_train = [row[:] for row in X]
+        self.y_train = list(y)
+        return self
+
+    def _predict_one(self, x):
+        dists = [
+            (self._dist_fn(x, x_tr), y_tr)
+            for x_tr, y_tr in zip(self.X_train, self.y_train)
+        ]
+        dists.sort(key=lambda pair: pair[0])
+        k_nearest = dists[: self.k]
+
+        if self.weights == &quot;uniform&quot;:
+            return sum(val for _, val in k_nearest) / len(k_nearest)
+
+        num, den = 0.0, 0.0
+        for d, val in k_nearest:
+            w = 1.0 / (d + 1e-9)
+            num += w * val
+            den += w
+        return num / den
+
+    def predict(self, X):
+        return [self._predict_one(row) for row in X]
+
+
+class GaussianNaiveBayes:
+    &quot;&quot;&quot;
+    Continuous-feature Naive Bayes assuming P(x_j | y=c) ~ Normal(mu_{c,j}, var_{c,j}).
+    Operates entirely in log-space to avoid floating-point underflow.
+    &quot;&quot;&quot;
+
+    def __init__(self, var_smoothing=1e-9):
+        self.var_smoothing = var_smoothing
+        self.classes = []
+        self.log_priors = {}
+        self.means = {}
+        self.vars = {}
+
+    def fit(self, X, y):
+        n = len(X)
+        d = len(X[0])
+        self.classes = sorted(set(y))
+
+        # Global max variance for numerical smoothing (matches sklearn convention)
+        global_vars = []
+        for j in range(d):
+            col = [X[i][j] for i in range(n)]
+            m = sum(col) / n
+            global_vars.append(sum((v - m) ** 2 for v in col) / n)
+        eps = self.var_smoothing * (max(global_vars) if global_vars else 1.0)
+
+        for c in self.classes:
+            X_c = [X[i] for i in range(n) if y[i] == c]
+            n_c = len(X_c)
+            self.log_priors[c] = math.log(n_c / n)
+            self.means[c] = [
+                sum(X_c[i][j] for i in range(n_c)) / n_c for j in range(d)
+            ]
+            self.vars[c] = [
+                sum((X_c[i][j] - self.means[c][j]) ** 2 for i in range(n_c)) / n_c + eps
+                for j in range(d)
+            ]
+        return self
+
+    def _joint_log_likelihood(self, x):
+        scores = {}
+        for c in self.classes:
+            log_prob = self.log_priors[c]
+            for j, x_j in enumerate(x):
+                mu = self.means[c][j]
+                var = self.vars[c][j]
+                log_prob += -0.5 * math.log(2.0 * math.pi * var) - ((x_j - mu) ** 2) / (2.0 * var)
+            scores[c] = log_prob
+        return scores
+
+    def predict(self, X):
+        return [
+            max(self._joint_log_likelihood(row).items(), key=lambda kv: kv[1])[0]
+            for row in X
+        ]
+
+
+class MultinomialNaiveBayes:
+    &quot;&quot;&quot;
+    Count-feature Naive Bayes (e.g., bag-of-words text classification) with
+    Laplace/Lidstone smoothing (+alpha) computed in log-space.
+    &quot;&quot;&quot;
+
+    def __init__(self, alpha=1.0):
+        self.alpha = alpha
+        self.classes = []
+        self.log_priors = {}
+        self.log_feature_probs = {}
+
+    def fit(self, X, y):
+        n = len(X)
+        d = len(X[0])
+        self.classes = sorted(set(y))
+
+        for c in self.classes:
+            X_c = [X[i] for i in range(n) if y[i] == c]
+            self.log_priors[c] = math.log(len(X_c) / n)
+
+            # Sum counts per feature j across all docs in class c
+            feature_counts = [sum(row[j] for row in X_c) for j in range(d)]
+            total_count = sum(feature_counts)
+            denom = total_count + self.alpha * d
+
+            self.log_feature_probs[c] = [
+                math.log((cnt + self.alpha) / denom) for cnt in feature_counts
+            ]
+        return self
+
+    def _joint_log_likelihood(self, x):
+        scores = {}
+        for c in self.classes:
+            log_prob = self.log_priors[c]
+            lfp = self.log_feature_probs[c]
+            for j, count in enumerate(x):
+                if count &gt; 0:
+                    log_prob += count * lfp[j]
+            scores[c] = log_prob
+        return scores
+
+    def predict_proba(self, X):
+        probs_out = []
+        for row in X:
+            jll = self._joint_log_likelihood(row)
+            m = max(jll.values())
+            exps = {c: math.exp(v - m) for c, v in jll.items()}
+            s = sum(exps.values())
+            probs_out.append({c: exps[c] / s for c in self.classes})
+        return probs_out
+
+    def predict(self, X):
+        return [
+            max(self._joint_log_likelihood(row).items(), key=lambda kv: kv[1])[0]
+            for row in X
+        ]
+
+
+if __name__ == &quot;__main__&quot;:
+    random.seed(42)
+
+    print(&quot;=== 1. k-NN Classifier &amp; Gaussian NB on 2D Clusters ===&quot;)
+    centers = [(-2.0, -2.0), (2.0, -2.0), (0.0, 2.5)]
+    X_pts, y_pts = [], []
+    for _ in range(180):
+        c = random.randint(0, 2)
+        cx, cy = centers[c]
+        X_pts.append([cx + random.gauss(0, 0.9), cy + random.gauss(0, 0.9)])
+        y_pts.append(c)
+
+    X_tr, y_tr = X_pts[:135], y_pts[:135]
+    X_te, y_te = X_pts[135:], y_pts[135:]
+
+    knn = KNNClassifier(k=5, metric=&quot;euclidean&quot;).fit(X_tr, y_tr)
+    gnb = GaussianNaiveBayes().fit(X_tr, y_tr)
+    acc_knn = sum(p == yt for p, yt in zip(knn.predict(X_te), y_te)) / len(y_te)
+    acc_gnb = sum(p == yt for p, yt in zip(gnb.predict(X_te), y_te)) / len(y_te)
+    print(f&quot;k-NN (k=5) Test Accuracy:     {acc_knn * 100:.1f}%&quot;)
+    print(f&quot;Gaussian NB Test Accuracy:    {acc_gnb * 100:.1f}%&quot;)
+
+    print(&quot;\n=== 2. Multinomial NB on Spam vs Ham Word Counts ===&quot;)
+    # Vocab: [free, win, offer, meeting, project, report]
+    X_docs = [
+        [3, 2, 2, 0, 0, 0],  # spam
+        [2, 1, 3, 0, 0, 0],  # spam
+        [1, 3, 1, 0, 1, 0],  # spam
+        [0, 0, 0, 2, 3, 1],  # ham
+        [0, 0, 1, 3, 2, 2],  # ham
+        [0, 0, 0, 1, 2, 3],  # ham
+    ]
+    y_docs = [&quot;spam&quot;, &quot;spam&quot;, &quot;spam&quot;, &quot;ham&quot;, &quot;ham&quot;, &quot;ham&quot;]
+
+    mnb = MultinomialNaiveBayes(alpha=1.0).fit(X_docs, y_docs)
+    # Test doc contains &#x27;meeting&#x27; AND &#x27;free&#x27; (unseen combo, plus 0-count words)
+    test_docs = [
+        [2, 1, 0, 0, 0, 0],  # clearly spam
+        [0, 0, 0, 2, 2, 1],  # clearly ham
+    ]
+    print(&quot;Predictions:&quot;, mnb.predict(test_docs))
+    print(&quot;Probabilities:&quot;, [{k: round(v, 4) for k, v in p.items()} for p in mnb.predict_proba(test_docs)])
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_knn_nb.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+03.03 - Production k-NN &amp; Naive Bayes with scikit-learn.
+&quot;&quot;&quot;
+
+from sklearn.datasets import make_classification
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB, MultinomialNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+
+def main():
+    X, y = make_classification(
+        n_samples=400, n_features=8, n_informative=5, n_classes=3, random_state=42
+    )
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+
+    # k-NN MUST use StandardScaler so large-scale features don&#x27;t dominate distances
+    knn_pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))
+    knn_pipe.fit(X_tr, y_tr)
+    print(f&quot;k-NN (k=5) Accuracy:  {accuracy_score(y_te, knn_pipe.predict(X_te)):.3f}&quot;)
+
+    gnb = GaussianNB()
+    gnb.fit(X_tr, y_tr)
+    print(f&quot;GaussianNB Accuracy:  {accuracy_score(y_te, gnb.predict(X_te)):.3f}&quot;)
+
+    # Text classification with CountVectorizer + MultinomialNB
+    texts = [
+        &quot;free win cash prize now&quot;,
+        &quot;claim your free offer today&quot;,
+        &quot;win a brand new phone free&quot;,
+        &quot;project meeting at 3pm tomorrow&quot;,
+        &quot;quarterly report review and budget&quot;,
+        &quot;team standup notes for sprint&quot;,
+    ]
+    labels = [1, 1, 1, 0, 0, 0]  # 1 = spam, 0 = ham
+    text_pipe = make_pipeline(CountVectorizer(), MultinomialNB(alpha=1.0))
+    text_pipe.fit(texts, labels)
+    print(&quot;Spam predictions on new emails:&quot;, text_pipe.predict([&quot;free prize offer&quot;, &quot;sprint meeting notes&quot;]).tolist())
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_03.03_0" data-ex="ex_03.03_0" data-idx="0"  /><label for="ex_03.03_0">Ex 03.3.1: Implement k-NN and log-space Multinomial Naive Bayes from scratch and verify Laplace smoothing.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 03.03 k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 03.3.1: Implement k-NN and log-space Multinomial Naive Bayes from scratch and verify Laplace smoothing.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_knn_nb_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 03.3.1: Implement k-NN Classifier and log-space Multinomial Naive Bayes
+with Laplace smoothing from scratch.
+
+Complete every TODO below, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+from collections import Counter
+
+
+def euclidean_distance(a, b):
+    # TODO 1: Return sqrt(sum((x - y)^2))
+    raise NotImplementedError(&quot;Implement euclidean_distance&quot;)
+
+
+class KNNClassifier:
+    def __init__(self, k=3):
+        self.k = k
+        self.X_train = []
+        self.y_train = []
+
+    def fit(self, X, y):
+        self.X_train = [row[:] for row in X]
+        self.y_train = list(y)
+        return self
+
+    def predict(self, X):
+        # TODO 2: For each test point x in X:
+        #   1. Compute euclidean_distance(x, x_tr) for every training point
+        #   2. Sort by distance and take the top self.k neighbors
+        #   3. Return the majority label (Counter(...).most_common(1)[0][0])
+        raise NotImplementedError(&quot;Implement KNNClassifier.predict&quot;)
+
+
+class MultinomialNaiveBayes:
+    def __init__(self, alpha=1.0):
+        self.alpha = alpha
+        self.classes = []
+        self.log_priors = {}
+        self.log_feature_probs = {}
+
+    def fit(self, X, y):
+        # TODO 3: Fit class log-priors and Laplace-smoothed log-likelihoods:
+        #   n = len(X), d = len(X[0])
+        #   For each class c:
+        #     - log_priors[c] = math.log(count(y == c) / n)
+        #     - feature_counts[j] = sum of X[i][j] for rows in class c
+        #     - denom = sum(feature_counts) + self.alpha * d
+        #     - log_feature_probs[c][j] = math.log((feature_counts[j] + self.alpha) / denom)
+        raise NotImplementedError(&quot;Implement MultinomialNaiveBayes.fit&quot;)
+
+    def predict(self, X):
+        # TODO 4: For each document x in X, pick class c maximizing:
+        #   self.log_priors[c] + sum_j(x[j] * self.log_feature_probs[c][j])
+        raise NotImplementedError(&quot;Implement MultinomialNaiveBayes.predict&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 03.3.1 (k-NN &amp; Multinomial Naive Bayes).&quot;&quot;&quot;
+
+import math
+import random
+from ex_01_knn_nb_scratch import KNNClassifier, MultinomialNaiveBayes, euclidean_distance
+
+
+def test_distance():
+    assert abs(euclidean_distance([0, 0], [3, 4]) - 5.0) &lt; 1e-9
+    print(&quot;[PASS] euclidean_distance([0,0], [3,4]) == 5.0&quot;)
+
+
+def test_knn():
+    random.seed(42)
+    X = [[-2.0, -2.0], [-1.8, -2.1], [-2.2, -1.9], [2.0, 2.0], [2.1, 1.9], [1.9, 2.2]]
+    y = [0, 0, 0, 1, 1, 1]
+    knn = KNNClassifier(k=3).fit(X, y)
+    preds = knn.predict([[-1.5, -1.5], [1.5, 1.5]])
+    assert preds == [0, 1], f&quot;Expected [0, 1], got {preds}&quot;
+    print(&quot;[PASS] KNNClassifier predictions&quot;)
+
+
+def test_laplace_smoothing_and_long_doc_no_underflow():
+    # Vocab of 500 words: class 0 uses word 0..9, class 1 uses word 10..19
+    # Words 20..499 are unseen during training!
+    d = 500
+    X_train = []
+    y_train = []
+    for _ in range(5):
+        row0 = [2 if j &lt; 10 else 0 for j in range(d)]
+        X_train.append(row0)
+        y_train.append(0)
+        row1 = [2 if 10 &lt;= j &lt; 20 else 0 for j in range(d)]
+        X_train.append(row1)
+        y_train.append(1)
+
+    mnb = MultinomialNaiveBayes(alpha=1.0).fit(X_train, y_train)
+
+    # Check Laplace smoothing: unseen word at index 250 must still have finite log-prob
+    assert math.isfinite(mnb.log_feature_probs[0][250])
+
+    # Long document with 500 words (would underflow to 0.0 if multiplying raw probs!)
+    long_doc_0 = [1 if j &lt; 10 else (1 if j &gt;= 20 else 0) for j in range(d)]
+    long_doc_1 = [1 if 10 &lt;= j &lt; 20 else (1 if j &gt;= 20 else 0) for j in range(d)]
+    preds = mnb.predict([long_doc_0, long_doc_1])
+    assert preds == [0, 1], f&quot;Expected [0, 1], got {preds}&quot;
+    print(&quot;[PASS] MultinomialNB Laplace smoothing &amp; 500-word log-space stability&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_distance()
+    test_knn()
+    test_laplace_smoothing_and_long_doc_no_underflow()
+    print(&quot;\nAll 03.03 tests passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/02_logistic_and_softmax_regression/index.html">&larr; 03.02 Logistic &amp; Multiclass Softmax Regression (From Scratch)</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/04_svm_and_kernel_trick/index.html">03.04 Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch) &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "03.03";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

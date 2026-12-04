@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Edge AI: Pruning, QAT, ONNX Fusion, TensorRT &amp; On-Device Serving</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\15_mlops_inference_and_edge_ai\03_edge_ai_pruning_tensorrt]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,159 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>15.03 — Edge AI: Pruning, QAT, ONNX Fusion, TensorRT &amp; On-Device Serving</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Your computer vision team trained a ResNet-50 / ViT detector in FP32 on cloud GPUs. Now product wants it running at <strong>30 FPS (&lt;33 ms/frame)</strong> on an embedded Jetson Orin Nano, an iPhone Neural Engine, or a drone SoC.</p>
+<p>When you deploy the raw PyTorch FP32 model on-device:</p>
+<ul class="clean">
+<li>Latency is <strong>140 ms</strong> (7 FPS—unusable).</li>
+<li>You try 80% unstructured magnitude pruning to speed it up, and latency stays <strong>140 ms</strong> (zero speedup!).</li>
+<li>You try naive Post-Training Quantization (PTQ) to INT8, and mAP drops by 6% because outlier activations clip.</li>
+</ul>
+<p>In this lesson, you will learn how real edge deployments hit 30-120 FPS without losing accuracy:</p>
+<ul class="clean">
+<li><strong>2:4 Structured Sparsity &amp; Channel Pruning</strong> (hardware-aligned compression).</li>
+<li><strong>Quantization-Aware Training (QAT) with the Straight-Through Estimator (STE)</strong>.</li>
+<li><strong>ONNX Graph Optimization &amp; Conv+BatchNorm Folding</strong> (eliminating layers before inference).</li>
+<li><strong>TensorRT INT8 Calibration &amp; On-Device Runtimes</strong> (CoreML, ExecuTorch, llama.cpp).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<pre><code>import torch
+import torch.nn.utils.prune as prune
+
+layer = torch.nn.Linear(4096, 4096)
+# MISTAKE: Unstructured 80% pruning zeroes out random individual weights
+prune.l1_unstructured(layer, name=&quot;weight&quot;, amount=0.80)
+prune.remove(layer, &quot;weight&quot;)
+
+# Tensor shape is STILL (4096, 4096) stored as a dense FP32 matrix!
+# Dense GEMM kernels (cuBLAS / MKL / ARM NEON) multiply all 16.7M entries,
+# including the 80% zeros -&gt; 0% speedup (or slower if sparse-indexed poorly)!</code></pre>
+<p><strong>Why it breaks:</strong></p>
+<p>Standard matrix-multiplication hardware operates on dense tiles (e.g., 16x16 Tensor Cores or SIMD vector lanes). Zeroing out scattered weights does not shrink the tensor dimensions or skip multiply-accumulate (MAC) instructions unless the hardware has explicit sparse-kernel support for a <strong>regular pattern</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Unstructured vs 2:4 Structured Sparsity vs Channel Pruning</h3>
+<ol class="clean">
+<li><strong>Unstructured Pruning:</strong> Zeroes out any weight below a threshold. High compression in <code>.zip</code> files, <strong>0x speedup</strong> on standard GPUs/NPUs.</li>
+<li><strong>2:4 Structured Sparsity (NVIDIA Ampere/Hopper/Orin):</strong></li>
+</ol>
+<p>In every contiguous block of <strong>4 weights</strong>, at least <strong>2 must be zero</strong>:</p>
+<pre><code>   Dense 4-element block : [ 0.82, -0.04,  0.11, -0.95 ]
+   2:4 Pruned block      : [ 0.82,  0.00,  0.00, -0.95 ]  (keep top-2 magnitudes)
+   Compressed storage    : values=[0.82, -0.95] + 2-bit index mask</code></pre>
+<ul class="clean">
+<li>Cuts weight storage by ~50%.</li>
+<li>NVIDIA Sparse Tensor Cores skip the 2 zeros in hardware, delivering <strong>2x theoretical MAC throughput</strong>.</li>
+</ul>
+<ol class="clean">
+<li><strong>Channel / Filter Pruning:</strong> Removes entire output channels (rows of <code>W</code>). Actually shrinks <code>Linear(4096, 4096)</code> to <code>Linear(4096, 2048)</code> -&gt; <strong>universal speedup</strong> on every CPU, GPU, and NPU.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Quantization-Aware Training (QAT) &amp; Straight-Through Estimator (STE)</h3>
+<p>When Post-Training Quantization (PTQ) hurts accuracy (common in MobileNets, depthwise convolutions, or outlier-heavy ViTs), we use <strong>QAT</strong>: simulate INT8 rounding <em>during training</em> so weights adapt to quantization noise.</p>
+<p><strong>The gradient problem:</strong></p>
+<p>The quantize-dequantize (&quot;fake quant&quot;) operation uses <code>round(x / scale)</code>:</p>
+<pre><code>Forward:  q = clip(round(x / s), q_min, q_max)
+          x_hat = q * s</code></pre>
+<p>The derivative of <code>round()</code> is <strong>0 almost everywhere</strong> and undefined at half-integers—so standard backprop kills all gradients!</p>
+<p><strong>The fix — Straight-Through Estimator (STE):</strong></p>
+<p>During the backward pass, pretend <code>round()</code> is the identity function (<code>dy/dx = 1</code>) inside the clipping range <code>[q_min <em> s, q_max </em> s]</code>, and <code>0</code> outside:</p>
+<pre><code>Backward (STE):  dL / dx = (dL / dx_hat) * 1   if (q_min * s &lt;= x &lt;= q_max * s)
+                           0                   otherwise</code></pre>
+<p>This lets SGD/Adam update the underlying FP32 weights smoothly while the forward pass sees exact INT8-quantized behavior.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. ONNX Graph Optimization &amp; Conv + BatchNorm Folding</h3>
+<p>Before compiling a model for TensorRT, CoreML, or ONNX Runtime, the compiler runs <strong>graph optimization</strong>:</p>
+<ol class="clean">
+<li><strong>Constant Folding:</strong> Pre-computes static subgraphs (e.g., shape calculations, positional encoding tables) at compile time.</li>
+<li><strong>Operator Fusion (Conv + BatchNorm + ReLU):</strong></li>
+</ol>
+<p>At inference time, BatchNorm is just an affine linear transform:</p>
+<pre><code>   BN(z) = gamma * (z - mean) / sqrt(var + eps) + beta</code></pre>
+<p>Since <code>z = Conv(x) = W * x + b</code> is also linear, we can <strong>fold</strong> BatchNorm directly into <code>Conv</code>&#x27;s weights and bias <strong>before deployment</strong>:</p>
+<pre><code>   scale_factor = gamma / sqrt(var + eps)
+   W_folded = W * scale_factor        (broadcast over output channels)
+   b_folded = (b - mean) * scale_factor + beta</code></pre>
+<ul class="clean">
+<li>The BatchNorm layer disappears completely!</li>
+<li>Then <code>Conv + ReLU</code> fuses into a single CUDA/NPU kernel so intermediate activations stay in fast registers instead of being written to DRAM and read back.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>D. TensorRT Calibration &amp; On-Device Runtimes</h3>
+<ul class="clean">
+<li><strong>TensorRT (NVIDIA GPUs / Jetson):</strong> Compiles an ONNX graph into a hardware-specific <code>.engine</code> plan, auto-tuning CUDA kernels for the exact GPU architecture. For <strong>INT8</strong>, TensorRT runs a <strong>calibration</strong> pass over ~500 representative images to pick activation <code>scale</code> factors using <strong>Entropy (KL-divergence)</strong> or <strong>MinMax</strong> calibration (avoiding outlier distortion).</li>
+<li><strong>On-Device Ecosystem:</strong></li>
+<li><strong>Apple Silicon / iOS:</strong> <strong>CoreML</strong> (<code>coremltools</code>) targets the Apple Neural Engine (ANE).</li>
+<li><strong>Android / Cross-platform PyTorch:</strong> <strong>ExecuTorch</strong> compiles models into a tiny C++ runtime with zero Python dependency.</li>
+<li><strong>Local LLMs:</strong> <strong>llama.cpp / GGUF</strong> uses hand-tuned ARM NEON, AVX2, and Metal kernels for 4-bit/8-bit weights.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><a href="implementations/edge_compression_sim.py"><code>implementations/edge_compression_sim.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>prune_2_4_structured()</code>: Enforces exact 2:4 sparsity across contiguous 4-element blocks.</li>
+<li><code>fold_conv_and_batchnorm()</code>: Algebraically merges <code>Conv(W, b)</code> + <code>BatchNorm(gamma, beta, mean, var)</code> into <code>(W_folded, b_folded)</code> and verifies <code>1e-12</code> numerical equivalence.</li>
+<li><code>ste_fake_quantize()</code>: Implements symmetric INT8 fake quantization forward pass and STE backward gradient pass.</li>
+<li><code>calibrate_int8_scale()</code>: Compares MinMax vs Percentile (99.9%) calibration when activations contain outliers.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/onnx_export_and_quant.py"><code>implementations/onnx_export_and_quant.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>Exports a PyTorch CNN/MLP to ONNX (<code>torch.onnx.export</code> with dynamic batch axis), runs <code>onnxruntime.quantization.quantize_dynamic</code> to INT8, and benchmarks FP32 vs INT8 CPU latency and output MSE.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>Trap 1: Claiming unstructured 80% pruning gives 5x speedup.</strong> Without specialized sparse kernels or structured 2:4 / channel pruning, dense hardware runs at the exact same speed (1x).</li>
+<li><strong>Trap 2: Forgetting to fold BatchNorm before INT8 quantization.</strong> Unfolded BatchNorm introduces extra intermediate activation tensors that suffer unnecessary quantization error and memory traffic.</li>
+<li><strong>Trap 3: Using MinMax calibration on activation tensors with outliers.</strong> A single <code>100.0</code> outlier stretches the INT8 range <code>[-100, 100]</code>, crushing 99.9% of normal values <code>[-1, 1]</code> into 2 integer buckets and destroying accuracy. Use <strong>Percentile (99.9%)</strong> or <strong>KL-Entropy</strong> calibration.</li>
+</ul>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python compression, folding, and QAT simulator:</li>
+</ol>
+<pre><code>   python 15_mlops_inference_and_edge_ai/03_edge_ai_pruning_tensorrt/implementations/edge_compression_sim.py</code></pre>
+<ol class="clean">
+<li>Complete <code>exercises/ex_01_pruning_qat_folding.py</code> and verify:</li>
+</ol>
+<pre><code>   python 15_mlops_inference_and_edge_ai/03_edge_ai_pruning_tensorrt/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +775,251 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/edge_compression_sim.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Edge AI Compression, Fusion &amp; QAT Simulator (Pure Python).
+
+Demonstrates:
+1. 2:4 Structured Sparsity Pruning (keep top-2 magnitudes per 4-element block).
+2. Exact Conv + BatchNorm Weight Folding (with numerical equivalence check).
+3. Quantization-Aware Training (QAT) Straight-Through Estimator (STE) forward &amp; backward.
+4. MinMax vs Percentile INT8 Activation Calibration under outliers.
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def prune_2_4_structured(weights: list[float]) -&gt; list[float]:
+    &quot;&quot;&quot;
+    Apply 2:4 structured sparsity: in every contiguous block of 4 weights,
+    keep the 2 largest-magnitude weights and zero out the other 2.
+    &quot;&quot;&quot;
+    if len(weights) % 4 != 0:
+        raise ValueError(&quot;Weight length must be divisible by 4 for 2:4 pruning.&quot;)
+    pruned = list(weights)
+    for i in range(0, len(pruned), 4):
+        block = pruned[i : i + 4]
+        # Indices of the 2 smallest magnitudes -&gt; set to 0.0
+        sorted_idx = sorted(range(4), key=lambda k: abs(block[k]))
+        pruned[i + sorted_idx[0]] = 0.0
+        pruned[i + sorted_idx[1]] = 0.0
+    return pruned
+
+
+def fold_conv_and_batchnorm(
+    w: list[float],
+    b: list[float],
+    gamma: list[float],
+    beta: list[float],
+    running_mean: list[float],
+    running_var: list[float],
+    eps: float = 1e-5,
+) -&gt; tuple[list[float], list[float]]:
+    &quot;&quot;&quot;
+    Fold 1D/channel-wise linear/Conv weights (1 weight per output channel for demo)
+    and BatchNorm parameters into a single (w_folded, b_folded).
+    &quot;&quot;&quot;
+    w_folded = []
+    b_folded = []
+    for wi, bi, gi, betai, mui, vari in zip(w, b, gamma, beta, running_mean, running_var):
+        scale = gi / math.sqrt(vari + eps)
+        w_folded.append(wi * scale)
+        b_folded.append((bi - mui) * scale + betai)
+    return w_folded, b_folded
+
+
+def ste_fake_quantize(
+    x: list[float],
+    grad_out: list[float],
+    scale: float,
+    q_min: int = -127,
+    q_max: int = 127,
+) -&gt; tuple[list[float], list[float]]:
+    &quot;&quot;&quot;
+    Symmetric INT8 Fake-Quantization forward pass + Straight-Through Estimator (STE) backward.
+    Returns (x_hat, grad_in).
+    &quot;&quot;&quot;
+    x_hat = []
+    grad_in = []
+    low_clip = q_min * scale
+    high_clip = q_max * scale
+    for xi, gi in zip(x, grad_out):
+        q = max(q_min, min(q_max, round(xi / scale)))
+        x_hat.append(q * scale)
+        # STE: pass gradient through unchanged inside [low_clip, high_clip], else 0
+        grad_in.append(gi if (low_clip &lt;= xi &lt;= high_clip) else 0.0)
+    return x_hat, grad_in
+
+
+def calibrate_int8_scale(activations: list[float], percentile: float = 100.0) -&gt; float:
+    &quot;&quot;&quot;Compute symmetric INT8 scale using MinMax (100%) or Percentile (e.g. 99.5%).&quot;&quot;&quot;
+    abs_vals = sorted(abs(a) for a in activations)
+    idx = min(len(abs_vals) - 1, max(0, int(math.ceil((percentile / 100.0) * len(abs_vals))) - 1))
+    amax = max(abs_vals[idx], 1e-8)
+    return amax / 127.0
+
+
+def main() -&gt; None:
+    print(&quot;=== 1. 2:4 Structured Pruning ===&quot;)
+    w = [0.82, -0.04, 0.11, -0.95, 0.12, 0.55, -0.02, 0.44]
+    p = prune_2_4_structured(w)
+    print(&quot;  Original:&quot;, w)
+    print(&quot;  2:4     :&quot;, p)
+
+    print(&quot;\n=== 2. Conv + BatchNorm Folding Equivalence ===&quot;)
+    w_c, b_c = [1.5, -0.8], [0.1, -0.2]
+    gamma, beta = [2.0, 0.5], [0.3, -0.1]
+    mean, var = [0.4, -0.5], [1.2, 0.9]
+    wf, bf = fold_conv_and_batchnorm(w_c, b_c, gamma, beta, mean, var)
+    x_test = [2.3, -1.7]
+    # Unfolded: Conv -&gt; BN
+    unfolded = [
+        gamma[i] * ((w_c[i] * x_test[i] + b_c[i]) - mean[i]) / math.sqrt(var[i] + 1e-5) + beta[i]
+        for i in range(2)
+    ]
+    folded = [wf[i] * x_test[i] + bf[i] for i in range(2)]
+    max_diff = max(abs(a - b) for a, b in zip(unfolded, folded))
+    print(f&quot;  Max diff between unfolded and folded: {max_diff:.2e}&quot;)
+
+    print(&quot;\n=== 3. STE QAT Fake-Quantize Forward &amp; Backward ===&quot;)
+    x_qat = [-2.0, -0.33, 0.48, 3.5]
+    g_out = [1.0, 1.0, 1.0, 1.0]
+    x_hat, g_in = ste_fake_quantize(x_qat, g_out, scale=0.02, q_min=-127, q_max=127)
+    print(&quot;  x_qat :&quot;, x_qat)
+    print(&quot;  x_hat :&quot;, [round(v, 4) for v in x_hat])
+    print(&quot;  g_in  :&quot;, g_in, &quot;(3.5 clipped -&gt; grad=0.0)&quot;)
+
+    print(&quot;\n=== 4. MinMax vs Percentile Calibration under Outliers ===&quot;)
+    rng = random.Random(12)
+    acts = [rng.gauss(0.0, 0.5) for _ in range(999)] + [50.0]  # 1 extreme outlier
+    s_minmax = calibrate_int8_scale(acts, percentile=100.0)
+    s_pct = calibrate_int8_scale(acts, percentile=99.9)
+    normal_vals = acts[:-1]
+    for name, s in [(&quot;MinMax (100%)&quot;, s_minmax), (&quot;Percentile (99.9%)&quot;, s_pct)]:
+        xq, _ = ste_fake_quantize(normal_vals, [1.0] * len(normal_vals), scale=s)
+        mse = sum((a - b) ** 2 for a, b in zip(normal_vals, xq)) / len(normal_vals)
+        print(f&quot;  {name:&lt;20}: scale={s:.4f} | Normal-range MSE={mse:.2e}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/onnx_export_and_quant.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Production PyTorch -&gt; ONNX Export &amp; ONNX Runtime INT8 Quantization Benchmark.
+
+Requires: torch, onnx, onnxruntime
+Run:
+    python onnx_export_and_quant.py
+&quot;&quot;&quot;
+
+import tempfile
+import time
+from pathlib import Path
+
+try:
+    import numpy as np
+    import onnxruntime as ort
+    import torch
+    import torch.nn as nn
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+    DEPS_AVAILABLE = True
+except ImportError:
+    DEPS_AVAILABLE = False
+
+
+class TinyEdgeNet(nn.Module if DEPS_AVAILABLE else object):
+    def __init__(self) -&gt; None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(3, 16, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(16),
+            nn.ReLU(),
+            nn.AdaptiveAvgPool2d((1, 1)),
+            nn.Flatten(),
+            nn.Linear(16, 10),
+        )
+
+    def forward(self, x: &quot;torch.Tensor&quot;) -&gt; &quot;torch.Tensor&quot;:
+        return self.net(x)
+
+
+def run_benchmark() -&gt; None:
+    torch.manual_seed(0)
+    model = TinyEdgeNet().eval()
+    dummy_input = torch.randn(1, 3, 64, 64)
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        fp32_path = Path(tmpdir) / &quot;edge_fp32.onnx&quot;
+        int8_path = Path(tmpdir) / &quot;edge_int8.onnx&quot;
+
+        # 1. Export to ONNX with dynamic batch size
+        torch.onnx.export(
+            model,
+            dummy_input,
+            str(fp32_path),
+            input_names=[&quot;image&quot;],
+            output_names=[&quot;logits&quot;],
+            dynamic_axes={&quot;image&quot;: {0: &quot;batch&quot;}, &quot;logits&quot;: {0: &quot;batch&quot;}},
+            opset_version=17,
+        )
+
+        # 2. Dynamic INT8 quantization
+        quantize_dynamic(
+            model_input=str(fp32_path),
+            model_output=str(int8_path),
+            weight_type=QuantType.QInt8,
+        )
+
+        # 3. Benchmark ONNX Runtime CPU sessions
+        x_np = dummy_input.numpy().astype(np.float32)
+        for label, path in [(&quot;ONNX FP32&quot;, fp32_path), (&quot;ONNX INT8&quot;, int8_path)]:
+            sess = ort.InferenceSession(str(path), providers=[&quot;CPUExecutionProvider&quot;])
+            t0 = time.perf_counter()
+            for _ in range(100):
+                out = sess.run(None, {&quot;image&quot;: x_np})[0]
+            ms = (time.perf_counter() - t0) * 1000.0 / 100.0
+            size_kb = path.stat().st_size / 1024.0
+            print(f&quot;{label:&lt;12}: {ms:.3f} ms/iter | size={size_kb:.1f} KB | out_shape={out.shape}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    if not DEPS_AVAILABLE:
+        print(&quot;Install torch, onnx, and onnxruntime to run this benchmark.&quot;)
+        print(&quot;You can run edge_compression_sim.py without external dependencies.&quot;)
+    else:
+        run_benchmark()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_15.03_0" data-ex="ex_15.03_0" data-idx="0"  /><label for="ex_15.03_0">Ex 15.3.1: Export a trained vision/NLP model to ONNX, quantize to INT8, and measure CPU speedup vs accuracy drop.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1032,131 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 15.3.1: Export a trained vision/NLP model to ONNX, quantize to INT8, and measure CPU speedup vs accuracy drop.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_pruning_qat_folding.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 15.3.1 — 2:4 Structured Pruning, Conv+BN Folding &amp; STE QAT.
+
+Complete the 3 functions marked with TODO, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+
+
+def apply_2_4_mask(weights: list[float]) -&gt; list[float]:
+    &quot;&quot;&quot;
+    Apply 2:4 structured sparsity to a 1D list of weights (length divisible by 4).
+    In each contiguous 4-element group, keep the 2 weights with largest |w|
+    and set the other 2 to 0.0.
+    &quot;&quot;&quot;
+    # TODO: Implement 2:4 structured pruning
+    raise NotImplementedError(&quot;Complete apply_2_4_mask&quot;)
+
+
+def fold_conv_bn_channel(
+    w_channel: list[float],
+    b_channel: float,
+    gamma: float,
+    beta: float,
+    mean: float,
+    var: float,
+    eps: float = 1e-5,
+) -&gt; tuple[list[float], float]:
+    &quot;&quot;&quot;
+    Fold BatchNorm parameters into a single output channel&#x27;s Conv weights &amp; bias.
+
+    Formulas:
+      scale = gamma / sqrt(var + eps)
+      w_folded[i] = w_channel[i] * scale
+      b_folded    = (b_channel - mean) * scale + beta
+    &quot;&quot;&quot;
+    # TODO: Return (w_folded, b_folded)
+    raise NotImplementedError(&quot;Complete fold_conv_bn_channel&quot;)
+
+
+def ste_quantize_step(
+    x: float,
+    grad_out: float,
+    scale: float,
+    q_min: int = -127,
+    q_max: int = 127,
+) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;
+    Single-scalar symmetric Fake-Quantize + Straight-Through Estimator (STE).
+    Returns (x_hat, grad_in):
+      - q = clamp(round(x / scale), q_min, q_max)
+      - x_hat = q * scale
+      - grad_in = grad_out if (q_min * scale &lt;= x &lt;= q_max * scale) else 0.0
+    &quot;&quot;&quot;
+    # TODO: Return (x_hat, grad_in)
+    raise NotImplementedError(&quot;Complete ste_quantize_step&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 15.3.1.&quot;&quot;&quot;
+
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_pruning_qat_folding as ex
+
+
+class TestEdgeAIExercises(unittest.TestCase):
+    def test_2_4_mask(self) -&gt; None:
+        w = [0.1, -0.9, 0.5, -0.2, 0.8, 0.05, -0.7, 0.01]
+        p = ex.apply_2_4_mask(w)
+        self.assertEqual(p, [0.0, -0.9, 0.5, 0.0, 0.8, 0.0, -0.7, 0.0])
+        # Verify exactly 2 zeros per 4-element block
+        for i in range(0, len(p), 4):
+            self.assertEqual(sum(1 for v in p[i : i + 4] if v == 0.0), 2)
+
+    def test_fold_conv_bn_channel(self) -&gt; None:
+        w_c = [1.2, -0.4, 0.7]
+        b_c = 0.25
+        gamma, beta, mean, var, eps = 1.5, -0.3, 0.2, 0.8, 1e-5
+        wf, bf = ex.fold_conv_bn_channel(w_c, b_c, gamma, beta, mean, var, eps)
+
+        x = [0.5, -1.1, 2.0]
+        conv_out = sum(wi * xi for wi, xi in zip(w_c, x)) + b_c
+        bn_out = gamma * (conv_out - mean) / math.sqrt(var + eps) + beta
+        folded_out = sum(wi * xi for wi, xi in zip(wf, x)) + bf
+        self.assertAlmostEqual(bn_out, folded_out, places=10)
+
+    def test_ste_quantize_step(self) -&gt; None:
+        # Inside range
+        x_hat, g_in = ex.ste_quantize_step(0.505, grad_out=2.5, scale=0.1, q_min=-127, q_max=127)
+        self.assertAlmostEqual(x_hat, 0.5, places=6)
+        self.assertEqual(g_in, 2.5)
+
+        # Clipped outside range -&gt; STE gradient must be 0.0
+        x_hat_clip, g_in_clip = ex.ste_quantize_step(20.0, grad_out=2.5, scale=0.1, q_min=-127, q_max=127)
+        self.assertAlmostEqual(x_hat_clip, 12.7, places=6)
+        self.assertEqual(g_in_clip, 0.0)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1282,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>17.05 AI FinOps, Production Incident Forensics &amp; Paper-to-Code Protocol</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=17">Phase 17: Frontier AI, AutoML, Quantum ML &amp; Staff Architect Mastery</a> <span>/</span> <span>17.05</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 17 Topics</h3>
+        <a class="side-link" href="../01_automl_and_neural_architecture_search/index.html"><span class="mono-id">○ 17.01</span><span>AutoML &amp; Neural Architecture Search (Stacking, FLAML &amp; DARTS)</span></a><a class="side-link" href="../02_quantum_machine_learning/index.html"><span class="mono-id">○ 17.02</span><span>Quantum Machine Learning: Statevectors, VQCs &amp; Quantum Kernels (From Scratch)</span></a><a class="side-link" href="../03_uncertainty_and_conformal_prediction/index.html"><span class="mono-id">○ 17.03</span><span>Uncertainty Quantification &amp; Conformal Prediction Guarantees</span></a><a class="side-link" href="../04_continual_federated_and_private_ml/index.html"><span class="mono-id">○ 17.04</span><span>Continual Learning (EWC), Federated Learning (FedAvg) &amp; Differential Privacy</span></a><a class="side-link current" href="../05_ai_finops_incidents_and_paper_to_code/index.html"><span class="mono-id">○ 17.05</span><span>AI FinOps, Production Incident Forensics &amp; Paper-to-Code Protocol</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=17">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 17 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 17 / Topic 17.05 &middot; 17_frontier_ai_and_staff_architect/05_ai_finops_incidents_and_paper_to_code</div>
+          <h1>AI FinOps, Production Incident Forensics &amp; Paper-to-Code Protocol</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">All Tracks</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../16_system_design_and_interview_mastery/01_principal_system_design_framework/index.html">16.01 The 7-Step Principal ML System Design Framework &amp; Scale Math</a><a class="pill warn" href="../../15_mlops_inference_and_edge_ai/04_production_serving_routing_drift/index.html">15.04 Production Serving, Feature Stores, Caching, Routing &amp; Drift Ops</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>17.05 — AI FinOps, Production Incident Forensics &amp; Paper-to-Code Protocol</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Junior engineers celebrate when validation accuracy hits 92%. Staff &amp; Principal AI Architects are judged on three realities after launch:</p>
+<ol class="clean">
+<li><strong>Unit Economics (AI FinOps):</strong> Your LLM product gets 1M users, and the monthly GPU bill exceeds revenue 4x because every simple query hits a frontier 70B+ model with zero caching or routing.</li>
+<li><strong>Silent 3 AM Production Incidents:</strong> No HTTP 500 error fires, yet RAG recall drops to <code>0%</code> or fraud predictions freeze at <code>0.50</code> because an upstream embedding version or feature schema changed silently.</li>
+<li><strong>Research Velocity (Paper-to-Code):</strong> A new paper drops this morning — can you extract its core equation, spot its hidden compute assumption in 20 minutes, and build a working prototype today?</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (The Silent Embedding Version Mismatch)</h2>
+<pre><code># BROKEN: Query encoder upgraded to v2, Vector DB still stores v1 embeddings!
+doc_vec = embed_v1(&quot;refund policy for annual plans&quot;)     # stored 3 months ago
+qry_vec = embed_v2(&quot;how do annual refunds work?&quot;)        # deployed today!
+score = cosine_similarity(doc_vec, qry_vec)              # ~ 0.02 (random orthogonality!)</code></pre>
+<p><strong>Why it broke:</strong> Different embedding models live in completely unrelated vector spaces. Zero exceptions are raised, latency looks normal, and RAG answers become garbage.</p>
+<p><strong>Fix:</strong> Tag every vector in the index with <code>embed_model_version</code> and enforce a hard startup/query assertion (<code>assert index_version == query_encoder_version</code>).</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. AI FinOps Unit-Economics Math</h3>
+<ul class="clean">
+<li><strong>Self-Hosted Cost per 1M Tokens:</strong></li>
+</ul>
+<p><code>Cost_1M = (GPU_hourly_USD / 3600) * (1,000,000 / effective_tokens_per_sec)</code></p>
+<p>Example: An H100 node at <code>$3.00/hr</code> serving <code>1,500 tok/s</code> costs <code>($3.00 / 3600) * (1e6 / 1500) = $0.556 / 1M tokens</code>.</p>
+<ul class="clean">
+<li><strong>Cascade Routing Savings:</strong> If 80% of traffic is handled cleanly by a small <code>$0.15/1M</code> model (or semantic cache) and only 20% escalates to a <code>$3.00/1M</code> frontier model:</li>
+</ul>
+<p><code>Blended = 0.80 <em> 0.15 + 0.20 </em> 3.00 = $0.72/1M</code> (<strong>76% cost reduction</strong>!).</p>
+<h3>B. Three Classic Production Incidents &amp; Defenses</h3>
+<table><thead><tr><th>Incident</th><th>Symptom</th><th>Root Cause</th><th>Permanent Guard</th></tr></thead><tbody><tr><td><strong>Embedding Mismatch</strong></td><td>0% RAG recall, no 500s</td><td>Query encoder ≠ Index encoder</td><td>Version tag metadata assertion + blue/green re-index</td></tr><tr><td><strong>Feature NaN Storm</strong></td><td>Constant fallback predictions</td><td>Upstream schema rename / null spike</td><td>Input NaN-rate circuit breaker (&gt;1% NaNs -&gt; alert + fallback)</td></tr><tr><td><strong>Runaway Agent Loop</strong></td><td>50x token spike at 3 AM</td><td>Unbounded retries on 429/tool error</td><td>Per-request token cap + loop hash detector + circuit breaker</td></tr></tbody></table>
+<h3>C. The 20-Minute Paper-to-Code Protocol</h3>
+<ol class="clean">
+<li><strong>Pass 1 (3 min):</strong> Abstract + Figure 1 + Architecture Diagram -&gt; What problem broke before? What is the single core change?</li>
+<li><strong>Pass 2 (7 min):</strong> Method section -&gt; Write down exact tensor shapes <code>(B, T, D)</code> and the 1–2 core equations.</li>
+<li><strong>Pass 3 (5 min):</strong> Ablations &amp; Limitations -&gt; Did they test at real scale, or cherry-pick a tiny metric?</li>
+<li><strong>Pass 4 (15–30 min):</strong> Implement the core equation in 40 lines of PyTorch/Python and run a gradient + shape sanity check.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ul class="clean">
+<li><code>finops_and_incidents.py</code>: Pure-Python AI FinOps cost/cascade calculator plus working simulators and guards for all 3 production incidents (Embedding Version Guard, NaN Feature Circuit Breaker, and Token-Budget Agent Guard).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs &amp; Practice Plan</h2>
+<ul class="clean">
+<li><strong>Practice:</strong> Run <code>implementations/finops_and_incidents.py</code>, then complete <code>exercises/ex_01_finops_and_incidents.py</code> and run <code>exercises/verify_ex_01.py</code>.</li>
+</ul></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> Principal Engineers own unit economics, debug silent 3 AM production incidents systematically, and turn brand-new research papers into verified code in hours.</p>
+            <ul class="clean"><li>AI FinOps: GPU $/1M tokens math, spot vs reserved fleets, batch-size vs P99 latency Pareto curves, cascade savings.</li><li>Production Incident Forensics: silent NaN feature storms, embedding-model version mismatch, vector index staleness, kill-switches.</li><li>Paper-to-Code Protocol: 20-minute paper dissection (claims -&gt; assumptions -&gt; core equation -&gt; minimal PyTorch/Python test).</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">Cost_per_1M_tok = (GPU_hr_cost / 3600) * (1e6 / throughput_tok_s)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Separates Staff/Principal AI Architects from pure algorithm builders.</p>
+            <ul class="clean"><li>Upgrading an embedding model on the query encoder without re-indexing the stored document vectors (silent 0% recall!).</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>AI FinOps unit-economics calculator + Production Incident Forensics simulator + Paper-to-Code template.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 17.05 AI FinOps, Production Incident Forensics &amp; Paper-to-Code Protocol</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>AI FinOps unit-economics calculator + Production Incident Forensics simulator + Paper-to-Code template.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/finops_and_incidents.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;AI FinOps Unit-Economics Calculator &amp; Production Incident Forensics Simulator.
+
+Pure Python stdlib (zero external dependencies).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+
+def cost_per_1m_tokens(gpu_hourly_usd: float, throughput_tok_s: float) -&gt; float:
+    return (gpu_hourly_usd / 3600.0) * (1_000_000.0 / throughput_tok_s)
+
+
+def blended_cascade_cost(
+    small_cost_1m: float,
+    large_cost_1m: float,
+    small_share: float,
+    cache_hit_rate: float = 0.0,
+) -&gt; float:
+    &quot;&quot;&quot;Blended cost per 1M tokens with semantic cache + small-to-large cascade.&quot;&quot;&quot;
+    miss_share = 1.0 - cache_hit_rate
+    return miss_share * (small_share * small_cost_1m + (1.0 - small_share) * large_cost_1m)
+
+
+@dataclass
+class VectorIndexGuard:
+    index_model_version: str
+
+    def assert_compatible(self, query_model_version: str) -&gt; None:
+        if query_model_version != self.index_model_version:
+            raise RuntimeError(
+                f&quot;INCIDENT PREVENTED: Embedding mismatch! Index=&#x27;{self.index_model_version}&#x27; &quot;
+                f&quot;vs Query=&#x27;{query_model_version}&#x27;. Re-index required.&quot;
+            )
+
+
+def check_feature_nan_storm(batch: list[list[float]], max_nan_ratio: float = 0.02) -&gt; float:
+    total = sum(len(row) for row in batch)
+    nans = sum(1 for row in batch for v in row if math.isnan(v))
+    ratio = nans / max(1, total)
+    if ratio &gt; max_nan_ratio:
+        raise ValueError(f&quot;CIRCUIT BREAKER: NaN ratio {ratio:.2%} exceeds limit {max_nan_ratio:.2%}&quot;)
+    return ratio
+
+
+class AgentBudgetGuard:
+    def __init__(self, max_tokens: int, max_identical_calls: int = 2):
+        self.max_tokens = max_tokens
+        self.max_identical_calls = max_identical_calls
+        self.used_tokens = 0
+        self.call_counts: dict[str, int] = {}
+
+    def record_step(self, tool_sig: str, step_tokens: int) -&gt; None:
+        self.used_tokens += step_tokens
+        self.call_counts[tool_sig] = self.call_counts.get(tool_sig, 0) + 1
+        if self.used_tokens &gt; self.max_tokens:
+            raise RuntimeError(f&quot;BUDGET HALT: used {self.used_tokens} &gt; max {self.max_tokens} tokens&quot;)
+        if self.call_counts[tool_sig] &gt; self.max_identical_calls:
+            raise RuntimeError(f&quot;LOOP HALT: tool &#x27;{tool_sig}&#x27; repeated &gt; {self.max_identical_calls} times&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    self_hosted = cost_per_1m_tokens(gpu_hourly_usd=3.00, throughput_tok_s=1500.0)
+    blended = blended_cascade_cost(small_cost_1m=0.15, large_cost_1m=3.00, small_share=0.80, cache_hit_rate=0.25)
+    print(f&quot;Self-hosted H100 ($3/hr @ 1500 tok/s): ${self_hosted:.3f} / 1M tokens&quot;)
+    print(f&quot;Cascade (80% small, 25% cache hit):     ${blended:.3f} / 1M tokens (vs $3.000 frontier)&quot;)
+
+    # Test 3 incident guards
+    guard = VectorIndexGuard(&quot;text-embed-v1&quot;)
+    try:
+        guard.assert_compatible(&quot;text-embed-v2&quot;)
+    except RuntimeError as e:
+        print(&quot;Caught Incident 1:&quot;, e)
+
+    try:
+        check_feature_nan_storm([[1.0, float(&quot;nan&quot;)], [float(&quot;nan&quot;), 2.0]], max_nan_ratio=0.05)
+    except ValueError as e:
+        print(&quot;Caught Incident 2:&quot;, e)
+
+    ab = AgentBudgetGuard(max_tokens=5000, max_identical_calls=2)
+    try:
+        for _ in range(3):
+            ab.record_step(&quot;search(&#x27;error 429&#x27;)&quot;, 800)
+    except RuntimeError as e:
+        print(&quot;Caught Incident 3:&quot;, e)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_17.05_0" data-ex="ex_17.05_0" data-idx="0"  /><label for="ex_17.05_0">Ex 17.05.1: Debug 3 simulated production AI incidents (embedding mismatch, feature NaN storm, runaway retry bill) and model FinOps ROI.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 17.05 AI FinOps, Production Incident Forensics &amp; Paper-to-Code Protocol</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 17.05.1: Debug 3 simulated production AI incidents (embedding mismatch, feature NaN storm, runaway retry bill) and model FinOps ROI.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_finops_and_incidents.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 17.05 — AI FinOps &amp; Production Incident Forensics.
+
+Complete the three functions below, then run:
+  python 17_frontier_ai_and_staff_architect/05_ai_finops_incidents_and_paper_to_code/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+
+
+def compute_cost_per_1m(gpu_hourly_usd: float, tok_per_sec: float) -&gt; float:
+    &quot;&quot;&quot;Return USD cost per 1,000,000 generated tokens.&quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement compute_cost_per_1m&quot;)
+
+
+def compute_cascade_cost_1m(
+    small_cost_1m: float,
+    large_cost_1m: float,
+    small_share: float,
+    cache_hit_rate: float,
+) -&gt; float:
+    &quot;&quot;&quot;Return blended USD cost per 1M tokens after cache hits (cost=0) and small/large routing.&quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement compute_cascade_cost_1m&quot;)
+
+
+def detect_incidents(
+    index_version: str,
+    query_version: str,
+    feature_row: list[float],
+    tokens_used: int,
+    token_budget: int,
+) -&gt; list[str]:
+    &quot;&quot;&quot;Return a sorted list of triggered incident codes from:
+    - &#x27;EMBEDDING_MISMATCH&#x27; if index_version != query_version
+    - &#x27;FEATURE_NAN&#x27; if any value in feature_row is NaN
+    - &#x27;BUDGET_EXCEEDED&#x27; if tokens_used &gt; token_budget
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Implement detect_incidents&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 17.05.&quot;&quot;&quot;
+
+from ex_01_finops_and_incidents import compute_cascade_cost_1m, compute_cost_per_1m, detect_incidents
+
+
+def main():
+    c = compute_cost_per_1m(3.60, 1000.0)
+    assert abs(c - 1.0) &lt; 1e-9, f&quot;Expected $1.00/1M, got {c}&quot;
+
+    b = compute_cascade_cost_1m(0.20, 4.00, small_share=0.80, cache_hit_rate=0.50)
+    # 0.50 * (0.80*0.20 + 0.20*4.00) = 0.50 * (0.16 + 0.80) = 0.48
+    assert abs(b - 0.48) &lt; 1e-9, f&quot;Expected 0.48, got {b}&quot;
+
+    inc = detect_incidents(&quot;v1&quot;, &quot;v2&quot;, [1.0, float(&quot;nan&quot;)], tokens_used=6000, token_budget=5000)
+    assert inc == [&quot;BUDGET_EXCEEDED&quot;, &quot;EMBEDDING_MISMATCH&quot;, &quot;FEATURE_NAN&quot;]
+    assert detect_incidents(&quot;v1&quot;, &quot;v1&quot;, [1.0, 2.0], tokens_used=100, token_budget=5000) == []
+
+    print(&quot;ALL CHECKS PASSED for Exercise 17.05!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../17_frontier_ai_and_staff_architect/04_continual_federated_and_private_ml/index.html">&larr; 17.04 Continual Learning (EWC), Federated Learning (FedAvg) &amp; Differential Privacy</a>
+          <span></span>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "17.05";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

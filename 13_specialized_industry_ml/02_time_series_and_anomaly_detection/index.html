@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,20 +569,21 @@ textarea.scratch {
           <h1>Time-Series Forecasting &amp; Anomaly Detection</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
             <span class="pill">Applied ML</span>
           </div>
           <div class="meta-row" style="margin-top:10px;">
-            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../02_data_engineering_and_datacentric_ai/04_feature_engineering_craft/index.html">02.04 OOF Target Encoding, Point-in-Time ASOF Joins &amp; Temporal Features</a><a class="pill warn" href="../../03_classical_ml_and_experimentation/03_gradient_boosting_gbdt/index.html">03.03 XGBoost (2nd-Order), LightGBM (GOSS/EFB) &amp; CatBoost</a>
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../02_data_engineering_and_datacentric_ai/04_feature_engineering_craft/index.html">02.04 OOF Target Encoding, Point-in-Time ASOF Joins &amp; Temporal Features</a><a class="pill warn" href="../../03_classical_ml_and_experimentation/06_gradient_boosting_gbdt/index.html">03.06 Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</a>
           </div>
           <div class="action-bar">
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\13_specialized_industry_ml\02_time_series_and_anomaly_detection]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,156 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>13.02 — Time-Series Forecasting &amp; Anomaly Detection</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you are building a daily inventory demand forecaster for a retail chain with 5,000 stores. If you under-predict demand for a popular item, shelves go empty and you lose revenue. If you over-predict, perishable food spoils in the warehouse.</p>
+<p>In standard tabular ML, you shuffle your rows and run 5-fold random cross-validation. If you do that on time-series data, your model sees Tuesday&#x27;s and Thursday&#x27;s sales while training to predict Wednesday&#x27;s sales. On your laptop, validation error looks amazing. The day you deploy to production—where you only have the past to predict the future—accuracy collapses.</p>
+<p>In this lesson, you will learn how to prevent temporal data leakage with <strong>walk-forward validation</strong>, engineer <strong>strictly causal</strong> lag/rolling/calendar features, predict full <strong>P10 / P50 / P90 uncertainty intervals</strong> with <strong>Pinball Loss</strong>, compare classical vs GBDT vs Deep/Foundation models (N-BEATS, TFT, Chronos/TimesFM), and detect spikes with <strong>EWMA</strong> and <strong>Autoencoders</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at how a single careless line—normalizing with the full dataset&#x27;s mean and standard deviation before splitting—leaks the future into training:</p>
+<pre><code># Demand over 10 days (days 0..6 = train, days 7..9 = future test)
+demand = [10, 12, 11, 13, 12, 14, 15,  50, 55, 60]  # holiday spike in test!
+
+# BROKEN: Global normalization computed across ALL rows (including future!)
+global_mean = sum(demand) / len(demand)  # 25.2 (inflated by days 7..9!)
+
+# Day 0&#x27;s normalized value (-15.2) already &quot;knows&quot; a huge spike is coming later.
+# Even worse: centered rolling windows like mean(y[t-1 : t+2]) read y[t+1]!</code></pre>
+<p><strong>Why it broke:</strong> Computing <code>global_mean</code> or <code>global_std</code> before splitting, or using centered rolling windows (<code>center=True</code> in pandas), injects future information into past training rows. In production, you only know <code>demand[0..t-1]</code>. Every scaler, lag, and rolling statistic must be <strong>strictly causal</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Stationarity, Decomposition &amp; Classical Baselines (ETS / ARIMA)</h3>
+<p>A time series is <strong>stationary</strong> if its mean and variance stay constant over time. Real business series are rarely stationary—they decompose into:</p>
+<pre><code>  y[t] = Trend[t] + Seasonality[t] + Residual[t]</code></pre>
+<ul class="clean">
+<li><strong>ACF (Autocorrelation Function):</strong> Correlation between <code>y[t]</code> and <code>y[t - k]</code> (including indirect effects through <code>t-1, t-2, ...</code>). A spike at <code>k = 7</code> means weekly seasonality.</li>
+<li><strong>PACF (Partial ACF):</strong> Direct correlation between <code>y[t]</code> and <code>y[t - k]</code> after removing intermediate lags.</li>
+<li><strong>Seasonal Naive Baseline:</strong> <code>y_hat[t] = y[t - period]</code> (e.g., predict this Tuesday equals last Tuesday). Never ship a complex ML model unless it beats Seasonal Naive on walk-forward CV.</li>
+<li><strong>ETS (Exponential Smoothing) &amp; ARIMA:</strong> Classical per-series statistical models. Great for single-series smooth demand with short history, but they struggle to share patterns across 10,000 SKUs or use rich external features (promotions, weather).</li>
+</ul>
+<h3>B. Walk-Forward Cross-Validation (No Future Leakage)</h3>
+<p>Instead of random K-fold, we slide an expanding (or fixed) training window forward in time:</p>
+<pre><code>  Time ---&gt;  0         90       97      104      111
+  Fold 1:    [===TRAIN===][TEST]
+  Fold 2:    [=====TRAIN=====][TEST]
+  Fold 3:    [=======TRAIN=======][TEST]</code></pre>
+<p>Inside <strong>each</strong> fold independently:</p>
+<ol class="clean">
+<li>Fit any scalers (<code>mean</code>, <code>std</code>) <strong>only</strong> on <code>TRAIN</code>.</li>
+<li>Build lags (<code>y[t-1]</code>, <code>y[t-7]</code>) and rolling stats (<code>mean(y[t-7 : t])</code>) using <strong>only indices <code>&lt; t</code></strong>.</li>
+</ol>
+<h3>C. Global LightGBM Forecasting: Recursive vs Direct Multi-Horizon</h3>
+<p>Modern retail/cloud teams train a <strong>single global GBDT (LightGBM/XGBoost)</strong> across all 10,000 SKUs at once using:</p>
+<ul class="clean">
+<li><strong>Lags:</strong> <code>y[t-1]</code>, <code>y[t-7]</code>, <code>y[t-28]</code></li>
+<li><strong>Rolling stats:</strong> <code>rolling_mean_7</code>, <code>rolling_std_7</code> (computed over <code>[t-7 : t)</code>)</li>
+<li><strong>Calendar features:</strong> <code>day_of_week</code> (encoded as <code>sin/cos</code>), <code>is_holiday</code>, <code>days_to_payday</code></li>
+<li><strong>Static SKU metadata:</strong> <code>category</code>, <code>store_id</code></li>
+</ul>
+<p>When predicting <code>H = 7</code> days ahead (<code>t+1</code> through <code>t+7</code>), you have two strategies:</p>
+<ol class="clean">
+<li><strong>Recursive:</strong> Train one 1-step model. Predict <code>t+1</code>, plug that prediction in as <code>lag_1</code> to predict <code>t+2</code>, and repeat. <em>Trade-off:</em> Simple, but prediction errors compound over long horizons.</li>
+<li><strong>Direct Multi-Horizon:</strong> Train <code>H</code> separate heads (or pass horizon <code>h</code> as a feature / output <code>(B, H)</code> from a neural net). <em>Trade-off:</em> Zero error compounding, but slightly more compute.</li>
+</ol>
+<h3>D. Quantile Forecasting &amp; Pinball Loss (P10 / P50 / P90)</h3>
+<p>A single point forecast (<code>100 units</code>) is not enough for inventory or cloud capacity planning—you need uncertainty bounds (<code>P10 = 80</code>, <code>P50 = 100</code>, <code>P90 = 135</code>).</p>
+<p>We train models directly on <strong>Pinball Loss</strong> for quantile <code>q in (0, 1)</code>:</p>
+<pre><code>PinballLoss_q(y, y_hat) = max(q * (y - y_hat), (q - 1) * (y - y_hat))</code></pre>
+<p>Let&#x27;s plug in concrete numbers when actual demand is <code>y = 10</code>:</p>
+<ul class="clean">
+<li>At <code>q = 0.9</code> (P90, upper bound):</li>
+<li>If we <strong>under-predict</strong> (<code>y_hat = 8</code>, <code>err = +2</code>): <code>max(0.9 <em> 2, -0.1 </em> 2) = 1.80</code> (9x heavier penalty!).</li>
+<li>If we <strong>over-predict</strong> (<code>y_hat = 12</code>, <code>err = -2</code>): <code>max(0.9 <em> -2, -0.1 </em> -2) = 0.20</code>.</li>
+<li>At <code>q = 0.5</code> (P50, median): <code>0.5 * |y - y_hat|</code>.</li>
+</ul>
+<p>Because under-predicting P90 costs 9x more than over-predicting it, the model learns to output the 90th percentile of the conditional distribution.</p>
+<h3>E. Deep &amp; Foundation Time-Series Models</h3>
+<ul class="clean">
+<li><strong>N-BEATS:</strong> Pure-MLP stack with residual blocks that decompose the signal into interpretable trend and seasonality basis functions.</li>
+<li><strong>Temporal Fusion Transformer (TFT):</strong> Combines LSTM local encoding, self-attention for long-range dependencies, variable selection networks (for static vs known-future vs past-only inputs), and direct multi-horizon quantile outputs.</li>
+<li><strong>Foundation Models (Chronos / TimesFM):</strong> Pretrained on billions of time-series points; support zero-shot probabilistic forecasting on new series with minimal history.</li>
+</ul>
+<h3>F. Anomaly Detection (EWMA, Isolation Forest, Autoencoders)</h3>
+<ul class="clean">
+<li><strong>EWMA (Exponentially Weighted Moving Average):</strong> Online streaming detector with <code>O(1)</code> memory. Updates running mean <code>mu</code> and variance <code>var</code> with decay <code>alpha</code> (e.g., <code>0.2</code>). Flags <code>|y[t] - mu| / sigma &gt; z_thresh</code> (e.g., <code>3.5</code>). <em>Crucial detail:</em> When a spike is flagged, <strong>skip</strong> updating <code>mu</code> and <code>var</code> with that spike, or your baseline will get poisoned!</li>
+<li><strong>Isolation Forest:</strong> Randomly splits feature space; anomalies are isolated in fewer tree splits (shorter path length). Great for tabular/multivariate metrics.</li>
+<li><strong>Autoencoder:</strong> Learns to compress normal multivariate windows <code>(W, C)</code> into a small latent bottleneck and reconstruct them. High MSE reconstruction error signals an anomaly.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/timeseries_walkforward_scratch.py</code> (Pure Python):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>walk_forward_splits</code>: Generates non-overlapping expanding <code>(train_range, test_range)</code> folds.</li>
+<li><code>build_causal_features(series, t)</code>: Computes <code>lag_1</code>, <code>lag_7</code>, <code>rolling_mean_7</code>, <code>rolling_std_7</code>, and <code>sin/cos(day_of_week)</code> reading strictly <code>series[:t]</code>.</li>
+<li><code>QuantileLinearForecaster</code>: Fits feature standardization strictly inside each training fold, then runs subgradient descent on Pinball Loss (<code>grad = -q</code> if <code>y &gt; y_hat</code> else <code>1 - q</code>) for <code>q = 0.1, 0.5, 0.9</code>.</li>
+<li><code>ewma_anomaly_detector</code>: Tracks EWMA <code>mu</code> and <code>var</code>, skips baseline updates on flagged spikes, and catches all 3 injected anomalies.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/timeseries_quantile_pytorch.py</code> (Production PyTorch):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>torch_pinball_loss</code>: Vectorized <code>(B, H, Q)</code> quantile loss across batch, horizon, and <code>[P10, P50, P90]</code>.</li>
+<li><code>DirectMultiHorizonQuantileNet</code>: Encodes lookback <code>(B, L)</code> into <code>(B, hidden)</code>, expands across horizon <code>H</code>, concatenates known future calendar features <code>(B, H, C_fut)</code>, and outputs <code>(B, H, 3)</code> quantiles in one forward pass.</li>
+<li><code>TimeSeriesAutoencoder</code>: Compresses <code>(B, W, C)</code> windows and computes per-window MSE <code>anomaly_score</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Always benchmark Seasonal Naive first:</strong> On noisy retail or traffic series, a bad neural net can easily lose to <code>y[t - 7]</code>.</li>
+<li><strong>GBDT vs Deep Learning:</strong> Global LightGBM with solid lag/rolling/calendar features wins most tabular demand-forecasting benchmarks with 10x lower training cost than Transformers. Reach for TFT/N-BEATS/Chronos when you have complex multi-horizon covariates or zero-shot cold-start series.</li>
+<li><strong>Quantile Crossing:</strong> Independent quantile heads can occasionally predict <code>P10 &gt; P50</code>. In production, either sort quantiles at inference (<code>sorted([p10, p50, p90])</code>) or predict <code>P50</code> + non-negative <code>softplus</code> deltas.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Computing global normalization or target lags using future rows:</strong> Always fit scalers inside each walk-forward fold and verify causality with a unit test that mutates <code>series[t:]</code>.</li>
+<li><strong>Using <code>y[t-1]</code> in direct <code>t+7</code> forecasting:</strong> At prediction time <code>t</code>, you do NOT know <code>y[t+6]</code>! Features for horizon <code>h</code> must only use data available at forecast origin <code>t</code>.</li>
+<li><strong>Evaluating anomaly detectors with accuracy:</strong> Anomalies are &lt;1% of points—predicting &quot;normal&quot; everywhere gives 99% accuracy. Use <strong>Precision-Recall AUC (PR-AUC)</strong> or event-level F1 with tolerance windows.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python walk-forward forecaster and EWMA detector:</li>
+</ol>
+<pre><code>   python 13_specialized_industry_ml/02_time_series_and_anomaly_detection/implementations/timeseries_walkforward_scratch.py</code></pre>
+<ol class="clean">
+<li>Complete all 5 functions in <code>exercises/ex_01_walkforward_quantile.py</code>.</li>
+<li>Run the automated tests (including the future-leakage test):</li>
+</ol>
+<pre><code>   python 13_specialized_industry_ml/02_time_series_and_anomaly_detection/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +772,378 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/timeseries_quantile_pytorch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+Production-Pattern PyTorch Multi-Horizon Quantile Forecaster &amp; Autoencoder Anomaly Detector
+===========================================================================================
+Covers:
+1. Direct Multi-Horizon Quantile Forecaster (outputs P10, P50, P90 simultaneously
+   for horizon H without recursive error accumulation).
+2. Vectorized Pinball (Quantile) Loss in PyTorch.
+3. Reconstruction-Error Autoencoder for Multivariate Time-Series Anomaly Detection.
+&quot;&quot;&quot;
+
+from typing import Sequence
+import torch
+import torch.nn as nn
+
+
+def torch_pinball_loss(
+    y_true: torch.Tensor,
+    y_pred: torch.Tensor,
+    quantiles: Sequence[float] = (0.1, 0.5, 0.9),
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;
+    y_true: (B, H)
+    y_pred: (B, H, Q)
+    Returns mean pinball loss across batch, horizon, and quantiles.
+    &quot;&quot;&quot;
+    q_tensor = torch.tensor(quantiles, device=y_pred.device, dtype=y_pred.dtype).view(
+        1, 1, -1
+    )
+    err = y_true.unsqueeze(-1) - y_pred  # (B, H, Q)
+    loss = torch.maximum(q_tensor * err, (q_tensor - 1.0) * err)
+    return loss.mean()
+
+
+class DirectMultiHorizonQuantileNet(nn.Module):
+    &quot;&quot;&quot;
+    Takes a historical lookback window (B, L) and known future calendar features
+    (B, H, C_fut), and directly predicts (B, H, Q) quantiles for all H future steps.
+    &quot;&quot;&quot;
+
+    def __init__(
+        self,
+        lookback: int,
+        horizon: int,
+        future_feat_dim: int,
+        num_quantiles: int = 3,
+        hidden_dim: int = 64,
+    ):
+        super().__init__()
+        self.horizon = horizon
+        self.num_quantiles = num_quantiles
+        self.hist_encoder = nn.Sequential(
+            nn.Linear(lookback, hidden_dim),
+            nn.ReLU(),
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(),
+        )
+        self.head = nn.Sequential(
+            nn.Linear(hidden_dim + future_feat_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Linear(hidden_dim, num_quantiles),
+        )
+
+    def forward(
+        self, hist_x: torch.Tensor, future_feats: torch.Tensor
+    ) -&gt; torch.Tensor:
+        # hist_x: (B, L), future_feats: (B, H, C_fut)
+        ctx = self.hist_encoder(hist_x)  # (B, hidden_dim)
+        ctx_expanded = ctx.unsqueeze(1).expand(-1, self.horizon, -1)  # (B, H, hidden)
+        combined = torch.cat([ctx_expanded, future_feats], dim=-1)
+        return self.head(combined)  # (B, H, Q)
+
+
+class TimeSeriesAutoencoder(nn.Module):
+    &quot;&quot;&quot;
+    Multivariate sliding-window Autoencoder for Anomaly Detection.
+    Trains on normal windows; high MSE reconstruction error flags anomalies.
+    &quot;&quot;&quot;
+
+    def __init__(self, window_len: int, n_channels: int, latent_dim: int = 8):
+        super().__init__()
+        flat_dim = window_len * n_channels
+        self.encoder = nn.Sequential(
+            nn.Linear(flat_dim, 32),
+            nn.ReLU(),
+            nn.Linear(32, latent_dim),
+        )
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 32),
+            nn.ReLU(),
+            nn.Linear(32, flat_dim),
+        )
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        # x: (B, window_len, n_channels)
+        bsz, w, c = x.shape
+        z = self.encoder(x.reshape(bsz, w * c))
+        recon = self.decoder(z)
+        return recon.reshape(bsz, w, c)
+
+    @torch.no_grad()
+    def anomaly_score(self, x: torch.Tensor) -&gt; torch.Tensor:
+        recon = self.forward(x)
+        return ((x - recon) ** 2).mean(dim=(1, 2))  # (B,)
+
+
+if __name__ == &quot;__main__&quot;:
+    torch.manual_seed(0)
+    bsz, lookback, horizon, c_fut = 32, 28, 7, 2
+    hist = torch.randn(bsz, lookback)
+    fut = torch.randn(bsz, horizon, c_fut)
+    target = torch.randn(bsz, horizon)
+
+    model = DirectMultiHorizonQuantileNet(lookback, horizon, c_fut)
+    preds = model(hist, fut)
+    loss = torch_pinball_loss(target, preds)
+    print(f&quot;Pred shape: {tuple(preds.shape)}, Pinball loss: {loss.item():.4f}&quot;)
+
+    ae = TimeSeriesAutoencoder(window_len=14, n_channels=3)
+    win = torch.randn(16, 14, 3)
+    scores = ae.anomaly_score(win)
+    print(f&quot;Autoencoder anomaly score shape: {tuple(scores.shape)}&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/timeseries_walkforward_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Pure-Python Walk-Forward Time-Series Forecaster, Pinball Loss &amp; EWMA Anomaly Detector
+======================================================================================
+Demonstrates:
+1. Strict walk-forward TimeSeriesSplit (zero future leakage).
+2. Strictly causal lag &amp; rolling-window feature engineering.
+3. Seasonal Naive baseline vs Global Quantile Forecaster (P10 / P50 / P90)
+   trained with Pinball Loss.
+4. EWMA (Exponentially Weighted Moving Average) anomaly detection.
+
+Runs with Python 3.12 standard library only.
+&quot;&quot;&quot;
+
+import math
+import random
+from typing import Dict, List, Sequence, Tuple
+
+
+def pinball_loss(y_true: float, y_pred: float, q: float) -&gt; float:
+    &quot;&quot;&quot;
+    Pinball (quantile) loss for quantile q in (0, 1):
+        L_q(y, y_hat) = max(q * (y - y_hat), (q - 1) * (y - y_hat))
+    &quot;&quot;&quot;
+    err = y_true - y_pred
+    return max(q * err, (q - 1.0) * err)
+
+
+def mean_pinball_loss(
+    y_trues: Sequence[float], y_preds: Sequence[float], q: float
+) -&gt; float:
+    return sum(pinball_loss(y, yh, q) for y, yh in zip(y_trues, y_preds)) / len(y_trues)
+
+
+def generate_synthetic_demand(
+    n_days: int = 180, seed: int = 42
+) -&gt; Tuple[List[float], List[int]]:
+    &quot;&quot;&quot;
+    Generates daily demand with upward trend, weekly seasonality (period=7),
+    noise, and 3 injected spike anomalies. Returns (series, true_anomaly_indices).
+    &quot;&quot;&quot;
+    rng = random.Random(seed)
+    weekly_pattern = [10.0, 12.0, 11.5, 13.0, 16.0, 22.0, 19.0]  # Mon..Sun
+    series: List[float] = []
+    for t in range(n_days):
+        trend = 0.05 * t
+        seasonal = weekly_pattern[t % 7]
+        noise = rng.gauss(0.0, 1.2)
+        series.append(max(0.1, 20.0 + trend + seasonal + noise))
+
+    anomalies = [75, 120, 155]
+    for idx in anomalies:
+        if idx &lt; n_days:
+            series[idx] += 25.0
+    return series, anomalies
+
+
+def walk_forward_splits(
+    n_samples: int, min_train_size: int, horizon: int, step: int
+) -&gt; List[Tuple[range, range]]:
+    &quot;&quot;&quot;
+    Expanding-window walk-forward CV splits.
+    Train indices: [0, train_end)
+    Test indices:  [train_end, train_end + horizon)
+    &quot;&quot;&quot;
+    splits: List[Tuple[range, range]] = []
+    train_end = min_train_size
+    while train_end + horizon &lt;= n_samples:
+        splits.append((range(0, train_end), range(train_end, train_end + horizon)))
+        train_end += step
+    return splits
+
+
+def build_causal_features(series: Sequence[float], t: int) -&gt; List[float]:
+    &quot;&quot;&quot;
+    Builds strictly causal features for predicting y[t] using ONLY y[0..t-1]:
+    - bias = 1.0
+    - lag_1 = y[t-1]
+    - lag_7 = y[t-7]
+    - rolling_mean_7 = mean(y[t-7 : t])
+    - rolling_std_7 = std(y[t-7 : t])
+    - sin_dow, cos_dow = sin/cos of (t % 7)
+    &quot;&quot;&quot;
+    lag_1 = series[t - 1]
+    lag_7 = series[t - 7]
+    window = series[t - 7 : t]
+    mean_7 = sum(window) / 7.0
+    var_7 = sum((x - mean_7) ** 2 for x in window) / 7.0
+    std_7 = math.sqrt(var_7)
+    angle = 2.0 * math.pi * (t % 7) / 7.0
+    return [1.0, lag_1, lag_7, mean_7, std_7, math.sin(angle), math.cos(angle)]
+
+
+class QuantileLinearForecaster:
+    &quot;&quot;&quot;
+    Direct linear quantile regressor trained via subgradient descent on Pinball Loss.
+    Uses feature standardization fitted strictly on training rows.
+    &quot;&quot;&quot;
+
+    def __init__(self, n_features: int, q: float):
+        self.q = q
+        self.weights = [0.0] * n_features
+        self.means = [0.0] * n_features
+        self.stds = [1.0] * n_features
+
+    def _fit_scaler(self, X: List[List[float]]) -&gt; None:
+        n = len(X)
+        d = len(X[0])
+        for j in range(1, d):  # skip bias at index 0
+            col = [row[j] for row in X]
+            m = sum(col) / n
+            s = math.sqrt(sum((v - m) ** 2 for v in col) / n)
+            self.means[j] = m
+            self.stds[j] = s if s &gt; 1e-8 else 1.0
+
+    def _transform_row(self, row: List[float]) -&gt; List[float]:
+        out = [row[0]]
+        for j in range(1, len(row)):
+            out.append((row[j] - self.means[j]) / self.stds[j])
+        return out
+
+    def fit(
+        self,
+        X: List[List[float]],
+        y: List[float],
+        epochs: int = 120,
+        lr: float = 0.05,
+        l2: float = 1e-3,
+    ) -&gt; None:
+        self._fit_scaler(X)
+        Xs = [self._transform_row(r) for r in X]
+        self.weights = [0.0] * len(Xs[0])
+        # Initialize bias to training median/mean
+        self.weights[0] = sum(y) / len(y)
+
+        for _ in range(epochs):
+            for row, target in zip(Xs, y):
+                pred = sum(w * x for w, x in zip(self.weights, row))
+                err = target - pred
+                # Subgradient of Pinball Loss w.r.t. pred is -q if err &gt; 0 else (1 - q)
+                grad_pred = -self.q if err &gt; 0.0 else (1.0 - self.q)
+                for j in range(len(self.weights)):
+                    reg = l2 * self.weights[j] if j &gt; 0 else 0.0
+                    self.weights[j] -= lr * (grad_pred * row[j] + reg)
+
+    def predict(self, row: List[float]) -&gt; float:
+        r = self._transform_row(row)
+        return sum(w * x for w, x in zip(self.weights, r))
+
+
+def ewma_anomaly_detector(
+    series: Sequence[float], alpha: float = 0.2, z_thresh: float = 3.0, warmup: int = 14
+) -&gt; List[int]:
+    &quot;&quot;&quot;
+    Online EWMA anomaly detector:
+    Maintains exponentially weighted mean `mu` and variance `var`.
+    Flags index t if |y[t] - mu| / sqrt(var) &gt; z_thresh after warmup.
+    Updates statistics cleanly (skipping extreme spikes from corrupting baseline).
+    &quot;&quot;&quot;
+    mu = series[0]
+    var = 1.0
+    flagged: List[int] = []
+    for t in range(1, len(series)):
+        sigma = math.sqrt(max(var, 1e-6))
+        z = abs(series[t] - mu) / sigma
+        if t &gt;= warmup and z &gt; z_thresh:
+            flagged.append(t)
+            continue  # do not let anomaly pollute running baseline
+        diff = series[t] - mu
+        mu = alpha * series[t] + (1.0 - alpha) * mu
+        var = (1.0 - alpha) * (var + alpha * diff * diff)
+    return flagged
+
+
+def main() -&gt; None:
+    series, true_anomalies = generate_synthetic_demand(n_days=180, seed=42)
+    splits = walk_forward_splits(
+        n_samples=len(series), min_train_size=90, horizon=7, step=7
+    )
+
+    naive_mae_all: List[float] = []
+    model_p50_mae_all: List[float] = []
+    pinball_losses: Dict[float, List[float]] = {0.1: [], 0.5: [], 0.9: []}
+
+    for train_rng, test_rng in splits:
+        # Build causal training matrix starting at t=7 (need 7-day history)
+        X_train = [build_causal_features(series, t) for t in range(7, train_rng.stop)]
+        y_train = [series[t] for t in range(7, train_rng.stop)]
+
+        models = {q: QuantileLinearForecaster(len(X_train[0]), q) for q in (0.1, 0.5, 0.9)}
+        for m in models.values():
+            m.fit(X_train, y_train, epochs=80, lr=0.04)
+
+        # Direct/1-step rolling evaluation over the test horizon
+        for t in test_rng:
+            feats = build_causal_features(series, t)
+            y_true = series[t]
+            naive_pred = series[t - 7]
+            naive_mae_all.append(abs(y_true - naive_pred))
+
+            preds = {q: m.predict(feats) for q, m in models.items()}
+            model_p50_mae_all.append(abs(y_true - preds[0.5]))
+            for q in (0.1, 0.5, 0.9):
+                pinball_losses[q].append(pinball_loss(y_true, preds[q], q))
+
+    print(&quot;=== Walk-Forward CV Results (12 folds x 7 days) ===&quot;)
+    print(f&quot;Seasonal Naive MAE : {sum(naive_mae_all)/len(naive_mae_all):.3f}&quot;)
+    print(f&quot;Quantile P50 MAE   : {sum(model_p50_mae_all)/len(model_p50_mae_all):.3f}&quot;)
+    for q in (0.1, 0.5, 0.9):
+        avg_pb = sum(pinball_losses[q]) / len(pinball_losses[q])
+        print(f&quot;Pinball Loss (q={q:.1f}): {avg_pb:.3f}&quot;)
+
+    detected = ewma_anomaly_detector(series, alpha=0.2, z_thresh=3.5, warmup=14)
+    print(f&quot;\nInjected anomalies: {true_anomalies}&quot;)
+    print(f&quot;EWMA detected     : {detected}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_13.02_0" data-ex="ex_13.02_0" data-idx="0"  /><label for="ex_13.02_0">Ex 13.2.1: Build a multi-horizon demand forecaster with strict walk-forward TimeSeriesSplit and P10/P50/P90 intervals.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1156,184 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 13.2.1: Build a multi-horizon demand forecaster with strict walk-forward TimeSeriesSplit and P10/P50/P90 intervals.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_walkforward_quantile.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 13.02: Walk-Forward Forecasting, Pinball Loss &amp; EWMA Anomaly Detection
+===============================================================================
+Complete the 5 TODO functions below using pure Python.
+Run `python verify_ex_01.py` from this folder to check your work.
+&quot;&quot;&quot;
+
+import math
+from typing import List, Sequence, Tuple
+
+
+def pinball_loss(y_true: float, y_pred: float, q: float) -&gt; float:
+    &quot;&quot;&quot;
+    Compute Pinball (quantile) loss for quantile q in (0, 1):
+        L_q(y, y_hat) = max(q * (y - y_hat), (q - 1) * (y - y_hat))
+
+    Example:
+      y_true = 10.0, y_pred = 8.0, q = 0.9 -&gt; err = 2.0
+      max(0.9 * 2.0, -0.1 * 2.0) = 1.8 (heavy penalty for under-predicting P90!)
+    &quot;&quot;&quot;
+    # TODO: Implement pinball_loss
+    raise NotImplementedError
+
+
+def walk_forward_splits(
+    n_samples: int, min_train_size: int, horizon: int, step: int
+) -&gt; List[Tuple[range, range]]:
+    &quot;&quot;&quot;
+    Generate expanding-window walk-forward CV splits.
+    Each split is `(train_range, test_range)` where:
+      - `train_range` is `range(0, train_end)`
+      - `test_range` is `range(train_end, train_end + horizon)`
+      - Start with `train_end = min_train_size` and increment by `step`
+        while `train_end + horizon &lt;= n_samples`.
+    &quot;&quot;&quot;
+    # TODO: Implement walk_forward_splits
+    raise NotImplementedError
+
+
+def build_causal_lag_features(
+    series: Sequence[float], t: int, lags: Sequence[int], window: int
+) -&gt; List[float]:
+    &quot;&quot;&quot;
+    Build strictly causal features for target index `t` using ONLY `series[:t]`:
+      1. For each lag `l` in `lags`, append `series[t - l]`.
+      2. Compute `rolling_mean` over `series[t - window : t]`.
+      3. Compute `rolling_std` (population std) over `series[t - window : t]`.
+      4. Return `[lag_1, ..., lag_k, rolling_mean, rolling_std]`.
+
+    CRITICAL: Never read `series[t]` or any index &gt; t!
+    &quot;&quot;&quot;
+    # TODO: Implement build_causal_lag_features
+    raise NotImplementedError
+
+
+def seasonal_naive_forecast(
+    series: Sequence[float], train_end: int, horizon: int, period: int
+) -&gt; List[float]:
+    &quot;&quot;&quot;
+    Predict `horizon` future steps starting at `train_end` using Seasonal Naive:
+      For h in 0..horizon-1, predict `series[train_end + h - period]`.
+    (If `horizon &gt; period`, wrap back into the last known cycle before `train_end`.)
+
+    Hint:
+      last_cycle = series[train_end - period : train_end]
+      Then step h uses `last_cycle[h % period]`.
+    &quot;&quot;&quot;
+    # TODO: Implement seasonal_naive_forecast
+    raise NotImplementedError
+
+
+def ewma_anomaly_flags(
+    series: Sequence[float], alpha: float = 0.2, z_thresh: float = 3.0, warmup: int = 10
+) -&gt; List[int]:
+    &quot;&quot;&quot;
+    Online EWMA anomaly detector:
+      1. Initialize `mu = series[0]`, `var = 1.0`.
+      2. For t from 1 to len(series) - 1:
+           sigma = math.sqrt(max(var, 1e-6))
+           z = abs(series[t] - mu) / sigma
+           If t &gt;= warmup and z &gt; z_thresh:
+               append t to `flagged` and `continue` (skip updating baseline!)
+           diff = series[t] - mu
+           mu = alpha * series[t] + (1.0 - alpha) * mu
+           var = (1.0 - alpha) * (var + alpha * diff * diff)
+      3. Return `flagged`.
+    &quot;&quot;&quot;
+    # TODO: Implement ewma_anomaly_flags
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 13.02 (Time-Series &amp; Anomaly Detection).&quot;&quot;&quot;
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_walkforward_quantile as ex
+
+
+def test_pinball_loss() -&gt; None:
+    # Under-prediction at P90 -&gt; 0.9 * (10 - 8) = 1.8
+    assert math.isclose(ex.pinball_loss(10.0, 8.0, 0.9), 1.8, rel_tol=1e-6)
+    # Over-prediction at P90 -&gt; (0.9 - 1) * (10 - 12) = 0.2
+    assert math.isclose(ex.pinball_loss(10.0, 12.0, 0.9), 0.2, rel_tol=1e-6)
+    # At q=0.5, pinball loss equals 0.5 * |y - y_hat|
+    assert math.isclose(ex.pinball_loss(10.0, 7.0, 0.5), 1.5, rel_tol=1e-6)
+
+
+def test_walk_forward_splits() -&gt; None:
+    splits = ex.walk_forward_splits(n_samples=20, min_train_size=10, horizon=4, step=3)
+    assert len(splits) == 3
+    assert splits[0] == (range(0, 10), range(10, 14))
+    assert splits[1] == (range(0, 13), range(13, 17))
+    assert splits[2] == (range(0, 16), range(16, 20))
+
+
+def test_causal_features_no_leakage() -&gt; None:
+    s1 = [10.0, 12.0, 14.0, 16.0, 18.0, 999.0, 999.0]
+    s2 = [10.0, 12.0, 14.0, 16.0, 18.0, -500.0, 1234.0]
+    f1 = ex.build_causal_lag_features(s1, t=5, lags=[1, 3], window=4)
+    f2 = ex.build_causal_lag_features(s2, t=5, lags=[1, 3], window=4)
+    # Changing series[5:] must NOT affect features for t=5!
+    assert f1 == f2, &quot;Future leakage detected!&quot;
+    # Expected: lag_1=18, lag_3=14, mean([12,14,16,18])=15, std=sqrt(5)
+    assert math.isclose(f1[0], 18.0, rel_tol=1e-6)
+    assert math.isclose(f1[1], 14.0, rel_tol=1e-6)
+    assert math.isclose(f1[2], 15.0, rel_tol=1e-6)
+    assert math.isclose(f1[3], math.sqrt(5.0), rel_tol=1e-6)
+
+
+def test_seasonal_naive() -&gt; None:
+    series = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+    preds = ex.seasonal_naive_forecast(series, train_end=6, horizon=5, period=3)
+    # last_cycle = [4.0, 5.0, 6.0] -&gt; wraps to [4.0, 5.0, 6.0, 4.0, 5.0]
+    assert preds == [4.0, 5.0, 6.0, 4.0, 5.0]
+
+
+def test_ewma_anomaly_flags() -&gt; None:
+    series = [10.0] * 25
+    series[18] = 50.0
+    flags = ex.ewma_anomaly_flags(series, alpha=0.2, z_thresh=3.5, warmup=10)
+    assert flags == [18], f&quot;Expected [18], got {flags}&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    tests = [
+        test_pinball_loss,
+        test_walk_forward_splits,
+        test_causal_features_no_leakage,
+        test_seasonal_naive,
+        test_ewma_anomaly_flags,
+    ]
+    for fn in tests:
+        fn()
+        print(f&quot;[PASS] {fn.__name__}&quot;)
+    print(&quot;\nAll 13.02 verification tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1459,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

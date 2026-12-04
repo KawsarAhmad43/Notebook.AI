@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03.02 Logistic &amp; Multiclass Softmax Regression (From Scratch)</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=03">Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</a> <span>/</span> <span>03.02</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 03 Topics</h3>
+        <a class="side-link" href="../01_linear_and_polynomial_regression/index.html"><span class="mono-id">○ 03.01</span><span>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</span></a><a class="side-link current" href="../02_logistic_and_softmax_regression/index.html"><span class="mono-id">○ 03.02</span><span>Logistic &amp; Multiclass Softmax Regression (From Scratch)</span></a><a class="side-link" href="../03_knn_and_naive_bayes/index.html"><span class="mono-id">○ 03.03</span><span>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</span></a><a class="side-link" href="../04_svm_and_kernel_trick/index.html"><span class="mono-id">○ 03.04</span><span>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</span></a><a class="side-link" href="../05_trees_rf_and_adaboost/index.html"><span class="mono-id">○ 03.05</span><span>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</span></a><a class="side-link" href="../06_gradient_boosting_gbdt/index.html"><span class="mono-id">○ 03.06</span><span>Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</span></a><a class="side-link" href="../07_clustering_kmeans_dbscan_hierarchical_gmm/index.html"><span class="mono-id">○ 03.07</span><span>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</span></a><a class="side-link" href="../08_dimensionality_reduction_pca_tsne_umap/index.html"><span class="mono-id">○ 03.08</span><span>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</span></a><a class="side-link" href="../09_semi_supervised_and_hybrid_ml/index.html"><span class="mono-id">○ 03.09</span><span>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</span></a><a class="side-link" href="../10_validation_calibration_and_experimentation/index.html"><span class="mono-id">○ 03.10</span><span>CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=03">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 03 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 03 / Topic 03.02 &middot; 03_classical_ml_and_experimentation/02_logistic_and_softmax_regression</div>
+          <h1>Logistic &amp; Multiclass Softmax Regression (From Scratch)</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Applied ML</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../03_classical_ml_and_experimentation/01_linear_and_polynomial_regression/index.html">03.01 Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>03.02 — Logistic &amp; Multiclass Softmax Regression (From Scratch)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you are building a fraud detector (<code>0 = legitimate</code>, <code>1 = fraud</code>) or an email router (<code>0 = work</code>, <code>1 = spam</code>, <code>2 = newsletter</code>). If you try to use Linear Regression (<code>y_hat = Xw + b</code>), it outputs numbers like <code>-4.2</code> or <code>+18.7</code>. What probability is <code>18.7</code>? And even worse, one extreme legitimate transaction far from the border pulls the fitted line sideways and ruins the threshold for normal transactions.</p>
+<p>You need a model that:</p>
+<ol class="clean">
+<li>Outputs <strong>valid probabilities</strong> between <code>0.0</code> and <code>1.0</code> that sum to <code>1.0</code> across classes.</li>
+<li>Uses <strong>Cross-Entropy loss</strong>, which punishes confident wrong predictions heavily without letting far-away <em>correct</em> examples drag the decision boundary.</li>
+</ol>
+<p>In this topic, you will build both <strong>Binary Logistic Regression</strong> and <strong>Multiclass Softmax Regression</strong> from scratch in pure Python, including the <strong>Log-Sum-Exp stability trick</strong> and <strong>finite-difference gradient checking</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at what happens when you write naive Softmax in Python or NumPy without subtracting the row maximum:</p>
+<pre><code>import math
+
+logits = [1000.0, 1001.0, 999.0]  # common in deep nets or unscaled features
+exps = [math.exp(z) for z in logits]
+# OverflowError: math range error!  (In NumPy: [inf, inf, inf] -&gt; inf/inf = NaN!)</code></pre>
+<p><strong>Why it broke:</strong> <code>exp(1000)</code> is roughly <code>10^434</code>, which exceeds the maximum 64-bit float (<code>~1.8e308</code>). The entire training run collapses to <code>NaN</code> in one step.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. From Linear Scores to Probabilities: Sigmoid (2 Classes)</h3>
+<p>First compute a raw score (called a <strong>logit</strong>): <code>z = x . w + b</code>.</p>
+<p>Then squash <code>z</code> into <code>(0, 1)</code> with the <strong>Sigmoid</strong> function:</p>
+<p><code>p = sigma(z) = 1 / (1 + exp(-z))</code></p>
+<ul class="clean">
+<li>If <code>z = 0</code>: <code>p = 0.5</code> (right on the decision boundary).</li>
+<li>If <code>z = +5</code>: <code>p = 0.993</code> (confident class 1).</li>
+<li>If <code>z = -5</code>: <code>p = 0.0067</code> (confident class 0).</li>
+</ul>
+<p><strong>Log-Odds Meaning:</strong> Solving for <code>z</code> gives <code>z = log(p / (1 - p))</code>. So a linear weight <code>w_j</code> tells you how much feature <code>j</code> increases the <strong>log-odds</strong> of class 1.</p>
+<p><strong>Numerical Stability for Sigmoid:</strong> If <code>z = -1000</code>, <code>exp(-z) = exp(+1000)</code> overflows! Instead:</p>
+<ul class="clean">
+<li>When <code>z &gt;= 0</code>: use <code>1 / (1 + exp(-z))</code></li>
+<li>When <code>z &lt; 0</code>: multiply top and bottom by <code>exp(z)</code> to get <code>exp(z) / (1 + exp(z))</code> (safe because <code>exp(-1000) = 0.0</code>).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Multiclass Softmax &amp; The Log-Sum-Exp Trick (<code>C</code> Classes)</h3>
+<p>When there are <code>C</code> classes (say <code>C = 3</code>), we have:</p>
+<ul class="clean">
+<li><code>X</code> with shape <code>(N, d)</code></li>
+<li><code>W</code> with shape <code>(d, C)</code> (one weight vector per class)</li>
+<li><code>b</code> with shape <code>(C,)</code></li>
+<li>Raw logits <code>Z = XW + b</code> with shape <code>(N, C)</code></li>
+</ul>
+<p>For a single sample&#x27;s logit vector <code>z = [z_0, z_1, z_2]</code>, Softmax converts scores into probabilities:</p>
+<p><code>P(y = k | x) = exp(z_k - m) / sum_j exp(z_j - m)</code> where <code>m = max(z)</code></p>
+<p>Why does subtracting <code>m</code> not change the answer?</p>
+<p>Because <code>exp(z_k - m) = exp(z_k) / exp(m)</code>, so <code>exp(m)</code> cancels out in numerator and denominator!</p>
+<p>With <code>z = [1000, 1001, 999]</code>, <code>m = 1001</code>, so <code>z - m = [-1, 0, -2]</code>, giving <code>[0.2447, 0.6652, 0.0900]</code> with zero overflow.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Cross-Entropy Loss &amp; Its Clean Gradient</h3>
+<p>For one sample with true class <code>y</code>, Cross-Entropy is the negative log-probability of the true class:</p>
+<p><code>L_i = -log P(y_i | x_i) = -z[y_i] + log(sum_j exp(z_j))</code></p>
+<p>Using <code>m = max(z)</code>:</p>
+<p><code>log_sum_exp(z) = m + log(sum_j exp(z_j - m))</code></p>
+<p>Now look at the magic of combining Softmax + Cross-Entropy. When you take the derivative of <code>L</code> with respect to <code>W</code> and <code>b</code>:</p>
+<pre><code>X (N, d) ---&gt; Z = XW + b (N, C) ---&gt; P = softmax(Z) (N, C)
+                                           |
+                                     err = P - Y_onehot  (N, C)
+                                           |
+                      grad_W = (1 / N) * X^T @ err       (d, C)
+                      grad_b = mean(err, axis=0)         (C,)</code></pre>
+<p><strong>Concrete check:</strong> Suppose sample <code>i</code> is class <code>1</code> (<code>Y_onehot = [0, 1, 0]</code>) and the model predicts <code>P = [0.2, 0.7, 0.1]</code>.</p>
+<p>Then <code>err = P - Y_onehot = [+0.2, -0.3, +0.1]</code>.</p>
+<ul class="clean">
+<li>Class 0&#x27;s weights get nudged <em>down</em> (<code>+0.2</code> subtracted during gradient descent).</li>
+<li>Class 1&#x27;s weights get nudged <em>up</em> (<code>-0.3</code> subtracted = added!).</li>
+<li>Notice it is the exact same <code>X^T (pred - target) / N</code> shape as Linear Regression!</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ol class="clean">
+<li><a href="implementations/logistic_softmax_scratch.py"><code>implementations/logistic_softmax_scratch.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>sigmoid(z)</code> branches on <code>z &gt;= 0</code> vs <code>z &lt; 0</code> so <code>math.exp</code> never receives a huge positive exponent.</li>
+<li><code>softmax_row(logits)</code> and <code>log_sum_exp(logits)</code> subtract <code>m = max(logits)</code> first.</li>
+<li><code>BinaryLogisticRegression.fit</code> shuffles indices each epoch, slices mini-batches of size <code>batch_size</code>, adds L2 weight decay (<code>self.l2 * self.weights[j]</code>), and restores the best validation weights via early stopping (<code>patience</code>).</li>
+<li><code>SoftmaxRegression.compute_gradients</code> computes <code>X^T (P - Y_onehot) / N + l2 * W</code>.</li>
+<li><code>finite_diff_grad_check</code> perturbs every weight by <code>+/- 1e-5</code> to prove the analytical gradient matches numerical calculus to <code>&lt; 1e-7</code>.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/production_logistic_softmax.py"><code>implementations/production_logistic_softmax.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>Uses <code>sklearn.linear_model.LogisticRegression</code> inside a <code>StandardScaler</code> pipeline. Note that <code>C = 1 / lambda</code> (smaller <code>C</code> means <em>stronger</em> L2 regularization).</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Use Cases</h3>
+<ul class="clean">
+<li><strong>Click-Through Rate (CTR) &amp; Fraud:</strong> Fast inference (<code>O(d)</code>), calibrated probabilities for expected-value bidding (<code>p_click * bid</code>).</li>
+<li><strong>LLM Output Heads:</strong> The final layer of GPT/Llama is literally a giant Softmax Regression projecting hidden states to vocabulary probabilities!</li>
+</ul>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;What happens if you don&#x27;t subtract <code>max(z)</code> in Softmax?&quot;</strong> <code>exp(z)</code> overflows to <code>inf</code>, producing <code>inf / inf = NaN</code>.</li>
+<li><strong>&quot;Why is <code>C</code> in scikit-learn&#x27;s <code>LogisticRegression</code> inverted?&quot;</strong> <code>C</code> is inverse regularization strength (<code>1 / alpha</code>). Setting <code>C = 0.01</code> applies <em>heavy</em> regularization; <code>C = 100</code> applies <em>light</em> regularization.</li>
+<li><strong>&quot;Can Logistic Regression solve XOR?&quot;</strong> No—it only draws a single straight hyperplane per class unless you engineer non-linear features or use kernels/trees/neural nets.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 03_classical_ml_and_experimentation/02_logistic_and_softmax_regression/implementations/logistic_softmax_scratch.py
+python 03_classical_ml_and_experimentation/02_logistic_and_softmax_regression/exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> Classification outputs calibrated probabilities instead of unbounded numbers, using Sigmoid/Softmax and Cross-Entropy.</p>
+            <ul class="clean"><li>Why linear MSE fails on classification; Sigmoid log-odds and decision boundaries.</li><li>Multiclass Softmax and the Log-Sum-Exp numerical stability trick.</li><li>Analytical Cross-Entropy gradient X^T(probs - Y_onehot)/N.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">P(y=c|x) = exp(z_c - m) / sum_j exp(z_j - m)</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Baseline classifier for ad CTR, spam filtering, credit default, and LLM output heads.</p>
+            <ul class="clean"><li>Computing exp(logits) without subtracting row max, causing NaN overflow.</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch Binary Logistic &amp; Multiclass Softmax Regression with mini-batch GD and early stopping.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 03.02 Logistic &amp; Multiclass Softmax Regression (From Scratch)</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch Binary Logistic &amp; Multiclass Softmax Regression with mini-batch GD and early stopping.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/logistic_softmax_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+03.02 - Binary Logistic &amp; Multiclass Softmax Regression (From Scratch)
+Zero-dependency pure Python implementations using only `math` and `random`.
+Includes numerical stability (Log-Sum-Exp), mini-batch GD, early stopping,
+and finite-difference gradient verification.
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def sigmoid(z):
+    &quot;&quot;&quot;Numerically stable sigmoid that avoids math.exp overflow for large negative z.&quot;&quot;&quot;
+    if z &gt;= 0:
+        ez = math.exp(-z)
+        return 1.0 / (1.0 + ez)
+    ez = math.exp(z)
+    return ez / (1.0 + ez)
+
+
+def softmax_row(logits):
+    &quot;&quot;&quot;Numerically stable softmax for a single logit vector via max subtraction.&quot;&quot;&quot;
+    m = max(logits)
+    exps = [math.exp(z - m) for z in logits]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+
+def log_sum_exp(logits):
+    &quot;&quot;&quot;Numerically stable log(sum(exp(z_j))) = m + log(sum(exp(z_j - m))).&quot;&quot;&quot;
+    m = max(logits)
+    return m + math.log(sum(math.exp(z - m) for z in logits))
+
+
+class BinaryLogisticRegression:
+    &quot;&quot;&quot;Binary classifier trained with mini-batch GD, L2 penalty, and early stopping.&quot;&quot;&quot;
+
+    def __init__(self, lr=0.1, epochs=300, batch_size=32, l2=1e-4, patience=20):
+        self.lr = lr
+        self.epochs = epochs
+        self.batch_size = batch_size
+        self.l2 = l2
+        self.patience = patience
+        self.weights = []
+        self.bias = 0.0
+
+    def predict_proba(self, X):
+        return [sigmoid(dot(row, self.weights) + self.bias) for row in X]
+
+    def predict(self, X, threshold=0.5):
+        return [1 if p &gt;= threshold else 0 for p in self.predict_proba(X)]
+
+    @staticmethod
+    def binary_cross_entropy(y_true, probs):
+        eps = 1e-12
+        n = len(y_true)
+        total = 0.0
+        for yt, p in zip(y_true, probs):
+            p_clip = min(max(p, eps), 1.0 - eps)
+            total -= yt * math.log(p_clip) + (1.0 - yt) * math.log(1.0 - p_clip)
+        return total / n
+
+    def fit(self, X, y, X_val=None, y_val=None, seed=42):
+        rng = random.Random(seed)
+        n = len(X)
+        d = len(X[0])
+        self.weights = [0.0] * d
+        self.bias = 0.0
+
+        best_val_loss = float(&quot;inf&quot;)
+        best_weights = self.weights[:]
+        best_bias = self.bias
+        wait = 0
+
+        indices = list(range(n))
+        for _ in range(self.epochs):
+            rng.shuffle(indices)
+            for start in range(0, n, self.batch_size):
+                batch_idx = indices[start : start + self.batch_size]
+                m = len(batch_idx)
+                grad_w = [0.0] * d
+                grad_b = 0.0
+
+                for i in batch_idx:
+                    p = sigmoid(dot(X[i], self.weights) + self.bias)
+                    err = p - y[i]
+                    grad_b += err
+                    for j in range(d):
+                        grad_w[j] += err * X[i][j]
+
+                self.bias -= self.lr * (grad_b / m)
+                for j in range(d):
+                    reg = self.l2 * self.weights[j]
+                    self.weights[j] -= self.lr * (grad_w[j] / m + reg)
+
+            if X_val is not None and y_val is not None:
+                val_loss = self.binary_cross_entropy(y_val, self.predict_proba(X_val))
+                if val_loss &lt; best_val_loss - 1e-6:
+                    best_val_loss = val_loss
+                    best_weights = self.weights[:]
+                    best_bias = self.bias
+                    wait = 0
+                else:
+                    wait += 1
+                    if wait &gt;= self.patience:
+                        self.weights = best_weights
+                        self.bias = best_bias
+                        break
+        return self
+
+
+class SoftmaxRegression:
+    &quot;&quot;&quot;
+    Multiclass Logistic (Softmax) Regression trained with mini-batch GD.
+    W has shape (d, C), b has shape (C,).
+    &quot;&quot;&quot;
+
+    def __init__(self, num_classes, lr=0.1, epochs=300, batch_size=32, l2=1e-4, patience=20):
+        self.num_classes = num_classes
+        self.lr = lr
+        self.epochs = epochs
+        self.batch_size = batch_size
+        self.l2 = l2
+        self.patience = patience
+        self.W = []  # shape (d, C)
+        self.b = []  # shape (C,)
+
+    def _logits(self, X):
+        d = len(self.W)
+        c = self.num_classes
+        out = []
+        for row in X:
+            z = [
+                sum(row[j] * self.W[j][k] for j in range(d)) + self.b[k]
+                for k in range(c)
+            ]
+            out.append(z)
+        return out
+
+    def predict_proba(self, X):
+        return [softmax_row(z) for z in self._logits(X)]
+
+    def predict(self, X):
+        probs = self.predict_proba(X)
+        return [max(range(self.num_classes), key=lambda k: p[k]) for p in probs]
+
+    def cross_entropy_loss(self, X, y):
+        &quot;&quot;&quot;Stable cross-entropy using log_sum_exp: -z_y + log_sum_exp(z).&quot;&quot;&quot;
+        logits = self._logits(X)
+        n = len(X)
+        total = 0.0
+        for z, yt in zip(logits, y):
+            total += -z[yt] + log_sum_exp(z)
+        data_loss = total / n
+        reg_loss = 0.5 * self.l2 * sum(w * w for row in self.W for w in row)
+        return data_loss + reg_loss
+
+    def compute_gradients(self, X, y):
+        &quot;&quot;&quot;Analytical gradient: grad_W = X^T (P - Y_onehot) / N + l2 * W.&quot;&quot;&quot;
+        n = len(X)
+        d = len(X[0])
+        c = self.num_classes
+        probs = self.predict_proba(X)
+
+        grad_W = [[0.0] * c for _ in range(d)]
+        grad_b = [0.0] * c
+
+        for i in range(n):
+            for k in range(c):
+                err = probs[i][k] - (1.0 if y[i] == k else 0.0)
+                grad_b[k] += err / n
+                for j in range(d):
+                    grad_W[j][k] += (X[i][j] * err) / n
+
+        for j in range(d):
+            for k in range(c):
+                grad_W[j][k] += self.l2 * self.W[j][k]
+        return grad_W, grad_b
+
+    def fit(self, X, y, X_val=None, y_val=None, seed=42):
+        rng = random.Random(seed)
+        n = len(X)
+        d = len(X[0])
+        c = self.num_classes
+        self.W = [[0.0] * c for _ in range(d)]
+        self.b = [0.0] * c
+
+        best_val_loss = float(&quot;inf&quot;)
+        best_W = [row[:] for row in self.W]
+        best_b = self.b[:]
+        wait = 0
+
+        indices = list(range(n))
+        for _ in range(self.epochs):
+            rng.shuffle(indices)
+            for start in range(0, n, self.batch_size):
+                batch_idx = indices[start : start + self.batch_size]
+                Xb = [X[i] for i in batch_idx]
+                yb = [y[i] for i in batch_idx]
+                grad_W, grad_b = self.compute_gradients(Xb, yb)
+
+                for k in range(c):
+                    self.b[k] -= self.lr * grad_b[k]
+                for j in range(d):
+                    for k in range(c):
+                        self.W[j][k] -= self.lr * grad_W[j][k]
+
+            if X_val is not None and y_val is not None:
+                val_loss = self.cross_entropy_loss(X_val, y_val)
+                if val_loss &lt; best_val_loss - 1e-6:
+                    best_val_loss = val_loss
+                    best_W = [row[:] for row in self.W]
+                    best_b = self.b[:]
+                    wait = 0
+                else:
+                    wait += 1
+                    if wait &gt;= self.patience:
+                        self.W = best_W
+                        self.b = best_b
+                        break
+        return self
+
+
+def finite_diff_grad_check(model, X, y, eps=1e-5):
+    &quot;&quot;&quot;Compare analytical gradient against centered finite differences.&quot;&quot;&quot;
+    grad_W, grad_b = model.compute_gradients(X, y)
+    max_err = 0.0
+    for j in range(len(model.W)):
+        for k in range(model.num_classes):
+            orig = model.W[j][k]
+            model.W[j][k] = orig + eps
+            loss_plus = model.cross_entropy_loss(X, y)
+            model.W[j][k] = orig - eps
+            loss_minus = model.cross_entropy_loss(X, y)
+            model.W[j][k] = orig
+            num_grad = (loss_plus - loss_minus) / (2 * eps)
+            max_err = max(max_err, abs(num_grad - grad_W[j][k]))
+    return max_err
+
+
+if __name__ == &quot;__main__&quot;:
+    random.seed(42)
+
+    print(&quot;=== 1. Numerical Stability Check ===&quot;)
+    huge_logits = [1000.0, 1001.0, 999.0]
+    print(&quot;Stable softmax([1000, 1001, 999]):&quot;, [round(p, 4) for p in softmax_row(huge_logits)])
+
+    print(&quot;\n=== 2. Binary Logistic Regression ===&quot;)
+    X_bin, y_bin = [], []
+    for _ in range(200):
+        c = random.randint(0, 1)
+        cx, cy = (-1.5, -1.5) if c == 0 else (1.5, 1.5)
+        X_bin.append([cx + random.gauss(0, 0.8), cy + random.gauss(0, 0.8)])
+        y_bin.append(c)
+
+    split = 150
+    bin_model = BinaryLogisticRegression(lr=0.1, epochs=200).fit(
+        X_bin[:split], y_bin[:split], X_bin[split:], y_bin[split:]
+    )
+    preds_bin = bin_model.predict(X_bin[split:])
+    acc_bin = sum(p == yt for p, yt in zip(preds_bin, y_bin[split:])) / (len(y_bin) - split)
+    print(f&quot;Binary Test Accuracy: {acc_bin * 100:.1f}%&quot;)
+
+    print(&quot;\n=== 3. Multiclass Softmax Regression + Gradient Check ===&quot;)
+    centers = [(-2.0, -1.5), (2.0, -1.5), (0.0, 2.0)]
+    X_mc, y_mc = [], []
+    for _ in range(240):
+        c = random.randint(0, 2)
+        cx, cy = centers[c]
+        X_mc.append([cx + random.gauss(0, 0.7), cy + random.gauss(0, 0.7)])
+        y_mc.append(c)
+
+    sm = SoftmaxRegression(num_classes=3, lr=0.15, epochs=250)
+    # Initialize small weights for gradient check before training
+    sm.W = [[0.1, -0.2, 0.05], [-0.1, 0.15, 0.2]]
+    sm.b = [0.0, 0.0, 0.0]
+    grad_err = finite_diff_grad_check(sm, X_mc[:20], y_mc[:20])
+    print(f&quot;Max finite-difference gradient error: {grad_err:.2e}&quot;)
+
+    sm.fit(X_mc[:180], y_mc[:180], X_mc[180:], y_mc[180:])
+    preds_mc = sm.predict(X_mc[180:])
+    acc_mc = sum(p == yt for p, yt in zip(preds_mc, y_mc[180:])) / 60
+    print(f&quot;Multiclass Softmax Test Accuracy: {acc_mc * 100:.1f}%&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_logistic_softmax.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+03.02 - Production Binary Logistic &amp; Multiclass Softmax Regression with scikit-learn.
+&quot;&quot;&quot;
+
+from sklearn.datasets import make_classification
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, log_loss
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+
+def main():
+    # 1. Binary classification
+    Xb, yb = make_classification(
+        n_samples=400, n_features=8, n_informative=4, n_classes=2, random_state=42
+    )
+    Xb_tr, Xb_te, yb_tr, yb_te = train_test_split(Xb, yb, test_size=0.25, random_state=42)
+
+    bin_pipe = make_pipeline(
+        StandardScaler(),
+        LogisticRegression(C=1.0, max_iter=1000, random_state=42),
+    )
+    bin_pipe.fit(Xb_tr, yb_tr)
+    pb = bin_pipe.predict_proba(Xb_te)
+    print(
+        f&quot;Binary Logistic  | Acc: {accuracy_score(yb_te, bin_pipe.predict(Xb_te)):.3f} &quot;
+        f&quot;| LogLoss: {log_loss(yb_te, pb):.4f}&quot;
+    )
+
+    # 2. Multiclass classification (Softmax / Multinomial cross-entropy)
+    Xm, ym = make_classification(
+        n_samples=500,
+        n_features=10,
+        n_informative=6,
+        n_classes=3,
+        random_state=42,
+    )
+    Xm_tr, Xm_te, ym_tr, ym_te = train_test_split(Xm, ym, test_size=0.25, random_state=42)
+
+    mc_pipe = make_pipeline(
+        StandardScaler(),
+        LogisticRegression(C=1.0, solver=&quot;lbfgs&quot;, max_iter=1000, random_state=42),
+    )
+    mc_pipe.fit(Xm_tr, ym_tr)
+    pm = mc_pipe.predict_proba(Xm_te)
+    print(
+        f&quot;Multiclass Softmax | Acc: {accuracy_score(ym_te, mc_pipe.predict(Xm_te)):.3f} &quot;
+        f&quot;| LogLoss: {log_loss(ym_te, pm):.4f}&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_03.02_0" data-ex="ex_03.02_0" data-idx="0"  /><label for="ex_03.02_0">Ex 03.2.1: Implement stable Softmax Regression from scratch and verify gradients with finite differences.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 03.02 Logistic &amp; Multiclass Softmax Regression (From Scratch)</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 03.2.1: Implement stable Softmax Regression from scratch and verify gradients with finite differences.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_softmax_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 03.2.1: Implement numerically stable Softmax Regression from scratch
+and verify gradients with finite differences.
+
+Complete every TODO below, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def softmax_row(logits):
+    # TODO 1: Subtract max(logits) before calling math.exp so huge logits never overflow!
+    # Return a list of probabilities summing to 1.0.
+    raise NotImplementedError(&quot;Implement stable softmax_row&quot;)
+
+
+def log_sum_exp(logits):
+    # TODO 2: Compute m + math.log(sum(math.exp(z - m) for z in logits)) where m = max(logits).
+    raise NotImplementedError(&quot;Implement log_sum_exp&quot;)
+
+
+class SoftmaxRegression:
+    def __init__(self, num_classes, lr=0.1, epochs=250, l2=1e-4):
+        self.num_classes = num_classes
+        self.lr = lr
+        self.epochs = epochs
+        self.l2 = l2
+        self.W = []  # shape (d, C)
+        self.b = []  # shape (C,)
+
+    def _logits(self, X):
+        d = len(self.W)
+        c = self.num_classes
+        return [
+            [sum(row[j] * self.W[j][k] for j in range(d)) + self.b[k] for k in range(c)]
+            for row in X
+        ]
+
+    def predict_proba(self, X):
+        return [softmax_row(z) for z in self._logits(X)]
+
+    def predict(self, X):
+        return [max(range(self.num_classes), key=lambda k: p[k]) for p in self.predict_proba(X)]
+
+    def cross_entropy_loss(self, X, y):
+        # TODO 3: Compute average (-z[yt] + log_sum_exp(z)) over all samples,
+        # plus 0.5 * self.l2 * sum(w^2 for all weights in self.W).
+        raise NotImplementedError(&quot;Implement cross_entropy_loss&quot;)
+
+    def compute_gradients(self, X, y):
+        # TODO 4: Compute analytical gradients:
+        #   probs = self.predict_proba(X)
+        #   err[i][k] = probs[i][k] - (1.0 if y[i] == k else 0.0)
+        #   grad_b[k] = mean_i(err[i][k])
+        #   grad_W[j][k] = mean_i(X[i][j] * err[i][k]) + self.l2 * self.W[j][k]
+        # Return (grad_W, grad_b).
+        raise NotImplementedError(&quot;Implement compute_gradients&quot;)
+
+    def fit(self, X, y):
+        d = len(X[0])
+        c = self.num_classes
+        self.W = [[0.0] * c for _ in range(d)]
+        self.b = [0.0] * c
+
+        for _ in range(self.epochs):
+            grad_W, grad_b = self.compute_gradients(X, y)
+            for k in range(c):
+                self.b[k] -= self.lr * grad_b[k]
+            for j in range(d):
+                for k in range(c):
+                    self.W[j][k] -= self.lr * grad_W[j][k]
+        return self
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 03.2.1 (Stable Softmax Regression).&quot;&quot;&quot;
+
+import math
+import random
+from ex_01_softmax_scratch import SoftmaxRegression, log_sum_exp, softmax_row
+
+
+def test_numerical_stability():
+    probs = softmax_row([1000.0, 1001.0, 999.0])
+    assert abs(sum(probs) - 1.0) &lt; 1e-9, &quot;Softmax must sum to 1.0&quot;
+    assert probs[1] &gt; probs[0] &gt; probs[2]
+    lse = log_sum_exp([1000.0, 1000.0])
+    assert abs(lse - (1000.0 + math.log(2.0))) &lt; 1e-9
+    print(&quot;[PASS] Numerical stability on huge logits [1000, 1001, 999]&quot;)
+
+
+def test_finite_difference_gradient():
+    random.seed(9)
+    X = [[random.gauss(0, 1), random.gauss(0, 1)] for _ in range(15)]
+    y = [i % 3 for i in range(15)]
+    model = SoftmaxRegression(num_classes=3, l2=1e-3)
+    model.W = [[0.2, -0.1, 0.05], [-0.15, 0.3, -0.2]]
+    model.b = [0.1, -0.1, 0.0]
+
+    grad_W, grad_b = model.compute_gradients(X, y)
+    eps = 1e-5
+    max_err = 0.0
+    for j in range(2):
+        for k in range(3):
+            orig = model.W[j][k]
+            model.W[j][k] = orig + eps
+            lp = model.cross_entropy_loss(X, y)
+            model.W[j][k] = orig - eps
+            lm = model.cross_entropy_loss(X, y)
+            model.W[j][k] = orig
+            num = (lp - lm) / (2 * eps)
+            max_err = max(max_err, abs(num - grad_W[j][k]))
+
+    assert max_err &lt; 1e-7, f&quot;Gradient check failed! max_err={max_err}&quot;
+    print(f&quot;[PASS] Analytical vs finite-difference gradient check (max_err={max_err:.2e})&quot;)
+
+
+def test_multiclass_classification():
+    random.seed(42)
+    centers = [(-2.0, -2.0), (2.0, -2.0), (0.0, 2.2)]
+    X, y = [], []
+    for _ in range(180):
+        c = random.randint(0, 2)
+        cx, cy = centers[c]
+        X.append([cx + random.gauss(0, 0.6), cy + random.gauss(0, 0.6)])
+        y.append(c)
+
+    model = SoftmaxRegression(num_classes=3, lr=0.2, epochs=250).fit(X[:135], y[:135])
+    preds = model.predict(X[135:])
+    acc = sum(p == yt for p, yt in zip(preds, y[135:])) / 45
+    assert acc &gt;= 0.90, f&quot;Expected &gt;= 90% accuracy, got {acc*100:.1f}%&quot;
+    print(f&quot;[PASS] 3-class Softmax Regression accuracy = {acc*100:.1f}%&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_numerical_stability()
+    test_finite_difference_gradient()
+    test_multiclass_classification()
+    print(&quot;\nAll 03.02 tests passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/01_linear_and_polynomial_regression/index.html">&larr; 03.01 Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/03_knn_and_naive_bayes/index.html">03.03 k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "03.02";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

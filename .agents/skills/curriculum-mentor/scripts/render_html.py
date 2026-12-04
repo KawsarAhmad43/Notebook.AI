@@ -336,6 +336,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -871,6 +925,11 @@ def render_topic_html(curriculum, progress, prep_map, flat_topics, topic_lookup,
         else f'<button class="btn subtle" id="copy-prep-btn" data-prompt="{html.escape(prepare_prompt)}">Copy Prepare Prompt</button>'
     )
 
+    verified_pill = (
+        '<span class="pill completed" id="verified-pill">Tests Verified</span>'
+        if tstate.get("verified")
+        else '<span class="pill" id="verified-pill">Tests Not Run</span>'
+    )
     crumbs = (
         '<a href="../../index.html">Learning Paths</a> <span>/</span> '
         f'<a href="../../index.html#phase={phase["id"]}">Phase {phase["id"]}: {html.escape(phase["title"])}</a> <span>/</span> '
@@ -897,6 +956,7 @@ def render_topic_html(curriculum, progress, prep_map, flat_topics, topic_lookup,
           <div class="meta-row" id="status-badges">
             <span class="pill {st}" id="topic-status-pill">{status_label(st)}</span>
             {prep_pill}
+            {verified_pill}
             {current_badge}
             {step_badge}
             {score_badge}
@@ -916,6 +976,23 @@ def render_topic_html(curriculum, progress, prep_map, flat_topics, topic_lookup,
             <span class="mode-note" id="sync-status">Checking mode...</span>
           </div>
         </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
 
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
@@ -960,9 +1037,13 @@ def render_topic_html(curriculum, progress, prep_map, flat_topics, topic_lookup,
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             {''.join(ex_blocks)}
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           {ex_files_html}
         </div>
@@ -1088,6 +1169,132 @@ def render_topic_html(curriculum, progress, prep_map, flat_topics, topic_lookup,
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           }});
         }}
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {{
+          verifyBtn.addEventListener("click", async () => {{
+            if (!isHttp) {{
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }}
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", {{ topic_id: topicId }});
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {{
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }}
+          }});
+        }}
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {{
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {{
+            if (v.lang.startsWith("en") || voices.length < 15) {{
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${{v.name}} (${{v.lang}})`;
+              ttsVoice.appendChild(opt);
+            }}
+          }});
+          if (current) ttsVoice.value = current;
+        }}
+        if (synth) {{
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        }} else {{
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }}
+
+        function collectLessonChunks() {{
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {{
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          }});
+          return chunks;
+        }}
+
+        function speakNext() {{
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {{
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }}
+          ttsStatus.textContent = `Reading ${{ttsIdx + 1}} / ${{ttsQueue.length}}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {{
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }}
+          u.onend = () => {{
+            if (ttsActive) {{
+              ttsIdx++;
+              speakNext();
+            }}
+          }};
+          u.onerror = () => {{ ttsActive = false; ttsStatus.textContent = "Stopped"; }};
+          synth.speak(u);
+        }}
+
+        ttsPlay.addEventListener("click", () => {{
+          if (!synth) return;
+          if (synth.paused && ttsActive) {{
+            synth.resume();
+            ttsStatus.textContent = `Reading ${{ttsIdx + 1}} / ${{ttsQueue.length}}`;
+            return;
+          }}
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        }});
+
+        ttsPause.addEventListener("click", () => {{
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {{
+            synth.resume();
+            ttsStatus.textContent = `Reading ${{ttsIdx + 1}} / ${{ttsQueue.length}}`;
+          }} else {{
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }}
+        }});
+
+        ttsStop.addEventListener("click", () => {{
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        }});
+
+        window.addEventListener("beforeunload", () => {{ if (synth) synth.cancel(); }});
       }})();
     </script>
     """
@@ -1239,28 +1446,48 @@ def render_root_html(curriculum, progress, prep_map):
 
         function computeTrackStats(trackId, phaseMap) {
           const track = state.curriculum.career_paths[trackId];
-          let total = 0, done = 0, inProg = 0, prepared = 0, scoreSum = 0, scoreCount = 0;
+          const startedMap = state.progress.started_paths || {};
+          let total = 0, done = 0, inProg = 0, prepared = 0, verified = 0, scoreSum = 0, scoreCount = 0;
+          let chaptersDone = 0, totalChapters = track.phases.length;
+          let nextTopic = null, nextPhase = null;
+
           for (const pid of track.phases) {
             const ph = phaseMap[pid];
             if (!ph) continue;
+            let phDone = 0;
             for (const tp of ph.topics) {
               total++;
               const ts = state.progress.topics[tp.id] || { status: "not_started" };
               const pr = (state.prep && state.prep[tp.id]) || { prepared: false };
-              if (ts.status === "completed") done++;
-              else if (ts.status === "in_progress") inProg++;
+              if (ts.status === "completed") {
+                done++;
+                phDone++;
+              } else {
+                if (!nextTopic) {
+                  nextTopic = tp;
+                  nextPhase = ph;
+                }
+                if (ts.status === "in_progress") inProg++;
+              }
               if (pr.prepared) prepared++;
+              if (ts.verified) verified++;
               if (typeof ts.mastery_score === "number") {
                 scoreSum += ts.mastery_score;
                 scoreCount++;
               }
             }
+            if (phDone === ph.topics.length && ph.topics.length > 0) chaptersDone++;
           }
           const pct = total ? Math.round((done / total) * 100) : 0;
           const left = total - done;
           const leftPct = 100 - pct;
           const avgScore = scoreCount ? Math.round(scoreSum / scoreCount) : null;
-          return { total, done, left, inProg, prepared, pct, leftPct, avgScore };
+          const startedAt = startedMap[trackId] || null;
+          const isStarted = Boolean(startedAt) || done > 0 || inProg > 0 || state.progress.active_career_path === trackId;
+          return {
+            total, done, left, inProg, prepared, verified, pct, leftPct, avgScore,
+            chaptersDone, totalChapters, nextTopic, nextPhase, startedAt, isStarted
+          };
         }
 
         function computePhaseStats(phase) {
@@ -1309,22 +1536,27 @@ def render_root_html(curriculum, progress, prep_map):
             `;
           }
 
+          const startedCount = Object.keys(state.curriculum.career_paths).filter(cid => computeTrackStats(cid, phaseMap).isStarted).length;
           globalStats.innerHTML = `
             <div class="stat-box">
               <div class="stat-num">${activeStats.pct}%</div>
-              <div class="stat-lbl">Active Track Done (${activeStats.done}/${activeStats.total})</div>
+              <div class="stat-lbl">Active Path Done (${activeStats.done}/${activeStats.total})</div>
             </div>
             <div class="stat-box">
-              <div class="stat-num">${activeStats.left}</div>
-              <div class="stat-lbl">Topics Left in Track (${activeStats.leftPct}%)</div>
+              <div class="stat-num">${activeStats.left} (${activeStats.leftPct}%)</div>
+              <div class="stat-lbl">Topics Left in Active Path</div>
             </div>
             <div class="stat-box">
-              <div class="stat-num">${allStats.done}/${allStats.total}</div>
-              <div class="stat-lbl">Overall Topics Completed</div>
+              <div class="stat-num">${activeStats.chaptersDone}/${activeStats.totalChapters}</div>
+              <div class="stat-lbl">Chapters Done in Active Path</div>
             </div>
             <div class="stat-box">
-              <div class="stat-num">${allStats.prepared}/${allStats.total}</div>
-              <div class="stat-lbl">Topics Prepared &amp; Ready</div>
+              <div class="stat-num">${startedCount}/${Object.keys(state.curriculum.career_paths).length}</div>
+              <div class="stat-lbl">Career Paths Started</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">${allStats.verified}/${allStats.total}</div>
+              <div class="stat-lbl">Exercise Suites Verified</div>
             </div>
             <div class="stat-box">
               <div class="stat-num">${allStats.avgScore !== null ? allStats.avgScore + "%" : "—"}</div>
@@ -1334,12 +1566,71 @@ def render_root_html(curriculum, progress, prep_map):
         }
 
         function renderPathsView(phaseMap) {
-          crumbsEl.innerHTML = `<span><strong>All Learning Paths</strong></span>`;
+          crumbsEl.innerHTML = `<span><strong>All Learning Paths &amp; Analytical Overview</strong></span>`;
+
+          // 1. Total Analytical Overview (Started Paths Table + Chapter-by-Chapter Bars)
+          const pathRows = [];
+          for (const [cid, cdata] of Object.entries(state.curriculum.career_paths)) {
+            const st = computeTrackStats(cid, phaseMap);
+            const isActive = state.progress.active_career_path === cid;
+            const statusBadge = isActive
+              ? `<span class="pill accent">Active</span>`
+              : (st.isStarted ? `<span class="pill in_progress">Started</span>` : `<span class="pill not_started">Not Started</span>`);
+            const nextLabel = st.nextTopic
+              ? `<span class="mono-id">${esc(st.nextTopic.id)}</span> ${esc(st.nextTopic.title)}`
+              : `<span class="pill completed">All Done</span>`;
+            pathRows.push(`
+              <tr>
+                <td><strong>${esc(cid)}</strong><div class="small muted">${esc(cdata.name.split("(")[0].trim())}</div></td>
+                <td>${statusBadge}</td>
+                <td><strong>${st.pct}%</strong> done<div class="small muted">${st.left} left (${st.chaptersDone}/${st.totalChapters} ch)</div></td>
+                <td class="small">${nextLabel}</td>
+                <td><button class="btn subtle" data-open-path="${esc(cid)}" style="padding:4px 9px; font-size:12px;">Open</button></td>
+              </tr>
+            `);
+          }
+
+          const phaseBars = [];
+          for (const ph of state.curriculum.phases) {
+            const ps = computePhaseStats(ph);
+            phaseBars.push(`
+              <div class="bar-row">
+                <a href="#phase=${esc(ph.id)}" class="small" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(ph.title)}">
+                  <span class="mono-id">${esc(ph.id)}</span> ${esc(ph.title)}
+                </a>
+                <div class="progress-track"><div class="progress-fill" style="width:${ps.pct}%"></div></div>
+                <span class="mono-id" style="text-align:right;">${ps.done}/${ps.total} (${ps.pct}%)</span>
+              </div>
+            `);
+          }
+
+          const analyticsHtml = `
+            <section class="analytics-grid">
+              <div class="sheet" style="margin-bottom:0;">
+                <h2>Career Path Analytics</h2>
+                <div style="overflow-x:auto;">
+                  <table class="analytics-table">
+                    <thead>
+                      <tr><th>Path</th><th>Status</th><th>Progress</th><th>Current / Next Topic</th><th></th></tr>
+                    </thead>
+                    <tbody>${pathRows.join("")}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="sheet" style="margin-bottom:0;">
+                <h2>Chapter-by-Chapter Completion (18 Phases)</h2>
+                <div>${phaseBars.join("")}</div>
+              </div>
+            </section>
+          `;
+
           const cards = [];
           for (const [cid, cdata] of Object.entries(state.curriculum.career_paths)) {
             const st = computeTrackStats(cid, phaseMap);
             const isActive = state.progress.active_career_path === cid;
-            const activePill = isActive ? `<span class="pill accent">Active Learning Path</span>` : `<span class="pill">${cdata.phases.length} Chapters</span>`;
+            const activePill = isActive
+              ? `<span class="pill accent">Active Path</span>`
+              : (st.isStarted ? `<span class="pill in_progress">Started ${esc(st.startedAt || "")}</span>` : `<span class="pill not_started">Not Started</span>`);
             cards.push(`
               <article class="phase-card clickable" data-open-path="${esc(cid)}">
                 <div>
@@ -1354,7 +1645,7 @@ def render_root_html(curriculum, progress, prep_map):
                   <div class="progress-track"><div class="progress-fill" style="width:${st.pct}%"></div></div>
                   <div class="meta-row" style="justify-content:space-between;">
                     <span class="small"><strong>${st.pct}% done</strong> &middot; ${st.leftPct}% left (${st.done}/${st.total} topics)</span>
-                    <span class="pill prepared">${st.prepared} prepared</span>
+                    <span class="pill">${st.chaptersDone}/${st.totalChapters} chapters</span>
                   </div>
                   <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="btn subtle" data-open-path="${esc(cid)}">Open Chapters &rarr;</button>
@@ -1364,7 +1655,7 @@ def render_root_html(curriculum, progress, prep_map):
               </article>
             `);
           }
-          viewEl.innerHTML = `<section class="grid">${cards.join("")}</section>`;
+          viewEl.innerHTML = analyticsHtml + `<section class="grid">${cards.join("")}</section>`;
 
           viewEl.querySelectorAll("[data-open-path]").forEach(el => {
             el.addEventListener("click", (e) => {

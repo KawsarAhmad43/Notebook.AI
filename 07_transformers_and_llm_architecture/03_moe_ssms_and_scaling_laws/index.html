@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Mixture-of-Experts (MoE), Mamba SSMs &amp; Scaling Laws</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\07_transformers_and_llm_architecture\03_moe_ssms_and_scaling_laws]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,152 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>07.03 — Mixture-of-Experts (MoE), Mamba SSMs &amp; Scaling Laws</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you are architecting a frontier model under three real-world constraints:</p>
+<ol class="clean">
+<li><strong>Capacity vs. Latency:</strong> A 70B dense model has great world knowledge, but every token must multiply through all 70B parameters. You want 70B-level knowledge at ~12B per-token FLOPs.</li>
+<li><strong>Long-Context Memory:</strong> Standard Transformer attention requires a growing KV-cache ($O(T)$ memory per token, $O(T^2)$ prefill FLOPs). At 200K+ tokens, KV-cache dominates VRAM.</li>
+<li><strong>Training Budget Allocation:</strong> You have $10^{23}$ FLOPs. Should you train a 20B model on 800B tokens, or an 8B model on 2T tokens?</li>
+</ol>
+<p>These three problems are solved by <strong>Mixture-of-Experts (MoE)</strong>, <strong>Selective State-Space Models (Mamba)</strong>, and <strong>Scaling Laws</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is what happens when you train a Top-2 MoE router <strong>without</strong> load balancing:</p>
+<pre><code>import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+router = nn.Linear(32, 4, bias=False)
+# Suppose Expert 0 happens to produce slightly lower loss on step 1:
+# The optimizer increases logits for Expert 0 -&gt; more tokens go to Expert 0
+# -&gt; Expert 0 improves faster -&gt; Experts 1, 2, 3 get ZERO gradients and die!
+x = torch.randn(64, 32)
+probs = F.softmax(router(x), dim=-1)
+top2 = probs.topk(2, dim=-1).indices
+# Without aux_loss, usage quickly collapses to e.g. [0.99, 0.01, 0.00, 0.00]
+# You paid VRAM for 4 experts, but only 1 expert is actually doing work!</code></pre>
+<p>This failure mode is called <strong>router collapse</strong>: a rich-get-richer feedback loop where one or two experts monopolize all tokens while the remaining experts never receive gradients.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Sparse Mixture-of-Experts (MoE)</h3>
+<p>In a standard Transformer, every token passes through the same SwiGLU FFN. In an <strong>MoE layer</strong>, we replace that single FFN with <code>E</code> parallel expert FFNs (<code>Expert_0 ... Expert_{E-1}</code>), plus a lightweight linear <strong>router</strong> $W_g \in \mathbb{R}^{d \times E}$:</p>
+<pre><code>Token x: (d_model,)
+   │
+   ├──► Router: logits = x @ W_g ──► probs = softmax(logits)
+   │         │
+   │         ▼  Pick Top-K (e.g., K=2 out of E=8)
+   │    weights w_1, w_2 (renormalized to sum to 1)
+   │
+   ├──► [Only Expert i1] ──► * w_1 ──┐
+   ├──► [Only Expert i2] ──► * w_2 ──┼──► Sum (+) ──► Output
+   └──► [Shared Expert*] ────────────┘   (*DeepSeek style: always active)</code></pre>
+<ul class="clean">
+<li><strong>Decoupled Params vs. FLOPs:</strong> Mixtral-8x7B has ~47B total parameters in VRAM, but with <code>K=2</code>, each token only activates <strong>~13B parameters</strong> (<code>N_active</code>).</li>
+<li><strong>Shared Experts (DeepSeek-V2/V3):</strong> Keeping 1–2 small experts <em>always active</em> for every token lets them absorb universal knowledge (grammar, common patterns), freeing the routed experts to specialize cleanly.</li>
+</ul>
+<p>#### Load-Balancing Auxiliary Loss</p>
+<p>To prevent router collapse, Switch Transformer / Mixtral add a differentiable balancing penalty:</p>
+<p>$$L_{\text{aux}} = \alpha \cdot E \sum_{i=1}^{E} f_i \cdot P_i$$</p>
+<ul class="clean">
+<li>$f_i$: <strong>fraction of tokens</strong> actually dispatched to expert $i$ (hard <code>Top-K</code> count — non-differentiable).</li>
+<li>$P_i$: <strong>mean router probability</strong> assigned to expert $i$ across the batch (soft <code>softmax</code> — differentiable!).</li>
+<li>Why multiply by $E$? When routing is perfectly uniform ($f_i = P_i = 1/E$), $E \sum_{i=1}^E (1/E)^2 = 1.0$. If all tokens collapse onto 1 expert ($f_0 = 1, P_0 \approx 1$), $L_{\text{aux}} \approx \alpha E$.</li>
+<li><strong>Auxiliary-Free Balancing (DeepSeek-V3):</strong> Instead of an auxiliary loss that can compete with language modeling, DeepSeek adds a per-expert bias <code>b_i</code> to routing scores <em>only during Top-K selection</em> and nudges <code>b_i</code> down if expert <code>i</code> is overloaded or up if underloaded.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. Selective State-Space Models (Mamba) &amp; Hybrid Blocks</h3>
+<p>Attention compares every token to every past token ($O(T^2)$ prefill, $O(T)$ KV-cache). <strong>State-Space Models (SSMs)</strong> compress the entire past into a fixed-size hidden state $h_t \in \mathbb{R}^{d \times N}$, just like a linear RNN:</p>
+<p>$$h_t = \bar{A}_t h_{t-1} + \bar{B}_t x_t, \qquad y_t = C_t h_t$$</p>
+<ul class="clean">
+<li><strong>Why &quot;Selective&quot; (Mamba)?</strong> Earlier SSMs (S4) used fixed matrices $A, B, C$, so they could not decide <em>which</em> tokens to remember or ignore. Mamba makes step size $\Delta_t$, $B_t$, and $C_t$ <strong>functions of the input $x_t$</strong>:</li>
+<li>Large $\Delta_t$ $\implies$ forget old state, focus on current token $x_t$.</li>
+<li>Small $\Delta_t$ $\implies$ ignore $x_t$, preserve old state $h_{t-1}$.</li>
+<li><strong>Complexity:</strong> $O(1)$ memory and $O(1)$ compute per decode step (no KV-cache growth!), and $O(T)$ parallel scan during training.</li>
+<li><strong>Hybrid Attention-SSM (Jamba, Zamba, Nemotron-H):</strong> Pure SSMs struggle with exact verbatim recall (e.g., copying a 12-digit UUID from 50K tokens ago) because everything is compressed into fixed state $h_t$. Hybrid architectures interleave 3–7 Mamba layers for every 1 Attention layer, getting both fast long-context throughput and exact recall.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Scaling Laws: Chinchilla vs. Inference-Optimal Over-Training</h3>
+<p>The training compute for a Transformer (or MoE) is approximated by:</p>
+<p>$$\text{FLOPs}_{\text{train}} \approx 6 \cdot N_{\text{active}} \cdot D_{\text{tokens}}$$</p>
+<p><em>(Factor <code>6</code> = <code>2</code> FLOPs per multiply-accumulate $\times$ <code>3</code> for 1 forward + 2 backward passes.)</em></p>
+<ol class="clean">
+<li><strong>Chinchilla Compute-Optimal Rule (Hoffmann et al., 2022):</strong></li>
+</ol>
+<p>To minimize training loss for a <em>fixed training FLOP budget</em>, scale parameters $N$ and tokens $D$ equally:</p>
+<p>$$D \approx 20 \cdot N$$</p>
+<p><em>Example:</em> A 70B dense model is Chinchilla-optimal at $20 \times 70\text{B} = 1.4\text{T}$ tokens.</p>
+<ol class="clean">
+<li><strong>Inference-Optimal Over-Training (Llama-3 / Gemma-2):</strong></li>
+</ol>
+<p>Chinchilla ignores <strong>serving cost</strong>. If you serve a model to millions of users, inference FLOPs dwarf training FLOPs. So modern labs deliberately train <em>smaller</em> models far past Chinchilla-optimal:</p>
+<ul class="clean">
+<li><strong>Llama-3-8B</strong> was trained on <strong>15T tokens</strong> ($D / N \approx 1{,}875\times$!) instead of 160B tokens.</li>
+<li>Result: 8B inference cost with quality rivaling much larger older models.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><a href="implementations/moe_layer.py">moe_layer.py</a>:</strong></li>
+</ol>
+<ul class="clean">
+<li><code>SparseMoEFFN</code> computes router logits <code>self.gate(x)</code>, takes <code>topk(k)</code> probabilities, renormalizes weights, and dispatches tokens to each expert (plus an optional <code>shared_expert</code>).</li>
+<li><code>aux_loss</code> computes <code>n_experts <em> sum(f_i </em> P_i)</code>.</li>
+<li><code>demo_collapse_vs_balanced()</code> trains a toy Top-2 MoE <em>without</em> <code>aux_loss</code> (showing skewed expert usage) vs <em>with</em> <code>aux_loss</code> (showing balanced usage).</li>
+</ul>
+<ol class="clean">
+<li><strong><a href="implementations/mamba_ssm_toy.py">mamba_ssm_toy.py</a>:</strong></li>
+</ol>
+<ul class="clean">
+<li><code>SelectiveSSMBlock</code> implements input-dependent <code>dt</code>, <code>B</code>, <code>C</code>, zero-order hold discretization <code>A_bar = exp(dt <em> A)</code>, and recurrent state updates <code>h = A_bar </em> h + B_bar * x</code>.</li>
+<li><code>print_scaling_table()</code> compares Chinchilla vs Llama-3-8B training FLOPs.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Omitting load balancing in MoE:</strong> Without <code>aux_loss</code> or bias balancing, routers collapse onto 1–2 experts.</li>
+<li><strong>Using <code>N_total</code> instead of <code>N_active</code> in MoE FLOPs:</strong> Training/inference FLOPs scale with <code>N_active</code>, while VRAM scales with <code>N_total</code>.</li>
+<li><strong>Ignoring Expert Parallelism communication:</strong> MoE layers require <code>All-to-All</code> token dispatch across GPUs; if your interconnect (PCIe vs NVLink) is slow, communication can erase the FLOP savings.</li>
+<li><strong>Pure SSM vs. Hybrid on needle-in-a-haystack:</strong> Know why pure SSMs have fixed-capacity state and why production systems pair them with periodic Attention layers.</li>
+</ol>
+<h3>Practice Plan</h3>
+<p>Run the MoE and SSM/Scaling demos:</p>
+<pre><code>python 07_transformers_and_llm_architecture/03_moe_ssms_and_scaling_laws/implementations/moe_layer.py
+python 07_transformers_and_llm_architecture/03_moe_ssms_and_scaling_laws/implementations/mamba_ssm_toy.py</code></pre>
+<p>Complete <code>exercises/ex_01_moe_balancing.py</code> and verify balanced expert utilization:</p>
+<pre><code>python 07_transformers_and_llm_architecture/03_moe_ssms_and_scaling_laws/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +768,247 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/mamba_ssm_toy.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+07.03 — Minimal Selective State-Space Model (Mamba-style) &amp; Scaling Laws Calculator.
+
+Run directly:
+    python mamba_ssm_toy.py
+&quot;&quot;&quot;
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class SelectiveSSMBlock(nn.Module):
+    &quot;&quot;&quot;Minimal Selective SSM (S6) block demonstrating O(1) per-token state recurrence.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, d_state: int = 16) -&gt; None:
+        super().__init__()
+        self.d_model = d_model
+        self.d_state = d_state
+
+        # Project input x to (dt, B, C) -&gt; selective!
+        self.x_proj = nn.Linear(d_model, d_model + 2 * d_state, bias=False)
+        # Negative log-diagonal A ensures stability (decaying state)
+        self.A_log = nn.Parameter(torch.log(torch.arange(1, d_state + 1, dtype=torch.float32)).repeat(d_model, 1))
+        self.D = nn.Parameter(torch.ones(d_model))
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        &quot;&quot;&quot;
+        Args:
+            x: (B, T, D)
+        Returns:
+            y: (B, T, D)
+        &quot;&quot;&quot;
+        B_batch, T, D = x.shape
+        proj = self.x_proj(x)  # (B, T, D + 2*N)
+        dt_raw, B_sel, C_sel = torch.split(proj, [D, self.d_state, self.d_state], dim=-1)
+        dt = F.softplus(dt_raw)  # positive step size (B, T, D)
+
+        A = -torch.exp(self.A_log)  # (D, N), strictly negative
+        h = torch.zeros(B_batch, D, self.d_state, device=x.device, dtype=x.dtype)
+        ys = []
+
+        for t in range(T):
+            dt_t = dt[:, t, :].unsqueeze(-1)  # (B, D, 1)
+            A_bar = torch.exp(dt_t * A.unsqueeze(0))  # (B, D, N)
+            B_bar = dt_t * B_sel[:, t, :].unsqueeze(1)  # (B, D, N)
+            x_t = x[:, t, :].unsqueeze(-1)  # (B, D, 1)
+
+            h = A_bar * h + B_bar * x_t
+            y_t = torch.sum(h * C_sel[:, t, :].unsqueeze(1), dim=-1)  # (B, D)
+            ys.append(y_t + self.D * x[:, t, :])
+
+        return torch.stack(ys, dim=1)
+
+
+def training_flops(n_active_params: float, n_tokens: float) -&gt; float:
+    &quot;&quot;&quot;FLOPs_train ~ 6 * N_active * D_tokens.&quot;&quot;&quot;
+    return 6.0 * n_active_params * n_tokens
+
+
+def print_scaling_table() -&gt; None:
+    models = [
+        (&quot;Chinchilla-70B (Compute-Optimal)&quot;, 70e9, 1.4e12),
+        (&quot;Llama-3-8B (Inference-Optimal)&quot;, 8e9, 15.0e12),
+        (&quot;DeepSeek-V3 (MoE 37B active / 671B total)&quot;, 37e9, 14.8e12),
+    ]
+    print(&quot;Scaling Laws Comparison (FLOPs ~ 6 * N_active * D_tokens)&quot;)
+    print(&quot;-&quot; * 78)
+    for name, n_act, d_tok in models:
+        flops = training_flops(n_act, d_tok)
+        ratio = d_tok / n_act
+        print(f&quot;{name:&lt;42} | D/N={ratio:6.1f}x | FLOPs={flops:.2e}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    torch.manual_seed(0)
+    ssm = SelectiveSSMBlock(d_model=32, d_state=8)
+    x = torch.randn(2, 20, 32)
+    y = ssm(x)
+    assert y.shape == x.shape
+    print(&quot;SelectiveSSMBlock output shape OK:&quot;, tuple(y.shape))
+    print_scaling_table()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/moe_layer.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+07.03 — Sparse Top-K Mixture-of-Experts (MoE) FFN with Load-Balancing Loss.
+
+Run directly to see router collapse without aux_loss vs balanced routing with aux_loss:
+    python moe_layer.py
+&quot;&quot;&quot;
+
+from typing import Optional, Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class ExpertMLP(nn.Module):
+    &quot;&quot;&quot;Compact SwiGLU-style expert MLP.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, hidden_dim: int) -&gt; None:
+        super().__init__()
+        self.w1 = nn.Linear(d_model, hidden_dim, bias=False)
+        self.w3 = nn.Linear(d_model, hidden_dim, bias=False)
+        self.w2 = nn.Linear(hidden_dim, d_model, bias=False)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.w2(F.silu(self.w1(x)) * self.w3(x))
+
+
+class SparseMoEFFN(nn.Module):
+    &quot;&quot;&quot;Top-K Sparse MoE layer with Switch/Mixtral load-balancing loss &amp; optional shared expert.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        d_model: int,
+        hidden_dim: int,
+        n_experts: int = 8,
+        top_k: int = 2,
+        use_shared_expert: bool = False,
+    ) -&gt; None:
+        super().__init__()
+        if top_k &gt; n_experts:
+            raise ValueError(&quot;top_k cannot exceed n_experts&quot;)
+        self.n_experts = n_experts
+        self.top_k = top_k
+
+        self.gate = nn.Linear(d_model, n_experts, bias=False)
+        self.experts = nn.ModuleList([ExpertMLP(d_model, hidden_dim) for _ in range(n_experts)])
+        self.shared_expert: Optional[ExpertMLP] = (
+            ExpertMLP(d_model, hidden_dim) if use_shared_expert else None
+        )
+
+    def forward(
+        self, x: torch.Tensor
+    ) -&gt; Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        &quot;&quot;&quot;
+        Args:
+            x: (B, T, D)
+
+        Returns:
+            output: (B, T, D)
+            aux_loss: scalar load-balancing loss (minimum = 1.0 when uniform)
+            expert_fracs: (n_experts,) fraction of tokens routed to each expert
+        &quot;&quot;&quot;
+        B, T, D = x.shape
+        x_flat = x.view(-1, D)  # (N, D) where N = B * T
+        N = x_flat.shape[0]
+
+        router_logits = self.gate(x_flat)  # (N, E)
+        router_probs = F.softmax(router_logits, dim=-1)  # (N, E)
+
+        topk_probs, topk_indices = torch.topk(router_probs, self.top_k, dim=-1)  # (N, K)
+        # Renormalize selected Top-K weights to sum to 1
+        topk_weights = topk_probs / (topk_probs.sum(dim=-1, keepdim=True) + 1e-9)
+
+        # Load-balancing auxiliary loss: E * sum_i (f_i * P_i)
+        one_hot = F.one_hot(topk_indices, num_classes=self.n_experts).float()  # (N, K, E)
+        tokens_per_expert = one_hot.sum(dim=(0, 1))  # (E,)
+        f_i = tokens_per_expert / (N * self.top_k)  # fraction of routed slots per expert
+        P_i = router_probs.mean(dim=0)  # mean router probability per expert
+        aux_loss = self.n_experts * torch.sum(f_i * P_i)
+
+        # Dispatch tokens to each expert
+        out_flat = torch.zeros_like(x_flat)
+        for expert_idx, expert in enumerate(self.experts):
+            # Mask of shape (N, K) where token n selected expert_idx at slot k
+            mask = topk_indices == expert_idx
+            if not mask.any():
+                continue
+            token_ids, slot_ids = torch.where(mask)
+            expert_out = expert(x_flat[token_ids])
+            weights = topk_weights[token_ids, slot_ids].unsqueeze(-1)
+            out_flat.index_add_(0, token_ids, expert_out * weights)
+
+        if self.shared_expert is not None:
+            out_flat = out_flat + self.shared_expert(x_flat)
+
+        return out_flat.view(B, T, D), aux_loss, f_i.detach()
+
+
+def _train_toy(aux_weight: float, steps: int = 120) -&gt; torch.Tensor:
+    torch.manual_seed(7)
+    moe = SparseMoEFFN(d_model=32, hidden_dim=64, n_experts=4, top_k=2)
+    # Bias initial gate weights heavily toward Expert 0 to simulate early imbalance
+    with torch.no_grad():
+        moe.gate.weight[0] += 2.5
+
+    opt = torch.optim.AdamW(moe.parameters(), lr=3e-2)
+    target_proj = torch.randn(32, 32) * 0.2
+
+    last_fracs = torch.zeros(4)
+    for _ in range(steps):
+        x = torch.randn(16, 8, 32)
+        target = x @ target_proj
+        out, aux_loss, fracs = moe(x)
+        loss = F.mse_loss(out, target) + aux_weight * aux_loss
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        last_fracs = fracs
+    return last_fracs
+
+
+if __name__ == &quot;__main__&quot;:
+    collapsed = _train_toy(aux_weight=0.0)
+    balanced = _train_toy(aux_weight=0.1)
+    print(&quot;Expert utilization WITHOUT aux_loss:&quot;, [round(float(v), 3) for v in collapsed])
+    print(&quot;Expert utilization WITH    aux_loss:&quot;, [round(float(v), 3) for v in balanced])
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_07.03_0" data-ex="ex_07.03_0" data-idx="0"  /><label for="ex_07.03_0">Ex 07.3.1: Train a toy Top-2 MoE layer and verify balanced expert utilization.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1021,163 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 07.3.1: Train a toy Top-2 MoE layer and verify balanced expert utilization.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_moe_balancing.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 07.3.1 — Implement Sparse Top-2 MoE Routing &amp; Load-Balancing Loss.
+
+Complete the TODOs below, then run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from typing import Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def compute_load_balancing_loss(
+    router_probs: torch.Tensor,
+    topk_indices: torch.Tensor,
+    n_experts: int,
+) -&gt; Tuple[torch.Tensor, torch.Tensor]:
+    &quot;&quot;&quot;Compute Switch/Mixtral auxiliary load-balancing loss:
+        L_aux = E * sum_i (f_i * P_i)
+
+    Args:
+        router_probs: Softmax probabilities of shape (N, E).
+        topk_indices: Selected expert indices of shape (N, K).
+        n_experts: Total number of experts E.
+
+    Returns:
+        aux_loss: Scalar tensor.
+        f_i: Tensor of shape (E,) giving the fraction of routed slots per expert.
+
+    Hints:
+        1. Convert topk_indices to one-hot of shape (N, K, E) using F.one_hot(...).float().
+        2. Sum over dims (0, 1) and divide by (N * K) to get f_i.
+        3. Compute P_i = router_probs.mean(dim=0).
+        4. Return (n_experts * torch.sum(f_i * P_i), f_i.detach()).
+    &quot;&quot;&quot;
+    # TODO: Implement load-balancing loss
+    raise NotImplementedError(&quot;Implement compute_load_balancing_loss&quot;)
+
+
+class ToyMoELayer(nn.Module):
+    &quot;&quot;&quot;Sparse Top-K MoE layer.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, hidden_dim: int, n_experts: int = 4, top_k: int = 2) -&gt; None:
+        super().__init__()
+        self.n_experts = n_experts
+        self.top_k = top_k
+        self.gate = nn.Linear(d_model, n_experts, bias=False)
+        self.experts = nn.ModuleList(
+            [
+                nn.Sequential(
+                    nn.Linear(d_model, hidden_dim, bias=False),
+                    nn.SiLU(),
+                    nn.Linear(hidden_dim, d_model, bias=False),
+                )
+                for _ in range(n_experts)
+            ]
+        )
+
+    def forward(self, x: torch.Tensor) -&gt; Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        &quot;&quot;&quot;Forward pass returning (output, aux_loss, expert_fractions).
+
+        Hints:
+            1. Flatten x to (N, D) where N = B * T.
+            2. Compute router_probs = F.softmax(self.gate(x_flat), dim=-1).
+            3. Select topk_probs, topk_indices = torch.topk(router_probs, self.top_k, dim=-1).
+            4. Renormalize topk_weights = topk_probs / (topk_probs.sum(dim=-1, keepdim=True) + 1e-9).
+            5. Call compute_load_balancing_loss(router_probs, topk_indices, self.n_experts).
+            6. Dispatch tokens to each expert and accumulate weighted outputs into out_flat.
+        &quot;&quot;&quot;
+        # TODO: Implement ToyMoELayer.forward
+        raise NotImplementedError(&quot;Implement ToyMoELayer.forward&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 07.3.1 (ex_01_moe_balancing.py).
+
+Run:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+import torch
+import torch.nn.functional as F
+
+from ex_01_moe_balancing import ToyMoELayer, compute_load_balancing_loss
+
+
+def test_load_balancing_loss_bounds() -&gt; None:
+    # Uniform routing -&gt; aux_loss == 1.0
+    N, E = 8, 4
+    uniform_probs = torch.full((N, E), 1.0 / E)
+    uniform_idx = torch.tensor([[0, 1], [2, 3], [0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]])
+    loss_u, fracs_u = compute_load_balancing_loss(uniform_probs, uniform_idx, E)
+    assert torch.allclose(loss_u, torch.tensor(1.0), atol=1e-5), f&quot;Expected 1.0, got {loss_u}&quot;
+    assert torch.allclose(fracs_u, torch.full((E,), 0.25), atol=1e-5)
+
+    # Collapsed routing onto Expert 0 -&gt; aux_loss == E (for top-1)
+    collapsed_probs = torch.tensor([[1.0, 0.0, 0.0, 0.0]] * N)
+    collapsed_idx = torch.zeros((N, 1), dtype=torch.long)
+    loss_c, _ = compute_load_balancing_loss(collapsed_probs, collapsed_idx, E)
+    assert torch.allclose(loss_c, torch.tensor(float(E)), atol=1e-5), f&quot;Expected {E}, got {loss_c}&quot;
+    print(&quot;[PASS] test_load_balancing_loss_bounds&quot;)
+
+
+def test_moe_balanced_training() -&gt; None:
+    torch.manual_seed(123)
+    moe = ToyMoELayer(d_model=32, hidden_dim=64, n_experts=4, top_k=2)
+    with torch.no_grad():
+        moe.gate.weight[0] += 2.0  # Intentional imbalance at init
+
+    opt = torch.optim.AdamW(moe.parameters(), lr=3e-2)
+    proj = torch.randn(32, 32) * 0.2
+
+    last_fracs = None
+    for _ in range(150):
+        x = torch.randn(16, 8, 32)
+        target = x @ proj
+        out, aux_loss, fracs = moe(x)
+        assert out.shape == x.shape, f&quot;Unexpected shape {out.shape}&quot;
+        loss = F.mse_loss(out, target) + 0.1 * aux_loss
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        last_fracs = fracs
+
+    min_frac = float(last_fracs.min())
+    max_frac = float(last_fracs.max())
+    assert min_frac &gt; 0.10, f&quot;Expert under-utilized! fracs={last_fracs.tolist()}&quot;
+    assert max_frac &lt; 0.45, f&quot;Router collapsed! fracs={last_fracs.tolist()}&quot;
+    print(f&quot;[PASS] test_moe_balanced_training (fracs={[round(float(v), 3) for v in last_fracs]})&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_load_balancing_loss_bounds()
+    test_moe_balanced_training()
+    print(&quot;All Exercise 07.3.1 tests passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1303,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

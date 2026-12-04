@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>The 7-Step Principal ML System Design Framework &amp; Scale Math</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\16_system_design_and_interview_mastery\01_principal_system_design_framework]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,204 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>16.01 — The 7-Step Principal ML System Design Framework &amp; Scale Math</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine you are in a Staff ML System Design interview, or leading an architecture review at work. The prompt is:</p>
+<blockquote><em>&quot;Design a real-time semantic search and LLM answer service handling 10,000 search QPS and 500 LLM requests/second at P99 latency under 150ms for search and 400ms Time-To-First-Token (TTFT) for the LLM.&quot;</em></blockquote>
+<p>Most candidates immediately jump to: <em>&quot;We will embed documents with BGE-large, store them in a vector DB, and serve Llama-3-8B with vLLM.&quot;</em></p>
+<p>Within five minutes, the interviewer asks:</p>
+<ul class="clean">
+<li><em>&quot;How much RAM does your vector index need if we have 200M documents at 1024 dimensions?&quot;</em></li>
+<li><em>&quot;How many H100 GPUs do you need at peak traffic, and what happens to P99 latency when KV-cache fills up?&quot;</em></li>
+<li><em>&quot;What happens when the embedding service times out?&quot;</em></li>
+</ul>
+<p>Without a structured framework and back-of-the-envelope capacity math, you end up guessing numbers, under-provisioning GPUs by 4x, or designing a system that crashes under peak traffic.</p>
+<p>In this lesson, you will master:</p>
+<ol class="clean">
+<li>The <strong>7-Step Principal ML System Design Framework</strong> with exact time-boxing for 45-minute interviews.</li>
+<li><strong>Back-of-the-envelope scale math</strong> for QPS, Vector Search RAM (HNSW), LLM Weights + KV-Cache VRAM, and GPU fleet sizing.</li>
+<li><strong>Production guardrails, fallbacks, and A/B testing</strong> that separate Senior/Staff engineers from junior model builders.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is how a naive GPU fleet calculation breaks in production. Suppose an 8B parameter LLM takes <code>0.05s</code> per request on average on one H100 GPU, and average traffic is <code>200 req/s</code>. A naive engineer writes:</p>
+<pre><code>import math
+
+avg_qps = 200
+t_req_gpu_s = 0.05  # average GPU time per request
+naive_gpus = math.ceil(avg_qps * t_req_gpu_s)
+print(f&quot;Provisioned GPUs: {naive_gpus}&quot;)  # Prints: 10 GPUs</code></pre>
+<p><strong>Why this fails catastrophically in production:</strong></p>
+<ol class="clean">
+<li><strong>No Peak-to-Average Multiplier:</strong> Production traffic has diurnal spikes (typically <code>3x</code> average). At <code>600 peak req/s</code>, 10 GPUs hit <code>300%</code> capacity and requests queue until they time out.</li>
+<li><strong>100% Utilization Assumption:</strong> Queuing theory (M/M/1) tells us that as utilization approaches <code>100%</code>, wait time explodes toward infinity. Production GPU fleets target <code>65%–70%</code> max utilization to protect P99 latency.</li>
+<li><strong>No KV-Cache Memory Check:</strong> Even if compute fits, if <code>batch_size * seq_len</code> KV-cache exceeds free VRAM, the server OOMs or preempts requests.</li>
+</ol>
+<p>With a <code>3x</code> peak factor and <code>0.70</code> target utilization:</p>
+<p><code>GPUs_needed = ceil((600 * 0.05) / 0.70) = ceil(42.86) = 43 GPUs</code> — more than <strong>4x</strong> the naive estimate!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>The 7-Step Framework (45-Minute Interview Pacing)</h3>
+<pre><code>+-------------------------------------------------------------------+
+| 1. Scope &amp; Constraints (0-5 min)                                  |
+|    Users, QPS (avg/peak), Latency SLA (P50/P99), Data Freshness   |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 2. Metrics &amp; Guardrails (5-10 min)                                |
+|    Offline (Recall@K, AUC, NDCG) -&gt; Online (CTR, Revenue)         |
+|    Guardrails (Latency P99, OOM rate, Cost/1k req, Toxicity)      |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 3. Data, Labels &amp; Train-Serve Parity (10-16 min)                  |
+|    Explicit vs Implicit labels, Position bias, Point-in-time join |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 4. Baseline -&gt; Multi-Stage Architecture (16-24 min)               |
+|    Heuristic/BM25 -&gt; Two-Tower Retrieval -&gt; Cross-Encoder Ranker  |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 5. Back-of-the-Envelope Scale Math (24-32 min)                    |
+|    Peak QPS, Index RAM, Model Weights + KV-Cache VRAM, GPU Count  |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 6. Fallbacks &amp; Feedback Loops (32-39 min)                         |
+|    Timeouts, Circuit Breakers, Rule/Cache Fallbacks, Cold Start   |
++-------------------------------------------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+| 7. A/B Testing &amp; Drift Monitoring (39-45 min)                     |
+|    Shadow deploy, Canary, Feature/Prediction Drift, Retraining    |
++-------------------------------------------------------------------+</code></pre>
+<h3>Core Scale Math Formulas (With Concrete Numbers)</h3>
+<p>#### A. Traffic &amp; Peak QPS</p>
+<p>If a service handles <code>D</code> requests per day:</p>
+<ul class="clean">
+<li><code>Avg_QPS = D / 86,400</code> (remember: <code>1 day = 86,400s ≈ 10^5 s</code> for quick mental math).</li>
+<li><code>Peak_QPS = Avg_QPS * peak_factor</code> (use <code>3x</code> for steady enterprise traffic, <code>5x</code> for consumer spikes).</li>
+</ul>
+<p>#### B. Vector Search RAM Sizing (HNSW)</p>
+<p>Suppose we index <code>N = 100,000,000</code> (100M) vectors of dimension <code>D = 768</code> in <code>FP16</code> (<code>2 bytes</code> per float):</p>
+<ol class="clean">
+<li><strong>Raw Vector Memory:</strong></li>
+</ol>
+<p><code>Raw_Bytes = N <em> D </em> bytes_per_dim = 10^8 <em> 768 </em> 2 = 153.6 GB</code></p>
+<ol class="clean">
+<li><strong>HNSW Graph Overhead:</strong></li>
+</ol>
+<p>Each node stores <code>M</code> bi-directional links (typically <code>M = 16</code> or <code>32</code>, 4 bytes per link ID, across layers). In practice, HNSW adds a <code>1.3x</code> to <code>1.5x</code> multiplier on raw vector size, plus ~64 bytes/doc for IDs/metadata.</p>
+<p><code>Total_RAM ≈ 153.6 GB <em> 1.35 + (10^8 </em> 64 B) ≈ 207.4 GB + 6.4 GB ≈ 214 GB</code></p>
+<ol class="clean">
+<li><strong>Sharding &amp; Replication:</strong></li>
+</ol>
+<p>With <code>2x</code> replication for high availability, total cluster RAM = <code>214 * 2 = 428 GB</code> (e.g., 8 shards of 64 GB RAM each).</p>
+<p>#### C. LLM VRAM Sizing (Weights + KV-Cache)</p>
+<p>Let&#x27;s size an <strong>8B parameter LLM</strong> (e.g., Llama-3-8B, <code>L=32</code> layers, <code>n_kv_heads=8</code> GQA, <code>head_dim=128</code>) in <code>FP16</code> (<code>2 bytes</code>):</p>
+<ol class="clean">
+<li><strong>Model Weights:</strong></li>
+</ol>
+<p><code>Weights_GB = 8 <em> 10^9 </em> 2 bytes / 10^9 = 16 GB</code></p>
+<ol class="clean">
+<li><strong>KV-Cache per Token:</strong></li>
+</ol>
+<p>For every token in context, we store both <code>K</code> and <code>V</code> tensors (<code>2x</code>) across <code>L</code> layers:</p>
+<p><code>KV_bytes_per_token = 2 <em> L </em> n_kv_heads <em> head_dim </em> bytes_per_elem</code></p>
+<p><code>= 2 <em> 32 </em> 8 <em> 128 </em> 2 = 131,072 bytes ≈ 128 KB / token</code></p>
+<ol class="clean">
+<li><strong>KV-Cache for Concurrent Batch:</strong></li>
+</ol>
+<p>With <code>batch_size = 64</code> concurrent requests at <code>seq_len = 4096</code> tokens:</p>
+<p><code>KV_Cache_GB = (64 <em> 4096 </em> 131,072) / 10^9 ≈ 34.36 GB</code></p>
+<ol class="clean">
+<li><strong>Total VRAM Required:</strong></li>
+</ol>
+<p><code>Total_VRAM = Weights (16 GB) + KV_Cache (34.36 GB) + Activations/Overhead (~4 GB) ≈ 54.4 GB</code></p>
+<p>This fits comfortably on a single <strong>80 GB H100/A100</strong>, but <strong>OOMs</strong> on a 40 GB A100 unless you reduce batch size or quantize to FP8/INT8!</p>
+<p>#### D. GPU Fleet Sizing</p>
+<pre><code>GPUs_needed = ceil((Peak_QPS * T_req_gpu_s) / target_util)</code></pre>
+<p>Where:</p>
+<ul class="clean">
+<li><code>Peak_QPS</code>: Peak requests per second.</li>
+<li><code>T_req_gpu_s</code>: Effective GPU-seconds consumed per request (including continuous batching speedup).</li>
+<li><code>target_util</code>: Usually <code>0.70</code> (70%) so bursty arrivals do not violate P99 SLA.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/capacity_calculator.py</code>)</h2>
+<p>In <code>implementations/capacity_calculator.py</code>, we build a clean, zero-dependency capacity and GPU fleet sizing calculator:</p>
+<ol class="clean">
+<li><strong><code>VectorSearchSpec</code> &amp; <code>size_vector_search(...)</code>:</strong> Computes raw vector bytes, HNSW graph overhead, metadata RAM, total cluster RAM with replication, and CPU/RAM node count.</li>
+<li><strong><code>LLMServingSpec</code> &amp; <code>size_llm_fleet(...)</code>:</strong> Computes exact model weight VRAM, per-token KV-cache bytes (accounting for Grouped-Query Attention <code>n_kv_heads</code>), batch KV-cache VRAM, minimum GPUs per replica (Tensor Parallelism if weights + KV exceed single GPU VRAM), and total GPU fleet size using <code>ceil((Peak_QPS * T_req_gpu_s) / target_util)</code>.</li>
+<li><strong><code>__main__</code> Demo:</strong> Runs two realistic interview scenarios:</li>
+</ol>
+<ul class="clean">
+<li>Scenario A: 10,000 Peak QPS Vector Search over 100M 768-d FP16 vectors.</li>
+<li>Scenario B: 500 Peak req/s 8B LLM Gateway on 80 GB H100 GPUs.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Practical Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Never size for average QPS:</strong> Always apply a <code>3x</code> peak factor (or <code>5x</code> for event-driven consumer apps).</li>
+<li><strong>Never size for 100% GPU utilization:</strong> Target <code>65%–70%</code> utilization for latency-sensitive online serving; <code>85%–95%</code> is only for offline batch jobs.</li>
+<li><strong>Quantization trade-off:</strong> Moving from FP16 to INT8/FP8 cuts weight VRAM in half and doubles memory-bandwidth-bound token generation speed, usually with <code>&lt;1%</code> quality loss.</li>
+<li><strong>Train-Serve Parity:</strong> Log features at inference time into your offline training store rather than recomputing them later, or point-in-time feature leakage will inflate offline AUC while hurting online A/B metrics.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li>Jumping straight to neural architectures before agreeing on QPS, P99 latency SLA, and business metrics.</li>
+<li>Ignoring <strong>KV-cache memory</strong> when sizing LLM GPUs (counting only <code>2 * params</code> bytes).</li>
+<li>Forgetting <strong>online guardrail metrics</strong> (e.g., optimizing CTR while ignoring bounce rate, latency P99, or cost per 1k requests).</li>
+</ol>
+<h3>Practice Plan (Run Commands)</h3>
+<pre><code># 1. Run the reference capacity calculator
+python 16_system_design_and_interview_mastery/01_principal_system_design_framework/implementations/capacity_calculator.py
+
+# 2. Complete the guided exercise (TODOs inside)
+python 16_system_design_and_interview_mastery/01_principal_system_design_framework/exercises/ex_01_scale_math.py
+
+# 3. Verify your solution with automated tests
+python 16_system_design_and_interview_mastery/01_principal_system_design_framework/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +820,175 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/capacity_calculator.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Capacity and GPU-fleet sizing calculator for ML system design.
+
+Covers:
+1. Peak QPS estimation from daily traffic.
+2. Vector search RAM &amp; shard sizing (HNSW + replication).
+3. LLM VRAM sizing (Weights + GQA KV-Cache + Overhead) and GPU fleet count.
+&quot;&quot;&quot;
+
+from dataclasses import dataclass
+import math
+
+
+@dataclass(frozen=True)
+class VectorSearchSpec:
+    num_vectors: int
+    dim: int
+    bytes_per_dim: int = 2          # 2 = FP16, 4 = FP32, 1 = INT8
+    hnsw_overhead_factor: float = 1.35
+    metadata_bytes_per_vec: int = 64
+    replication_factor: int = 2
+    ram_per_node_gb: float = 64.0
+    peak_qps: float = 10_000.0
+    qps_per_node: float = 1_500.0   # Single-node HNSW throughput at target P99
+
+
+@dataclass(frozen=True)
+class VectorSearchReport:
+    raw_vectors_gb: float
+    total_index_gb: float
+    cluster_ram_with_replicas_gb: float
+    nodes_for_ram: int
+    nodes_for_qps: int
+    final_nodes: int
+
+
+@dataclass(frozen=True)
+class LLMServingSpec:
+    params_billions: float
+    bytes_per_param: int = 2        # 2 = FP16/BF16, 1 = FP8/INT8
+    num_layers: int = 32
+    num_kv_heads: int = 8           # GQA heads (e.g., Llama-3-8B has 8 KV heads)
+    head_dim: int = 128
+    seq_len: int = 4096
+    max_batch_size: int = 64
+    gpu_vram_gb: float = 80.0       # e.g., H100 80GB
+    activation_overhead_gb: float = 4.0
+    peak_qps: float = 500.0
+    t_req_gpu_s: float = 0.08       # Effective GPU-seconds per request under batching
+    target_util: float = 0.70
+
+
+@dataclass(frozen=True)
+class LLMFleetReport:
+    weights_gb: float
+    kv_per_token_kb: float
+    kv_cache_batch_gb: float
+    vram_per_replica_gb: float
+    gpus_per_replica: int
+    gpus_for_throughput: int
+    total_gpus_needed: int
+
+
+def estimate_qps(daily_requests: int, peak_multiplier: float = 3.0) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Return (avg_qps, peak_qps) from daily request volume.&quot;&quot;&quot;
+    if daily_requests &lt; 0 or peak_multiplier &lt; 1.0:
+        raise ValueError(&quot;daily_requests must be &gt;= 0 and peak_multiplier &gt;= 1.0&quot;)
+    avg_qps = daily_requests / 86_400.0
+    peak_qps = avg_qps * peak_multiplier
+    return avg_qps, peak_qps
+
+
+def size_vector_search(spec: VectorSearchSpec) -&gt; VectorSearchReport:
+    &quot;&quot;&quot;Compute RAM, replication, and node count for a vector search cluster.&quot;&quot;&quot;
+    gb = 1024 ** 3
+    raw_bytes = spec.num_vectors * spec.dim * spec.bytes_per_dim
+    index_bytes = raw_bytes * spec.hnsw_overhead_factor
+    meta_bytes = spec.num_vectors * spec.metadata_bytes_per_vec
+
+    raw_gb = raw_bytes / gb
+    total_index_gb = (index_bytes + meta_bytes) / gb
+    cluster_ram_gb = total_index_gb * spec.replication_factor
+
+    nodes_for_ram = math.ceil(cluster_ram_gb / spec.ram_per_node_gb)
+    nodes_for_qps = math.ceil(spec.peak_qps / spec.qps_per_node)
+    # Must satisfy both memory capacity and QPS throughput
+    final_nodes = max(nodes_for_ram, nodes_for_qps)
+
+    return VectorSearchReport(
+        raw_vectors_gb=round(raw_gb, 2),
+        total_index_gb=round(total_index_gb, 2),
+        cluster_ram_with_replicas_gb=round(cluster_ram_gb, 2),
+        nodes_for_ram=nodes_for_ram,
+        nodes_for_qps=nodes_for_qps,
+        final_nodes=final_nodes,
+    )
+
+
+def size_llm_fleet(spec: LLMServingSpec) -&gt; LLMFleetReport:
+    &quot;&quot;&quot;Compute VRAM per replica and total GPU fleet size for an LLM gateway.&quot;&quot;&quot;
+    if not (0.0 &lt; spec.target_util &lt;= 1.0):
+        raise ValueError(&quot;target_util must be in (0, 1]&quot;)
+
+    gb = 1024 ** 3
+    weights_gb = (spec.params_billions * 1e9 * spec.bytes_per_param) / gb
+
+    # KV-cache stores K and V (factor 2) per layer, per KV head, per head_dim
+    kv_bytes_per_token = (
+        2 * spec.num_layers * spec.num_kv_heads * spec.head_dim * spec.bytes_per_param
+    )
+    kv_per_token_kb = kv_bytes_per_token / 1024.0
+    kv_cache_batch_gb = (kv_bytes_per_token * spec.seq_len * spec.max_batch_size) / gb
+
+    vram_per_replica_gb = weights_gb + kv_cache_batch_gb + spec.activation_overhead_gb
+    gpus_per_replica = math.ceil(vram_per_replica_gb / spec.gpu_vram_gb)
+
+    # Core capacity formula: GPUs_needed = ceil((QPS * T_req_gpu_s) / target_util)
+    gpus_for_throughput = math.ceil((spec.peak_qps * spec.t_req_gpu_s) / spec.target_util)
+
+    # Round up to a whole multiple of gpus_per_replica
+    replicas_needed = math.ceil(gpus_for_throughput / gpus_per_replica)
+    total_gpus_needed = replicas_needed * gpus_per_replica
+
+    return LLMFleetReport(
+        weights_gb=round(weights_gb, 2),
+        kv_per_token_kb=round(kv_per_token_kb, 2),
+        kv_cache_batch_gb=round(kv_cache_batch_gb, 2),
+        vram_per_replica_gb=round(vram_per_replica_gb, 2),
+        gpus_per_replica=gpus_per_replica,
+        gpus_for_throughput=gpus_for_throughput,
+        total_gpus_needed=total_gpus_needed,
+    )
+
+
+def main() -&gt; None:
+    print(&quot;=== Scenario 1: 10,000 Peak QPS Vector Search (100M x 768d FP16) ===&quot;)
+    vec_spec = VectorSearchSpec(num_vectors=100_000_000, dim=768, peak_qps=10_000.0)
+    vec_report = size_vector_search(vec_spec)
+    print(vec_report)
+
+    print(&quot;\n=== Scenario 2: 500 Peak req/s 8B LLM Gateway (H100 80GB) ===&quot;)
+    llm_spec = LLMServingSpec(params_billions=8.0, peak_qps=500.0, t_req_gpu_s=0.08)
+    llm_report = size_llm_fleet(llm_spec)
+    print(llm_report)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_16.01_0" data-ex="ex_16.01_0" data-idx="0"  /><label for="ex_16.01_0">Ex 16.1.1: Compute full QPS, RAM, and GPU sizing for a 10k QPS vector search service and a 500 req/s 8B LLM gateway.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1001,155 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 16.1.1: Compute full QPS, RAM, and GPU sizing for a 10k QPS vector search service and a 500 req/s 8B LLM gateway.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_scale_math.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 16.1.1 — Back-of-the-Envelope Scale Math &amp; GPU Fleet Sizing.
+
+Complete the 4 functions below. Run `verify_ex_01.py` to test your answers.
+&quot;&quot;&quot;
+
+import math
+
+
+def compute_peak_qps(daily_requests: int, peak_multiplier: float = 3.0) -&gt; float:
+    &quot;&quot;&quot;Compute peak QPS from daily request count.
+
+    Hint:
+    1. Seconds in a day = 86_400.
+    2. avg_qps = daily_requests / 86_400
+    3. return avg_qps * peak_multiplier
+    &quot;&quot;&quot;
+    # TODO: Implement peak QPS calculation
+    raise NotImplementedError(&quot;Implement compute_peak_qps&quot;)
+
+
+def compute_hnsw_ram_gb(
+    num_vectors: int,
+    dim: int,
+    bytes_per_dim: int = 2,
+    hnsw_overhead: float = 1.35,
+    metadata_bytes_per_vec: int = 64,
+    replication_factor: int = 2,
+) -&gt; float:
+    &quot;&quot;&quot;Compute total cluster RAM in GiB (1024**3) including HNSW graph + metadata + replicas.
+
+    Hint:
+    1. raw_bytes = num_vectors * dim * bytes_per_dim
+    2. single_replica_bytes = raw_bytes * hnsw_overhead + num_vectors * metadata_bytes_per_vec
+    3. total_bytes = single_replica_bytes * replication_factor
+    4. return total_bytes / (1024 ** 3)
+    &quot;&quot;&quot;
+    # TODO: Implement HNSW cluster RAM calculation
+    raise NotImplementedError(&quot;Implement compute_hnsw_ram_gb&quot;)
+
+
+def compute_kv_cache_gb(
+    num_layers: int,
+    num_kv_heads: int,
+    head_dim: int,
+    seq_len: int,
+    batch_size: int,
+    bytes_per_elem: int = 2,
+) -&gt; float:
+    &quot;&quot;&quot;Compute KV-cache VRAM in GiB (1024**3) for a concurrent batch.
+
+    Hint:
+    1. Remember factor of 2 for K and V tensors!
+    2. kv_bytes_per_token = 2 * num_layers * num_kv_heads * head_dim * bytes_per_elem
+    3. total_bytes = kv_bytes_per_token * seq_len * batch_size
+    4. return total_bytes / (1024 ** 3)
+    &quot;&quot;&quot;
+    # TODO: Implement KV-cache VRAM calculation
+    raise NotImplementedError(&quot;Implement compute_kv_cache_gb&quot;)
+
+
+def compute_gpus_needed(peak_qps: float, t_req_gpu_s: float, target_util: float = 0.70) -&gt; int:
+    &quot;&quot;&quot;Compute required GPU count using GPUs_needed = ceil((QPS * T_req_gpu_s) / target_util).
+
+    Hint:
+    1. Validate 0 &lt; target_util &lt;= 1.0 (raise ValueError if invalid).
+    2. Use math.ceil((peak_qps * t_req_gpu_s) / target_util).
+    &quot;&quot;&quot;
+    # TODO: Implement GPU fleet sizing formula
+    raise NotImplementedError(&quot;Implement compute_gpus_needed&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;Edit the TODOs above, then run verify_ex_01.py to check your work.&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 16.1.1 (Scale Math &amp; GPU Fleet Sizing).&quot;&quot;&quot;
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_scale_math as ex
+
+
+def run_tests() -&gt; None:
+    # 1. Peak QPS
+    peak = ex.compute_peak_qps(86_400_000, peak_multiplier=3.0)
+    assert abs(peak - 3000.0) &lt; 1e-6, f&quot;Expected 3000.0, got {peak}&quot;
+
+    # 2. HNSW RAM
+    ram_gb = ex.compute_hnsw_ram_gb(
+        num_vectors=10_000_000,
+        dim=768,
+        bytes_per_dim=2,
+        hnsw_overhead=1.35,
+        metadata_bytes_per_vec=64,
+        replication_factor=2,
+    )
+    expected_bytes = (10_000_000 * 768 * 2 * 1.35 + 10_000_000 * 64) * 2
+    expected_gb = expected_bytes / (1024 ** 3)
+    assert abs(ram_gb - expected_gb) &lt; 1e-4, f&quot;Expected {expected_gb:.4f}, got {ram_gb:.4f}&quot;
+
+    # 3. KV-Cache VRAM (Llama-3-8B GQA: 32 layers, 8 kv_heads, 128 head_dim)
+    kv_gb = ex.compute_kv_cache_gb(
+        num_layers=32,
+        num_kv_heads=8,
+        head_dim=128,
+        seq_len=4096,
+        batch_size=64,
+        bytes_per_elem=2,
+    )
+    expected_kv = (2 * 32 * 8 * 128 * 2 * 4096 * 64) / (1024 ** 3)
+    assert abs(kv_gb - expected_kv) &lt; 1e-4, f&quot;Expected {expected_kv:.4f}, got {kv_gb:.4f}&quot;
+
+    # 4. GPU Fleet Sizing (500 req/s, 0.08s/req, 0.70 util -&gt; ceil(40 / 0.7) = 58)
+    gpus = ex.compute_gpus_needed(peak_qps=500.0, t_req_gpu_s=0.08, target_util=0.70)
+    assert gpus == 58, f&quot;Expected 58 GPUs, got {gpus}&quot;
+
+    try:
+        ex.compute_gpus_needed(100.0, 0.05, target_util=0.0)
+        raise AssertionError(&quot;Expected ValueError for target_util=0.0&quot;)
+    except ValueError:
+        pass
+
+    print(&quot;ALL 16.01 VERIFICATION TESTS PASSED!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1275,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

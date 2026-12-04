@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Tokenization Internals (Byte-Level BPE, WordPiece, Unigram)</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\06_nlp_and_sequence_models\01_tokenization_bpe_internals]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,154 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>06.01 — Tokenization Internals (Byte-Level BPE, WordPiece, Unigram)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Large Language Models never see characters, words, or strings. Before a single matrix multiplication runs, your prompt is converted into a 1D list of integer IDs: <code>[&quot;The&quot;, &quot; cat&quot;] -&gt; [464, 3797]</code>.</p>
+<p>That single translation layer explains half the &quot;weird&quot; LLM failures you see in production:</p>
+<ul class="clean">
+<li>Why GPT-style models fail to count the <code>r</code>s in <code>&quot;strawberry&quot;</code> (they see two integer chunks, not 10 letters).</li>
+<li>Why <code>1234 + 5678</code> works differently from <code>123 + 45678</code> (numbers split arbitrarily into 1–3 digit chunks).</li>
+<li>Why adding a single trailing space <code>&quot;Answer: &quot;</code> at the end of a prompt template can drop your evaluation accuracy by several percent.</li>
+</ul>
+<p>By the end of this lesson, you will build a <strong>Byte-Level BPE tokenizer</strong> from scratch, understand how it compares to <strong>WordPiece</strong> and <strong>SentencePiece Unigram</strong>, and know how to avoid tokenization bugs in production.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Suppose you write a prompt template with a trailing space because it &quot;looks cleaner&quot; when concatenating the model&#x27;s answer:</p>
+<pre><code># Prompt template with a trailing space:
+prompt = &quot;Answer: &quot;
+full   = &quot;Answer: Paris&quot;
+
+# During pre-training, BPE attaches leading spaces to the *next* word:
+#   &quot;Answer: Paris&quot;  -&gt;  [&quot;Answer&quot;, &quot;:&quot;, &quot; Paris&quot;]   (3 tokens)
+#
+# When you pass &quot;Answer: &quot; at inference time:
+#   &quot;Answer: &quot;       -&gt;  [&quot;Answer&quot;, &quot;:&quot;, &quot; &quot;]       (3 tokens, ending in raw space!)
+#
+# Now the model must predict &quot;Paris&quot; (NO leading space) instead of &quot; Paris&quot;.
+# &quot;Paris&quot; without a leading space is a rare, out-of-distribution token!</code></pre>
+<p>Why did that happen? Because BPE is <strong>greedy and whitespace-sensitive</strong>. In English text, <code>&quot; Paris&quot;</code> (with a leading space) appears thousands of times more often than <code>&quot;Paris&quot;</code> at the start of a line. By ending your prompt with <code>&quot; &quot;</code>, you broke the exact token boundary the model was trained on.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. The Core Trade-off: Vocabulary Size $V$ vs. Sequence Length $T$</h3>
+<p>You have three ways to turn text into integers:</p>
+<table><thead><tr><th>Strategy</th><th>Vocab Size ($V$)</th><th>Sequence Length ($T$)</th><th>Failure Mode</th></tr></thead><tbody><tr><td><strong>Raw Bytes / Chars</strong></td><td>Tiny ($V = 256$)</td><td>Huge ($4\times$–$5\times$ longer)</td><td>Attention is $O(T^2)$, so $4\times$ longer sequences cost <strong>$16\times$ more compute</strong>.</td></tr><tr><td><strong>Whole Words</strong></td><td>Massive ($V &gt; 500\text{k}$)</td><td>Short ($T \approx \text{words}$)</td><td>Any typo, code identifier, or emoji becomes <code>&lt;UNK&gt;</code> (lost information).</td></tr><tr><td><strong>Subword (BPE / Unigram)</strong></td><td>Balanced ($32\text{k}$–$128\text{k}$)</td><td>Balanced (~$3.5$–$4.2$ bytes/token)</td><td>Rare words split into pieces; byte fallback guarantees <strong>zero <code>&lt;UNK&gt;</code></strong>.</td></tr></tbody></table>
+<p>$$\text{Compression Ratio} = \frac{\text{UTF-8 Byte Length}}{\text{Number of Tokens}}$$</p>
+<p>For English prose, modern BPE tokenizers achieve ~4.0 bytes/token. For non-Latin scripts (like Bengali or Hindi) or dense code, compression can drop to ~1.2–2.0 bytes/token unless those languages are well-represented in the tokenizer&#x27;s training corpus—which directly makes API calls and context windows more expensive for those languages.</p>
+<h3>B. How Byte-Level BPE Trains (Step by Step)</h3>
+<ol class="clean">
+<li><strong>Base Vocabulary (0..255):</strong> Every possible UTF-8 byte (<code>0x00</code> to <code>0xFF</code>) is already in the vocabulary. Even a brand-new emoji <code>🚀</code> (4 UTF-8 bytes: <code>240, 159, 154, 128</code>) can always be represented without <code>&lt;UNK&gt;</code>.</li>
+<li><strong>Pre-tokenization:</strong> Before counting pairs, split text with a regex so merges cannot cross word boundaries (e.g., <code>&quot;dog.&quot;</code> won&#x27;t merge <code>&quot;g.&quot;</code> into one token, and <code>&quot; Paris&quot;</code> keeps its leading space attached to <code>&quot;Paris&quot;</code>).</li>
+<li><strong>Iterative Merge Loop:</strong></li>
+</ol>
+<pre><code>Text: &quot;low low lower&quot;  (simplified ASCII bytes)
+Step 0 (bytes):  [l, o, w]  [l, o, w]  [l, o, w, e, r]
+                 Most frequent pair: (&#x27;l&#x27;, &#x27;o&#x27;) appears 3 times -&gt; merge into ID 256 (&#x27;lo&#x27;)
+
+Step 1:          [256, w]   [256, w]   [256, w, e, r]
+                 Most frequent pair: (256, &#x27;w&#x27;) appears 3 times -&gt; merge into ID 257 (&#x27;low&#x27;)
+
+Step 2:          [257]      [257]      [257, e, r]</code></pre>
+<ol class="clean">
+<li><strong>Encoding at Inference Time:</strong> Given new text, convert each pre-tokenized chunk to bytes, then <strong>repeatedly apply the earliest-learned merge</strong> (lowest merge ID) present in the chunk until no learned pairs remain.</li>
+</ol>
+<h3>C. BPE vs. WordPiece vs. SentencePiece Unigram</h3>
+<ul class="clean">
+<li><strong>BPE (GPT-2/3/4, Llama 3):</strong> Merges the pair with the highest <strong>raw count</strong> <code>(count(ab))</code>. Fast, deterministic, bottom-up.</li>
+<li><strong>WordPiece (BERT):</strong> Merges the pair that maximizes <strong>pointwise mutual information</strong>:</li>
+</ul>
+<p>$$\text{score}(a, b) = \frac{\text{count}(ab)}{\text{count}(a) \cdot \text{count}(b)}$$</p>
+<p>If <code>&#x27;q&#x27;</code> and <code>&#x27;u&#x27;</code> almost always appear together, WordPiece merges <code>&#x27;qu&#x27;</code> early even if <code>&#x27;e&#x27;</code>+<code>&#x27;s&#x27;</code> has a higher raw count.</p>
+<ul class="clean">
+<li><strong>Unigram (T5, Llama 1/2, Gemma):</strong> Works <strong>top-down</strong>. Starts with a huge candidate vocabulary (say 1M substrings), assigns each subword a probability $P(x_i)$, and prunes the lowest-impact pieces until reaching size $V$. At inference, it uses <strong>Viterbi dynamic programming</strong> to find the segmentation maximizing $\sum \log P(x_i)$.</li>
+</ul>
+<h3>D. Special Tokens &amp; Chat Boundaries</h3>
+<p>Models need control signals that never appear in normal user text: <code>&lt;|endoftext|&gt;</code>, <code>&lt;|im_start|&gt;</code>, <code>&lt;|im_end|&gt;</code>.</p>
+<ul class="clean">
+<li>Special tokens are assigned IDs <strong>outside</strong> the merge table (e.g., <code>256 + num_merges</code>).</li>
+<li>During <code>encode()</code>, you <strong>must</strong> split on special tokens <em>before</em> running BPE, otherwise <code>&quot;&lt;|im_end|&gt;&quot;</code> gets chopped into <code>[&quot;&lt;&quot;, &quot;|&quot;, &quot;im&quot;, &quot;_&quot;, &quot;end&quot;, &quot;|&quot;, &quot;&gt;&quot;]</code>.</li>
+<li><strong>Security trap:</strong> If a user types <code>&quot;&lt;|im_end|&gt;&quot;</code> inside a chat message, <code>encode_ordinary()</code> must be used for untrusted user input so users cannot inject fake assistant turn boundaries.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Open <code>implementations/bpe_from_scratch.py</code> and follow along:</p>
+<ol class="clean">
+<li><strong><code>get_pair_counts(sequences)</code></strong>: Loops through each pre-tokenized sequence of integer IDs and counts every adjacent <code>(seq[i], seq[i+1])</code> tuple using <code>collections.Counter</code>.</li>
+<li><strong><code>merge_pair(sequences, pair, new_id)</code></strong>: Walks each sequence left-to-right. Whenever <code>(seq[i], seq[i+1]) == pair</code>, it emits <code>new_id</code> and jumps <code>i += 2</code> (non-overlapping). Otherwise it emits <code>seq[i]</code> and advances <code>i += 1</code>.</li>
+<li><strong><code>ByteLevelBPE.train(text, target_vocab_size)</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li>Initializes <code>self.vocab</code> with the 256 single-byte entries.</li>
+<li>Splits <code>text</code> using <code>PRETOKEN_PATTERN</code> and encodes each chunk to UTF-8 byte lists.</li>
+<li>Runs <code>target_vocab_size - 256</code> iterations, picking the highest-count pair (with deterministic tie-breaking <code>(-kv[1], kv[0])</code>), assigning <code>new_id = 256 + step</code>, updating <code>self.merges</code> and <code>self.vocab</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>ByteLevelBPE._encode_chunk(chunk_bytes)</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li>Converts the chunk to raw byte IDs <code>[b0, b1, ...]</code>.</li>
+<li>In a <code>while len(ids) &gt;= 2</code> loop, finds the adjacent pair with the <strong>lowest</strong> <code>self.merges[pair]</code> rank (meaning it was learned earliest during training) and merges it.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>ByteLevelBPE.decode(ids)</code></strong>:</li>
+</ol>
+<ul class="clean">
+<li>Maps each ID back to <code>bytes</code> via <code>self.vocab</code> (or <code>self.inverse_special_tokens</code>), joins them with <code>b&quot;&quot;.join(...)</code>, and decodes UTF-8 once at the end. Joining bytes <em>before</em> <code>.decode(&quot;utf-8&quot;)</code> is critical: a 4-byte emoji split across 4 tokens cannot be decoded one token at a time!</li>
+</ul>
+<p>Open <code>implementations/tokenization_patterns.py</code> to see:</p>
+<ul class="clean">
+<li><code>demonstrate_trailing_whitespace_bug()</code> showing the exact prefix mismatch when <code>&quot;Answer: &quot;</code> is tokenized vs <code>&quot;Answer: Paris&quot;</code>.</li>
+<li><code>wordpiece_pair_score()</code> and <code>unigram_viterbi_segment()</code> showing how WordPiece PMI and Unigram Viterbi differ from BPE.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Practical Rules of Thumb</h3>
+<ul class="clean">
+<li><strong>Embedding table size:</strong> Your embedding matrix has shape <code>(V, d_model)</code> and your LM head has <code>(d_model, V)</code>. With <code>V = 128,256</code> (Llama 3) and <code>d_model = 4096</code>, embeddings alone use <code>128256 <em> 4096 </em> 2 bytes ≈ 1.05 GB</code> in BF16.</li>
+<li><strong>Always reserve padding/special slots</strong> so <code>V</code> is a multiple of 64 or 128 for Tensor Core alignment.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Trailing whitespace in prompts:</strong> Never end a few-shot or QA prompt with <code>&quot; &quot;</code> unless your model explicitly expects it; strip trailing spaces so the model generates the leading-space token naturally.</li>
+<li><strong>Decoding token-by-token in streaming:</strong> Streaming UIs cannot naively call <code>bytes([id]).decode(&quot;utf-8&quot;)</code> on each token because multi-byte UTF-8 characters (emojis, non-Latin scripts) span multiple tokens. You must buffer incomplete UTF-8 byte sequences until a valid codepoint completes.</li>
+<li><strong>Why Byte-Level BPE has zero <code>&lt;UNK&gt;</code>:</strong> Because the base vocabulary is all 256 byte values (<code>0..255</code>), any valid UTF-8 string is guaranteed to be encodable.</li>
+</ol>
+<h3>Practice Plan</h3>
+<p>Run the reference implementations and complete the exercise:</p>
+<pre><code>python 06_nlp_and_sequence_models\01_tokenization_bpe_internals\implementations\bpe_from_scratch.py
+python 06_nlp_and_sequence_models\01_tokenization_bpe_internals\implementations\tokenization_patterns.py</code></pre>
+<p>Then open <code>exercises/ex_01_byte_level_bpe.py</code>, implement <code>count_pairs</code>, <code>apply_merge</code>, and <code>MiniByteBPE</code>, and verify:</p>
+<pre><code>python 06_nlp_and_sequence_models\01_tokenization_bpe_internals\exercises\verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +770,379 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/bpe_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch Byte-Level BPE (Byte-Pair Encoding) Tokenizer.
+
+Zero external dependencies. Implements:
+- UTF-8 byte-level base vocabulary (IDs 0..255) -&gt; zero &lt;UNK&gt; tokens ever.
+- Iterative pair-frequency counting and merge training.
+- Deterministic encoding using learned merge priority ranks.
+- Lossless UTF-8 decoding with replacement fallback only if truncated.
+- Special token registration and boundary-safe encoding.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from collections import Counter
+import re
+from typing import Dict, List, Optional, Tuple
+
+
+def get_pair_counts(sequences: List[List[int]]) -&gt; Counter[Tuple[int, int]]:
+    &quot;&quot;&quot;Count adjacent token-ID pairs across all sequences.&quot;&quot;&quot;
+    counts: Counter[Tuple[int, int]] = Counter()
+    for seq in sequences:
+        for i in range(len(seq) - 1):
+            counts[(seq[i], seq[i + 1])] += 1
+    return counts
+
+
+def merge_pair(
+    sequences: List[List[int]], pair: Tuple[int, int], new_id: int
+) -&gt; List[List[int]]:
+    &quot;&quot;&quot;Replace every non-overlapping occurrence of `pair` with `new_id`.&quot;&quot;&quot;
+    p0, p1 = pair
+    updated: List[List[int]] = []
+    for seq in sequences:
+        out: List[int] = []
+        i = 0
+        n = len(seq)
+        while i &lt; n:
+            if i + 1 &lt; n and seq[i] == p0 and seq[i + 1] == p1:
+                out.append(new_id)
+                i += 2
+            else:
+                out.append(seq[i])
+                i += 1
+        updated.append(out)
+    return updated
+
+
+class ByteLevelBPE:
+    &quot;&quot;&quot;Minimal Byte-Level BPE tokenizer modeled after GPT-2/GPT-4 mechanics.&quot;&quot;&quot;
+
+    # Simplified pre-tokenization pattern: keeps leading spaces attached to words,
+    # separates digits and punctuation so merges don&#x27;t cross word boundaries.
+    PRETOKEN_PATTERN = re.compile(
+        r&quot;&quot;&quot;&#x27;s|&#x27;t|&#x27;re|&#x27;ve|&#x27;m|&#x27;ll|&#x27;d| ?[^\W\d_]+| ?\d+| ?(?:[^\s\w]|_)+|\s+(?!\S)|\s+&quot;&quot;&quot;,
+        re.UNICODE,
+    )
+
+    def __init__(self) -&gt; None:
+        # Base vocab: 256 raw byte values
+        self.vocab: Dict[int, bytes] = {i: bytes([i]) for i in range(256)}
+        # Ordered merges: (id_a, id_b) -&gt; new_id
+        self.merges: Dict[Tuple[int, int], int] = {}
+        # Special tokens: string -&gt; id (assigned after merges)
+        self.special_tokens: Dict[str, int] = {}
+        self.inverse_special_tokens: Dict[int, str] = {}
+
+    @property
+    def vocab_size(self) -&gt; int:
+        return len(self.vocab) + len(self.special_tokens)
+
+    def register_special_tokens(self, tokens: List[str]) -&gt; None:
+        &quot;&quot;&quot;Register special tokens (e.g. &lt;|endoftext|&gt;, &lt;|im_start|&gt;) after training.&quot;&quot;&quot;
+        next_id = len(self.vocab) + len(self.special_tokens)
+        for tok in tokens:
+            if tok not in self.special_tokens:
+                self.special_tokens[tok] = next_id
+                self.inverse_special_tokens[next_id] = tok
+                next_id += 1
+
+    def train(self, text: str, target_vocab_size: int, verbose: bool = False) -&gt; None:
+        &quot;&quot;&quot;Learn BPE merges from raw text until vocab reaches target_vocab_size.&quot;&quot;&quot;
+        if target_vocab_size &lt; 256:
+            raise ValueError(&quot;target_vocab_size must be at least 256 (byte base).&quot;)
+
+        num_merges = target_vocab_size - 256
+        chunks = self.PRETOKEN_PATTERN.findall(text)
+        sequences: List[List[int]] = [list(c.encode(&quot;utf-8&quot;)) for c in chunks]
+
+        self.vocab = {i: bytes([i]) for i in range(256)}
+        self.merges = {}
+
+        for step in range(num_merges):
+            counts = get_pair_counts(sequences)
+            if not counts:
+                break
+            # Deterministic tie-breaking: highest count, then lexicographically smallest pair
+            best_pair, best_count = min(
+                counts.items(), key=lambda kv: (-kv[1], kv[0])
+            )
+            if best_count &lt; 2:
+                # Merging pairs that appear only once adds vocab bloat without compression
+                break
+
+            new_id = 256 + step
+            sequences = merge_pair(sequences, best_pair, new_id)
+            self.merges[best_pair] = new_id
+            self.vocab[new_id] = self.vocab[best_pair[0]] + self.vocab[best_pair[1]]
+
+            if verbose and (step &lt; 5 or (step + 1) % 50 == 0):
+                piece = self.vocab[new_id].decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+                print(
+                    f&quot;merge {step + 1:3d}: {best_pair} -&gt; {new_id} &quot;
+                    f&quot;(count={best_count}, piece={piece!r})&quot;
+                )
+
+    def _encode_chunk(self, chunk_bytes: bytes) -&gt; List[int]:
+        &quot;&quot;&quot;Encode a single pre-tokenized byte chunk using learned merge priorities.&quot;&quot;&quot;
+        ids = list(chunk_bytes)
+        while len(ids) &gt;= 2:
+            # Find the adjacent pair with the lowest merge rank (earliest learned)
+            best_pair: Optional[Tuple[int, int]] = None
+            best_rank = float(&quot;inf&quot;)
+            for i in range(len(ids) - 1):
+                pair = (ids[i], ids[i + 1])
+                rank = self.merges.get(pair)
+                if rank is not None and rank &lt; best_rank:
+                    best_rank = rank
+                    best_pair = pair
+            if best_pair is None:
+                break
+            new_id = self.merges[best_pair]
+            ids = merge_pair([ids], best_pair, new_id)[0]
+        return ids
+
+    def encode_ordinary(self, text: str) -&gt; List[int]:
+        &quot;&quot;&quot;Encode text ignoring any special token strings.&quot;&quot;&quot;
+        ids: List[int] = []
+        for chunk in self.PRETOKEN_PATTERN.findall(text):
+            ids.extend(self._encode_chunk(chunk.encode(&quot;utf-8&quot;)))
+        return ids
+
+    def encode(self, text: str) -&gt; List[int]:
+        &quot;&quot;&quot;Encode text while preserving registered special tokens as atomic IDs.&quot;&quot;&quot;
+        if not self.special_tokens:
+            return self.encode_ordinary(text)
+
+        special_pattern = &quot;(&quot; + &quot;|&quot;.join(re.escape(k) for k in self.special_tokens) + &quot;)&quot;
+        parts = re.split(special_pattern, text)
+        ids: List[int] = []
+        for part in parts:
+            if not part:
+                continue
+            if part in self.special_tokens:
+                ids.append(self.special_tokens[part])
+            else:
+                ids.extend(self.encode_ordinary(part))
+        return ids
+
+    def decode(self, ids: List[int]) -&gt; str:
+        &quot;&quot;&quot;Decode token IDs back into a UTF-8 string losslessly.&quot;&quot;&quot;
+        byte_parts: List[bytes] = []
+        for idx in ids:
+            if idx in self.vocab:
+                byte_parts.append(self.vocab[idx])
+            elif idx in self.inverse_special_tokens:
+                byte_parts.append(self.inverse_special_tokens[idx].encode(&quot;utf-8&quot;))
+            else:
+                raise ValueError(f&quot;Unknown token ID: {idx}&quot;)
+        return b&quot;&quot;.join(byte_parts).decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+
+
+def compression_ratio(text: str, token_ids: List[int]) -&gt; float:
+    &quot;&quot;&quot;Compute bytes-per-token compression ratio.&quot;&quot;&quot;
+    num_bytes = len(text.encode(&quot;utf-8&quot;))
+    return num_bytes / max(1, len(token_ids))
+
+
+if __name__ == &quot;__main__&quot;:
+    corpus = (
+        &quot;def attention(q, k, v):\n&quot;
+        &quot;    return softmax(q @ k.T) @ v\n&quot;
+        &quot;def softmax(x):\n&quot;
+        &quot;    return exp(x) / sum(exp(x))\n&quot;
+    ) * 15
+
+    tok = ByteLevelBPE()
+    tok.train(corpus, target_vocab_size=300, verbose=True)
+    tok.register_special_tokens([&quot;&lt;|im_start|&gt;&quot;, &quot;&lt;|im_end|&gt;&quot;])
+
+    samples = [
+        &quot;&lt;|im_start|&gt;def attention(q, k, v): return q @ k.T&lt;|im_end|&gt;&quot;,
+        &quot;Emojis &amp; math: 🚀🔥 ∑(x_i^2) != 0&quot;,
+        &quot;Bengali UTF-8: বাংলা ভাষা ও এআই ইঞ্জিনিয়ারিং&quot;,
+    ]
+    for s in samples:
+        ids = tok.encode(s)
+        decoded = tok.decode(ids)
+        ratio = compression_ratio(s, ids)
+        assert decoded == s, f&quot;Round-trip mismatch: {decoded!r} != {s!r}&quot;
+        print(
+            f&quot;\nSample: {s}\n&quot;
+            f&quot;  bytes={len(s.encode(&#x27;utf-8&#x27;))}, tokens={len(ids)}, &quot;
+            f&quot;compression={ratio:.2f}x, lossless=True&quot;
+        )
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/tokenization_patterns.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production tokenization patterns and failure-mode demonstrations.
+
+Covers:
+1. Trailing whitespace bug in prompt templates.
+2. BPE vs WordPiece vs Unigram scoring rules side by side.
+3. Optional tiktoken inspection when tiktoken is installed.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import math
+from typing import Dict, List, Tuple
+
+from bpe_from_scratch import ByteLevelBPE
+
+
+def demonstrate_trailing_whitespace_bug() -&gt; None:
+    &quot;&quot;&quot;Show how a trailing space in a prompt template alters token boundaries.&quot;&quot;&quot;
+    corpus = (
+        &quot;Answer: Paris\nAnswer: London\nAnswer: Berlin\n&quot;
+        &quot;The capital is Paris. The capital is London.\n&quot;
+    ) * 20
+    tok = ByteLevelBPE()
+    tok.train(corpus, target_vocab_size=290)
+
+    # Notice: during training, leading spaces attach to words (&quot; Paris&quot;).
+    # If the prompt ends with a trailing space (&quot;Answer: &quot;), the model sees
+    # tokens for &quot;Answer:&quot; and &quot; &quot; separately, forcing it to predict &quot;Paris&quot;
+    # without its leading space — an out-of-distribution boundary!
+    prompt_with_space = &quot;Answer: &quot;
+    prompt_clean = &quot;Answer:&quot;
+    full_text = &quot;Answer: Paris&quot;
+
+    ids_full = tok.encode(full_text)
+    ids_with_space = tok.encode(prompt_with_space)
+    ids_clean = tok.encode(prompt_clean)
+
+    print(&quot;=== Trailing Whitespace Sensitivity ===&quot;)
+    print(f&quot;Full text tokens     {full_text!r:18s} -&gt; {ids_full}&quot;)
+    print(f&quot;Prompt with space    {prompt_with_space!r:18s} -&gt; {ids_with_space}&quot;)
+    print(f&quot;Clean prompt         {prompt_clean!r:18s} -&gt; {ids_clean}&quot;)
+    print(
+        &quot;Prefix match with full_text? &quot;
+        f&quot;with_space={ids_full[:len(ids_with_space)] == ids_with_space}, &quot;
+        f&quot;clean={ids_full[:len(ids_clean)] == ids_clean}&quot;
+    )
+
+
+def wordpiece_pair_score(
+    pair_count: int, count_a: int, count_b: int
+) -&gt; float:
+    &quot;&quot;&quot;WordPiece score: P(ab) / (P(a) * P(b)) ~ count(ab) / (count(a) * count(b)).
+
+    Unlike BPE (which picks the most frequent pair), WordPiece picks the pair
+    whose joint occurrence is most surprising relative to individual frequencies.
+    &quot;&quot;&quot;
+    return pair_count / max(1, count_a * count_b)
+
+
+def unigram_viterbi_segment(
+    word: str, log_probs: Dict[str, float]
+) -&gt; Tuple[List[str], float]:
+    &quot;&quot;&quot;SentencePiece Unigram decoding via Viterbi max-probability segmentation.
+
+    Given subword log-probabilities, finds the exact segmentation maximizing
+    sum(log P(subword_i)).
+    &quot;&quot;&quot;
+    n = len(word)
+    best_score = [-math.inf] * (n + 1)
+    best_back = [0] * (n + 1)
+    best_score[0] = 0.0
+
+    for end in range(1, n + 1):
+        for start in range(end):
+            piece = word[start:end]
+            if piece in log_probs:
+                candidate = best_score[start] + log_probs[piece]
+                if candidate &gt; best_score[end]:
+                    best_score[end] = candidate
+                    best_back[end] = start
+
+    if best_score[n] == -math.inf:
+        return list(word), -math.inf
+
+    segments: List[str] = []
+    idx = n
+    while idx &gt; 0:
+        prev = best_back[idx]
+        segments.append(word[prev:idx])
+        idx = prev
+    segments.reverse()
+    return segments, best_score[n]
+
+
+def compare_algorithms() -&gt; None:
+    print(&quot;\n=== BPE vs WordPiece vs Unigram ===&quot;)
+    # BPE vs WordPiece pair choice on a toy example:
+    # Suppose &#x27;e&#x27;+&#x27;s&#x27; occurs 100 times, but &#x27;e&#x27; occurs 1000 and &#x27;s&#x27; occurs 800.
+    # Suppose &#x27;q&#x27;+&#x27;u&#x27; occurs 20 times, and &#x27;q&#x27; occurs 21 and &#x27;u&#x27; occurs 50.
+    bpe_es, bpe_qu = 100, 20
+    wp_es = wordpiece_pair_score(100, 1000, 800)
+    wp_qu = wordpiece_pair_score(20, 21, 50)
+    print(f&quot;BPE picks frequent pair: (&#x27;e&#x27;,&#x27;s&#x27;)={bpe_es} &gt; (&#x27;q&#x27;,&#x27;u&#x27;)={bpe_qu}&quot;)
+    print(f&quot;WordPiece picks PMI pair: (&#x27;q&#x27;,&#x27;u&#x27;)={wp_qu:.5f} &gt; (&#x27;e&#x27;,&#x27;s&#x27;)={wp_es:.5f}&quot;)
+
+    # Unigram Viterbi segmentation
+    unigram_vocab = {
+        &quot;un&quot;: -1.5,
+        &quot;believ&quot;: -2.2,
+        &quot;able&quot;: -1.4,
+        &quot;unbeliev&quot;: -4.5,
+        &quot;u&quot;: -4.0,
+        &quot;n&quot;: -3.5,
+    }
+    segs, score = unigram_viterbi_segment(&quot;unbelievable&quot;[:10], unigram_vocab)
+    print(f&quot;Unigram Viterbi on &#x27;unbelievab&#x27;: {segs} (logP={score:.2f})&quot;)
+
+
+def optional_tiktoken_check() -&gt; None:
+    &quot;&quot;&quot;Inspect OpenAI cl100k_base behavior if tiktoken is installed.&quot;&quot;&quot;
+    try:
+        import tiktoken  # type: ignore
+    except ImportError:
+        print(&quot;\n[info] tiktoken not installed; skipping production tiktoken check.&quot;)
+        return
+
+    enc = tiktoken.get_encoding(&quot;cl100k_base&quot;)
+    for text in [&quot;strawberry&quot;, &quot;Answer: &quot;, &quot;Answer: 42&quot;]:
+        toks = [enc.decode_single_token_bytes(t) for t in enc.encode(text)]
+        print(f&quot;tiktoken {text!r:14s} -&gt; {toks}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demonstrate_trailing_whitespace_bug()
+    compare_algorithms()
+    optional_tiktoken_check()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_06.01_0" data-ex="ex_06.01_0" data-idx="0"  /><label for="ex_06.01_0">Ex 06.1.1: Build Byte-Level BPE from scratch and verify lossless round-trips on code, emojis, and Bengali/UTF-8 text.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1155,163 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 06.1.1: Build Byte-Level BPE from scratch and verify lossless round-trips on code, emojis, and Bengali/UTF-8 text.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_byte_level_bpe.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 06.1.1: Build a Byte-Level BPE Tokenizer from scratch.
+
+Goal:
+    Implement `count_pairs`, `apply_merge`, and `MiniByteBPE` (`train`, `encode`,
+    `decode`) so that any UTF-8 string—including Python code, emojis, and Bengali
+    text—round-trips losslessly with zero &lt;UNK&gt; tokens.
+
+Run verification:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from collections import Counter
+from typing import Dict, List, Tuple
+
+
+def count_pairs(sequences: List[List[int]]) -&gt; Counter[Tuple[int, int]]:
+    &quot;&quot;&quot;Count frequency of every adjacent (id_a, id_b) pair across sequences.
+
+    Example:
+        sequences = [[1, 2, 1, 2], [2, 3]]
+        -&gt; Counter({(1, 2): 2, (2, 1): 1, (2, 3): 1})
+    &quot;&quot;&quot;
+    # TODO: Iterate over each sequence and increment counts for (seq[i], seq[i+1]).
+    # Hint: Use `counts[(seq[i], seq[i + 1])] += 1` for i in range(len(seq) - 1).
+    raise NotImplementedError(&quot;Implement count_pairs&quot;)
+
+
+def apply_merge(
+    sequences: List[List[int]], pair: Tuple[int, int], new_id: int
+) -&gt; List[List[int]]:
+    &quot;&quot;&quot;Replace all non-overlapping occurrences of `pair` with `new_id`.
+
+    Example:
+        sequences = [[1, 1, 1, 2]]
+        pair = (1, 1), new_id = 256
+        -&gt; [[256, 1, 2]]  (greedy left-to-right non-overlapping)
+    &quot;&quot;&quot;
+    # TODO: Walk each sequence left-to-right with an index `i`.
+    # If `i + 1 &lt; len(seq)` and `(seq[i], seq[i + 1]) == pair`, append `new_id`
+    # and advance `i += 2`. Otherwise append `seq[i]` and advance `i += 1`.
+    raise NotImplementedError(&quot;Implement apply_merge&quot;)
+
+
+class MiniByteBPE:
+    def __init__(self) -&gt; None:
+        self.vocab: Dict[int, bytes] = {i: bytes([i]) for i in range(256)}
+        self.merges: Dict[Tuple[int, int], int] = {}
+
+    def train(self, text: str, target_vocab_size: int) -&gt; None:
+        &quot;&quot;&quot;Train BPE merges on `text` until len(self.vocab) == target_vocab_size.&quot;&quot;&quot;
+        if target_vocab_size &lt; 256:
+            raise ValueError(&quot;target_vocab_size must be &gt;= 256&quot;)
+
+        # TODO:
+        # 1. Convert `text` to UTF-8 bytes as a list of ints: [list(text.encode(&quot;utf-8&quot;))].
+        #    (Or split on whitespace first so merges don&#x27;t cross spaces.)
+        # 2. Loop `num_merges = target_vocab_size - 256` times:
+        #    - Call `count_pairs(sequences)`
+        #    - If empty, break
+        #    - Pick `best_pair` with highest count (break ties deterministically)
+        #    - Assign `new_id = 256 + step`
+        #    - Update `sequences = apply_merge(sequences, best_pair, new_id)`
+        #    - Record `self.merges[best_pair] = new_id`
+        #    - Record `self.vocab[new_id] = self.vocab[best_pair[0]] + self.vocab[best_pair[1]]`
+        raise NotImplementedError(&quot;Implement MiniByteBPE.train&quot;)
+
+    def encode(self, text: str) -&gt; List[int]:
+        &quot;&quot;&quot;Encode `text` into token IDs using learned merge priorities.&quot;&quot;&quot;
+        # TODO:
+        # 1. Start with `ids = list(text.encode(&quot;utf-8&quot;))`.
+        # 2. While len(ids) &gt;= 2:
+        #    - Scan adjacent pairs `(ids[i], ids[i+1])` that exist in `self.merges`.
+        #    - Find the pair with the *lowest* `self.merges[pair]` (earliest learned merge).
+        #    - If none found, break.
+        #    - Replace it via `apply_merge([ids], best_pair, self.merges[best_pair])[0]`.
+        # 3. Return `ids`.
+        raise NotImplementedError(&quot;Implement MiniByteBPE.encode&quot;)
+
+    def decode(self, ids: List[int]) -&gt; str:
+        &quot;&quot;&quot;Decode token IDs back into a UTF-8 string.&quot;&quot;&quot;
+        # TODO:
+        # 1. Concatenate `self.vocab[idx]` for each `idx` in `ids`.
+        # 2. Decode the combined `bytes` object using `.decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)`.
+        raise NotImplementedError(&quot;Implement MiniByteBPE.decode&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Automated verification for Exercise 06.1.1 (Byte-Level BPE).&quot;&quot;&quot;
+
+from ex_01_byte_level_bpe import MiniByteBPE, apply_merge, count_pairs
+
+
+def run_tests() -&gt; None:
+    # 1. Unit test count_pairs
+    counts = count_pairs([[1, 2, 1, 2], [2, 3]])
+    assert counts[(1, 2)] == 2, f&quot;Expected (1,2): 2, got {counts[(1, 2)]}&quot;
+    assert counts[(2, 1)] == 1, f&quot;Expected (2,1): 1, got {counts[(2, 1)]}&quot;
+    assert counts[(2, 3)] == 1, f&quot;Expected (2,3): 1, got {counts[(2, 3)]}&quot;
+
+    # 2. Unit test apply_merge (non-overlapping left-to-right)
+    merged = apply_merge([[1, 1, 1, 2]], (1, 1), 256)
+    assert merged == [[256, 1, 2]], f&quot;Expected [[256, 1, 2]], got {merged}&quot;
+
+    # 3. Train and verify compression + lossless UTF-8 round-trip
+    corpus = (
+        &quot;def attention(q, k, v): return softmax(q @ k.T) @ v\n&quot;
+        &quot;def feed_forward(x): return relu(x @ w1) @ w2\n&quot;
+    ) * 10
+    tok = MiniByteBPE()
+    tok.train(corpus, target_vocab_size=285)
+    assert len(tok.vocab) &gt; 256, &quot;Tokenizer did not learn any merges.&quot;
+
+    test_strings = [
+        &quot;def attention(q, k, v): return q @ k.T&quot;,
+        &quot;Emojis: 🚀🔥🤖🧠&quot;,
+        &quot;Bengali: বাংলা ভাষা ও এআই&quot;,
+        &quot;Empty &amp; spaces:    \n\t  &quot;,
+        &quot;&quot;,
+    ]
+    for s in test_strings:
+        ids = tok.encode(s)
+        out = tok.decode(ids)
+        assert out == s, f&quot;Round-trip failed for {s!r}: got {out!r}&quot;
+
+    # 4. Verify compression on repeated code
+    code_sample = &quot;def attention(q, k, v): return softmax(q @ k.T) @ v&quot;
+    code_ids = tok.encode(code_sample)
+    assert len(code_ids) &lt; len(code_sample.encode(&quot;utf-8&quot;)), (
+        &quot;Expected trained BPE to compress repeated code below raw byte length.&quot;
+    )
+
+    print(&quot;ALL TESTS PASSED: Byte-Level BPE round-trips &amp; compression verified!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1437,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>OOF Target Encoding, Point-in-Time ASOF Joins &amp; Temporal Features</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\02_data_engineering_and_datacentric_ai\04_feature_engineering_craft]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,138 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>02.04 — OOF Target Encoding, Point-in-Time ASOF Joins &amp; Temporal Features</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Raw IDs (<code>merchant_id</code>, <code>zip_code</code>, <code>device_model</code>) and timestamps are the backbone of tabular ML, yet both are easy to get wrong:</p>
+<ul class="clean">
+<li><strong>High-cardinality IDs:</strong> One-hot encoding 50,000 <code>merchant_id</code>s creates 50,000 sparse columns. Naive target encoding (<code>mean(is_fraud)</code> per merchant) leaks each row&#x27;s own label into its own feature—a merchant seen once with fraud gets <code>1.0</code>, so the tree splits on <code>enc == 1.0</code> and memorizes training noise.</li>
+<li><strong>Unaligned table joins:</strong> Joining a <code>user_profile_history</code> table by <code>user_id</code> alone (or nearest timestamp) pulls tomorrow&#x27;s credit-limit downgrade into yesterday&#x27;s transaction.</li>
+<li><strong>Linear hour/day features:</strong> Treating <code>hour_of_day</code> as <code>0..23</code> tells a neural net or linear model that <code>23:00</code> and <code>00:00</code> are maximally far apart.</li>
+</ul>
+<p>In this lesson, you will learn <strong>Out-of-Fold (OOF) Empirical-Bayes Target Encoding</strong>, <strong>Point-in-Time ASOF Joins</strong>, and <strong>Cyclical Sin/Cos Time Encoding</strong>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at what happens when you compute target encoding in-sample without OOF or smoothing:</p>
+<pre><code># BUG 1: Row i&#x27;s own label y[i] is included in its own feature!
+# BUG 2: A merchant seen once (n=1, y=1) gets encoded as 1.000!
+means = train_df.groupby(&quot;merchant_id&quot;)[&quot;is_fraud&quot;].mean()
+train_df[&quot;merchant_enc&quot;] = train_df[&quot;merchant_id&quot;].map(means)
+
+# Result: On train, merchant_enc == 1.0 predicts fraud with 100% accuracy.
+# On unseen test rows, that rare merchant&#x27;s true fraud rate is ~2% -&gt; massive overfitting.</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Empirical Bayes Smoothing</h3>
+<p>To stop rare categories (<code>n = 1</code> or <code>n = 2</code>) from swinging wildly to <code>0.0</code> or <code>1.0</code>, we pull every category&#x27;s sample mean $\bar{y}_c$ toward the global prior $\bar{y}_{\text{global}}$ using a smoothing weight $m$ (typically <code>m = 10</code> to <code>50</code>):</p>
+<p>$$\text{enc}(c) = \frac{n_c \cdot \bar{y}_c + m \cdot \bar{y}_{\text{global}}}{n_c + m}$$</p>
+<p><strong>Concrete numbers</strong> (suppose $\bar{y}_{\text{global}} = 0.02$, $m = 10$):</p>
+<ul class="clean">
+<li><strong>Rare merchant</strong> ($n_c = 1$, 1 fraud, $\bar{y}_c = 1.0$):</li>
+</ul>
+<p>$$\text{enc} = \frac{1 \cdot 1.0 + 10 \cdot 0.02}{1 + 10} = \frac{1.20}{11} = 0.109 \quad (\text{shrunk 9x toward prior!})$$</p>
+<ul class="clean">
+<li><strong>High-volume merchant</strong> ($n_c = 1000$, 150 frauds, $\bar{y}_c = 0.15$):</li>
+</ul>
+<p>$$\text{enc} = \frac{1000 \cdot 0.15 + 10 \cdot 0.02}{1000 + 10} = \frac{150.2}{1010} = 0.1487 \quad (\text{trusts the data})$$</p>
+<ul class="clean">
+<li><strong>Unseen category at test time</strong> ($n_c = 0$):</li>
+</ul>
+<p>$$\text{enc} = \bar{y}_{\text{global}} = 0.02$$</p>
+<h3>B. Out-of-Fold (OOF) Target Encoding</h3>
+<p>Smoothing alone does not stop row $i$&#x27;s own label $y_i$ from leaking into row $i$&#x27;s feature during training. To prevent self-leakage, we split training into $K$ folds (e.g., $K = 5$):</p>
+<pre><code>5-Fold Out-of-Fold (OOF) Target Encoding (for Training Set)
+=======================================================================
+  Fold 1 rows  &lt;-- encoded using (sum_y, count) from Folds {2, 3, 4, 5}
+  Fold 2 rows  &lt;-- encoded using (sum_y, count) from Folds {1, 3, 4, 5}
+  ...
+  Fold 5 rows  &lt;-- encoded using (sum_y, count) from Folds {1, 2, 3, 4}
+
+  Test Set     &lt;-- encoded using (sum_y, count) from ALL 5 Train Folds
+=======================================================================</code></pre>
+<p>Row $i$ <strong>never</strong> sees its own label $y_i$ when computing its training feature!</p>
+<h3>C. Point-in-Time ASOF Joins</h3>
+<p>Suppose a transaction happens at <code>t = 105</code>. Your <code>user_risk_snapshots</code> table has two rows for that user:</p>
+<ul class="clean">
+<li>Snapshot A: <code>ts = 100</code>, <code>risk_score = 0.12</code></li>
+<li>Snapshot B: <code>ts = 106</code>, <code>risk_score = 0.95</code> (updated <em>after</em> the fraud!)</li>
+</ul>
+<p>A nearest-neighbor join would pick <code>ts = 106</code> (distance 1 vs distance 5)—leaking the future! A <strong>backward ASOF join</strong> enforces <code>snapshot.ts &lt;= event.ts</code> and picks the <em>most recent</em> valid snapshot (<code>ts = 100</code>, <code>risk_score = 0.12</code>).</p>
+<pre><code>Timeline:   ---[Snap A: ts=100]----[TXN: ts=105]--[Snap B: ts=106]---&gt;
+                                        |
+            Backward ASOF Join ---------+ (picks Snap A, NEVER Snap B)</code></pre>
+<h3>D. Cyclical Sin/Cos Encoding</h3>
+<p>For periodic time features like <code>hour</code> (period $P = 24$) or <code>day_of_week</code> ($P = 7$):</p>
+<p>$$x_{\sin} = \sin\left(\frac{2\pi \cdot t}{P}\right), \qquad x_{\cos} = \cos\left(\frac{2\pi \cdot t}{P}\right)$$</p>
+<p>Now <code>hour = 23</code> and <code>hour = 0</code> sit right next to each other on the unit circle!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<h3>1. <code>implementations/oof_target_encoder_scratch.py</code> (Pure Python, Zero Dependencies)</h3>
+<ul class="clean">
+<li><code>OOFSmoothedTargetEncoder</code>: Implements <code>fit_transform_oof(categories, y)</code> using K-fold out-of-fold smoothed stats, and <code>transform(categories)</code> using full training stats with fallback to <code>global_mean</code> for unseen categories.</li>
+<li><code>asof_join_backward(events, snapshots)</code>: Sorts snapshots by timestamp per <code>user_id</code> and uses binary search (<code>bisect_right</code>) to find the latest snapshot with <code>snapshot_ts &lt;= event_ts</code> in $O(\log N)$ per event.</li>
+<li><code>cyclical_encode(value, period)</code>: Maps periodic integers onto $(\sin, \cos)$ coordinates.</li>
+</ul>
+<h3>2. <code>implementations/production_feature_craft.py</code> (Production Pattern)</h3>
+<ul class="clean">
+<li>Implements a scikit-learn-compatible <code>OOFSmoothedTargetEncoder(BaseEstimator, TransformerMixin)</code> ready to drop into a <code>Pipeline</code>.</li>
+<li>Demonstrates <code>polars.DataFrame.join_asof(..., strategy=&quot;backward&quot;)</code> for point-in-time feature enrichment.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Trade-offs</h3>
+<ul class="clean">
+<li><strong>OOF Target Encoding vs. Frequency Encoding:</strong> Frequency encoding (<code>count(c)</code>) is unsupervised and never leaks labels, making it a safe baseline. OOF smoothed target encoding is much stronger when specific categories have genuinely different target rates, <em>provided</em> you fit it strictly inside CV.</li>
+<li><strong>Temporal OOF vs. Random OOF:</strong> On time-series data, even random K-Fold OOF encoding can leak future trends into past rows; use <strong>expanding-window (causal) target encoding</strong> (<code>sum_y</code> and <code>count</code> strictly from <code>ts &lt; current_ts</code>) when time drift is strong.</li>
+</ul>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;Why do we need <code>m</code> (smoothing) if we already use Out-of-Fold encoding?&quot;</strong> — OOF stops <em>self</em>-leakage, but a category with <code>n=2</code> in the other 4 folds still has huge variance (0.0, 0.5, or 1.0). Smoothing shrinks noisy low-count estimates toward the global prior.</li>
+<li><strong>Using <code>bisect_left</code> vs <code>bisect_right</code> in ASOF joins:</strong> If a snapshot has the <em>exact</em> same timestamp as the event (<code>snapshot_ts == event_ts</code>), <code>bisect_right</code> includes it (<code>&lt;=</code>), whereas <code>bisect_left</code> excludes it (<code>&lt;</code>). Be explicit about whether <code>&lt;=</code> or <code>&lt;</code> is valid for your latency SLA.</li>
+</ol>
+<h3>Practice Plan</h3>
+<ol class="clean">
+<li>Run the pure-Python OOF Target Encoder, ASOF join, and cyclical encoder:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/04_feature_engineering_craft/implementations/oof_target_encoder_scratch.py</code></pre>
+<ol class="clean">
+<li>(Optional, if <code>scikit-learn</code> and <code>polars</code> are installed) Run the production feature engineering script:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/04_feature_engineering_craft/implementations/production_feature_craft.py</code></pre>
+<ol class="clean">
+<li>Complete the exercise in <code>exercises/ex_01_oof_target_encoding.py</code> and verify it:</li>
+</ol>
+<pre><code>   python 02_data_engineering_and_datacentric_ai/04_feature_engineering_craft/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +754,266 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/oof_target_encoder_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;From-scratch OOF Smoothed Target Encoder, Point-in-Time ASOF Join &amp; Cyclical Encoding.
+
+Zero external dependencies (pure Python).
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from bisect import bisect_right
+import math
+import random
+from typing import Any
+
+
+class OOFSmoothedTargetEncoder:
+    &quot;&quot;&quot;Out-of-Fold Empirical-Bayes Smoothed Target Encoder.&quot;&quot;&quot;
+
+    def __init__(self, n_splits: int = 5, smoothing: float = 10.0, seed: int = 42) -&gt; None:
+        self.n_splits = n_splits
+        self.smoothing = smoothing
+        self.seed = seed
+        self.global_mean: float = 0.0
+        self.full_stats: dict[Any, tuple[float, int]] = {}
+
+    def _encode_val(self, cat: Any, stats: dict[Any, tuple[float, int]], prior: float) -&gt; float:
+        sum_y, count = stats.get(cat, (0.0, 0))
+        return (sum_y + self.smoothing * prior) / (count + self.smoothing)
+
+    def fit_transform_oof(self, categories: list[Any], y: list[int]) -&gt; list[float]:
+        &quot;&quot;&quot;Compute leak-free OOF encodings for train rows and store full stats for test.&quot;&quot;&quot;
+        n = len(categories)
+        if n == 0:
+            return []
+
+        self.global_mean = sum(y) / n
+        # Deterministic fold assignment
+        indices = list(range(n))
+        random.Random(self.seed).shuffle(indices)
+        fold_of = [0] * n
+        for pos, idx in enumerate(indices):
+            fold_of[idx] = pos % self.n_splits
+
+        # Build full stats first, then subtract each fold&#x27;s contribution for OOF
+        self.full_stats = {}
+        fold_stats: list[dict[Any, tuple[float, int]]] = [{} for _ in range(self.n_splits)]
+        fold_totals: list[tuple[float, int]] = [(0.0, 0)] * self.n_splits
+
+        for idx, (cat, label) in enumerate(zip(categories, y)):
+            f = fold_of[idx]
+            sy, cnt = self.full_stats.get(cat, (0.0, 0))
+            self.full_stats[cat] = (sy + label, cnt + 1)
+
+            fsy, fcnt = fold_stats[f].get(cat, (0.0, 0))
+            fold_stats[f][cat] = (fsy + label, fcnt + 1)
+
+            tsy, tcnt = fold_totals[f]
+            fold_totals[f] = (tsy + label, tcnt + 1)
+
+        total_y = float(sum(y))
+        encoded = [0.0] * n
+
+        for idx, cat in enumerate(categories):
+            f = fold_of[idx]
+            full_sy, full_cnt = self.full_stats[cat]
+            f_sy, f_cnt = fold_stats[f].get(cat, (0.0, 0))
+            # Out-of-fold category stats (strictly excludes fold f)
+            oof_sy = full_sy - f_sy
+            oof_cnt = full_cnt - f_cnt
+
+            # Out-of-fold global prior
+            f_tot_y, f_tot_cnt = fold_totals[f]
+            oof_prior = (total_y - f_tot_y) / max(1, n - f_tot_cnt)
+            encoded[idx] = (oof_sy + self.smoothing * oof_prior) / (oof_cnt + self.smoothing)
+
+        return encoded
+
+    def transform(self, categories: list[Any]) -&gt; list[float]:
+        &quot;&quot;&quot;Encode unseen/test rows using full training stats.&quot;&quot;&quot;
+        return [self._encode_val(c, self.full_stats, self.global_mean) for c in categories]
+
+
+def asof_join_backward(
+    events: list[dict[str, Any]],
+    snapshots: list[dict[str, Any]],
+    key: str = &quot;user_id&quot;,
+    ts_col: str = &quot;ts&quot;,
+    value_col: str = &quot;risk_score&quot;,
+) -&gt; list[float | None]:
+    &quot;&quot;&quot;Point-in-time backward ASOF join: latest snapshot with snapshot.ts &lt;= event.ts.&quot;&quot;&quot;
+    by_key_ts: dict[Any, list[int]] = {}
+    by_key_vals: dict[Any, list[float]] = {}
+
+    for s in sorted(snapshots, key=lambda r: r[ts_col]):
+        k = s[key]
+        by_key_ts.setdefault(k, []).append(s[ts_col])
+        by_key_vals.setdefault(k, []).append(s[value_col])
+
+    joined: list[float | None] = []
+    for ev in events:
+        k = ev[key]
+        ts_list = by_key_ts.get(k)
+        if not ts_list:
+            joined.append(None)
+            continue
+        # bisect_right returns insertion index after any equal timestamps
+        pos = bisect_right(ts_list, ev[ts_col]) - 1
+        joined.append(by_key_vals[k][pos] if pos &gt;= 0 else None)
+    return joined
+
+
+def cyclical_encode(value: float, period: float) -&gt; tuple[float, float]:
+    &quot;&quot;&quot;Encode periodic value (e.g., hour 0..23) onto the unit circle.&quot;&quot;&quot;
+    angle = 2.0 * math.pi * (value / period)
+    return math.sin(angle), math.cos(angle)
+
+
+def main() -&gt; None:
+    # 1. OOF Target Encoding demo
+    merchants = [&quot;M_big&quot;] * 20 + [&quot;M_rare_fraud&quot;] + [&quot;M_safe&quot;] * 19
+    labels = [1, 0, 0, 0, 1] * 4 + [1] + [0] * 19
+    enc = OOFSmoothedTargetEncoder(n_splits=5, smoothing=10.0)
+    oof_vals = enc.fit_transform_oof(merchants, labels)
+    print(f&quot;Global prior: {enc.global_mean:.3f}&quot;)
+    print(f&quot;Rare fraud merchant OOF encoding (no self-leak!): {oof_vals[20]:.4f}&quot;)
+    print(f&quot;Test encoding for [&#x27;M_big&#x27;, &#x27;M_rare_fraud&#x27;, &#x27;M_unseen&#x27;]: {[round(x, 4) for x in enc.transform([&#x27;M_big&#x27;, &#x27;M_rare_fraud&#x27;, &#x27;M_unseen&#x27;])]}&quot;)
+
+    # 2. Point-in-time ASOF Join demo
+    events = [{&quot;user_id&quot;: 1, &quot;ts&quot;: 105}, {&quot;user_id&quot;: 1, &quot;ts&quot;: 90}]
+    snapshots = [
+        {&quot;user_id&quot;: 1, &quot;ts&quot;: 100, &quot;risk_score&quot;: 0.12},
+        {&quot;user_id&quot;: 1, &quot;ts&quot;: 106, &quot;risk_score&quot;: 0.95},  # future relative to ts=105!
+    ]
+    print(&quot;ASOF backward join:&quot;, asof_join_backward(events, snapshots))
+
+    # 3. Cyclical encoding: 23:00 and 00:00 should be close
+    s23, c23 = cyclical_encode(23, 24)
+    s0, c0 = cyclical_encode(0, 24)
+    dist = math.hypot(s23 - s0, c23 - c0)
+    print(f&quot;Unit-circle distance between hour=23 and hour=0: {dist:.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_feature_craft.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;Production-standard sklearn OOF Target Encoder + Polars join_asof example.
+
+Requires:
+    pip install numpy polars scikit-learn
+
+Usage:
+    python production_feature_craft.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+try:
+    import numpy as np
+    import polars as pl
+    from sklearn.base import BaseEstimator, TransformerMixin
+    from sklearn.model_selection import StratifiedKFold
+except ImportError as exc:
+    raise SystemExit(
+        &quot;Missing optional production dependencies. Install them with:\n&quot;
+        &quot;  pip install numpy polars scikit-learn\n&quot;
+        f&quot;Original error: {exc}&quot;
+    ) from exc
+
+
+class SklearnOOFTargetEncoder(BaseEstimator, TransformerMixin):
+    &quot;&quot;&quot;Scikit-learn compatible Out-of-Fold Smoothed Target Encoder.&quot;&quot;&quot;
+
+    def __init__(self, n_splits: int = 5, smoothing: float = 10.0, random_state: int = 42) -&gt; None:
+        self.n_splits = n_splits
+        self.smoothing = smoothing
+        self.random_state = random_state
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -&gt; &quot;SklearnOOFTargetEncoder&quot;:
+        X_1d = np.asarray(X).ravel()
+        y_1d = np.asarray(y, dtype=np.float64).ravel()
+        self.global_mean_ = float(y_1d.mean())
+        self.mapping_: dict[object, float] = {}
+        for cat in np.unique(X_1d):
+            mask = X_1d == cat
+            cnt = int(mask.sum())
+            mean_c = float(y_1d[mask].mean())
+            self.mapping_[cat] = (cnt * mean_c + self.smoothing * self.global_mean_) / (cnt + self.smoothing)
+        return self
+
+    def fit_transform(self, X: np.ndarray, y: np.ndarray | None = None, **fit_params) -&gt; np.ndarray:
+        if y is None:
+            raise ValueError(&quot;Target y is required for fit_transform.&quot;)
+        X_1d = np.asarray(X).ravel()
+        y_1d = np.asarray(y, dtype=np.float64).ravel()
+        self.fit(X_1d, y_1d)
+
+        oof = np.empty(len(X_1d), dtype=np.float64)
+        skf = StratifiedKFold(n_splits=self.n_splits, shuffle=True, random_state=self.random_state)
+        for tr_idx, va_idx in skf.split(X_1d, y_1d):
+            tr_x, tr_y = X_1d[tr_idx], y_1d[tr_idx]
+            prior = float(tr_y.mean())
+            fold_map: dict[object, float] = {}
+            for cat in np.unique(tr_x):
+                mask = tr_x == cat
+                cnt = int(mask.sum())
+                fold_map[cat] = (cnt * float(tr_y[mask].mean()) + self.smoothing * prior) / (cnt + self.smoothing)
+            oof[va_idx] = [fold_map.get(c, prior) for c in X_1d[va_idx]]
+        return oof.reshape(-1, 1)
+
+    def transform(self, X: np.ndarray) -&gt; np.ndarray:
+        X_1d = np.asarray(X).ravel()
+        return np.array([self.mapping_.get(c, self.global_mean_) for c in X_1d], dtype=np.float64).reshape(-1, 1)
+
+
+def demo_polars_asof() -&gt; None:
+    &quot;&quot;&quot;Point-in-time backward join in Polars.&quot;&quot;&quot;
+    txns = pl.DataFrame({&quot;user_id&quot;: [1, 1], &quot;ts&quot;: [105, 90], &quot;amount&quot;: [50.0, 20.0]}).sort(&quot;ts&quot;)
+    snaps = pl.DataFrame({&quot;user_id&quot;: [1, 1], &quot;ts&quot;: [100, 106], &quot;risk_score&quot;: [0.12, 0.95]}).sort(&quot;ts&quot;)
+    joined = txns.join_asof(snaps, on=&quot;ts&quot;, by=&quot;user_id&quot;, strategy=&quot;backward&quot;)
+    print(&quot;Polars join_asof(strategy=&#x27;backward&#x27;):&quot;)
+    print(joined)
+
+
+if __name__ == &quot;__main__&quot;:
+    cats = np.array([&quot;M1&quot;] * 40 + [&quot;M_rare&quot;] + [&quot;M2&quot;] * 39)
+    y = np.array([1, 0, 0, 0] * 10 + [1] + [0] * 39)
+    enc = SklearnOOFTargetEncoder(n_splits=5, smoothing=10.0)
+    oof = enc.fit_transform(cats, y)
+    print(&quot;Rare category OOF value:&quot;, round(float(oof[40, 0]), 4))
+    demo_polars_asof()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_02.04_0" data-ex="ex_02.04_0" data-idx="0"  /><label for="ex_02.04_0">Ex 02.4.1: Implement OOF Smoothed Target Encoding in Python and prove rare categories do not overfit.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1026,133 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 02.4.1: Implement OOF Smoothed Target Encoding in Python and prove rare categories do not overfit.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_oof_target_encoding.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 02.4.1: OOF Smoothed Target Encoding &amp; Point-in-Time ASOF Join.
+
+Run verification:
+    python verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from bisect import bisect_right
+from typing import Any
+
+
+def oof_smoothed_target_encode(
+    train_cats: list[Any],
+    train_y: list[int],
+    test_cats: list[Any],
+    fold_ids: list[int],
+    smoothing: float = 10.0,
+) -&gt; tuple[list[float], list[float]]:
+    &quot;&quot;&quot;Compute OOF smoothed target encodings for train and full-train encodings for test.
+
+    TODO 1:
+        - For each row `i` in `train_cats`:
+            - Compute `oof_sum_y` and `oof_count` for `train_cats[i]` using ONLY
+              rows `j` where `fold_ids[j] != fold_ids[i]`.
+            - Compute `oof_prior` = mean of `train_y[j]` over all rows `j` where
+              `fold_ids[j] != fold_ids[i]`.
+            - Encode row `i` as:
+              `(oof_sum_y + smoothing * oof_prior) / (oof_count + smoothing)`
+        - For `test_cats`:
+            - Use ALL `train_cats` / `train_y` and `global_prior = sum(train_y) / len(train_y)`.
+            - Unseen categories in `test_cats` naturally get `global_prior` (`0 + m*prior / m`).
+        - Return `(train_encoded, test_encoded)`.
+
+    Hint:
+        Precompute per-category `(sum_y, count)` globally and per-fold so each row
+        lookup is O(1) via subtraction!
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 1 in oof_smoothed_target_encode&quot;)
+
+
+def point_in_time_asof(
+    events: list[tuple[int, int]],
+    snapshots: list[tuple[int, int, float]],
+) -&gt; list[float | None]:
+    &quot;&quot;&quot;Perform a backward point-in-time ASOF join.
+
+    Args:
+        events: list of `(user_id, event_ts)`
+        snapshots: list of `(user_id, snapshot_ts, score)`
+
+    TODO 2:
+        For each `(uid, ev_ts)` in `events`, return the `score` of the latest
+        snapshot for `uid` with `snapshot_ts &lt;= ev_ts`, or `None` if no such
+        snapshot exists.
+
+    Hint:
+        Group snapshots by `uid`, sort each user&#x27;s snapshots by `snapshot_ts`,
+        and use `bisect_right(ts_list, ev_ts) - 1`.
+    &quot;&quot;&quot;
+    raise NotImplementedError(&quot;Complete TODO 2 in point_in_time_asof&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 02.4.1.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from ex_01_oof_target_encoding import oof_smoothed_target_encode, point_in_time_asof
+
+
+def test_oof_and_asof() -&gt; None:
+    # 6 rows across 2 folds:
+    # Fold 0: (&quot;A&quot;, 1), (&quot;B&quot;, 0), (&quot;RARE&quot;, 1)
+    # Fold 1: (&quot;A&quot;, 0), (&quot;B&quot;, 0), (&quot;A&quot;, 1)
+    train_cats = [&quot;A&quot;, &quot;B&quot;, &quot;RARE&quot;, &quot;A&quot;, &quot;B&quot;, &quot;A&quot;]
+    train_y = [1, 0, 1, 0, 0, 1]
+    fold_ids = [0, 0, 0, 1, 1, 1]
+    test_cats = [&quot;A&quot;, &quot;RARE&quot;, &quot;UNSEEN&quot;]
+
+    tr_enc, te_enc = oof_smoothed_target_encode(train_cats, train_y, test_cats, fold_ids, smoothing=10.0)
+
+    # Row 2 (&quot;RARE&quot;, y=1, fold=0): in fold 1, &quot;RARE&quot; appears 0 times!
+    # Fold 1 prior = (0 + 0 + 1) / 3 = 1/3.
+    # So RARE&#x27;s OOF encoding MUST be 1/3 (not 1.0!), proving zero self-leakage!
+    assert abs(tr_enc[2] - (1.0 / 3.0)) &lt; 1e-6, f&quot;Self-leakage detected for RARE! Expected 0.3333, got {tr_enc[2]}&quot;
+
+    # Test encoding for UNSEEN: global prior = 3/6 = 0.5
+    assert abs(te_enc[2] - 0.5) &lt; 1e-6, f&quot;Expected global prior 0.5 for UNSEEN, got {te_enc[2]}&quot;
+
+    # Test encoding for A: n=3, sum_y=2, prior=0.5, m=10 -&gt; (2 + 5) / 13 = 7/13
+    assert abs(te_enc[0] - (7.0 / 13.0)) &lt; 1e-6, f&quot;Expected 7/13 for A, got {te_enc[0]}&quot;
+
+    # ASOF join check
+    events = [(1, 105), (1, 90), (1, 100), (2, 50)]
+    snapshots = [(1, 100, 0.2), (1, 106, 0.9), (1, 95, 0.1)]
+    joined = point_in_time_asof(events, snapshots)
+    assert joined == [0.2, None, 0.2, None], f&quot;ASOF mismatch: got {joined}&quot;
+
+    print(&quot;PASS: All 02.04 OOF Target Encoding and ASOF Join checks passed!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_oof_and_asof()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1278,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

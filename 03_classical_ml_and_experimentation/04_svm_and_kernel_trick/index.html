@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03.04 Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</title>
+  <style>
+:root {
+  --paper: #fbf9f4;
+  --sheet: #fffefb;
+  --ink: #23221f;
+  --graphite: #57534a;
+  --muted: #787268;
+  --rule: #dcd5c7;
+  --rule-strong: #bdb4a2;
+  --shadow: #e8e2d5;
+  --blue-ink: #1e4b8a;
+  --blue-tint: #eef4fc;
+  --highlight: #fef08a;
+  --sage: #24633a;
+  --sage-tint: #edf7f0;
+  --ochre: #a15207;
+  --ochre-tint: #fef5e7;
+  --crimson: #9f1239;
+  --crimson-tint: #fff1f2;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(#dfd9cc 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: #f2ede2;
+  border: 1px solid #e6dfd0;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+}
+pre {
+  background: #1f1e1b;
+  color: #f4f1ea;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1.5px solid #3a3731;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+.topbar {
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding: 12px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.crumbs {
+  font-size: 13.5px;
+  color: var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+.topic-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .topic-layout { grid-template-columns: 1fr; }
+}
+.sidebar {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px;
+  position: sticky;
+  top: 20px;
+}
+.sidebar h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.side-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.side-link:hover { background: #f3efe4; text-decoration: none; }
+.side-link.current {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid #eab308;
+}
+.sheet {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 4px 4px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--serif);
+  margin: 6px 0 10px;
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.sheet h2 {
+  font-family: var(--serif);
+  margin: 0 0 12px;
+  font-size: 19px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 6px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--graphite);
+}
+.pill.completed { background: var(--sage-tint); color: var(--sage); border-color: #9ad1ae; }
+.pill.in_progress { background: var(--ochre-tint); color: var(--ochre); border-color: #f0c385; }
+.pill.not_started { background: var(--paper); color: var(--muted); }
+.pill.accent { background: var(--highlight); color: var(--ink); border-color: #d4a619; font-weight: 600; }
+.pill.warn { background: var(--crimson-tint); color: var(--crimson); border-color: #fda4af; }
+.action-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: #f3efe4; }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.primary { background: var(--sage); color: #ffffff; border-color: #19472a; box-shadow: 2px 2px 0 #19472a; }
+.btn.primary:hover { background: #1e5431; }
+.btn.subtle { border-color: var(--rule-strong); box-shadow: none; font-weight: 500; }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tab-btn {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  color: var(--graphite);
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+  gap: 18px;
+}
+.phase-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.phase-card.dim { opacity: 0.4; }
+.phase-card.clickable { cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+.phase-card.clickable:hover { border-color: var(--ink); transform: translate(-1px, -1px); }
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #ebe5d8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.25s ease;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-row {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.topic-row:hover { border-color: var(--ink); }
+.portal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue-ink);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+.crumb-btn:hover { text-decoration: underline; }
+.pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
+.pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
+.phase-card h3 {
+  font-family: var(--serif);
+  margin: 6px 0 8px;
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.phase-card p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--graphite);
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+}
+.topic-list li {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.topic-list li:last-child { border-bottom: none; }
+.mono-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.formula-box {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f4f0e6;
+  border-left: 3px solid var(--ink);
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+ul.clean, ol.clean { margin: 0; padding-left: 22px; }
+ul.clean li, ol.clean li { margin-bottom: 7px; }
+.ex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: var(--paper);
+}
+.ex-item input { margin-top: 4px; accent-color: var(--sage); cursor: pointer; width: 16px; height: 16px; }
+.ex-item label { cursor: pointer; flex: 1; }
+.code-sheet {
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: var(--sheet);
+}
+.code-head {
+  background: #f2ede1;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.code-sheet pre { margin: 0; border-radius: 0; border: none; }
+.nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.nav-btn {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule-strong);
+  box-shadow: 2px 2px 0 var(--shadow);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 180px;
+}
+.nav-btn:hover { border-color: var(--ink); text-decoration: none; }
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.filter-btn {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.notes-body h1, .notes-body h2, .notes-body h3 {
+  font-family: var(--serif);
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.notes-body h2 {
+  font-size: 18px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 4px;
+}
+.notes-body p { margin: 0 0 11px; }
+.notes-body blockquote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f5f1e7;
+  border-left: 3px solid var(--ochre);
+  color: var(--graphite);
+}
+.notes-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.notes-body th, .notes-body td {
+  border: 1px solid var(--rule-strong);
+  padding: 8px 10px;
+  text-align: left;
+}
+.notes-body th { background: #f2ede1; }
+textarea.scratch {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  padding: 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 5px;
+  background-color: var(--sheet);
+  background-image: linear-gradient(transparent 27px, #ebe5d8 28px);
+  background-size: 100% 28px;
+  line-height: 28px;
+  color: var(--ink);
+  resize: vertical;
+}
+.mode-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.muted { color: var(--graphite); }
+.small { font-size: 13px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI/ML Engineering Notebook</div>
+    <nav class="crumbs"><a href="../../index.html">Learning Paths</a> <span>/</span> <a href="../../index.html#phase=03">Phase 03: Classical ML (Supervised, Unsupervised, Hybrid) &amp; Experimentation</a> <span>/</span> <span>03.04</span></nav>
+  </header>
+  <main class="shell">
+    
+    <div class="topic-layout">
+      <aside class="sidebar">
+        <h3>Phase 03 Topics</h3>
+        <a class="side-link" href="../01_linear_and_polynomial_regression/index.html"><span class="mono-id">○ 03.01</span><span>Linear, Polynomial, Ridge, Lasso &amp; ElasticNet Regression (From Scratch)</span></a><a class="side-link" href="../02_logistic_and_softmax_regression/index.html"><span class="mono-id">○ 03.02</span><span>Logistic &amp; Multiclass Softmax Regression (From Scratch)</span></a><a class="side-link" href="../03_knn_and_naive_bayes/index.html"><span class="mono-id">○ 03.03</span><span>k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</span></a><a class="side-link current" href="../04_svm_and_kernel_trick/index.html"><span class="mono-id">○ 03.04</span><span>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</span></a><a class="side-link" href="../05_trees_rf_and_adaboost/index.html"><span class="mono-id">○ 03.05</span><span>CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch)</span></a><a class="side-link" href="../06_gradient_boosting_gbdt/index.html"><span class="mono-id">○ 03.06</span><span>Gradient Boosting, XGBoost, LightGBM &amp; CatBoost (From Scratch)</span></a><a class="side-link" href="../07_clustering_kmeans_dbscan_hierarchical_gmm/index.html"><span class="mono-id">○ 03.07</span><span>Clustering: K-Means++, Hierarchical, DBSCAN &amp; GMM-EM (From Scratch)</span></a><a class="side-link" href="../08_dimensionality_reduction_pca_tsne_umap/index.html"><span class="mono-id">○ 03.08</span><span>Dimensionality Reduction: PCA (SVD), LDA, t-SNE &amp; UMAP (From Scratch)</span></a><a class="side-link" href="../09_semi_supervised_and_hybrid_ml/index.html"><span class="mono-id">○ 03.09</span><span>Hybrid &amp; Semi-Supervised ML: Pseudo-Labeling, Label Propagation &amp; Co-Training</span></a><a class="side-link" href="../10_validation_calibration_and_experimentation/index.html"><span class="mono-id">○ 03.10</span><span>CV Strategies, Metrics, Calibration, A/B Testing &amp; Bandits</span></a>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--rule); font-size:13px;">
+          <div><a href="../../index.html#phase=03">Back to Chapter in Portal</a></div>
+          <div><a href="../../index.html">All Learning Paths</a></div>
+          <div><a href="../index.html">Phase 03 Static Sheet</a></div>
+          <div><a href="../../PROGRESS.md">PROGRESS.md</a></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="hero">
+          <div class="mono-id">Phase 03 / Topic 03.04 &middot; 03_classical_ml_and_experimentation/04_svm_and_kernel_trick</div>
+          <h1>Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</h1>
+          <div class="meta-row" id="status-badges">
+            <span class="pill not_started" id="topic-status-pill">Not Started</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
+            
+            
+            
+            <span class="pill">Applied ML</span>
+          </div>
+          <div class="meta-row" style="margin-top:10px;">
+            <span class="small muted">Prerequisites:</span> <a class="pill warn" href="../../03_classical_ml_and_experimentation/02_logistic_and_softmax_regression/index.html">03.02 Logistic &amp; Multiclass Softmax Regression (From Scratch)</a><a class="pill warn" href="../../01_applied_math_and_statistical_ml/04_convex_and_stochastic_optimization/index.html">01.04 Optimization Dynamics, Lagrange Duals &amp; Bayesian HPO (TPE)</a>
+          </div>
+          <div class="action-bar">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
+              <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
+              
+              <label class="small muted" for="score-input">Score:</label>
+              <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
+            </div>
+            <span class="mode-note" id="sync-status">Checking mode...</span>
+          </div>
+        </section>
+
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
+          <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active">
+          
+          <section class="sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>03.04 — Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Suppose you have two classes arranged like a bullseye target: Class 0 is a small circle near <code>(0, 0)</code>, and Class 1 is a ring around it at radius <code>1.8</code>. No straight line can separate a ring from its center!</p>
+<p>Meanwhile, even when classes <em>are</em> linearly separable, Logistic Regression is happy with <em>any</em> line that separates them. A <strong>Support Vector Machine (SVM)</strong> asks a sharper geometric question: <em>&quot;Which line leaves the widest possible street (margin) between the two classes?&quot;</em> And using the <strong>Dual + Kernel Trick</strong>, it bends that street around circles and moons without ever creating infinite feature columns.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Look at what happens when you apply a linear classifier to concentric circles:</p>
+<pre><code># Inner circle (radius 0.5, label 0) vs Outer ring (radius 1.8, label 1)
+# Any linear model computes: score = w1*x1 + w2*x2 + b
+# Because both classes are centered at (0, 0), every straight line
+# cuts through the middle and gets ~50% accuracy (coin flip!).</code></pre>
+<p><strong>Why it broke:</strong> A linear boundary <code>w . x + b = 0</code> is a flat plane. To separate an inner circle from an outer ring, you need a curved boundary like <code>x1^2 + x2^2 &lt; 1.0</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Maximum-Margin Geometry &amp; Soft-Margin Hinge Loss</h3>
+<p>Using labels <code>y_i in {-1, +1}</code>, the two street edges are:</p>
+<ul class="clean">
+<li><code>w . x + b = +1</code> (positive edge)</li>
+<li><code>w . x + b = -1</code> (negative edge)</li>
+</ul>
+<p>The distance between those two edges is <code>2 / ||w||</code>.</p>
+<p>So <strong>maximizing the margin</strong> <code>2 / ||w||</code> is identical to *<em>minimizing <code>0.5 </em> ||w||^2</code>**!</p>
+<pre><code>  +   +   +   |   street   |   -   -   -
+    +   + [+] |  margin =  | [-]   -
+  +   +       |  2 / ||w|| |       -   -
+              ^            ^
+        Support Vectors sit on or inside the street!</code></pre>
+<p>Real data has noise, so we allow points inside the street using <strong>Hinge Loss</strong>:</p>
+<p><code>hinge(i) = max(0, 1 - y_i * (w . x_i + b))</code></p>
+<ul class="clean">
+<li>If <code>y_i * (w . x_i + b) &gt;= 1</code>: point is safely outside the street -&gt; <code>hinge = 0</code> (zero gradient!).</li>
+<li>If <code>y_i * (w . x_i + b) &lt; 1</code>: point violates the margin -&gt; <code>hinge &gt; 0</code> (pushes <code>w</code> and <code>b</code>).</li>
+</ul>
+<p><strong>Primal Objective:</strong> <code>L = (lam / 2) ||w||^2 + (1 / N) sum_i max(0, 1 - y_i (w . x_i + b))</code></p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>B. The Dual &amp; Kernel Trick (No Infinite Columns!)</h3>
+<p>Instead of solving for <code>w</code> (size <code>d</code>), the <strong>Lagrangian Dual</strong> solves for one multiplier <code>alpha_i</code> per training point (<code>0 &lt;= alpha_i &lt;= C</code>):</p>
+<p><code>f(x) = sum_{i=1..N} alpha_i <em> y_i </em> K(x_i, x) + b</code></p>
+<p>Notice two remarkable facts:</p>
+<ol class="clean">
+<li><strong>Sparsity of Support Vectors:</strong> Every safe point far from the street gets <strong><code>alpha_i = 0</code></strong>! Only the few points touching or violating the margin have <code>alpha_i &gt; 0</code>—they are the <strong>Support Vectors</strong>.</li>
+<li><strong>The Kernel Trick:</strong> <code>K(x_i, x)</code> only needs the <em>similarity</em> (dot product) between two points in a higher-dimensional space, without ever building those coordinates:</li>
+</ol>
+<ul class="clean">
+<li><strong>Linear:</strong> <code>K(x, z) = x . z</code></li>
+<li><strong>Polynomial:</strong> <code>K(x, z) = (x . z + c)^d</code></li>
+<li><strong>RBF (Gaussian):</strong> <code>K(x, z) = exp(-gamma * ||x - z||^2)</code></li>
+</ul>
+<p><em>(Equivalent to an infinite-dimensional feature space! <code>K = 1</code> when <code>x == z</code>, and drops toward <code>0</code> as points move apart.)</em></p>
+<p>Concrete RBF example: For <code>gamma = 1.0</code>, a test point near <code>(0.1, 0.1)</code> has high similarity (<code>~0.8</code>) to inner-circle Support Vectors and tiny similarity (<code>~0.04</code>) to outer-ring Support Vectors, cleanly separating the bullseye!</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h3>C. Simplified SMO (Sequential Minimal Optimization)</h3>
+<p>Because the dual has the constraint <code>sum_i alpha_i * y_i = 0</code>, we cannot change a single <code>alpha_i</code> alone. <strong>SMO</strong> picks two multipliers <code>(alpha_i, alpha_j)</code> at a time, updates <code>alpha_j</code> along the line, clips it to <code>[L, H]</code> inside <code>[0, C]</code>, adjusts <code>alpha_i</code> to keep the sum zero, and updates <code>b</code>.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/</code>)</h2>
+<ol class="clean">
+<li><a href="implementations/svm_scratch.py"><code>implementations/svm_scratch.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li><code>PrimalHingeSVM.fit</code> runs subgradient descent with decaying step size <code>lr / (1 + 0.01 * epoch)</code>. Only points with <code>margin &lt; 1.0</code> add to the hinge gradient.</li>
+<li><code>DualKernelSVM.fit</code> precomputes the <code>N x N</code> Gram matrix <code>K[i][j]</code>, checks KKT margin violations, updates pairs <code>(alpha_i, alpha_j)</code> via SMO, and discards all points with <code>alpha_i &lt;= 1e-6</code> so <code>predict</code> only evaluates Support Vectors.</li>
+</ul>
+<ol class="clean">
+<li><a href="implementations/production_svm.py"><code>implementations/production_svm.py</code></a>:</li>
+</ol>
+<ul class="clean">
+<li>Uses <code>StandardScaler()</code> before <code>LinearSVC</code> and <code>SVC(kernel=&quot;rbf&quot;, gamma=&quot;scale&quot;)</code>.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Industry Use Cases</h3>
+<ul class="clean">
+<li><strong>Small-to-Medium High-Dimensional Data:</strong> Bioinformatics (gene expression with 10k features and 200 patients), text classification, and anomaly boundaries (<code>OneClassSVM</code>).</li>
+</ul>
+<h3>Interview Traps</h3>
+<ol class="clean">
+<li><strong>&quot;Why does an RBF SVM crash or crawl on 500,000 rows?&quot;</strong> The Kernel Gram matrix is <code>N x N</code> (<code>O(N^2)</code> memory, <code>O(N^2)</code> to <code>O(N^3)</code> training time). Above ~50k rows, use <code>LinearSVC</code> (primal) or tree ensembles.</li>
+<li><strong>&quot;What happens if you skip <code>StandardScaler</code> before an RBF SVM?&quot;</strong> <code>||x - z||^2</code> is dominated by the largest-scale feature, making the RBF kernel blind to all other features.</li>
+<li><strong>&quot;What do <code>C</code> and <code>gamma</code> control?&quot;</strong> Large <code>C</code> = narrow street, fewer margin violations (risk of overfitting). Large <code>gamma</code> = tight, spiky islands around each Support Vector (risk of overfitting).</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 03_classical_ml_and_experimentation/04_svm_and_kernel_trick/implementations/svm_scratch.py
+python 03_classical_ml_and_experimentation/04_svm_and_kernel_trick/exercises/verify_ex_01.py</code></pre></div>
+          </section>
+          
+
+          <section class="sheet">
+            <h2>Quick Revision Summary &amp; Interview Traps</h2>
+            <p><strong>Core Idea:</strong> SVMs maximize the geometric street margin between classes; the Dual + Kernel Trick solves curved boundaries without creating infinite feature columns.</p>
+            <ul class="clean"><li>Maximum-margin geometry (2 / ||w||) and Soft-Margin Hinge Loss.</li><li>Why only margin-violating Support Vectors contribute nonzero alpha_i.</li><li>Lagrangian Dual + Kernel Trick (Linear, Polynomial, RBF exp(-gamma||x-x&#x27;||^2)).</li><li>Simplified SMO (Sequential Minimal Optimization) solver from scratch.</li></ul>
+            <div style="margin-top:12px;"><div class="formula-box">K_RBF(x, z) = exp(-gamma * ||x - z||^2)</div><div class="formula-box">f(x) = sum_i alpha_i y_i K(x_i, x) + b</div></div>
+            <p style="margin-top:12px;"><strong>Industry Context:</strong> Strong on small-to-medium high-dimensional datasets (bioinformatics, text, outlier boundaries).</p>
+            <ul class="clean"><li>Using an RBF SVM on 500k rows (O(N^2)-O(N^3) training) or skipping feature scaling.</li></ul>
+          </section>
+        </div>
+
+        <div id="tab-impl" class="tab-panel">
+          <section class="sheet">
+            <h2>Implementation Targets</h2>
+            <ul class="clean"><li>From-scratch Primal Hinge-Loss Linear SVM + Dual Kernel SVM (SMO) solving concentric circles / XOR.</li></ul>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/README.md</span>
+                    <a href="./implementations/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Implementations — 03.04 Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</h1>
+<p>Place from-scratch and production scripts here.</p>
+<ul class="clean">
+<li>From-scratch Primal Hinge-Loss Linear SVM + Dual Kernel SVM (SMO) solving concentric circles / XOR.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/production_svm.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+03.04 - Production Support Vector Machines with scikit-learn.
+Always scale features before SVM!
+&quot;&quot;&quot;
+
+from sklearn.datasets import make_circles
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC, LinearSVC
+
+
+def main():
+    X, y = make_circles(n_samples=400, noise=0.1, factor=0.4, random_state=42)
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+
+    linear_pipe = make_pipeline(StandardScaler(), LinearSVC(C=1.0, random_state=42))
+    linear_pipe.fit(X_tr, y_tr)
+    print(f&quot;LinearSVC Accuracy:     {accuracy_score(y_te, linear_pipe.predict(X_te)):.3f}&quot;)
+
+    rbf_pipe = make_pipeline(StandardScaler(), SVC(kernel=&quot;rbf&quot;, C=2.0, gamma=&quot;scale&quot;))
+    rbf_pipe.fit(X_tr, y_tr)
+    svc = rbf_pipe.named_steps[&quot;svc&quot;]
+    print(
+        f&quot;RBF SVC Accuracy:       {accuracy_score(y_te, rbf_pipe.predict(X_te)):.3f} &quot;
+        f&quot;(Support Vectors: {svc.n_support_.sum()})&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/svm_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+03.04 - Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)
+Zero-dependency pure Python implementations using only `math` and `random`.
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def sq_dist(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+def linear_kernel(x, z):
+    return dot(x, z)
+
+
+def poly_kernel(x, z, degree=3, coef0=1.0):
+    return (dot(x, z) + coef0) ** degree
+
+
+def rbf_kernel(x, z, gamma=1.0):
+    return math.exp(-gamma * sq_dist(x, z))
+
+
+class PrimalHingeSVM:
+    &quot;&quot;&quot;
+    Linear Soft-Margin SVM trained in the Primal via Subgradient Descent.
+    Labels must be {-1, +1} (automatically converted from {0, 1} if needed).
+    Objective: (lam / 2) ||w||^2 + (1 / N) sum_i max(0, 1 - y_i (w . x_i + b))
+    &quot;&quot;&quot;
+
+    def __init__(self, lam=0.01, lr=0.05, epochs=500):
+        self.lam = lam
+        self.lr = lr
+        self.epochs = epochs
+        self.weights = []
+        self.bias = 0.0
+
+    def fit(self, X, y):
+        # Map {0, 1} -&gt; {-1, +1} if needed
+        y_signed = [-1 if v &lt;= 0 else 1 for v in y]
+        n = len(X)
+        d = len(X[0])
+        self.weights = [0.0] * d
+        self.bias = 0.0
+
+        for epoch in range(1, self.epochs + 1):
+            step_lr = self.lr / (1.0 + 0.01 * epoch)
+            grad_w = [self.lam * w for w in self.weights]
+            grad_b = 0.0
+
+            for xi, yi in zip(X, y_signed):
+                margin = yi * (dot(xi, self.weights) + self.bias)
+                if margin &lt; 1.0:
+                    # Margin violated or inside street: hinge subgradient is active
+                    for j in range(d):
+                        grad_w[j] -= (yi * xi[j]) / n
+                    grad_b -= yi / n
+
+            for j in range(d):
+                self.weights[j] -= step_lr * grad_w[j]
+            self.bias -= step_lr * grad_b
+        return self
+
+    def decision_function(self, X):
+        return [dot(row, self.weights) + self.bias for row in X]
+
+    def predict(self, X):
+        return [1 if score &gt;= 0.0 else 0 for score in self.decision_function(X)]
+
+
+class DualKernelSVM:
+    &quot;&quot;&quot;
+    Dual Soft-Margin Kernel SVM solved with Simplified SMO (Sequential Minimal Optimization).
+    Solves: max_alpha sum_i alpha_i - 0.5 sum_i sum_j alpha_i alpha_j y_i y_j K(x_i, x_j)
+            subject to 0 &lt;= alpha_i &lt;= C, sum_i alpha_i y_i = 0.
+    &quot;&quot;&quot;
+
+    def __init__(self, C=1.0, kernel=&quot;rbf&quot;, gamma=1.0, degree=3, tol=1e-3, max_passes=25):
+        self.C = C
+        self.kernel_name = kernel
+        self.gamma = gamma
+        self.degree = degree
+        self.tol = tol
+        self.max_passes = max_passes
+
+        self.alphas = []
+        self.b = 0.0
+        self.sv_X = []
+        self.sv_y = []
+        self.sv_alphas = []
+
+    def _kernel(self, x, z):
+        if self.kernel_name == &quot;linear&quot;:
+            return linear_kernel(x, z)
+        if self.kernel_name == &quot;poly&quot;:
+            return poly_kernel(x, z, degree=self.degree)
+        if self.kernel_name == &quot;rbf&quot;:
+            return rbf_kernel(x, z, gamma=self.gamma)
+        raise ValueError(f&quot;Unknown kernel: {self.kernel_name}&quot;)
+
+    def fit(self, X, y, seed=42):
+        rng = random.Random(seed)
+        y_signed = [-1.0 if v &lt;= 0 else 1.0 for v in y]
+        n = len(X)
+        alphas = [0.0] * n
+        b = 0.0
+
+        # Precompute N x N kernel matrix (Gram matrix)
+        K = [[self._kernel(X[i], X[j]) for j in range(n)] for i in range(n)]
+
+        def _f(idx):
+            return sum(alphas[m] * y_signed[m] * K[m][idx] for m in range(n)) + b
+
+        passes = 0
+        while passes &lt; self.max_passes:
+            num_changed = 0
+            for i in range(n):
+                E_i = _f(i) - y_signed[i]
+                # Check KKT violation
+                if (y_signed[i] * E_i &lt; -self.tol and alphas[i] &lt; self.C) or (
+                    y_signed[i] * E_i &gt; self.tol and alphas[i] &gt; 0.0
+                ):
+                    # Pick random j != i
+                    j = rng.randrange(n - 1)
+                    if j &gt;= i:
+                        j += 1
+                    E_j = _f(j) - y_signed[j]
+
+                    alpha_i_old = alphas[i]
+                    alpha_j_old = alphas[j]
+
+                    # Compute box bounds L, H for alpha_j
+                    if y_signed[i] != y_signed[j]:
+                        L = max(0.0, alpha_j_old - alpha_i_old)
+                        H = min(self.C, self.C + alpha_j_old - alpha_i_old)
+                    else:
+                        L = max(0.0, alpha_i_old + alpha_j_old - self.C)
+                        H = min(self.C, alpha_i_old + alpha_j_old)
+                    if L == H:
+                        continue
+
+                    eta = 2.0 * K[i][j] - K[i][i] - K[j][j]
+                    if eta &gt;= 0.0:
+                        continue
+
+                    # Update and clip alpha_j
+                    alphas[j] -= y_signed[j] * (E_i - E_j) / eta
+                    alphas[j] = min(H, max(L, alphas[j]))
+                    if abs(alphas[j] - alpha_j_old) &lt; 1e-5:
+                        continue
+
+                    # Update alpha_i to preserve sum(alpha * y) = 0
+                    alphas[i] += y_signed[i] * y_signed[j] * (alpha_j_old - alphas[j])
+
+                    # Update bias b
+                    b1 = (
+                        b
+                        - E_i
+                        - y_signed[i] * (alphas[i] - alpha_i_old) * K[i][i]
+                        - y_signed[j] * (alphas[j] - alpha_j_old) * K[i][j]
+                    )
+                    b2 = (
+                        b
+                        - E_j
+                        - y_signed[i] * (alphas[i] - alpha_i_old) * K[i][j]
+                        - y_signed[j] * (alphas[j] - alpha_j_old) * K[j][j]
+                    )
+                    if 0.0 &lt; alphas[i] &lt; self.C:
+                        b = b1
+                    elif 0.0 &lt; alphas[j] &lt; self.C:
+                        b = b2
+                    else:
+                        b = 0.5 * (b1 + b2)
+
+                    num_changed += 1
+
+            passes = passes + 1 if num_changed == 0 else 0
+
+        self.alphas = alphas
+        self.b = b
+        # Keep only Support Vectors (non-zero alpha_i)
+        sv_idx = [i for i, a in enumerate(alphas) if a &gt; 1e-6]
+        self.sv_X = [X[i] for i in sv_idx]
+        self.sv_y = [y_signed[i] for i in sv_idx]
+        self.sv_alphas = [alphas[i] for i in sv_idx]
+        return self
+
+    def decision_function(self, X):
+        scores = []
+        for row in X:
+            s = (
+                sum(
+                    a * yk * self._kernel(sv, row)
+                    for a, yk, sv in zip(self.sv_alphas, self.sv_y, self.sv_X)
+                )
+                + self.b
+            )
+            scores.append(s)
+        return scores
+
+    def predict(self, X):
+        return [1 if s &gt;= 0.0 else 0 for s in self.decision_function(X)]
+
+
+def make_concentric_circles(n_samples=120, seed=42):
+    rng = random.Random(seed)
+    X, y = [], []
+    for i in range(n_samples):
+        label = i % 2
+        radius = 0.5 if label == 0 else 1.8
+        angle = rng.uniform(0.0, 2.0 * math.pi)
+        r = radius + rng.gauss(0.0, 0.12)
+        X.append([r * math.cos(angle), r * math.sin(angle)])
+        y.append(label)
+    return X, y
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;=== Concentric Circles: Primal Linear SVM vs Dual RBF Kernel SVM ===&quot;)
+    X, y = make_concentric_circles(n_samples=140, seed=42)
+    X_tr, y_tr = X[:100], y[:100]
+    X_te, y_te = X[100:], y[100:]
+
+    linear_svm = PrimalHingeSVM(lam=0.01, lr=0.1, epochs=400).fit(X_tr, y_tr)
+    lin_acc = sum(p == yt for p, yt in zip(linear_svm.predict(X_te), y_te)) / len(y_te)
+
+    rbf_svm = DualKernelSVM(C=2.0, kernel=&quot;rbf&quot;, gamma=1.0, max_passes=25).fit(X_tr, y_tr)
+    rbf_acc = sum(p == yt for p, yt in zip(rbf_svm.predict(X_te), y_te)) / len(y_te)
+
+    print(f&quot;Primal Linear SVM Accuracy: {lin_acc * 100:.1f}% (cannot bend around inner circle)&quot;)
+    print(
+        f&quot;Dual RBF Kernel SVM Accuracy: {rbf_acc * 100:.1f}% &quot;
+        f&quot;(Support Vectors: {len(rbf_svm.sv_alphas)}/{len(X_tr)})&quot;
+    )
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-ex" class="tab-panel">
+          <section class="sheet">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
+            <div class="ex-item"><input type="checkbox" id="ex_03.04_0" data-ex="ex_03.04_0" data-idx="0"  /><label for="ex_03.04_0">Ex 03.4.1: Build a Dual Kernel SVM (RBF) from scratch via simplified SMO and classify non-linear moons/circles.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
+          </section>
+          
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/README.md</span>
+                    <a href="./exercises/README.md">Open Raw</a>
+                  </div>
+                  <div style="padding:16px 20px;" class="notes-body"><h1>Exercises — 03.04 Support Vector Machines: Primal Hinge &amp; Dual Kernel SVM (From Scratch)</h1>
+<p>Complete and verify all exercises before advancing.</p>
+<ul class="clean">
+<li>[ ] Ex 03.4.1: Build a Dual Kernel SVM (RBF) from scratch via simplified SMO and classify non-linear moons/circles.</li>
+</ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_kernel_svm_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 03.4.1: Implement RBF Kernel and Simplified SMO Dual Kernel SVM from scratch
+to classify non-linear concentric circles.
+
+Complete every TODO below, then run:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+def rbf_kernel(x, z, gamma=1.0):
+    # TODO 1: Compute exp(-gamma * sum((x_k - z_k)^2))
+    raise NotImplementedError(&quot;Implement rbf_kernel&quot;)
+
+
+class DualKernelSVM:
+    def __init__(self, C=2.0, gamma=1.0, tol=1e-3, max_passes=25):
+        self.C = C
+        self.gamma = gamma
+        self.tol = tol
+        self.max_passes = max_passes
+        self.sv_X = []
+        self.sv_y = []
+        self.sv_alphas = []
+        self.b = 0.0
+
+    def fit(self, X, y, seed=42):
+        rng = random.Random(seed)
+        y_signed = [-1.0 if v &lt;= 0 else 1.0 for v in y]
+        n = len(X)
+        alphas = [0.0] * n
+        b = 0.0
+
+        # TODO 2: Precompute the N x N RBF Gram matrix K[i][j] = rbf_kernel(X[i], X[j], self.gamma)
+        K = None
+        raise NotImplementedError(&quot;Precompute Gram matrix K and complete SMO loop&quot;)
+
+        def _f(idx):
+            return sum(alphas[m] * y_signed[m] * K[m][idx] for m in range(n)) + b
+
+        # TODO 3: Run Simplified SMO:
+        #   For each i, compute E_i = _f(i) - y_signed[i].
+        #   If KKT conditions are violated, pick random j != i, compute E_j, bounds L &amp; H,
+        #   eta = 2*K[i][j] - K[i][i] - K[j][j] (skip if eta &gt;= 0),
+        #   update alphas[j], clip to [L, H], update alphas[i], and update b.
+        #   Finally store Support Vectors where alphas[i] &gt; 1e-6.
+
+    def decision_function(self, X):
+        # TODO 4: Compute sum(a * yk * rbf_kernel(sv, row, self.gamma)) + self.b
+        raise NotImplementedError(&quot;Implement decision_function&quot;)
+
+    def predict(self, X):
+        return [1 if s &gt;= 0.0 else 0 for s in self.decision_function(X)]
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification suite for Exercise 03.4.1 (Dual RBF Kernel SVM via SMO).&quot;&quot;&quot;
+
+import math
+import random
+from ex_01_kernel_svm_scratch import DualKernelSVM, rbf_kernel
+
+
+def make_circles(n_samples=120, seed=42):
+    rng = random.Random(seed)
+    X, y = [], []
+    for i in range(n_samples):
+        label = i % 2
+        radius = 0.5 if label == 0 else 1.8
+        angle = rng.uniform(0.0, 2.0 * math.pi)
+        r = radius + rng.gauss(0.0, 0.12)
+        X.append([r * math.cos(angle), r * math.sin(angle)])
+        y.append(label)
+    return X, y
+
+
+def test_rbf_kernel():
+    assert abs(rbf_kernel([1.0, 2.0], [1.0, 2.0], gamma=1.0) - 1.0) &lt; 1e-9
+    val = rbf_kernel([0.0, 0.0], [1.0, 0.0], gamma=0.5)
+    assert abs(val - math.exp(-0.5)) &lt; 1e-9
+    print(&quot;[PASS] rbf_kernel exact values&quot;)
+
+
+def test_concentric_circles_svm():
+    X, y = make_circles(n_samples=120, seed=7)
+    X_tr, y_tr = X[:90], y[:90]
+    X_te, y_te = X[90:], y[90:]
+
+    svm = DualKernelSVM(C=2.0, gamma=1.0, max_passes=25).fit(X_tr, y_tr)
+    assert len(svm.sv_alphas) &gt; 0, &quot;Expected non-empty Support Vectors&quot;
+    assert all(0.0 &lt; a &lt;= 2.0 + 1e-9 for a in svm.sv_alphas), &quot;Alphas must obey 0 &lt;= alpha &lt;= C&quot;
+
+    preds = svm.predict(X_te)
+    acc = sum(p == yt for p, yt in zip(preds, y_te)) / len(y_te)
+    assert acc &gt;= 0.90, f&quot;Expected &gt;= 90% accuracy on concentric circles, got {acc*100:.1f}%&quot;
+    print(
+        f&quot;[PASS] DualKernelSVM RBF accuracy = {acc*100:.1f}% &quot;
+        f&quot;(Support Vectors: {len(svm.sv_alphas)}/{len(X_tr)})&quot;
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    test_rbf_kernel()
+    test_concentric_circles_svm()
+    print(&quot;\nAll 03.04 tests passed!&quot;)
+</code></pre>
+                </div>
+                
+        </div>
+
+        <div id="tab-pad" class="tab-panel">
+          <section class="sheet">
+            <h2>Pencil Scratchpad</h2>
+            <p class="small muted">Rough derivations, benchmarks, and interview questions saved locally in your browser.</p>
+            <textarea class="scratch" id="scratchpad" placeholder="Write rough notes, shapes, or benchmarks here..."></textarea>
+          </section>
+        </div>
+
+        <div class="nav-footer">
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/03_knn_and_naive_bayes/index.html">&larr; 03.03 k-Nearest Neighbors (k-NN) &amp; Naive Bayes (Gaussian/Multinomial) From Scratch</a>
+          <a class="nav-btn" href="../../03_classical_ml_and_experimentation/05_trees_rf_and_adaboost/index.html">03.05 CART Decision Trees, Random Forests &amp; AdaBoost (From Scratch) &rarr;</a>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+  
+    <script>
+      (function() {
+        const topicId = "03.04";
+        const keyPrefix = "aiml_" + topicId + "_";
+        const isHttp = window.location.protocol.startsWith("http");
+        const syncEl = document.getElementById("sync-status");
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        const activeBtn = document.getElementById("set-active-btn");
+        const scoreInput = document.getElementById("score-input");
+        const statusPill = document.getElementById("topic-status-pill");
+
+        // Tab switching
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const code = document.getElementById(btn.dataset.target).innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerText = "Copied";
+            setTimeout(() => btn.innerText = "Copy", 1200);
+          });
+        });
+
+        // Scratchpad
+        const pad = document.getElementById("scratchpad");
+        const padKey = keyPrefix + "scratch";
+        pad.value = localStorage.getItem(padKey) || "";
+        pad.addEventListener("input", () => localStorage.setItem(padKey, pad.value));
+
+        async function apiPost(path, payload) {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        }
+
+        if (isHttp) {
+          syncEl.textContent = "Live Studio Sync (writes to progress.json)";
+        } else {
+          syncEl.textContent = "Offline File Mode (run start_ui.bat to sync to progress.json)";
+        }
+
+        // Exercise checkboxes
+        document.querySelectorAll("input[data-ex]").forEach(cb => {
+          if (!isHttp) {
+            const saved = localStorage.getItem(keyPrefix + cb.dataset.ex);
+            if (saved !== null) cb.checked = saved === "1";
+          }
+          cb.addEventListener("change", async () => {
+            localStorage.setItem(keyPrefix + cb.dataset.ex, cb.checked ? "1" : "0");
+            if (isHttp) {
+              await apiPost("/api/exercise", { topic_id: topicId, index: Number(cb.dataset.idx), done: cb.checked });
+            }
+          });
+        });
+
+        // Complete / Reopen button
+        toggleBtn.addEventListener("click", async () => {
+          const isDone = toggleBtn.dataset.status === "completed";
+          if (isHttp) {
+            if (isDone) {
+              await apiPost("/api/reopen", { topic_id: topicId });
+            } else {
+              await apiPost("/api/complete", { topic_id: topicId, score: Number(scoreInput.value || 90) });
+            }
+            window.location.reload();
+          } else {
+            const nextStatus = isDone ? "in_progress" : "completed";
+            localStorage.setItem(keyPrefix + "status", nextStatus);
+            toggleBtn.dataset.status = nextStatus;
+            toggleBtn.textContent = nextStatus === "completed" ? "Reopen Topic" : "Mark Topic Completed";
+            toggleBtn.className = nextStatus === "completed" ? "btn subtle" : "btn primary";
+            statusPill.className = "pill " + nextStatus;
+            statusPill.textContent = nextStatus === "completed" ? "Completed (Local)" : "In Progress (Local)";
+          }
+        });
+
+        activeBtn.addEventListener("click", async () => {
+          if (isHttp) {
+            await apiPost("/api/goto", { topic_id: topicId });
+            window.location.reload();
+          } else {
+            alert("Run start_ui.bat (or studio.py) to update active topic in progress.json.");
+          }
+        });
+
+        const prepBtn = document.getElementById("copy-prep-btn");
+        if (prepBtn) {
+          prepBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(prepBtn.dataset.prompt);
+            prepBtn.textContent = "Prompt Copied";
+            setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
+          });
+        }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
+      })();
+    </script>
+    
+</body>
+</html>

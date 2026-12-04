@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Timed 45-Minute Coding Drills &amp; Flagship Production Capstone</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\16_system_design_and_interview_mastery\03_timed_coding_and_capstone]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,171 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (2 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>16.03 — Timed 45-Minute Coding Drills &amp; Flagship Production Capstone</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In Staff/Senior ML interviews, knowing how LoRA, RoPE, or Non-Maximum Suppression work <em>conceptually</em> is not enough. You will be dropped into an empty CoderPad with a 45-minute clock and asked:</p>
+<blockquote><em>&quot;Implement Multi-Head Attention with causal masking and Rotary Position Embeddings (RoPE) from scratch — no HuggingFace, no <code>nn.MultiheadAttention</code>.&quot;</em></blockquote>
+<p>Or:</p>
+<blockquote><em>&quot;Implement LoRA linear adaptation and Reciprocal Rank Fusion (RRF) for hybrid search.&quot;</em></blockquote>
+<p>Candidates who only read papers freeze when they have to index pairs <code>(2i, 2i+1)</code> for RoPE, or forget why LoRA initializes matrix <code>B</code> to zero. On top of coding fluency, top teams look for <strong>shipped proof</strong>: one end-to-end flagship repository combining training/adaptation, retrieval/agents, automated evals, serving, and telemetry.</p>
+<p>In this lesson, you will master:</p>
+<ol class="clean">
+<li>All <strong>6 Timed 45-Minute Coding Drills</strong> (K-Means, Logistic Regression, MHA + RoPE, LoRA, Vectorized NMS, Hybrid RRF).</li>
+<li>A <strong>Flagship Production Capstone</strong> architecture combining Hybrid RRF retrieval, LoRA adaptation, automated evaluation, serving, and drift/latency telemetry.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here are two classic live-coding bugs that fail ML interviews on the spot:</p>
+<pre><code>import math, random
+
+# BUG 1: Causal Attention without -inf masking BEFORE softmax
+scores = [2.1, 0.8, 3.5]  # Query at token t=0 attending to t=0, 1, 2
+# Naive zeroing AFTER softmax leaves probability mass stolen by future tokens!
+probs = [math.exp(s) for s in scores]
+probs = [p / sum(probs) for p in probs]
+probs[1] = 0.0; probs[2] = 0.0  # BROKEN: probs no longer sum to 1.0, future leaked!
+
+# BUG 2: LoRA B initialized with random noise instead of zeros
+# At step 0: W_eff = W_0 + (alpha/r) * (B @ A) != W_0 -&gt; corrupts pretrained model!</code></pre>
+<p><strong>Why these break:</strong></p>
+<ol class="clean">
+<li><strong>Post-softmax masking:</strong> Future tokens (<code>t=1, 2</code>) still appear in the softmax denominator, stealing probability mass from <code>t=0</code> and breaking the probability simplex. You MUST set future logits to <code>-1e9</code> (or <code>-inf</code>) <strong>before</strong> softmax.</li>
+<li><strong>Non-zero LoRA <code>B</code>:</strong> LoRA requires <code>delta_W = (alpha / r) * B @ A</code> to be <strong>identically zero</strong> at initialization so training starts smoothly from the pretrained weights <code>W_0</code>. Initialize <code>A ~ N(0, sigma^2)</code> and <code>B = 0</code>.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>The 45-Minute Live Coding Protocol</h3>
+<pre><code>[0-5 min]   Clarify tensor shapes, edge cases (empty batch, k=0, ties), and API.
+[5-15 min]  Write the core math on paper/comments (shapes at every line).
+[15-35 min] Implement cleanly with helper functions and numerical stability guards.
+[35-45 min] Run sanity tests: shape check, zero-init check, gradient/loss decrease.</code></pre>
+<h3>The 6 Must-Pass 45-Minute Drills</h3>
+<ol class="clean">
+<li><strong>K-Means Clustering (<code>[N, D]</code> -&gt; <code>K</code> centroids):</strong></li>
+</ol>
+<ul class="clean">
+<li>Initialize <code>K</code> centroids from distinct data points.</li>
+<li>E-step: Assign each point <code>x_i</code> to <code>argmin_k ||x_i - c_k||^2</code>.</li>
+<li>M-step: Recompute each centroid as the mean of assigned points (guard against empty clusters by keeping the previous centroid or re-seeding).</li>
+<li>Stop when centroid shift <code>&lt; tol</code> or <code>max_iters</code> reached.</li>
+</ul>
+<ol class="clean">
+<li><strong>Logistic Regression (<code>[N, D]</code> -&gt; <code>[N]</code> probabilities):</strong></li>
+</ol>
+<ul class="clean">
+<li>Forward: <code>z = X @ w + b</code>, <code>p = sigmoid(z)</code> clamped for numerical stability (<code>z &gt;= 0</code> vs <code>z &lt; 0</code> branch avoids <code>exp(1000)</code> overflow).</li>
+<li>Loss: Binary Cross-Entropy + L2 penalty: <code>-mean(y<em>log(p) + (1-y)</em>log(1-p)) + 0.5<em>reg</em>||w||^2</code>.</li>
+<li>Backward: <code>dw = (1/N) <em> X^T @ (p - y) + reg </em> w</code>, <code>db = mean(p - y)</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong>Multi-Head Attention + RoPE (<code>[T, d_model]</code>):</strong></li>
+</ol>
+<ul class="clean">
+<li>Project <code>Q, K, V</code> and split into <code>H</code> heads of dimension <code>d_head = d_model // H</code> (even <code>d_head</code>).</li>
+<li><strong>RoPE:</strong> Rotate each adjacent pair <code>(x_{2i}, x_{2i+1})</code> at position <code>m</code> by angle <code>theta = m * 10000^(-2i / d_head)</code>:</li>
+</ul>
+<p><code>x&#x27;_{2i} = x_{2i}<em>cos(theta) - x_{2i+1}</em>sin(theta)</code></p>
+<p><code>x&#x27;_{2i+1} = x_{2i}<em>sin(theta) + x_{2i+1}</em>cos(theta)</code></p>
+<ul class="clean">
+<li><strong>Causal Mask:</strong> For <code>j &gt; i</code>, set <code>score[i][j] = -1e9</code> <strong>before</strong> softmax.</li>
+<li>Output: <code>softmax(Q K^T / sqrt(d_head) + mask) @ V</code>, concat heads, project <code>W_o</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong>LoRA Linear Layer (<code>[in_dim]</code> -&gt; <code>[out_dim]</code>):</strong></li>
+</ol>
+<ul class="clean">
+<li><code>y = W_0 @ x + (alpha / r) * (B @ (A @ x))</code></li>
+<li><code>A</code> shape <code>[r, in_dim]</code> initialized with small Gaussian noise; <code>B</code> shape <code>[out_dim, r]</code> initialized to <strong>zeros</strong>.</li>
+<li><strong>Merge for zero-overhead serving:</strong> <code>W_merged = W_0 + (alpha / r) * (B @ A)</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong>Non-Maximum Suppression (NMS, <code>N</code> boxes <code>[x1, y1, x2, y2]</code> + scores):</strong></li>
+</ol>
+<ul class="clean">
+<li>Sort box indices descending by confidence score.</li>
+<li>Pop highest-scoring box <code>best</code>, keep it, and suppress any remaining box <code>j</code> where <code>IoU(best, j) &gt; iou_thresh</code>.</li>
+<li><code>IoU = inter_area / (area_a + area_b - inter_area + 1e-9)</code>.</li>
+</ul>
+<ol class="clean">
+<li><strong>Hybrid Reciprocal Rank Fusion (RRF):</strong></li>
+</ol>
+<ul class="clean">
+<li>Combine ranked lists from BM25 (lexical) and Dense ANN (semantic) without needing score calibration:</li>
+</ul>
+<p><code>RRF_score(doc) = sum_{list L} 1.0 / (k + rank_L(doc))</code> where <code>k = 60</code> and <code>rank</code> is 1-based.</p>
+<h3>Flagship Production Capstone Specification</h3>
+<pre><code>Query -&gt; [ Hybrid RRF Retriever (BM25 + Dense) ] -&gt; Top-K Docs
+                                                        |
+                                                        v
+User &lt;- [ Telemetry &amp; Drift Logger ] &lt;- [ LoRA-Adapted Scorer/Generator ]
+                                                        |
+                                                        v
+                                        [ Automated Eval Harness ]
+                                        (Recall@K, P95/P99 Latency, Drift)</code></pre>
+<p>Your flagship capstone repository should demonstrate:</p>
+<ul class="clean">
+<li><strong>Training/Adaptation:</strong> LoRA fine-tuning or domain-adapted embedding/reranker.</li>
+<li><strong>Retrieval:</strong> Hybrid BM25 + Dense search merged with RRF.</li>
+<li><strong>Automated Evals:</strong> Golden dataset running Recall@K, faithfulness/accuracy, and P95/P99 latency gates in CI.</li>
+<li><strong>Serving &amp; Telemetry:</strong> FastAPI/vLLM endpoint logging request latency, token counts, and embedding/score drift.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<ol class="clean">
+<li><strong><code>implementations/timed_drills.py</code>:</strong> Pure-Python, zero-dependency reference implementations of all 6 timed coding drills (<code>kmeans</code>, <code>LogisticRegression</code>, <code>multi_head_attention_rope</code>, <code>LoRALinear</code>, <code>nms</code>, <code>reciprocal_rank_fusion</code>) with self-tests.</li>
+<li><strong><code>implementations/capstone_pipeline.py</code>:</strong> Runnable end-to-end Flagship Capstone skeleton connecting Hybrid RRF retrieval, LoRA-adapted scoring, an automated evaluation harness (Recall@K + P95/P99 latency), and drift telemetry.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ul class="clean">
+<li><strong>RoPE Pair Indexing:</strong> Rotating <code>(x[i], x[i+1])</code> with stride 1 instead of <code>(x[2i], x[2i+1])</code> with stride 2.</li>
+<li><strong>NMS Off-by-One:</strong> Forgetting <code>+1</code> or consistent continuous coordinates (for float pixel/normalized boxes, <code>max(0, x2 - x1)</code> is standard).</li>
+<li><strong>RRF Rank Base:</strong> Using 0-based vs 1-based ranks (<code>1 / (60 + rank)</code> assumes 1-based rank, though consistent ordering is preserved; always document <code>rank &gt;= 1</code>).</li>
+</ul>
+<h3>Practice Plan (Run Commands)</h3>
+<pre><code># 1. Run all 6 timed coding drill reference solutions
+python 16_system_design_and_interview_mastery/03_timed_coding_and_capstone/implementations/timed_drills.py
+
+# 2. Run the end-to-end Flagship Capstone pipeline
+python 16_system_design_and_interview_mastery/03_timed_coding_and_capstone/implementations/capstone_pipeline.py
+
+# 3. Complete the timed coding exercise (4 core drills)
+python 16_system_design_and_interview_mastery/03_timed_coding_and_capstone/exercises/ex_01_timed_drills.py
+
+# 4. Verify your exercise solutions
+python 16_system_design_and_interview_mastery/03_timed_coding_and_capstone/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +787,426 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/capstone_pipeline.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;Flagship Production Capstone Skeleton (Pure Python End-to-End).
+
+Demonstrates:
+1. Hybrid RRF Retriever (BM25-style keyword + dense vector similarity)
+2. LoRA-adapted Scoring Head (with zero-overhead merged inference)
+3. Automated Evaluation Harness (Recall@K + P95/P99 Latency Gate)
+4. Drift &amp; Telemetry Logger
+&quot;&quot;&quot;
+
+from dataclasses import dataclass
+import math
+import time
+
+from timed_drills import LoRALinear, reciprocal_rank_fusion
+
+
+@dataclass(frozen=True)
+class Document:
+    doc_id: str
+    text: str
+    embedding: list[float]
+
+
+def _cosine(a: list[float], b: list[float]) -&gt; float:
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a)) + 1e-9
+    nb = math.sqrt(sum(y * y for y in b)) + 1e-9
+    return dot / (na * nb)
+
+
+class HybridRRFRetriever:
+    def __init__(self, docs: list[Document]) -&gt; None:
+        self.docs = docs
+        self.by_id = {d.doc_id: d for d in docs}
+
+    def retrieve(self, query_text: str, query_emb: list[float], top_k: int = 3) -&gt; list[Document]:
+        q_terms = set(query_text.lower().split())
+        lexical_ranked = sorted(
+            self.docs,
+            key=lambda d: sum(1 for t in q_terms if t in d.text.lower()),
+            reverse=True,
+        )
+        dense_ranked = sorted(
+            self.docs,
+            key=lambda d: _cosine(query_emb, d.embedding),
+            reverse=True,
+        )
+        fused = reciprocal_rank_fusion(
+            [[d.doc_id for d in lexical_ranked], [d.doc_id for d in dense_ranked]],
+            k=60,
+        )
+        return [self.by_id[doc_id] for doc_id, _ in fused[:top_k]]
+
+
+class CapstoneService:
+    def __init__(self, retriever: HybridRRFRetriever, lora_scorer: LoRALinear) -&gt; None:
+        self.retriever = retriever
+        self.lora_scorer = lora_scorer
+        self.latencies_ms: list[float] = []
+        self.score_history: list[float] = []
+
+    def handle_query(self, query_text: str, query_emb: list[float], top_k: int = 2) -&gt; list[str]:
+        t0 = time.perf_counter()
+        docs = self.retriever.retrieve(query_text, query_emb, top_k=top_k)
+        # Score query embedding with LoRA-adapted projection as a telemetry signal
+        proj = self.lora_scorer.forward(query_emb)
+        self.score_history.append(sum(proj))
+        self.latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+        return [d.doc_id for d in docs]
+
+    def telemetry_summary(self, baseline_mean_score: float = 1.0) -&gt; dict[str, float]:
+        sorted_lat = sorted(self.latencies_ms)
+        n = len(sorted_lat)
+        p95 = sorted_lat[min(int(0.95 * n), n - 1)]
+        p99 = sorted_lat[min(int(0.99 * n), n - 1)]
+        mean_score = sum(self.score_history) / max(n, 1)
+        drift_pct = abs(mean_score - baseline_mean_score) / max(abs(baseline_mean_score), 1e-6) * 100.0
+        return {
+            &quot;requests&quot;: float(n),
+            &quot;p95_ms&quot;: round(p95, 3),
+            &quot;p99_ms&quot;: round(p99, 3),
+            &quot;mean_score&quot;: round(mean_score, 4),
+            &quot;drift_pct&quot;: round(drift_pct, 2),
+        }
+
+
+def run_eval_harness(service: CapstoneService, golden_set: list[tuple[str, list[float], str]]) -&gt; dict[str, float]:
+    hits = 0
+    for q_text, q_emb, expected_id in golden_set:
+        preds = service.handle_query(q_text, q_emb, top_k=2)
+        if expected_id in preds:
+            hits += 1
+    recall_at_2 = hits / len(golden_set)
+    summary = service.telemetry_summary()
+    summary[&quot;recall_at_2&quot;] = round(recall_at_2, 4)
+    return summary
+
+
+def main() -&gt; None:
+    corpus = [
+        Document(&quot;doc_rag&quot;, &quot;hybrid rrf retrieval with acl filtering&quot;, [0.9, 0.1]),
+        Document(&quot;doc_lora&quot;, &quot;lora low rank adaptation zero init B&quot;, [0.1, 0.9]),
+        Document(&quot;doc_vllm&quot;, &quot;vllm paged attention continuous batching&quot;, [0.5, 0.5]),
+    ]
+    retriever = HybridRRFRetriever(corpus)
+    lora = LoRALinear(w0=[[1.0, 0.0], [0.0, 1.0]], rank=1, alpha=2.0)
+    service = CapstoneService(retriever, lora)
+
+    golden = [
+        (&quot;acl hybrid retrieval&quot;, [0.85, 0.15], &quot;doc_rag&quot;),
+        (&quot;lora adaptation&quot;, [0.12, 0.88], &quot;doc_lora&quot;),
+        (&quot;paged attention&quot;, [0.52, 0.48], &quot;doc_vllm&quot;),
+    ]
+    report = run_eval_harness(service, golden)
+    print(&quot;Capstone Eval &amp; Telemetry Report:&quot;, report)
+    assert report[&quot;recall_at_2&quot;] == 1.0, &quot;Expected 100% Recall@2 on golden set&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/timed_drills.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;All 6 Timed 45-Minute ML Coding Drills (pure Python, zero dependencies).
+
+Drills:
+1. K-Means Clustering
+2. Logistic Regression (stable sigmoid + L2)
+3. Multi-Head Causal Attention with RoPE
+4. LoRA Linear Layer (init, forward, merge)
+5. Non-Maximum Suppression (NMS)
+6. Hybrid Reciprocal Rank Fusion (RRF)
+&quot;&quot;&quot;
+
+from collections import defaultdict
+import math
+import random
+
+
+# ---------------------------------------------------------------------------
+# 1. K-Means Clustering
+# ---------------------------------------------------------------------------
+def _sq_dist(a: list[float], b: list[float]) -&gt; float:
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+def kmeans(
+    points: list[list[float]], k: int, max_iters: int = 50, tol: float = 1e-5, seed: int = 42
+) -&gt; tuple[list[list[float]], list[int]]:
+    &quot;&quot;&quot;Cluster N points of dim D into k centroids.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    centroids = [list(p) for p in rng.sample(points, k)]
+    assignments = [0] * len(points)
+    dim = len(points[0])
+
+    for _ in range(max_iters):
+        # E-step: assign each point to nearest centroid
+        for i, p in enumerate(points):
+            assignments[i] = min(range(k), key=lambda c: _sq_dist(p, centroids[c]))
+
+        # M-step: recompute centroids
+        new_centroids = [[0.0] * dim for _ in range(k)]
+        counts = [0] * k
+        for p, c in zip(points, assignments):
+            counts[c] += 1
+            for d in range(dim):
+                new_centroids[c][d] += p[d]
+
+        max_shift = 0.0
+        for c in range(k):
+            if counts[c] == 0:
+                new_centroids[c] = list(centroids[c])  # Empty cluster guard
+            else:
+                new_centroids[c] = [v / counts[c] for v in new_centroids[c]]
+            max_shift = max(max_shift, math.sqrt(_sq_dist(centroids[c], new_centroids[c])))
+
+        centroids = new_centroids
+        if max_shift &lt; tol:
+            break
+
+    return centroids, assignments
+
+
+# ---------------------------------------------------------------------------
+# 2. Logistic Regression (Numerically Stable)
+# ---------------------------------------------------------------------------
+def stable_sigmoid(z: float) -&gt; float:
+    if z &gt;= 0:
+        return 1.0 / (1.0 + math.exp(-z))
+    ez = math.exp(z)
+    return ez / (1.0 + ez)
+
+
+class LogisticRegression:
+    def __init__(self, dim: int, lr: float = 0.1, l2_reg: float = 1e-4) -&gt; None:
+        self.w = [0.0] * dim
+        self.b = 0.0
+        self.lr = lr
+        self.l2_reg = l2_reg
+
+    def predict_proba(self, x: list[list[float]]) -&gt; list[float]:
+        return [stable_sigmoid(sum(wi * xi for wi, xi in zip(self.w, row)) + self.b) for row in x]
+
+    def fit(self, x: list[list[float]], y: list[float], epochs: int = 200) -&gt; float:
+        n = len(x)
+        dim = len(self.w)
+        loss = 0.0
+        for _ in range(epochs):
+            probs = self.predict_proba(x)
+            dw = [0.0] * dim
+            db = 0.0
+            loss = 0.0
+            for row, p, yi in zip(x, probs, y):
+                p_clip = min(max(p, 1e-12), 1.0 - 1e-12)
+                loss -= yi * math.log(p_clip) + (1.0 - yi) * math.log(1.0 - p_clip)
+                err = p - yi
+                db += err
+                for j in range(dim):
+                    dw[j] += err * row[j]
+
+            loss = loss / n + 0.5 * self.l2_reg * sum(wi * wi for wi in self.w)
+            for j in range(dim):
+                self.w[j] -= self.lr * (dw[j] / n + self.l2_reg * self.w[j])
+            self.b -= self.lr * (db / n)
+        return loss
+
+
+# ---------------------------------------------------------------------------
+# 3. Multi-Head Causal Attention + RoPE
+# ---------------------------------------------------------------------------
+def _apply_rope(vec: list[float], pos: int, base: float = 10000.0) -&gt; list[float]:
+    &quot;&quot;&quot;Rotate adjacent pairs (2i, 2i+1) by angle pos * base^(-2i / d_head).&quot;&quot;&quot;
+    d = len(vec)
+    out = list(vec)
+    for i in range(0, d, 2):
+        theta = pos * (base ** (-i / d))
+        c, s = math.cos(theta), math.sin(theta)
+        x0, x1 = vec[i], vec[i + 1]
+        out[i] = x0 * c - x1 * s
+        out[i + 1] = x0 * s + x1 * c
+    return out
+
+
+def _softmax(logits: list[float]) -&gt; list[float]:
+    m = max(logits)
+    exps = [math.exp(v - m) for v in logits]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+
+def multi_head_causal_attention_rope(
+    x: list[list[float]], num_heads: int
+) -&gt; list[list[float]]:
+    &quot;&quot;&quot;Compute causal multi-head self-attention with RoPE (identity projections for clarity).
+
+    x shape: [T, d_model]
+    &quot;&quot;&quot;
+    seq_len = len(x)
+    d_model = len(x[0])
+    assert d_model % num_heads == 0
+    d_head = d_model // num_heads
+    assert d_head % 2 == 0, &quot;RoPE requires even head dimension&quot;
+
+    outputs = [[0.0] * d_model for _ in range(seq_len)]
+    scale = 1.0 / math.sqrt(d_head)
+
+    for h in range(num_heads):
+        lo, hi = h * d_head, (h + 1) * d_head
+        q_heads = [_apply_rope(x[t][lo:hi], t) for t in range(seq_len)]
+        k_heads = [_apply_rope(x[t][lo:hi], t) for t in range(seq_len)]
+        v_heads = [x[t][lo:hi] for t in range(seq_len)]
+
+        for t in range(seq_len):
+            logits = []
+            for j in range(seq_len):
+                if j &gt; t:
+                    logits.append(-1e9)  # Causal mask BEFORE softmax
+                else:
+                    dot = sum(a * b for a, b in zip(q_heads[t], k_heads[j]))
+                    logits.append(dot * scale)
+            attn = _softmax(logits)
+            for d in range(d_head):
+                outputs[t][lo + d] = sum(attn[j] * v_heads[j][d] for j in range(seq_len))
+    return outputs
+
+
+# ---------------------------------------------------------------------------
+# 4. LoRA Linear Layer
+# ---------------------------------------------------------------------------
+class LoRALinear:
+    &quot;&quot;&quot;y = W_0 @ x + (alpha / r) * (B @ (A @ x)) with zero-init B.&quot;&quot;&quot;
+
+    def __init__(self, w0: list[list[float]], rank: int, alpha: float, seed: int = 42) -&gt; None:
+        self.w0 = [list(row) for row in w0]
+        self.out_dim = len(w0)
+        self.in_dim = len(w0[0])
+        self.rank = rank
+        self.scale = alpha / rank
+
+        rng = random.Random(seed)
+        # A: [rank, in_dim] Gaussian; B: [out_dim, rank] Zeros
+        self.a = [[rng.gauss(0.0, 0.02) for _ in range(self.in_dim)] for _ in range(rank)]
+        self.b = [[0.0] * rank for _ in range(self.out_dim)]
+
+    def forward(self, x: list[float]) -&gt; list[float]:
+        base = [sum(w * xi for w, xi in zip(row, x)) for row in self.w0]
+        ax = [sum(a_ij * xi for a_ij, xi in zip(a_row, x)) for a_row in self.a]
+        bax = [sum(b_ij * ax_j for b_ij, ax_j in zip(b_row, ax)) for b_row in self.b]
+        return [b_i + self.scale * d_i for b_i, d_i in zip(base, bax)]
+
+    def merge_weights(self) -&gt; list[list[float]]:
+        &quot;&quot;&quot;Return W_merged = W_0 + scale * (B @ A) for zero-latency inference.&quot;&quot;&quot;
+        merged = [list(row) for row in self.w0]
+        for i in range(self.out_dim):
+            for j in range(self.in_dim):
+                delta = sum(self.b[i][r] * self.a[r][j] for r in range(self.rank))
+                merged[i][j] += self.scale * delta
+        return merged
+
+
+# ---------------------------------------------------------------------------
+# 5. Non-Maximum Suppression (NMS)
+# ---------------------------------------------------------------------------
+def compute_iou(box_a: list[float], box_b: list[float]) -&gt; float:
+    x1 = max(box_a[0], box_b[0])
+    y1 = max(box_a[1], box_b[1])
+    x2 = min(box_a[2], box_b[2])
+    y2 = min(box_a[3], box_b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    area_a = max(0.0, box_a[2] - box_a[0]) * max(0.0, box_a[3] - box_a[1])
+    area_b = max(0.0, box_b[2] - box_b[0]) * max(0.0, box_b[3] - box_b[1])
+    return inter / (area_a + area_b - inter + 1e-9)
+
+
+def nms(boxes: list[list[float]], scores: list[float], iou_thresh: float = 0.5) -&gt; list[int]:
+    order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+    keep: list[int] = []
+    while order:
+        best = order.pop(0)
+        keep.append(best)
+        order = [idx for idx in order if compute_iou(boxes[best], boxes[idx]) &lt;= iou_thresh]
+    return keep
+
+
+# ---------------------------------------------------------------------------
+# 6. Hybrid Reciprocal Rank Fusion (RRF)
+# ---------------------------------------------------------------------------
+def reciprocal_rank_fusion(
+    ranked_lists: list[list[str]], k: int = 60
+) -&gt; list[tuple[str, float]]:
+    &quot;&quot;&quot;Fuse multiple ranked doc_id lists using RRF: sum(1 / (k + rank_1based)).&quot;&quot;&quot;
+    scores: dict[str, float] = defaultdict(float)
+    for rlist in ranked_lists:
+        for rank_idx, doc_id in enumerate(rlist, start=1):
+            scores[doc_id] += 1.0 / (k + rank_idx)
+    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
+def main() -&gt; None:
+    # 1. K-Means
+    pts = [[0.0, 0.0], [0.2, 0.1], [10.0, 10.0], [10.1, 9.9]]
+    centroids, assign = kmeans(pts, k=2)
+    assert assign[0] == assign[1] and assign[2] == assign[3] and assign[0] != assign[2]
+
+    # 2. Logistic Regression
+    lr = LogisticRegression(dim=2, lr=0.5)
+    loss = lr.fit([[0.0, 0.0], [0.0, 1.0], [2.0, 2.0], [2.0, 3.0]], [0.0, 0.0, 1.0, 1.0], epochs=150)
+    assert loss &lt; 0.2
+
+    # 3. MHA + RoPE
+    out = multi_head_causal_attention_rope([[1.0, 0.0, 0.5, 0.5], [0.0, 1.0, 0.5, -0.5]], num_heads=2)
+    assert len(out) == 2 and len(out[0]) == 4
+
+    # 4. LoRA
+    lora = LoRALinear([[1.0, 0.0], [0.0, 1.0]], rank=1, alpha=2.0)
+    assert lora.forward([3.0, 4.0]) == [3.0, 4.0]  # Zero-init B preserves W_0
+
+    # 5. NMS
+    kept = nms([[0, 0, 10, 10], [1, 1, 10, 10], [50, 50, 60, 60]], [0.9, 0.75, 0.8], iou_thresh=0.5)
+    assert kept == [0, 2]
+
+    # 6. Hybrid RRF
+    fused = reciprocal_rank_fusion([[&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;], [&quot;d2&quot;, &quot;d4&quot;, &quot;d1&quot;]], k=60)
+    assert fused[0][0] in {&quot;d1&quot;, &quot;d2&quot;}
+
+    print(&quot;ALL 6 TIMED CODING DRILLS PASSED SELF-TESTS!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_16.03_0" data-ex="ex_16.03_0" data-idx="0"  /><label for="ex_16.03_0">Ex 16.3.1: Pass all 6 timed 45-minute coding drills cleanly.</label></div><div class="ex-item"><input type="checkbox" id="ex_16.03_1" data-ex="ex_16.03_1" data-idx="1"  /><label for="ex_16.03_1">Ex 16.3.2: Build and ship your Flagship Production Capstone combining the core curriculum.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -601,6 +1222,145 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_timed_drills.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;Exercise 16.3.1 — Timed 45-Minute Coding Drills (4 Core Functions).
+
+Complete the TODOs below, then run `verify_ex_01.py`.
+&quot;&quot;&quot;
+
+from collections import defaultdict
+import math
+
+
+def stable_sigmoid(z: float) -&gt; float:
+    &quot;&quot;&quot;Numerically stable sigmoid: avoid exp(large_positive) overflow.
+
+    Hint:
+    - If z &gt;= 0: return 1.0 / (1.0 + math.exp(-z))
+    - Else: ez = math.exp(z); return ez / (1.0 + ez)
+    &quot;&quot;&quot;
+    # TODO: Implement numerically stable sigmoid
+    raise NotImplementedError(&quot;Implement stable_sigmoid&quot;)
+
+
+def lora_forward(
+    x: list[float],
+    w0: list[list[float]],
+    a: list[list[float]],
+    b: list[list[float]],
+    alpha: float,
+) -&gt; list[float]:
+    &quot;&quot;&quot;Compute y = W_0 @ x + (alpha / r) * (B @ (A @ x)).
+
+    Shapes:
+      x:  [in_dim]
+      w0: [out_dim, in_dim]
+      a:  [r, in_dim]
+      b:  [out_dim, r]
+
+    Hint:
+    1. r = len(a)
+    2. Compute base = W_0 @ x (length out_dim).
+    3. Compute ax = A @ x (length r).
+    4. Compute bax = B @ ax (length out_dim).
+    5. Return [base[i] + (alpha / r) * bax[i] for i in range(len(w0))].
+    &quot;&quot;&quot;
+    # TODO: Implement LoRA forward pass
+    raise NotImplementedError(&quot;Implement lora_forward&quot;)
+
+
+def compute_iou(box_a: list[float], box_b: list[float]) -&gt; float:
+    &quot;&quot;&quot;Compute Intersection-over-Union for [x1, y1, x2, y2] boxes.
+
+    Hint:
+    1. Intersection: x1=max(a0,b0), y1=max(a1,b1), x2=min(a2,b2), y2=min(a3,b3)
+    2. inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    3. union = area_a + area_b - inter + 1e-9
+    &quot;&quot;&quot;
+    # TODO: Implement IoU
+    raise NotImplementedError(&quot;Implement compute_iou&quot;)
+
+
+def reciprocal_rank_fusion(
+    ranked_lists: list[list[str]], k: int = 60
+) -&gt; list[tuple[str, float]]:
+    &quot;&quot;&quot;Combine ranked doc_id lists using RRF: sum(1.0 / (k + rank_1based)).
+
+    Hint:
+    1. Use defaultdict(float) to accumulate scores.
+    2. For each list, iterate `enumerate(rlist, start=1)` and add `1.0 / (k + rank)`.
+    3. Return sorted list of `(doc_id, score)` ordered by `(-score, doc_id)`.
+    &quot;&quot;&quot;
+    # TODO: Implement RRF
+    raise NotImplementedError(&quot;Implement reciprocal_rank_fusion&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;Edit the TODOs above, then run verify_ex_01.py to check your work.&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;Verification script for Exercise 16.3.1 (Timed 45-Minute Coding Drills).&quot;&quot;&quot;
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_timed_drills as ex
+
+
+def run_tests() -&gt; None:
+    # 1. Stable sigmoid (must not overflow on extreme negative/positive inputs)
+    assert abs(ex.stable_sigmoid(0.0) - 0.5) &lt; 1e-9
+    assert ex.stable_sigmoid(-1000.0) == 0.0
+    assert ex.stable_sigmoid(1000.0) == 1.0
+
+    # 2. LoRA forward (zero-init B preserves W_0; non-zero B adds scaled delta)
+    w0 = [[1.0, 0.0], [0.0, 1.0]]
+    a = [[0.5, 0.5]]
+    b_zero = [[0.0], [0.0]]
+    assert ex.lora_forward([2.0, 4.0], w0, a, b_zero, alpha=2.0) == [2.0, 4.0]
+
+    b_nonzero = [[1.0], [-1.0]]
+    # ax = [0.5*2 + 0.5*4] = [3.0]; scale = 2.0/1 = 2.0; delta = [6.0, -6.0]
+    out = ex.lora_forward([2.0, 4.0], w0, a, b_nonzero, alpha=2.0)
+    assert abs(out[0] - 8.0) &lt; 1e-6 and abs(out[1] - (-2.0)) &lt; 1e-6
+
+    # 3. IoU
+    iou_same = ex.compute_iou([0.0, 0.0, 10.0, 10.0], [0.0, 0.0, 10.0, 10.0])
+    assert abs(iou_same - 1.0) &lt; 1e-6
+    iou_disjoint = ex.compute_iou([0.0, 0.0, 5.0, 5.0], [10.0, 10.0, 15.0, 15.0])
+    assert abs(iou_disjoint - 0.0) &lt; 1e-6
+
+    # 4. RRF
+    fused = ex.reciprocal_rank_fusion([[&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;], [&quot;d2&quot;, &quot;d1&quot;, &quot;d4&quot;]], k=60)
+    # d1: 1/61 + 1/62; d2: 1/62 + 1/61 -&gt; tie broken alphabetically by doc_id (&quot;d1&quot; &lt; &quot;d2&quot;)
+    assert fused[0][0] == &quot;d1&quot; and fused[1][0] == &quot;d2&quot;
+    assert abs(fused[0][1] - (1.0 / 61 + 1.0 / 62)) &lt; 1e-9
+
+    print(&quot;ALL 16.03 VERIFICATION TESTS PASSED!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_tests()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-pad" class="tab-panel">
@@ -613,7 +1373,7 @@ textarea.scratch {
 
         <div class="nav-footer">
           <a class="nav-btn" href="../../16_system_design_and_interview_mastery/02_ten_production_blueprints/index.html">&larr; 16.02 Ten End-to-End Production System Design Blueprints</a>
-          <span></span>
+          <a class="nav-btn" href="../../17_frontier_ai_and_staff_architect/01_automl_and_neural_architecture_search/index.html">17.01 AutoML &amp; Neural Architecture Search (Stacking, FLAML &amp; DARTS) &rarr;</a>
         </div>
       </div>
     </div>
@@ -724,6 +1484,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

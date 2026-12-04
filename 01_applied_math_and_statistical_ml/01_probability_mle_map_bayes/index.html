@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>Distributions, MLE vs MAP &amp; Bayesian Updating</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (1 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\01_applied_math_and_statistical_ml\01_probability_mle_map_bayes]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,122 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (1)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>01.01 — Distributions, MLE vs MAP &amp; Bayesian Updating</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>In ML, loss functions and regularizers are not arbitrary formulas someone guessed in the 1990s:</p>
+<ul class="clean">
+<li><strong>MSE loss</strong> is Maximum Likelihood Estimation (MLE) under Gaussian noise.</li>
+<li><strong>Cross-Entropy loss</strong> is MLE under a Categorical/Bernoulli likelihood.</li>
+<li><strong>L2 weight decay</strong> is Maximum A Posteriori (MAP) estimation under a Gaussian prior on weights.</li>
+<li><strong>L1 regularization</strong> is MAP estimation under a Laplace prior on weights.</li>
+</ul>
+<p><strong>Real ML Problem:</strong> Imagine you are predicting click-through rates for a new ad, or fitting a linear model with 5 features on only 20 samples where two features are strongly correlated (<code>x2 ≈ x0</code>). If you use pure MLE:</p>
+<ol class="clean">
+<li>On 3 observed ad clicks out of 3 impressions, MLE predicts <code>P(click) = 1.0</code> and <code>P(no_click) = 0.0</code>. The very first non-click causes <code>-log(0.0) = +inf</code> loss!</li>
+<li>On correlated features, MLE blows up opposing weights (e.g., <code>w0 = +18.4, w2 = -15.3</code>) to chase random label noise, destroying generalization.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Run this 10-line mental check (or try it in Python):</p>
+<pre><code>import math
+
+# Suppose we saw 3 heads in 3 coin flips. MLE says p = 3/3 = 1.0.
+p_mle = 3 / 3
+
+# Now a 4th flip comes up Tails (y = 0). Compute Negative Log-Likelihood:
+y = 0
+nll = -(y * math.log(p_mle) + (1 - y) * math.log(1.0 - p_mle))
+# -&gt; ValueError: math domain error (because log(0.0) is -infinity!)</code></pre>
+<p><strong>Why it broke:</strong> MLE trusts the tiny sample 100% and assigns zero probability to unseen events. Adding a prior (MAP) or tracking the full posterior (Bayesian updating) prevents zero-probability collapse and tames exploding weights.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>A. Five Distributions Every ML Engineer Uses Daily</h3>
+<ol class="clean">
+<li><strong>Bernoulli(<code>p</code>):</strong> Single binary outcome <code>y in {0, 1}</code> (click/no-click, binary classification). <code>P(y|p) = p^y (1-p)^(1-y)</code>.</li>
+<li><strong>Categorical(<code>p_1, ..., p_K</code>):</strong> One-of-K outcome (next-token prediction over vocabulary <code>K = 128,000</code>). Logits pass through Softmax to produce <code>p</code>.</li>
+<li><strong>Gaussian <code>N(mu, sigma^2)</code>:</strong> Continuous targets (regression residuals) and smooth weight priors. Tails decay exponentially fast (<code>exp(-z^2 / 2)</code>), so outliers are heavily penalized.</li>
+<li><strong>Dirichlet(<code>alpha_1, ..., alpha_K</code>):</strong> A distribution <em>over</em> probability vectors <code>p</code> (conjugate prior for Categorical). Used in topic models (LDA) and Bayesian uncertainty over class probabilities.</li>
+<li><strong>Log-Normal:</strong> If <code>log(X) ~ N(mu, sigma^2)</code>, then <code>X</code> is Log-Normal. Models strictly positive, heavy-tailed quantities in ML systems: inference latencies, token frequencies, and gradient norms.</li>
+</ol>
+<h3>B. MLE: Deriving MSE and Cross-Entropy</h3>
+<p>MLE chooses parameters <code>theta</code> that maximize the probability of the observed data <code>D = {x_1, ..., x_n}</code>:</p>
+<pre><code>theta_MLE = argmax_theta  sum_{i=1}^n log p(x_i | theta)
+          = argmin_theta -sum_{i=1}^n log p(x_i | theta)   &lt;-- Negative Log-Likelihood (NLL)</code></pre>
+<p>Plug in a Gaussian likelihood <code>p(y_i | x_i, w) = N(y_i; w^T x_i, sigma^2)</code>:</p>
+<pre><code>-log p(y_i | x_i, w) = 0.5 * log(2 * pi * sigma^2) + (y_i - w^T x_i)^2 / (2 * sigma^2)</code></pre>
+<p>The first term does not depend on <code>w</code>. Dropping constants leaves <strong><code>(y_i - w^T x_i)^2</code></strong> — <strong>Mean Squared Error (MSE)</strong>!</p>
+<h3>C. MAP: Why Priors Become Regularization</h3>
+<p>Instead of maximizing <code>p(D | w)</code>, MAP maximizes the <strong>posterior</strong> <code>p(w | D) ∝ p(D | w) * p(w)</code>:</p>
+<pre><code>w_MAP = argmin_w [ -sum_{i=1}^n log p(y_i | x_i, w) - log p(w) ]</code></pre>
+<ul class="clean">
+<li><strong>Gaussian Prior</strong> <code>w_j ~ N(0, tau^2)</code>:</li>
+</ul>
+<p><code>-log p(w_j) = w_j^2 / (2 <em> tau^2) + const</code> -&gt; adds </em><em><code>lambda </em> ||w||_2^2</code><strong> (</strong>L2 / Ridge**). Shrinks all weights smoothly toward 0.</p>
+<ul class="clean">
+<li><strong>Laplace Prior</strong> <code>w_j ~ Laplace(0, b)</code>:</li>
+</ul>
+<p><code>-log p(w_j) = |w_j| / b + const</code> -&gt; adds *<em><code>lambda </em> ||w||_1</code><strong> (</strong>L1 / Lasso<strong>). The sharp peak at <code>0</code> snaps weak features to </strong>exact zero** (sparsity).</p>
+<pre><code>   MLE (no prior)          MAP Gaussian (L2)         MAP Laplace (L1)
+   w0 = +18.4              w0 = +1.52                w0 = +2.85
+   w2 = -15.3              w2 = +1.41                w2 =  0.000  &lt;-- exact zero!
+   (explodes on noise)     (shares weight)           (selects sparse features)</code></pre>
+<h3>D. Bayesian Updating &amp; Variance Propagation</h3>
+<p>MAP still gives a single point estimate (the mode). <strong>Full Bayesian updating</strong> keeps the entire distribution over parameters:</p>
+<ul class="clean">
+<li><strong>Coin / Beta-Binomial:</strong> Prior <code>Beta(alpha, beta)</code> + <code>k</code> heads in <code>n</code> flips -&gt; Posterior <code>Beta(alpha + k, beta + n - k)</code>. With <code>Beta(2, 2)</code> and <code>3</code> heads in <code>3</code> flips, posterior is <code>Beta(5, 2)</code> with mean <code>5/7 = 0.714</code> and non-zero uncertainty.</li>
+<li><strong>Bayesian Linear Regression:</strong> Posterior covariance <code>S_N = (tau^{-2} I + sigma^{-2} X^T X)^{-1}</code>. For a new input <code>x*</code>, predictive variance is:</li>
+</ul>
+<pre><code>  Var(y* | x*, D) = sigma_noise^2  +  x*^T S_N x*
+                    (aleatoric)      (epistemic: grows large far from training data!)</code></pre>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough (<code>implementations/mle_map_bayes.py</code>)</h2>
+<ol class="clean">
+<li><code>demo_coin_updating()</code>: Compares <code>p_mle = 1.0</code> against <code>Beta(2, 2)</code> MAP (<code>0.8000</code>) and full Bayesian mean (<code>0.7143 +/- 0.1597</code>).</li>
+<li><code>fit_ols_mle()</code> &amp; <code>fit_ridge_map()</code>: Builds <code>X^T X</code> (<code>[5, 5]</code>) and <code>X^T y</code> (<code>[5]</code>). Ridge simply adds <code>l2_lambda</code> to the diagonal of <code>X^T X</code> before Gaussian elimination.</li>
+<li><code>fit_lasso_map()</code>: Uses coordinate descent with <code>soft_threshold(rho_j, l1_lambda)</code> to minimize <code>0.5 ||y - Xw||^2 + l1_lambda ||w||_1</code>. Notice how irrelevant weights snap to <code>0.000</code>.</li>
+<li><code>demo_bayesian_uncertainty()</code>: Computes <code>S_post</code> and evaluates <code>sigma_noise^2 + x^T S_post x</code> on an in-distribution point vs an out-of-distribution point (<code>x_ood = [5, -5, 5, 4, -4]</code>), showing predictive std jumping sharply on OOD inputs.</li>
+</ol>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<ul class="clean">
+<li><strong>Interview Trap (Likelihood vs Posterior):</strong> Confusing <code>P(X | theta)</code> with <code>P(theta | X)</code>. Example: a rare disease (<code>1%</code> base rate) and a <code>95%</code> accurate test—if you ignore the prior <code>P(theta)</code>, you overestimate the posterior probability of disease by ~5x.</li>
+<li><strong>Adam vs AdamW:</strong> In standard SGD, L2 regularization equals weight decay. In Adam, L2 gets divided by adaptive gradient scales, breaking the Gaussian MAP equivalence—which is why modern LLMs use <strong>decoupled weight decay (AdamW)</strong>.</li>
+<li><strong>When to use Bayesian Uncertainty:</strong> Active learning, Bayesian optimization, Thompson sampling in bandits, and OOD safety checks. Avoid full Bayesian posteriors in ultra-low-latency serving where a single forward pass is required.</li>
+</ul>
+<p><strong>Run &amp; Verify:</strong></p>
+<pre><code>python 01_applied_math_and_statistical_ml/01_probability_mle_map_bayes/implementations/mle_map_bayes.py
+python 01_applied_math_and_statistical_ml/01_probability_mle_map_bayes/exercises/verify_ex_01.py</code></pre></div>
           </section>
           
 
@@ -579,13 +738,275 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/mle_map_bayes.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+01.01 — Distributions, MLE vs MAP &amp; Bayesian Updating (Pure Python)
+
+Demonstrates:
+1. Beta-Binomial coin updating: MLE vs MAP vs full Bayesian posterior &amp; credible interval.
+2. Linear regression: MLE (OLS) vs Gaussian MAP (Ridge / L2) vs Laplace MAP (Lasso / L1)
+   on collinear, noisy features to show coefficient shrinkage and sparsity.
+3. Bayesian linear regression posterior covariance &amp; predictive variance on
+   in-distribution vs out-of-distribution inputs.
+&quot;&quot;&quot;
+
+import math
+import random
+
+
+# ---------------------------------------------------------------------------
+# 1. Small pure-Python linear algebra helpers
+# ---------------------------------------------------------------------------
+
+def mat_transpose(A: list[list[float]]) -&gt; list[list[float]]:
+    rows, cols = len(A), len(A[0])
+    return [[A[r][c] for r in range(rows)] for c in range(cols)]
+
+
+def mat_mul(A: list[list[float]], B: list[list[float]]) -&gt; list[list[float]]:
+    rows_a, cols_a = len(A), len(A[0])
+    cols_b = len(B[0])
+    out = [[0.0] * cols_b for _ in range(rows_a)]
+    for i in range(rows_a):
+        for k in range(cols_a):
+            a_ik = A[i][k]
+            for j in range(cols_b):
+                out[i][j] += a_ik * B[k][j]
+    return out
+
+
+def mat_vec_mul(A: list[list[float]], x: list[float]) -&gt; list[float]:
+    return [sum(row[j] * x[j] for j in range(len(x))) for row in A]
+
+
+def solve_linear_system(A: list[list[float]], b: list[float]) -&gt; list[float]:
+    &quot;&quot;&quot;Solve A x = b using Gaussian elimination with partial pivoting.&quot;&quot;&quot;
+    n = len(b)
+    M = [row[:] + [b[i]] for i, row in enumerate(A)]
+
+    for col in range(n):
+        pivot_row = max(range(col, n), key=lambda r: abs(M[r][col]))
+        M[col], M[pivot_row] = M[pivot_row], M[col]
+        pivot = M[col][col]
+        if abs(pivot) &lt; 1e-12:
+            raise ValueError(&quot;Matrix is singular or nearly singular (MLE failed!).&quot;)
+
+        for r in range(col + 1, n):
+            factor = M[r][col] / pivot
+            for c in range(col, n + 1):
+                M[r][c] -= factor * M[col][c]
+
+    x = [0.0] * n
+    for i in range(n - 1, -1, -1):
+        rhs = M[i][n] - sum(M[i][j] * x[j] for j in range(i + 1, n))
+        x[i] = rhs / M[i][i]
+    return x
+
+
+def invert_matrix(A: list[list[float]]) -&gt; list[list[float]]:
+    n = len(A)
+    cols = []
+    for j in range(n):
+        e_j = [1.0 if i == j else 0.0 for i in range(n)]
+        cols.append(solve_linear_system(A, e_j))
+    return [[cols[j][i] for j in range(n)] for i in range(n)]
+
+
+# ---------------------------------------------------------------------------
+# 2. Part A: Coin Flipping — MLE vs MAP vs Bayesian Posterior
+# ---------------------------------------------------------------------------
+
+def demo_coin_updating() -&gt; None:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART A: Coin Flipping (3 Heads out of 3 Flips)&quot;)
+    print(&quot;=&quot; * 65)
+    heads, tails = 3, 0
+    n = heads + tails
+
+    # MLE: p_MLE = k / n
+    p_mle = heads / n
+    print(f&quot;MLE estimate:            p = {p_mle:.4f}  (predicts P(tails) = 0.0000!)&quot;)
+
+    # MAP with Beta(alpha=2, beta=2) prior: mode = (alpha + k - 1) / (alpha + beta + n - 2)
+    alpha0, beta0 = 2.0, 2.0
+    p_map = (alpha0 + heads - 1.0) / (alpha0 + beta0 + n - 2.0)
+
+    # Full Bayesian posterior: Beta(alpha0 + heads, beta0 + tails)
+    alpha_post = alpha0 + heads
+    beta_post = beta0 + tails
+    p_bayes_mean = alpha_post / (alpha_post + beta_post)
+    post_var = (alpha_post * beta_post) / (
+        ((alpha_post + beta_post) ** 2) * (alpha_post + beta_post + 1.0)
+    )
+    post_std = math.sqrt(post_var)
+
+    print(f&quot;MAP (Beta(2,2) prior):   p = {p_map:.4f}&quot;)
+    print(f&quot;Bayesian Posterior Mean: p = {p_bayes_mean:.4f} +/- {post_std:.4f} (std)&quot;)
+    print(f&quot;Posterior distribution:  Beta({alpha_post:.1f}, {beta_post:.1f})\n&quot;)
+
+
+# ---------------------------------------------------------------------------
+# 3. Part B: Regression — MLE vs Gaussian MAP (L2) vs Laplace MAP (L1)
+# ---------------------------------------------------------------------------
+
+def fit_ols_mle(X: list[list[float]], y: list[float]) -&gt; list[float]:
+    Xt = mat_transpose(X)
+    XtX = mat_mul(Xt, X)
+    Xty = mat_vec_mul(Xt, y)
+    return solve_linear_system(XtX, Xty)
+
+
+def fit_ridge_map(X: list[list[float]], y: list[float], l2_lambda: float) -&gt; list[float]:
+    &quot;&quot;&quot;Gaussian prior N(0, tau^2) =&gt; minimize ||y - Xw||^2 + l2_lambda ||w||_2^2.&quot;&quot;&quot;
+    Xt = mat_transpose(X)
+    XtX = mat_mul(Xt, X)
+    d = len(XtX)
+    for i in range(d):
+        XtX[i][i] += l2_lambda
+    Xty = mat_vec_mul(Xt, y)
+    return solve_linear_system(XtX, Xty)
+
+
+def soft_threshold(z: float, gamma: float) -&gt; float:
+    if z &gt; gamma:
+        return z - gamma
+    if z &lt; -gamma:
+        return z + gamma
+    return 0.0
+
+
+def fit_lasso_map(
+    X: list[list[float]], y: list[float], l1_lambda: float, n_iters: int = 400
+) -&gt; list[float]:
+    &quot;&quot;&quot;Laplace prior Laplace(0, b) =&gt; minimize 0.5*||y - Xw||^2 + l1_lambda ||w||_1.&quot;&quot;&quot;
+    n = len(X)
+    d = len(X[0])
+    w = [0.0] * d
+    col_norm_sq = [sum(X[i][j] ** 2 for i in range(n)) for j in range(d)]
+
+    for _ in range(n_iters):
+        for j in range(d):
+            if col_norm_sq[j] &lt; 1e-12:
+                continue
+            # Residual excluding feature j
+            rho_j = 0.0
+            for i in range(n):
+                pred_without_j = sum(X[i][k] * w[k] for k in range(d) if k != j)
+                rho_j += X[i][j] * (y[i] - pred_without_j)
+            w[j] = soft_threshold(rho_j, l1_lambda) / col_norm_sq[j]
+    return w
+
+
+def demo_regression_shrinkage() -&gt; tuple[list[list[float]], list[float]]:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART B: Collinear Regression — MLE vs Ridge (L2) vs Lasso (L1)&quot;)
+    print(&quot;=&quot; * 65)
+    rng = random.Random(42)
+
+    # True weights: only feature 0 and feature 1 matter; features 2..4 are noise/collinear
+    true_w = [3.0, -2.0, 0.0, 0.0, 0.0]
+    n_samples = 20
+    X: list[list[float]] = []
+    y: list[float] = []
+
+    for _ in range(n_samples):
+        x0 = rng.gauss(0.0, 1.0)
+        x1 = rng.gauss(0.0, 1.0)
+        # x2 is nearly identical to x0 (collinear!) -&gt; makes MLE unstable
+        x2 = x0 + rng.gauss(0.0, 0.02)
+        x3 = rng.gauss(0.0, 1.0)
+        x4 = rng.gauss(0.0, 1.0)
+        row = [x0, x1, x2, x3, x4]
+        target = sum(a * b for a, b in zip(row, true_w)) + rng.gauss(0.0, 0.5)
+        X.append(row)
+        y.append(target)
+
+    w_mle = fit_ols_mle(X, y)
+    w_ridge = fit_ridge_map(X, y, l2_lambda=2.0)
+    w_lasso = fit_lasso_map(X, y, l1_lambda=3.0)
+
+    def fmt(vec: list[float]) -&gt; str:
+        return &quot;[&quot; + &quot;, &quot;.join(f&quot;{v:6.3f}&quot; for v in vec) + &quot;]&quot;
+
+    print(f&quot;True weights:         {fmt(true_w)}&quot;)
+    print(f&quot;MLE (OLS):            {fmt(w_mle)}  &lt;- huge opposing weights on x0, x2!&quot;)
+    print(f&quot;MAP Gaussian (L2=2):  {fmt(w_ridge)}  &lt;- shrinks collinear pair smoothly&quot;)
+    print(f&quot;MAP Laplace  (L1=3):  {fmt(w_lasso)}  &lt;- drives irrelevant weights to 0.000!\n&quot;)
+    return X, y
+
+
+# ---------------------------------------------------------------------------
+# 4. Part C: Bayesian Uncertainty &amp; Variance Propagation
+# ---------------------------------------------------------------------------
+
+def demo_bayesian_uncertainty(X: list[list[float]], y: list[float]) -&gt; None:
+    print(&quot;=&quot; * 65)
+    print(&quot;PART C: Bayesian Posterior Predictive Variance&quot;)
+    print(&quot;=&quot; * 65)
+    sigma_noise = 0.5
+    tau_prior = 2.0
+    precision_noise = 1.0 / (sigma_noise ** 2)
+    precision_prior = 1.0 / (tau_prior ** 2)
+
+    Xt = mat_transpose(X)
+    XtX = mat_mul(Xt, X)
+    d = len(XtX)
+
+    # Posterior precision: S_N^{-1} = precision_prior * I + precision_noise * X^T X
+    S_inv = [
+        [
+            precision_noise * XtX[i][j] + (precision_prior if i == j else 0.0)
+            for j in range(d)
+        ]
+        for i in range(d)
+    ]
+    S_post = invert_matrix(S_inv)
+    Xty = mat_vec_mul(Xt, y)
+    rhs = [precision_noise * v for v in Xty]
+    m_post = mat_vec_mul(S_post, rhs)
+
+    def predict_with_uncertainty(x_test: list[float]) -&gt; tuple[float, float]:
+        mean = sum(m * x for m, x in zip(m_post, x_test))
+        # Predictive variance = noise_var + x^T S_post x
+        Sx = mat_vec_mul(S_post, x_test)
+        epistemic_var = sum(x * sx for x, sx in zip(x_test, Sx))
+        total_std = math.sqrt((sigma_noise ** 2) + epistemic_var)
+        return mean, total_std
+
+    x_in_dist = [0.5, -0.5, 0.5, 0.1, -0.1]
+    x_ood = [5.0, -5.0, 5.0, 4.0, -4.0]
+
+    m_in, std_in = predict_with_uncertainty(x_in_dist)
+    m_ood, std_ood = predict_with_uncertainty(x_ood)
+    print(f&quot;In-distribution x:  pred = {m_in:6.3f} +/- {std_in:.3f} (low epistemic uncertainty)&quot;)
+    print(f&quot;Out-of-dist x:      pred = {m_ood:6.3f} +/- {std_ood:.3f} (uncertainty explodes!)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo_coin_updating()
+    X_data, y_data = demo_regression_shrinkage()
+    demo_bayesian_uncertainty(X_data, y_data)
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_01.01_0" data-ex="ex_01.01_0" data-idx="0"  /><label for="ex_01.01_0">Ex 01.1.1: Derive and implement Gaussian MLE vs MAP (Gaussian &amp; Laplace priors) and compare coefficient shrinkage.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +1019,177 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 01.1.1: Derive and implement Gaussian MLE vs MAP (Gaussian &amp; Laplace priors) and compare coefficient shrinkage.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_mle_map.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 01.1.1 — Gaussian MLE vs MAP (Gaussian &amp; Laplace Priors) &amp; Beta Updating
+
+Fill in the 4 functions marked with TODO.
+Run verification with:
+    python exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+
+
+def gaussian_mle_nll(y_true: list[float], y_pred: list[float], sigma: float = 1.0) -&gt; float:
+    &quot;&quot;&quot;
+    Compute the mean negative log-likelihood under a Gaussian noise model:
+        p(y | y_hat, sigma) = (1 / sqrt(2*pi*sigma^2)) * exp(-(y - y_hat)^2 / (2*sigma^2))
+
+    Hint:
+        For a single sample:
+            -log p = 0.5 * log(2 * pi * sigma^2) + (y - y_hat)^2 / (2 * sigma^2)
+        Return the average over all n samples.
+    &quot;&quot;&quot;
+    # TODO: Implement Gaussian NLL
+    raise NotImplementedError
+
+
+def beta_posterior_update(
+    alpha_prior: float, beta_prior: float, successes: int, trials: int
+) -&gt; tuple[float, float, float]:
+    &quot;&quot;&quot;
+    Perform exact Beta-Binomial Bayesian updating.
+
+    Args:
+        alpha_prior: prior alpha &gt; 0
+        beta_prior: prior beta &gt; 0
+        successes: number of heads / positive outcomes (k)
+        trials: total trials (n)
+
+    Returns:
+        (alpha_post, beta_post, posterior_mean)
+        where posterior_mean = alpha_post / (alpha_post + beta_post).
+    &quot;&quot;&quot;
+    # TODO: Implement Beta-Binomial update
+    raise NotImplementedError
+
+
+def fit_ridge_map(X: list[list[float]], y: list[float], l2_lambda: float) -&gt; list[float]:
+    &quot;&quot;&quot;
+    Compute MAP weights under a zero-mean Gaussian prior (L2 / Ridge):
+        w_MAP = (X^T X + l2_lambda * I)^{-1} X^T y
+
+    Hint:
+        1. Compute XtX (d x d) and Xty (length d).
+        2. Add l2_lambda to the diagonal of XtX.
+        3. Solve XtX @ w = Xty using Gaussian elimination (see implementations/mle_map_bayes.py).
+    &quot;&quot;&quot;
+    # TODO: Implement Ridge (Gaussian MAP) closed-form solver
+    raise NotImplementedError
+
+
+def fit_lasso_map(
+    X: list[list[float]], y: list[float], l1_lambda: float, n_iters: int = 300
+) -&gt; list[float]:
+    &quot;&quot;&quot;
+    Compute MAP weights under a zero-mean Laplace prior (L1 / Lasso):
+        minimize 0.5 * ||y - X w||_2^2 + l1_lambda * ||w||_1
+
+    Hint (Coordinate Descent):
+        Initialize w = [0.0] * d.
+        Precompute col_norm_sq[j] = sum_i X[i][j]^2.
+        In each iteration, for each feature j:
+            rho_j = sum_i X[i][j] * (y[i] - sum_{k != j} X[i][k] * w[k])
+            if rho_j &gt; l1_lambda:       w[j] = (rho_j - l1_lambda) / col_norm_sq[j]
+            elif rho_j &lt; -l1_lambda:    w[j] = (rho_j + l1_lambda) / col_norm_sq[j]
+            else:                       w[j] = 0.0
+    &quot;&quot;&quot;
+    # TODO: Implement Lasso (Laplace MAP) coordinate descent
+    raise NotImplementedError
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Verification suite for Exercise 01.1.1 (ex_01_mle_map.py).
+Run from the topic folder or repo root:
+    python 01_applied_math_and_statistical_ml/01_probability_mle_map_bayes/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+import math
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ex_01_mle_map as ex  # noqa: E402
+
+
+def test_gaussian_mle_nll() -&gt; None:
+    y_true = [1.0, 2.0, 3.0]
+    y_pred = [1.0, 2.0, 3.0]
+    sigma = 2.0
+    expected_zero_err = 0.5 * math.log(2.0 * math.pi * (sigma ** 2))
+    got = ex.gaussian_mle_nll(y_true, y_pred, sigma=sigma)
+    assert abs(got - expected_zero_err) &lt; 1e-6, f&quot;Expected {expected_zero_err}, got {got}&quot;
+
+    y_pred2 = [2.0, 2.0, 2.0]  # squared errors: 1, 0, 1 =&gt; mean sq err = 2/3
+    expected2 = expected_zero_err + (2.0 / 3.0) / (2.0 * (sigma ** 2))
+    got2 = ex.gaussian_mle_nll(y_true, y_pred2, sigma=sigma)
+    assert abs(got2 - expected2) &lt; 1e-6, f&quot;Expected {expected2}, got {got2}&quot;
+
+
+def test_beta_posterior_update() -&gt; None:
+    a, b, mean = ex.beta_posterior_update(2.0, 2.0, successes=3, trials=3)
+    assert abs(a - 5.0) &lt; 1e-9 and abs(b - 2.0) &lt; 1e-9
+    assert abs(mean - (5.0 / 7.0)) &lt; 1e-9
+
+
+def test_ridge_and_lasso_shrinkage() -&gt; None:
+    rng = random.Random(123)
+    true_w = [4.0, 0.0, 0.0, 0.0]
+    X, y = [], []
+    for _ in range(30):
+        x0 = rng.gauss(0.0, 1.0)
+        x1 = x0 + rng.gauss(0.0, 0.05)  # collinear with x0
+        x2 = rng.gauss(0.0, 1.0)
+        x3 = rng.gauss(0.0, 1.0)
+        row = [x0, x1, x2, x3]
+        X.append(row)
+        y.append(sum(a * b for a, b in zip(row, true_w)) + rng.gauss(0.0, 0.3))
+
+    w_mle = ex.fit_ridge_map(X, y, l2_lambda=0.0)
+    w_ridge = ex.fit_ridge_map(X, y, l2_lambda=5.0)
+    w_lasso = ex.fit_lasso_map(X, y, l1_lambda=8.0, n_iters=400)
+
+    norm_mle = sum(v ** 2 for v in w_mle)
+    norm_ridge = sum(v ** 2 for v in w_ridge)
+    assert norm_ridge &lt; norm_mle, (
+        f&quot;Ridge L2 norm ({norm_ridge:.3f}) should be smaller than MLE ({norm_mle:.3f})&quot;
+    )
+
+    zero_count = sum(1 for v in w_lasso if abs(v) &lt; 1e-6)
+    assert zero_count &gt;= 2, f&quot;Expected Lasso to zero out &gt;=2 irrelevant weights, got {w_lasso}&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    tests = [
+        (&quot;Gaussian MLE NLL&quot;, test_gaussian_mle_nll),
+        (&quot;Beta Posterior Update&quot;, test_beta_posterior_update),
+        (&quot;Ridge &amp; Lasso Shrinkage&quot;, test_ridge_and_lasso_shrinkage),
+    ]
+    for name, fn in tests:
+        fn()
+        print(f&quot;[PASS] {name}&quot;)
+    print(&quot;\nAll 01.01 verification checks passed!&quot;)
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1315,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

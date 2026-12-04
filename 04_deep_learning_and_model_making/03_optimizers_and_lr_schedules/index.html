@@ -325,6 +325,60 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
 .crumb-btn:hover { text-decoration: underline; }
 .pill.prepared { background: var(--blue-tint); color: var(--blue-ink); border-color: #b7d0f2; }
 .pill.blueprint { background: #f4f1ea; color: var(--muted); border-style: dashed; }
+.tts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f4f0e6;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+.tts-bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink);
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.analytics-table th, .analytics-table td {
+  border-bottom: 1px dashed var(--rule);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.analytics-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bar-row .progress-track { margin: 0; height: 8px; }
 .phase-card h3 {
   font-family: var(--serif);
   margin: 6px 0 8px;
@@ -515,7 +569,8 @@ textarea.scratch {
           <h1>SGD+Momentum, Adam, AdamW &amp; LR Schedules</h1>
           <div class="meta-row" id="status-badges">
             <span class="pill not_started" id="topic-status-pill">Not Started</span>
-            <span class="pill blueprint">Blueprint Only &mdash; Not Prepared Yet</span>
+            <span class="pill prepared">Prepared (2 impl &middot; 2 ex files)</span>
+            <span class="pill" id="verified-pill">Tests Not Run</span>
             
             
             
@@ -528,7 +583,7 @@ textarea.scratch {
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <button class="btn primary" id="toggle-complete-btn" data-status="not_started">Mark Topic Completed</button>
               <button class="btn subtle" id="set-active-btn">Set As Active Topic</button>
-              <button class="btn subtle" id="copy-prep-btn" data-prompt="Help me to learn @[D:\Learning\AIML\04_deep_learning_and_model_making\03_optimizers_and_lr_schedules]">Copy Prepare Prompt</button>
+              
               <label class="small muted" for="score-input">Score:</label>
               <input id="score-input" type="number" min="0" max="100" value="90" style="width:66px; padding:5px 7px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--paper); font-family:var(--mono);" />
             </div>
@@ -536,18 +591,141 @@ textarea.scratch {
           </div>
         </section>
 
+        <div class="tts-bar" id="tts-bar">
+          <strong style="font-size:13px;">Audio Lesson (TTS):</strong>
+          <button class="btn subtle" id="tts-play-btn" style="padding:4px 11px;">Listen</button>
+          <button class="btn subtle" id="tts-pause-btn" style="padding:4px 11px;">Pause</button>
+          <button class="btn subtle" id="tts-stop-btn" style="padding:4px 11px;">Stop</button>
+          <label class="small muted" for="tts-rate">Speed:</label>
+          <select id="tts-rate">
+            <option value="0.9">0.9x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+          <select id="tts-voice" style="max-width:210px;"><option value="">Default Voice</option></select>
+          <span class="small muted" id="tts-status">Ready</span>
+        </div>
+
         <div class="tabs">
           <button class="tab-btn active" data-tab="tab-notes">Deep Dive &amp; Notes</button>
-          <button class="tab-btn" data-tab="tab-impl">Implementations (0)</button>
-          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 0 files)</button>
+          <button class="tab-btn" data-tab="tab-impl">Implementations (2)</button>
+          <button class="tab-btn" data-tab="tab-ex">Exercises (1 tasks / 2 files)</button>
           <button class="tab-btn" data-tab="tab-pad">Scratchpad</button>
         </div>
 
         <div id="tab-notes" class="tab-panel active">
           
           <section class="sheet">
-            <h2>Blueprint Preview (Not Prepared Yet)</h2>
-            <p class="muted">This topic only has a curriculum outline so far. Click <strong>Copy Prepare Prompt</strong> above and send it to your mentor to generate the full step-by-step lesson, runnable code, and exercises.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Guided Lesson (<a href="./notes.md">notes.md</a>)</h2>
+              <span class="pill prepared">Full Lesson Ready</span>
+            </div>
+            <div class="notes-body"><h1>04.03 — SGD+Momentum, Adam, AdamW &amp; LR Schedules</h1>
+<h2>1. What You Will Learn &amp; Real ML Problem</h2>
+<p>Imagine training a Transformer on a steep, narrow loss valley (&quot;ravine&quot;): the loss changes sharply along the attention-logit direction (gradient $\approx 10.0$) and very gently along the embedding direction (gradient $\approx 0.001$).</p>
+<ul class="clean">
+<li><strong>Vanilla SGD</strong> uses one global learning rate $\eta$: if $\eta$ is big enough to move the <code>0.001</code> direction, it oscillates wildly and explodes along the <code>10.0</code> direction.</li>
+<li><strong>Adam</strong> divides each parameter&#x27;s step by its own running gradient scale $\sqrt{\hat{v}_t}$, automatically shrinking steps in steep directions and boosting steps in flat directions.</li>
+</ul>
+<p>But for years, practitioners noticed something strange: <strong>Adam with L2 regularization generalized worse than SGD with weight decay</strong>. Why? Because putting L2 penalty $\frac{\lambda}{2}\|w\|^2$ inside the loss adds $\lambda w_t$ to the gradient $g_t$, which then gets <strong>divided by $\sqrt{\hat{v}_t}$</strong>! Large-gradient weights got almost no regularization, while small-gradient weights got over-regularized. <strong>AdamW (Decoupled Weight Decay)</strong> fixes this by applying weight decay <em>outside</em> the adaptive denominator.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>2. Watch It Break (Minimal Example)</h2>
+<p>Here is why L2 regularization inside Adam (&quot;Adam + L2&quot;) is <strong>not</strong> equivalent to AdamW (&quot;Decoupled Weight Decay&quot;):</p>
+<pre><code># Compare one step on two weights with the same magnitude w = 10.0,
+# but different gradient scales: g_steep = 100.0, g_flat = 0.01.
+w_steep, w_flat = 10.0, 10.0
+lr, wd, eps = 0.01, 0.1, 1e-8
+
+# BROKEN (L2-in-Adam): wd * w is added to the gradient BEFORE dividing by sqrt(v)
+g_steep_l2 = 100.0 + wd * w_steep  # 101.0
+g_flat_l2  = 0.01  + wd * w_flat   # 1.01  (decay dominates the true gradient!)
+# After 1 step (approx m_hat / sqrt(v_hat) ~= sign(g)):
+# Both weights shrink by ~lr * 1.0 = 0.01 regardless of wd * w!
+# Worse: if g_steep = 100.0, wd * w = 1.0 is divided by sqrt(v) ~= 100 -&gt; 0.01x decay!
+
+# FIXED (AdamW): weight decay is decoupled from sqrt(v)
+# Both weights shrink by the exact same fraction: w &lt;- w * (1 - lr * wd) - lr * step
+decay_factor = 1.0 - lr * wd  # 0.999 for BOTH steep and flat weights!</code></pre>
+<p><strong>Why it broke:</strong> In L2-in-Adam, the penalty term $\lambda w_t$ enters both $m_t$ and $v_t$, so $\frac{\lambda w_t}{\sqrt{v_t}}$ shrinks the regularization effect on any parameter with large historical gradients. Decoupling weight decay restores uniform exponential shrinkage $w_{t+1} = (1 - \eta \lambda) w_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$.</p>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>3. Step-by-Step Mechanics (Plain English + Visual Flow)</h2>
+<h3>From SGD+Momentum to AdamW</h3>
+<ol class="clean">
+<li><strong>SGD + Momentum:</strong> Smooths noisy gradients with an exponential moving average (EMA) of velocity ($\beta \approx 0.9$):</li>
+</ol>
+<p>$$v_t = \beta v_{t-1} + g_t, \qquad w_{t+1} = w_t - \eta v_t$$</p>
+<ol class="clean">
+<li><strong>RMSProp:</strong> Tracks the EMA of <em>squared</em> gradients ($\beta_2 \approx 0.999$) to normalize step sizes per coordinate:</li>
+</ol>
+<p>$$s_t = \beta_2 s_{t-1} + (1 - \beta_2) g_t^2, \qquad w_{t+1} = w_t - \frac{\eta}{\sqrt{s_t} + \epsilon} g_t$$</p>
+<ol class="clean">
+<li><strong>Adam (Adaptive Moment Estimation):</strong> Combines Momentum ($m_t$, 1st moment) and RMSProp ($v_t$, 2nd moment), plus <strong>bias correction</strong> because $m_0 = 0, v_0 = 0$ start biased toward zero at $t=1, 2, \dots$:</li>
+</ol>
+<p>$$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t, \qquad \hat{m}_t = \frac{m_t}{1 - \beta_1^t}$$</p>
+<p>$$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2, \qquad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$</p>
+<ol class="clean">
+<li><strong>AdamW (Decoupled Weight Decay):</strong></li>
+</ol>
+<p>$$w_{t+1} = w_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda w_t \right)$$</p>
+<p>Let&#x27;s plug in concrete numbers for step $t = 1$ with $w_0 = 2.0$, $g_1 = 0.5$, $\eta = 0.01$, $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\lambda = 0.1$, $\epsilon = 10^{-8}$:</p>
+<ul class="clean">
+<li>$m_1 = 0.9(0) + 0.1(0.5) = 0.05 \implies \hat{m}_1 = \frac{0.05}{1 - 0.9} = 0.5$</li>
+<li>$v_1 = 0.999(0) + 0.001(0.25) = 0.00025 \implies \hat{v}_1 = \frac{0.00025}{1 - 0.999} = 0.25$</li>
+<li>Adaptive step: $\frac{\hat{m}_1}{\sqrt{\hat{v}_1} + \epsilon} = \frac{0.5}{0.5} = 1.0$</li>
+<li>Weight decay term: $\lambda w_0 = 0.1 \times 2.0 = 0.2$</li>
+<li>Update: $w_1 = 2.0 - 0.01 \times (1.0 + 0.2) = 1.988$</li>
+</ul>
+<p>Notice how <strong>bias correction</strong> turned $m_1 = 0.05$ and $v_1 = 0.00025$ into exact $\hat{m}_1 = 0.5$ and $\hat{v}_1 = 0.25$ on step 1. Without bias correction, step 1 would have jumped by $\frac{0.05}{\sqrt{0.00025}} = 3.16\times$ too much!</p>
+<h3>Learning Rate Schedules &amp; Gradient Clipping</h3>
+<pre><code>LR
+ ^
+ |     /‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\          &lt;-- WSD: Warmup -&gt; Stable -&gt; Decay
+ |    /                    \
+ |   /   Cosine Decay       \
+ |  /                        \___
+ +----------------------------------&gt; Step
+   0   warmup              total_steps</code></pre>
+<ul class="clean">
+<li><strong>Linear Warmup:</strong> Starts LR at $0 \to \eta_{\max}$ over the first $1\%\text{--}5\%$ of steps. Prevents early Adam variance estimates ($v_t$) from causing huge unstable steps on random weights.</li>
+<li><strong>Cosine Decay:</strong> Smoothly anneals $\eta$ from $\eta_{\max}$ down to $\eta_{\min}$ (typically $0.1 \eta_{\max}$):</li>
+</ul>
+<p>$$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\pi \frac{t - T_w}{T_{\text{total}} - T_w}\right)\right)$$</p>
+<ul class="clean">
+<li><strong>WSD (Warmup-Stable-Decay):</strong> Holds $\eta_{\max}$ constant during the stable phase, then decays rapidly at the end (e.g., last 10–20% of tokens). Used in modern LLM pretraining because you can extend training or branch checkpoints without knowing $T_{\text{total}}$ upfront.</li>
+<li><strong>Global Gradient Norm Clipping (<code>max_norm = 1.0</code>):</strong> Compute $G = \sqrt{\sum_p \|g_p\|_2^2}$. If $G &gt; 1.0$, multiply <em>all</em> gradients by $\frac{1.0}{G}$ <strong>before</strong> <code>optimizer.step()</code>. Preserves gradient direction while preventing rare bad batches from spiking $v_t$.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>4. Code Walkthrough</h2>
+<p>Inside <code>implementations/</code>, you have two files:</p>
+<ol class="clean">
+<li><strong><code>implementations/adamw_and_schedules.py</code></strong> (pure Python, zero external dependencies):</li>
+</ol>
+<ul class="clean">
+<li>Implements <code>AdamW</code> from scratch with per-parameter <code>m</code> and <code>v</code> state buffers, bias correction, and decoupled weight decay.</li>
+<li>Implements <code>clip_grad_norm_</code> (global L2 norm clipping), <code>cosine_warmup_lr</code>, and <code>wsd_lr</code>.</li>
+<li>Runs a 50-step optimization test and verifies exact numerical behavior.</li>
+</ul>
+<ol class="clean">
+<li><strong><code>implementations/pytorch_optimizer_patterns.py</code></strong> (production PyTorch patterns):</li>
+</ol>
+<ul class="clean">
+<li>Shows the <strong>mandatory</strong> <code>param_groups</code> split: 2D+ weight matrices get <code>weight_decay=0.1</code>, while 1D parameters (<code>bias</code>, <code>LayerNorm.weight</code>, <code>RMSNorm.weight</code>) get <code>weight_decay=0.0</code>.</li>
+<li>Demonstrates <code>torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)</code> + <code>AdamW</code> + <code>LambdaLR</code> cosine schedule.</li>
+</ul>
+<hr style='border:none; border-top:1px dashed var(--rule); margin:16px 0;' />
+<h2>5. Industry Trade-offs, Interview Traps &amp; Practice Plan</h2>
+<h3>Common Interview Traps</h3>
+<ol class="clean">
+<li><strong>Applying weight decay to LayerNorm/RMSNorm gains and bias terms:</strong> Shrinking normalization gains $\gamma$ toward 0 fights the network&#x27;s ability to scale features, and shrinking biases hurts expressivity. Always filter <code>p.ndim &gt;= 2</code> (or exclude <code>bias</code>/<code>norm</code>) into the decayed group and set <code>weight_decay=0.0</code> for 1D params.</li>
+<li><strong>AdamW VRAM cost:</strong> AdamW stores <strong>2 extra FP32 state tensors</strong> (<code>m</code> and <code>v</code>) per parameter. For a 7B parameter model, weights in BF16 take 14 GB, while AdamW states in FP32 take <strong>56 GB</strong>!</li>
+<li>*<em>Clipping gradients </em>after<em> <code>optimizer.step()</code> or per-layer instead of globally:</em><em> Always clip </em>before* <code>step()</code> and use the <strong>global</strong> norm across all parameters so the relative direction of the gradient vector is preserved.</li>
+</ol>
+<h3>Practice Plan</h3>
+<pre><code>python 04_deep_learning_and_model_making/03_optimizers_and_lr_schedules/implementations/adamw_and_schedules.py
+python 04_deep_learning_and_model_making/03_optimizers_and_lr_schedules/exercises/verify_ex_01.py</code></pre>
+<p>In <code>exercises/ex_01_adamw_from_scratch.py</code>, you will implement <code>adamw_step</code> and <code>cosine_warmup_lr</code> from scratch and verify parameter equivalence over 50 steps (against both an exact analytical reference and <code>torch.optim.AdamW</code> if installed).</p></div>
           </section>
           
 
@@ -579,13 +757,225 @@ textarea.scratch {
 </ul></div>
                 </div>
                 
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/adamw_and_schedules.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_1">&quot;&quot;&quot;
+From-scratch AdamW optimizer, Global Gradient Norm Clipping, and LR Schedules
+(Linear Warmup + Cosine Decay, and WSD Warmup-Stable-Decay) in pure Python.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+from typing import Dict, List
+
+
+class PureAdamW:
+    &quot;&quot;&quot;From-scratch AdamW matching PyTorch&#x27;s torch.optim.AdamW numerics.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        num_params: int,
+        lr: float = 1e-3,
+        betas: tuple[float, float] = (0.9, 0.999),
+        eps: float = 1e-8,
+        weight_decay: float = 0.01,
+    ) -&gt; None:
+        self.lr = lr
+        self.beta1, self.beta2 = betas
+        self.eps = eps
+        self.weight_decay = weight_decay
+        self.step_count = 0
+        self.m: List[float] = [0.0] * num_params
+        self.v: List[float] = [0.0] * num_params
+
+    def step(self, params: List[float], grads: List[float]) -&gt; None:
+        assert len(params) == len(grads) == len(self.m)
+        self.step_count += 1
+        t = self.step_count
+        b1, b2 = self.beta1, self.beta2
+        bc1 = 1.0 - (b1 ** t)
+        bc2 = 1.0 - (b2 ** t)
+
+        for i in range(len(params)):
+            g = grads[i]
+            # 1. Decoupled weight decay applied directly to parameter
+            params[i] -= self.lr * self.weight_decay * params[i]
+
+            # 2. Update biased 1st and 2nd moment estimates
+            self.m[i] = b1 * self.m[i] + (1.0 - b1) * g
+            self.v[i] = b2 * self.v[i] + (1.0 - b2) * (g * g)
+
+            # 3. Bias-corrected moments and adaptive parameter update
+            m_hat = self.m[i] / bc1
+            v_hat = self.v[i] / bc2
+            params[i] -= self.lr * m_hat / (math.sqrt(v_hat) + self.eps)
+
+
+def clip_grad_norm_(grads: List[float], max_norm: float) -&gt; float:
+    &quot;&quot;&quot;Global L2 gradient norm clipping. Returns the original norm.&quot;&quot;&quot;
+    total_norm = math.sqrt(sum(g * g for g in grads))
+    if total_norm &gt; max_norm and total_norm &gt; 0.0:
+        scale = max_norm / total_norm
+        for i in range(len(grads)):
+            grads[i] *= scale
+    return total_norm
+
+
+def cosine_warmup_lr(
+    step: int, total_steps: int, warmup_steps: int, max_lr: float, min_lr: float = 0.0
+) -&gt; float:
+    if step &lt; warmup_steps:
+        return max_lr * (step + 1) / max(1, warmup_steps)
+    if step &gt;= total_steps:
+        return min_lr
+    progress = (step - warmup_steps) / max(1, total_steps - warmup_steps)
+    return min_lr + 0.5 * (max_lr - min_lr) * (1.0 + math.cos(math.pi * progress))
+
+
+def wsd_lr(
+    step: int,
+    total_steps: int,
+    warmup_steps: int,
+    decay_steps: int,
+    max_lr: float,
+    min_lr: float = 0.0,
+) -&gt; float:
+    &quot;&quot;&quot;Warmup-Stable-Decay (WSD) schedule used in modern LLM pretraining.&quot;&quot;&quot;
+    if step &lt; warmup_steps:
+        return max_lr * (step + 1) / max(1, warmup_steps)
+    decay_start = total_steps - decay_steps
+    if step &lt; decay_start:
+        return max_lr
+    progress = min(1.0, (step - decay_start) / max(1, decay_steps))
+    return max_lr - (max_lr - min_lr) * progress
+
+
+def demo() -&gt; None:
+    # Minimize f(w0, w1) = 50 * w0^2 + 0.5 * (w1 - 3)^2 (a classic ravine!)
+    w = [4.0, -2.0]
+    opt = PureAdamW(num_params=2, lr=0.1, weight_decay=0.01)
+
+    for step in range(50):
+        grads = [100.0 * w[0], 1.0 * (w[1] - 3.0)]
+        clip_grad_norm_(grads, max_norm=10.0)
+        opt.lr = cosine_warmup_lr(step, total_steps=50, warmup_steps=5, max_lr=0.2, min_lr=0.01)
+        opt.step(w, grads)
+        if step in (0, 24, 49):
+            loss = 50.0 * w[0] ** 2 + 0.5 * (w[1] - 3.0) ** 2
+            print(f&quot;step={step:2d} | lr={opt.lr:.4f} | w=[{w[0]:.4f}, {w[1]:.4f}] | loss={loss:.5f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    demo()
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>implementations/pytorch_optimizer_patterns.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_implementations_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_implementations_2">&quot;&quot;&quot;
+Production PyTorch optimizer pattern:
+1. Split parameters into decayed (2D+ weights) and non-decayed (1D biases, norms).
+2. Configure torch.optim.AdamW + LambdaLR cosine warmup + global grad clipping.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+from typing import Any, Dict, List
+
+try:
+    import torch
+    import torch.nn as nn
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+
+
+if HAS_TORCH:
+
+    def build_adamw_with_decay_split(
+        model: nn.Module, lr: float = 3e-4, weight_decay: float = 0.1
+    ) -&gt; torch.optim.AdamW:
+        decay_params: List[nn.Parameter] = []
+        no_decay_params: List[nn.Parameter] = []
+        for name, param in model.named_parameters():
+            if not param.requires_grad:
+                continue
+            # Never decay 1D tensors (biases, LayerNorm/RMSNorm weights)
+            if param.ndim &gt;= 2:
+                decay_params.append(param)
+            else:
+                no_decay_params.append(param)
+
+        optim_groups: List[Dict[str, Any]] = [
+            {&quot;params&quot;: decay_params, &quot;weight_decay&quot;: weight_decay},
+            {&quot;params&quot;: no_decay_params, &quot;weight_decay&quot;: 0.0},
+        ]
+        return torch.optim.AdamW(optim_groups, lr=lr, betas=(0.9, 0.95), eps=1e-8)
+
+    def build_cosine_scheduler(
+        optimizer: torch.optim.Optimizer, warmup_steps: int, total_steps: int, min_lr_ratio: float = 0.1
+    ) -&gt; torch.optim.lr_scheduler.LambdaLR:
+        def lr_lambda(step: int) -&gt; float:
+            if step &lt; warmup_steps:
+                return float(step + 1) / float(max(1, warmup_steps))
+            progress = float(step - warmup_steps) / float(max(1, total_steps - warmup_steps))
+            progress = min(1.0, progress)
+            cosine = 0.5 * (1.0 + math.cos(math.pi * progress))
+            return min_lr_ratio + (1.0 - min_lr_ratio) * cosine
+
+        return torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+
+
+def main() -&gt; None:
+    if not HAS_TORCH:
+        print(&quot;PyTorch not installed; skipping PyTorch optimizer pattern demo.&quot;)
+        return
+
+    model = nn.Sequential(nn.Linear(16, 64), nn.LayerNorm(64), nn.GELU(), nn.Linear(64, 4))
+    opt = build_adamw_with_decay_split(model, lr=1e-3, weight_decay=0.1)
+    sched = build_cosine_scheduler(opt, warmup_steps=5, total_steps=50)
+    print(f&quot;Decay group tensors: {len(opt.param_groups[0][&#x27;params&#x27;])}, No-decay: {len(opt.param_groups[1][&#x27;params&#x27;])}&quot;)
+
+    x = torch.randn(8, 16)
+    target = torch.randn(8, 4)
+    for step in range(10):
+        opt.zero_grad(set_to_none=True)
+        loss = nn.functional.mse_loss(model(x), target)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        opt.step()
+        sched.step()
+    print(f&quot;Final loss after 10 steps: {loss.item():.4f}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+                </div>
+                
         </div>
 
         <div id="tab-ex" class="tab-panel">
           <section class="sheet">
-            <h2>Mandatory Exercises</h2>
-            <p class="small muted">Check exercises off as you pass them, then click <strong>Mark Topic Completed</strong> above.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+              <h2 style="margin:0; border:none; padding:0;">Mandatory Exercises</h2>
+              <button class="btn primary" id="run-verify-btn">Run Verify Tests (verify_*.py)</button>
+            </div>
+            <p class="small muted">Solve the exercise file(s) below, click <strong>Run Verify Tests</strong> (when running via <code>start_ui.bat</code>), then mark the topic complete.</p>
             <div class="ex-item"><input type="checkbox" id="ex_04.03_0" data-ex="ex_04.03_0" data-idx="0"  /><label for="ex_04.03_0">Ex 04.3.1: Implement AdamW from scratch and assert parameter equivalence with torch.optim.AdamW over 50 steps.</label></div>
+            <pre id="verify-output" style="display:none; margin-top:12px;"></pre>
           </section>
           
                 <div class="code-sheet">
@@ -598,6 +988,171 @@ textarea.scratch {
 <ul class="clean">
 <li>[ ] Ex 04.3.1: Implement AdamW from scratch and assert parameter equivalence with torch.optim.AdamW over 50 steps.</li>
 </ul></div>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/ex_01_adamw_from_scratch.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_1" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_1">&quot;&quot;&quot;
+Exercise 04.3.1 — Implement AdamW &amp; Cosine Warmup from Scratch
+
+Your task:
+1. Complete `StudentAdamW.step(params, grads)` using decoupled weight decay,
+   1st/2nd moment EMAs, and bias correction.
+2. Complete `student_cosine_warmup_lr(step, total_steps, warmup_steps, max_lr, min_lr)`.
+
+Run verification with:
+    python 04_deep_learning_and_model_making/03_optimizers_and_lr_schedules/exercises/verify_ex_01.py
+&quot;&quot;&quot;
+
+from __future__ import annotations
+import math
+from typing import List, Tuple
+
+
+class StudentAdamW:
+    def __init__(
+        self,
+        num_params: int,
+        lr: float = 1e-2,
+        betas: Tuple[float, float] = (0.9, 0.999),
+        eps: float = 1e-8,
+        weight_decay: float = 0.05,
+    ) -&gt; None:
+        self.lr = lr
+        self.beta1, self.beta2 = betas
+        self.eps = eps
+        self.weight_decay = weight_decay
+        self.t = 0
+        self.m: List[float] = [0.0] * num_params
+        self.v: List[float] = [0.0] * num_params
+
+    def step(self, params: List[float], grads: List[float]) -&gt; None:
+        &quot;&quot;&quot;
+        Perform one AdamW update in-place on `params`.
+        Hints:
+        1. Increment self.t by 1.
+        2. For each index i:
+           - Decoupled weight decay: params[i] -= lr * weight_decay * params[i]
+           - m[i] = beta1 * m[i] + (1 - beta1) * grads[i]
+           - v[i] = beta2 * v[i] + (1 - beta2) * (grads[i] ** 2)
+           - m_hat = m[i] / (1 - beta1 ** t)
+           - v_hat = v[i] / (1 - beta2 ** t)
+           - params[i] -= lr * m_hat / (math.sqrt(v_hat) + eps)
+        &quot;&quot;&quot;
+        # TODO 1: Implement AdamW step
+        raise NotImplementedError(&quot;Complete TODO 1 in StudentAdamW.step&quot;)
+
+
+def student_cosine_warmup_lr(
+    step: int,
+    total_steps: int,
+    warmup_steps: int,
+    max_lr: float,
+    min_lr: float = 0.0,
+) -&gt; float:
+    &quot;&quot;&quot;
+    Linear warmup from 0 -&gt; max_lr over `warmup_steps`, then cosine decay to `min_lr`.
+    Hints:
+    - During warmup (step &lt; warmup_steps): return max_lr * (step + 1) / warmup_steps
+    - After warmup: progress = (step - warmup_steps) / (total_steps - warmup_steps)
+      return min_lr + 0.5 * (max_lr - min_lr) * (1 + cos(pi * progress))
+    &quot;&quot;&quot;
+    # TODO 2: Implement linear warmup + cosine decay
+    raise NotImplementedError(&quot;Complete TODO 2 in student_cosine_warmup_lr&quot;)
+</code></pre>
+                </div>
+                
+
+                <div class="code-sheet">
+                  <div class="code-head">
+                    <span>exercises/verify_ex_01.py</span>
+                    <div>
+                      <button class="btn subtle copy-btn" data-target="code_exercises_2" style="padding:3px 9px; font-size:12px;">Copy</button>
+                    </div>
+                  </div>
+                  <pre><code id="code_exercises_2">&quot;&quot;&quot;
+Automated verification tests for Exercise 04.3.1 (ex_01_adamw_from_scratch.py).
+Verifies exact 50-step parameter trajectory against reference AdamW (and torch.optim.AdamW if installed).
+&quot;&quot;&quot;
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ex_01_adamw_from_scratch import StudentAdamW, student_cosine_warmup_lr
+
+
+def _reference_adamw_50_steps() -&gt; list[float]:
+    params = [2.5, -1.5, 0.8]
+    m = [0.0, 0.0, 0.0]
+    v = [0.0, 0.0, 0.0]
+    lr, b1, b2, eps, wd = 0.05, 0.9, 0.999, 1e-8, 0.1
+    for t in range(1, 51):
+        grads = [2.0 * (params[0] - 1.0), 4.0 * params[1], 0.5 * (params[2] + 2.0)]
+        bc1 = 1.0 - b1 ** t
+        bc2 = 1.0 - b2 ** t
+        for i in range(3):
+            params[i] -= lr * wd * params[i]
+            m[i] = b1 * m[i] + (1.0 - b1) * grads[i]
+            v[i] = b2 * v[i] + (1.0 - b2) * (grads[i] ** 2)
+            mh = m[i] / bc1
+            vh = v[i] / bc2
+            params[i] -= lr * mh / (math.sqrt(vh) + eps)
+    return params
+
+
+def test_adamw_50_steps() -&gt; None:
+    params = [2.5, -1.5, 0.8]
+    opt = StudentAdamW(num_params=3, lr=0.05, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.1)
+    for _ in range(50):
+        grads = [2.0 * (params[0] - 1.0), 4.0 * params[1], 0.5 * (params[2] + 2.0)]
+        opt.step(params, grads)
+
+    ref = _reference_adamw_50_steps()
+    max_diff = max(abs(a - b) for a, b in zip(params, ref))
+    assert max_diff &lt; 1e-10, f&quot;50-step AdamW mismatch: max_diff={max_diff}&quot;
+    print(f&quot;[PASS] StudentAdamW matches reference over 50 steps (max_diff={max_diff:.2e})&quot;)
+
+    try:
+        import torch
+
+        t_param = torch.tensor([2.5, -1.5, 0.8], dtype=torch.float64, requires_grad=True)
+        t_opt = torch.optim.AdamW([t_param], lr=0.05, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.1)
+        for _ in range(50):
+            t_opt.zero_grad()
+            loss = (t_param[0] - 1.0) ** 2 + 2.0 * (t_param[1] ** 2) + 0.25 * ((t_param[2] + 2.0) ** 2)
+            loss.backward()
+            t_opt.step()
+        torch_diff = max(abs(params[i] - t_param[i].item()) for i in range(3))
+        assert torch_diff &lt; 1e-9, f&quot;Mismatch vs torch.optim.AdamW: {torch_diff}&quot;
+        print(f&quot;[PASS] Matches torch.optim.AdamW to {torch_diff:.2e}!&quot;)
+    except ImportError:
+        print(&quot;[INFO] PyTorch not installed; skipped optional torch.optim.AdamW cross-check.&quot;)
+
+
+def test_cosine_warmup() -&gt; None:
+    lr0 = student_cosine_warmup_lr(step=0, total_steps=100, warmup_steps=10, max_lr=1e-3, min_lr=1e-4)
+    lr9 = student_cosine_warmup_lr(step=9, total_steps=100, warmup_steps=10, max_lr=1e-3, min_lr=1e-4)
+    lr_mid = student_cosine_warmup_lr(step=55, total_steps=100, warmup_steps=10, max_lr=1e-3, min_lr=1e-4)
+    lr_end = student_cosine_warmup_lr(step=100, total_steps=100, warmup_steps=10, max_lr=1e-3, min_lr=1e-4)
+    assert abs(lr0 - 1e-4) &lt; 1e-9
+    assert abs(lr9 - 1e-3) &lt; 1e-9
+    assert abs(lr_mid - 5.5e-4) &lt; 1e-9
+    assert abs(lr_end - 1e-4) &lt; 1e-9
+    print(&quot;[PASS] Cosine warmup schedule verified!&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    test_adamw_50_steps()
+    test_cosine_warmup()
+</code></pre>
                 </div>
                 
         </div>
@@ -723,6 +1278,132 @@ textarea.scratch {
             setTimeout(() => prepBtn.textContent = "Copy Prepare Prompt", 1400);
           });
         }
+
+        // Run Exercise Verifier
+        const verifyBtn = document.getElementById("run-verify-btn");
+        const verifyOut = document.getElementById("verify-output");
+        if (verifyBtn) {
+          verifyBtn.addEventListener("click", async () => {
+            if (!isHttp) {
+              verifyOut.style.display = "block";
+              verifyOut.textContent = "Run start_ui.bat (studio.py) to execute verify_*.py directly from the browser.";
+              return;
+            }
+            verifyBtn.textContent = "Running...";
+            verifyOut.style.display = "block";
+            verifyOut.textContent = "Executing verification suite...";
+            const res = await apiPost("/api/verify", { topic_id: topicId });
+            verifyBtn.textContent = "Run Verify Tests (verify_*.py)";
+            verifyOut.textContent = res.output || "Finished.";
+            const vPill = document.getElementById("verified-pill");
+            if (vPill) {
+              vPill.className = res.passed ? "pill completed" : "pill warn";
+              vPill.textContent = res.passed ? "Tests Verified" : "Tests Failed";
+            }
+          });
+        }
+
+        // Text-to-Speech (Web Speech API) Lesson Reader
+        const synth = window.speechSynthesis;
+        const ttsPlay = document.getElementById("tts-play-btn");
+        const ttsPause = document.getElementById("tts-pause-btn");
+        const ttsStop = document.getElementById("tts-stop-btn");
+        const ttsRate = document.getElementById("tts-rate");
+        const ttsVoice = document.getElementById("tts-voice");
+        const ttsStatus = document.getElementById("tts-status");
+        let ttsQueue = [];
+        let ttsIdx = 0;
+        let ttsActive = false;
+
+        function loadVoices() {
+          if (!synth) return;
+          const voices = synth.getVoices();
+          const current = ttsVoice.value;
+          ttsVoice.innerHTML = '<option value="">Default Voice</option>';
+          voices.forEach((v, i) => {
+            if (v.lang.startsWith("en") || voices.length < 15) {
+              const opt = document.createElement("option");
+              opt.value = String(i);
+              opt.textContent = `${v.name} (${v.lang})`;
+              ttsVoice.appendChild(opt);
+            }
+          });
+          if (current) ttsVoice.value = current;
+        }
+        if (synth) {
+          loadVoices();
+          synth.onvoiceschanged = loadVoices;
+        } else {
+          ttsStatus.textContent = "TTS unsupported in this browser";
+        }
+
+        function collectLessonChunks() {
+          const chunks = [];
+          const root = document.querySelector("#tab-notes .notes-body") || document.getElementById("tab-notes");
+          root.querySelectorAll("h1, h2, h3, p, li, blockquote").forEach(el => {
+            if (el.closest("pre")) return;
+            const txt = el.innerText.replace(/\s+/g, " ").trim();
+            if (txt.length > 2) chunks.push(txt);
+          });
+          return chunks;
+        }
+
+        function speakNext() {
+          if (!ttsActive || ttsIdx >= ttsQueue.length) {
+            ttsActive = false;
+            ttsStatus.textContent = ttsIdx >= ttsQueue.length && ttsQueue.length ? "Finished" : "Ready";
+            return;
+          }
+          ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+          u.rate = Number(ttsRate.value || 1.0);
+          if (ttsVoice.value !== "") {
+            const v = synth.getVoices()[Number(ttsVoice.value)];
+            if (v) u.voice = v;
+          }
+          u.onend = () => {
+            if (ttsActive) {
+              ttsIdx++;
+              speakNext();
+            }
+          };
+          u.onerror = () => { ttsActive = false; ttsStatus.textContent = "Stopped"; };
+          synth.speak(u);
+        }
+
+        ttsPlay.addEventListener("click", () => {
+          if (!synth) return;
+          if (synth.paused && ttsActive) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+            return;
+          }
+          synth.cancel();
+          ttsQueue = collectLessonChunks();
+          ttsIdx = 0;
+          ttsActive = true;
+          speakNext();
+        });
+
+        ttsPause.addEventListener("click", () => {
+          if (!synth || !ttsActive) return;
+          if (synth.paused) {
+            synth.resume();
+            ttsStatus.textContent = `Reading ${ttsIdx + 1} / ${ttsQueue.length}`;
+          } else {
+            synth.pause();
+            ttsStatus.textContent = "Paused";
+          }
+        });
+
+        ttsStop.addEventListener("click", () => {
+          if (!synth) return;
+          ttsActive = false;
+          synth.cancel();
+          ttsStatus.textContent = "Ready";
+        });
+
+        window.addEventListener("beforeunload", () => { if (synth) synth.cancel(); });
       })();
     </script>
     

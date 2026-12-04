@@ -1,4 +1,3 @@
-# Complete AI/ML Architect & Engineer Master Curriculum (17 Phases, 73 Topics)
 # Complete AI/ML Architect & Engineer Master Curriculum (18 Phases, 82 Topics)
 
 > **Goal:** Zero-blind-spot engineering and research mastery across the full modern AI/ML landscape — prepared for interviews and production systems at **Google DeepMind, OpenAI, Anthropic, Meta FAIR, NVIDIA, FAANG, Quant/Fintech, and frontier AI startups**.
